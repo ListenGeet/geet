@@ -1,0 +1,118 @@
+'use client';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useAuth } from '@clerk/nextjs';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import type { Profile } from './types';
+import { api } from './format';
+import { syncOffline, type OfflineConfig } from './offline';
+
+export type Config = OfflineConfig & { dailyFullPlays: number; dailyUploads: number; maxUploadMb: number; previewSeconds: number };
+type AppCtx = { sb: SupabaseClient; ready: boolean; signedIn: boolean; uid: string | null; me: Profile | null; cfg: Config; refreshMe: () => Promise<void>; isAdmin: boolean };
+const defaults: Config = { offlineMaxSongs: 30, offlineExpiryDays: 30, dailyFullPlays: 100, dailyUploads: 100, maxUploadMb: 40, previewSeconds: 40 };
+const Ctx = createContext<AppCtx | null>(null);
+export const useApp = () => { const c = useContext(Ctx); if (!c) throw new Error('AppProvider missing'); return c; };
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const { isLoaded, isSignedIn, userId, getToken } = useAuth();
+  const tokenRef = useRef(getToken); tokenRef.current = getToken;
+  // One stable client for the whole app. Clerk's session token is attached to every request, so RLS knows who is asking.
+  const sb = useMemo(() => createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    accessToken: async () => (await tokenRef.current()) ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+  }), []);
+  const [me, setMe] = useState<Profile | null>(null);
+  const [cfg, setCfg] = useState<Config>(() => { try { return { ...defaults, ...JSON.parse(localStorage.getItem('lg_cfg') || '{}') }; } catch { return defaults; } });
+  // Offline: Clerk can't load without a network, so fall back to the last signed-in session so saved songs still play in full.
+  const [cached, setCached] = useState<{ uid: string; me: Profile } | null>(null);
+  useEffect(() => { try { if (!navigator.onLine) { const raw = localStorage.getItem('lg_session'); if (raw) setCached(JSON.parse(raw)); } } catch {} }, []);
+
+  useEffect(() => { api<Config>('/api/config').then((c) => { setCfg(c); try { localStorage.setItem('lg_cfg', JSON.stringify(c)); } catch {} }).catch(() => {}); }, []);
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (!isSignedIn) { setMe(null); return; }
+    api<Profile>('/api/me', { method: 'POST' }).then((p) => { setMe(p); try { localStorage.setItem('lg_session', JSON.stringify({ uid: userId, me: p })); } catch {} }).catch(() => {});
+  }, [isLoaded, isSignedIn]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (isLoaded && !isSignedIn) {
+      // Signed out: forget the cached session, pages and personal lists so the next person on this device starts clean.
+      try { ['lg_session', 'lg_cache_favs', 'lg_cache_hist', 'lg_player'].forEach((k) => localStorage.removeItem(k)); } catch {}
+      try { caches.delete('geet-pages-v2'); } catch {}
+    }
+  }, [isLoaded, isSignedIn]);
+  useEffect(() => {
+    if (!isSignedIn) return;
+    syncOffline(cfg).catch(() => {});
+    // Warm the page cache so the same screens open offline (the service worker stores these HTML responses).
+    if (navigator.onLine) ['/', '/search', '/library', '/playlists', '/friends', '/assistant', '/inbox', '/offline'].forEach((u) => fetch(u, { headers: { Accept: 'text/html' } }).catch(() => {}));
+    const on = () => syncOffline(cfg).catch(() => {});
+    window.addEventListener('online', on);
+    return () => window.removeEventListener('online', on);
+  }, [isSignedIn, cfg]);
+  useEffect(() => { if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {}); }, []);
+
+  const refreshMe = useCallback(async () => {
+    try { const p = await api<Profile>('/api/me', { method: 'POST' }); setMe(p); try { localStorage.setItem('lg_session', JSON.stringify({ uid: userId, me: p })); } catch {} } catch {}
+  }, [userId]);
+
+  const offlineMode = !isLoaded && !!cached;
+  const value = useMemo<AppCtx>(() => offlineMode
+    ? { sb, ready: true, signedIn: true, uid: cached!.uid, me: cached!.me, cfg, refreshMe, isAdmin: cached!.me?.role === 'admin' }
+    : { sb, ready: isLoaded, signedIn: !!isSignedIn, uid: userId ?? null, me, cfg, refreshMe, isAdmin: me?.role === 'admin' },
+  [sb, isLoaded, isSignedIn, userId, me, cfg, offlineMode, cached, refreshMe]);
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+// ───────── Toasts
+type Toast = { id: number; msg: string; kind: 'info' | 'error' | 'ok'; href?: string };
+const ToastCtx = createContext<(msg: string, kind?: Toast['kind']) => void>(() => {});
+export const useToast = () => useContext(ToastCtx);
+
+export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const { sb, uid, ready, signedIn } = useApp();
+  const pathname = usePathname();
+  const [items, setItems] = useState<Toast[]>([]);
+  const seenMessages = useRef(new Set<string>());
+  const push = useCallback((msg: string, kind: Toast['kind'] = 'info', href?: string) => {
+    const id = Date.now() + Math.random();
+    setItems((x) => [...x.slice(-2), { id, msg, kind, href }]);
+    setTimeout(() => setItems((x) => x.filter((t) => t.id !== id)), href || kind === 'error' ? 6000 : 3500);
+  }, []);
+  useEffect(() => {
+    if (!ready || !signedIn || !uid) return;
+    let off = false;
+    const channel = sb.channel(`message-notifications:${uid}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, async ({ new: row }) => {
+        const message = row as { id: string; sender: string; type: string; body: string; jam_id: string | null };
+        if (off || message.sender === uid || seenMessages.current.has(message.id)) return;
+        seenMessages.current.add(message.id);
+        if (pathname === `/chat/${message.sender}`) return;
+
+        const { data: sender } = await sb.from('profiles').select('display_name').eq('id', message.sender).maybeSingle();
+        if (off) return;
+        const name = sender?.display_name || 'A friend';
+        const text = message.type === 'jam'
+          ? `${name} invited you to a jam.`
+          : message.type === 'track'
+            ? `${name} shared a song.`
+            : `Message from ${name}: ${message.body.slice(0, 100)}`;
+        const href = message.type === 'jam' && message.jam_id ? `/jam/${message.jam_id}` : `/chat/${message.sender}`;
+        push(text, 'info', href);
+      })
+      .subscribe();
+    return () => { off = true; sb.removeChannel(channel); };
+  }, [sb, uid, ready, signedIn, pathname, push]);
+  return (
+    <ToastCtx.Provider value={push}>
+      {children}
+      <div aria-live="polite" className="fixed left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-[92vw] max-w-md bottom-40 md:bottom-28 pointer-events-none">
+        {items.map((t) => {
+          const className = `pointer-events-auto block rounded-2xl px-4 py-3 text-sm font-medium shadow-2xl backdrop-blur-xl border animate-drop ${t.kind === 'error' ? 'bg-[#2B1611]/95 border-warn/50' : t.kind === 'ok' ? 'bg-[#10261F]/95 border-mint/40' : 'bg-plum2/95 border-white/10'}`;
+          return t.href
+            ? <Link key={t.id} href={t.href} className={`${className} hover:ring-1 hover:ring-gold/40`}>{t.msg}</Link>
+            : <div key={t.id} className={className}>{t.msg}</div>;
+        })}
+      </div>
+    </ToastCtx.Provider>
+  );
+}

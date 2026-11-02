@@ -1,0 +1,49 @@
+'use client';
+import { useState } from 'react';
+import { Trash2, Check, X } from 'lucide-react';
+import { useApp, useToast } from '@/lib/app';
+import { useLoad } from '@/lib/hooks';
+import { api, fmtBytes, timeAgo } from '@/lib/format';
+import type { Promo, Track } from '@/lib/types';
+import { Empty, PageTitle, Spinner, useConfirm } from '@/components/ui';
+
+type Report = { id: string; reason: string; status: string; created_at: string; track: Track | null; reporter: string };
+type Usage = { provider: string; usedBytes: number; freeBytes: number; tracks: number; users: number };
+
+export default function Admin() {
+  const { sb, me, ready } = useApp(); const toast = useToast(); const confirm = useConfirm();
+  const isAdmin = me?.role === 'admin';
+  const reports = useLoad(async () => ((await sb.from('reports').select('id,reason,status,created_at,reporter,track:tracks(id,title,artist,status,uploader)').eq('status', 'open').order('created_at')).data as any[]) as Report[], [me?.id], ready && isAdmin);
+  const usage = useLoad(() => api<Usage>('/api/admin/usage'), [me?.id], ready && isAdmin);
+  const promos = useLoad(async () => ((await sb.from('promos').select('*').order('starts_at', { ascending: false })).data as Promo[]) ?? [], [me?.id], ready && isAdmin);
+  const [f, setF] = useState({ title: '', image_url: '', link_url: '' });
+
+  if (!ready || (!me && ready)) return <Spinner />;
+  if (!isAdmin) return <Empty title="Admins only" hint="Ask a maintainer to add your email to ADMIN_EMAILS or set your role in the database." />;
+
+  const takedown = async (r: Report) => { if (!r.track || !(await confirm({ title: `Remove “${r.track.title}”?`, body: 'Its audio files are deleted and it disappears from every playlist.', confirmLabel: 'Remove song', danger: true }))) return; try { await api(`/api/admin/tracks/${r.track.id}`, { method: 'DELETE' }); toast('Track removed', 'ok'); reports.reload(); usage.reload(); } catch (e: any) { toast(e.message, 'error'); } };
+  const dismiss = async (r: Report) => { await sb.from('reports').update({ status: 'dismissed', handled_by: me!.id }).eq('id', r.id); reports.reload(); };
+  async function addPromo() {
+    if (!f.title.trim() || !/^https:\/\//.test(f.image_url)) return toast('Add a title and an https image URL.', 'error');
+    const { error } = await sb.from('promos').insert({ ...f, created_by: me!.id });
+    if (error) return toast(error.message, 'error'); setF({ title: '', image_url: '', link_url: '' }); promos.reload();
+  }
+  const pct = usage.data ? Math.min(100, (usage.data.usedBytes / usage.data.freeBytes) * 100) : 0;
+
+  return (
+    <div className="space-y-8">
+      <PageTitle>Admin</PageTitle>
+      <section><h2 className="font-semibold mb-2">Storage</h2>
+        {usage.data ? <div className="card p-4"><div className="flex justify-between text-sm mb-2"><span>{fmtBytes(usage.data.usedBytes)} of {fmtBytes(usage.data.freeBytes)} free on {usage.data.provider}</span><span className="text-dim">{usage.data.tracks} songs · {usage.data.users} users</span></div>
+          <div className="h-2 rounded-full bg-line overflow-hidden"><div className={`h-full ${pct > 85 ? 'bg-warn' : 'bg-mint'}`} style={{ width: `${pct}%` }} /></div>{pct > 85 && <p className="text-sm text-warn mt-2">Storage is almost full. Follow the “full storage” steps in docs/RUNBOOK.md.</p>}</div> : <Spinner />}</section>
+      <section><h2 className="font-semibold mb-2">Open reports</h2>
+        {reports.loading ? <Spinner /> : !reports.data?.length ? <p className="text-sm text-dim">No open reports.</p> :
+          <ul className="space-y-2">{reports.data.map((r) => <li key={r.id} className="card p-3 flex items-center gap-3"><div className="min-w-0 flex-1"><p className="font-medium truncate">{r.track?.title ?? 'Removed track'} <span className="text-dim font-normal text-sm">· {r.track?.artist}</span></p><p className="text-sm text-dim">{r.reason} · {timeAgo(r.created_at)}</p></div>
+            <button className="btn btn-danger" onClick={() => takedown(r)}><Trash2 size={15} />Remove</button><button className="btn btn-ghost" onClick={() => dismiss(r)}><X size={15} />Dismiss</button></li>)}</ul>}</section>
+      <section><h2 className="font-semibold mb-2">Promo banners</h2>
+        <div className="card p-4 space-y-2 mb-3 max-w-xl"><input className="field" placeholder="Title" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /><input className="field" placeholder="Image URL (https)" value={f.image_url} onChange={(e) => setF({ ...f, image_url: e.target.value })} /><input className="field" placeholder="Link URL (optional)" value={f.link_url} onChange={(e) => setF({ ...f, link_url: e.target.value })} /><button className="btn btn-primary" onClick={addPromo}>Add banner</button></div>
+        <ul className="space-y-1">{promos.data?.map((p) => <li key={p.id} className="flex items-center justify-between text-sm px-2 py-1.5"><span className={p.active ? '' : 'text-dim line-through'}>{p.title}</span>
+          <span className="flex gap-1"><button className="btn btn-ghost" onClick={async () => { await sb.from('promos').update({ active: !p.active }).eq('id', p.id); promos.reload(); }}>{p.active ? 'Hide' : 'Show'}</button><button className="btn btn-ghost" aria-label="Delete banner" onClick={async () => { await sb.from('promos').delete().eq('id', p.id); promos.reload(); }}><Check size={14} className="hidden" /><Trash2 size={14} /></button></span></li>)}</ul></section>
+    </div>
+  );
+}

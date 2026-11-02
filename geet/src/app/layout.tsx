@@ -1,0 +1,32 @@
+import type { Metadata, Viewport } from 'next';
+import { ClerkProvider } from '@clerk/nextjs';
+import { dark } from '@clerk/themes';
+import { Instrument_Serif, Manrope } from 'next/font/google';
+import './globals.css';
+import Providers from '@/components/Providers';
+import Shell from '@/components/Shell';
+
+const display = Instrument_Serif({ subsets: ['latin'], variable: '--font-display', weight: '400', style: ['normal', 'italic'] });
+const body = Manrope({ subsets: ['latin'], variable: '--font-body' });
+
+export const metadata: Metadata = {
+  title: { default: 'Geet', template: '%s · Geet' },
+  description: 'Free music with friends. Listen together, chat, and build playlists.',
+  manifest: '/manifest.webmanifest',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
+  appleWebApp: { capable: true, title: 'Geet', statusBarStyle: 'black-translucent' },
+  icons: { icon: '/icons/icon-192.png', apple: '/icons/icon-192.png' },
+};
+export const viewport: Viewport = { themeColor: '#0C0910', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <ClerkProvider appearance={{ baseTheme: dark, variables: { colorPrimary: '#E8B04A', colorTextOnPrimaryBackground: '#0C0910', colorBackground: '#15101C', colorInputBackground: '#1F1829', colorText: '#F2EDE6', colorTextSecondary: '#9D93A8', borderRadius: '0.75rem', fontFamily: 'var(--font-body), system-ui, sans-serif' } }}>
+      <html lang="en" className={`${display.variable} ${body.variable}`}>
+        <body>
+          <Providers><Shell>{children}</Shell></Providers>
+        </body>
+      </html>
+    </ClerkProvider>
+  );
+}

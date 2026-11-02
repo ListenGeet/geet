@@ -1,0 +1,147 @@
+'use client';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { Play, Pause, Shuffle } from 'lucide-react';
+import { SignUpButton } from '@clerk/nextjs';
+import { useApp } from '@/lib/app';
+import { useLoad, popularTracks, searchTracks, artistIndex, type ArtistInfo } from '@/lib/hooks';
+import { historyRows, recentTracks } from '@/lib/library';
+import { usePlayer } from '@/lib/player';
+import { Bars, Cover, Empty, Shelf } from '@/components/ui';
+import type { Promo, Track } from '@/lib/types';
+
+const shuffled = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
+/** A square song card. Tapping it plays the song and opens the song window. */
+function SongCard({ track, list, i }: { track: Track; list: Track[]; i: number }) {
+  const p = usePlayer();
+  const active = p.current?.id === track.id;
+  return (
+    <li className="w-40 shrink-0 snap-start">
+      <button className="group w-full text-left" onClick={() => { if (!active) p.play(list, i); p.openPlayer(); }} aria-label={`Play ${track.title} by ${track.artist}`}>
+        <span className={`relative mb-2 block overflow-hidden rounded-xl ring-1 transition group-hover:ring-gold/50 ${active ? 'ring-gold/70' : 'ring-white/10'}`}>
+          <Cover id={track.id} has={!!track.cover_path} size={160} className="!w-full !h-auto !aspect-square transition-transform duration-300 group-hover:scale-[1.03]" />
+          <span className={`absolute bottom-2 right-2 grid size-10 place-items-center rounded-full bg-gold text-ink shadow-glow transition md:translate-y-1 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 group-focus-visible:opacity-100 ${active ? '!opacity-100 !translate-y-0' : ''}`}>
+            {active && p.playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" className="ml-0.5" />}
+          </span>
+        </span>
+        <span className={`flex items-center gap-1.5 text-sm font-semibold ${active ? 'text-gold2' : ''}`}>{active && p.playing && <Bars />}<span className="truncate" title={track.title}>{track.title}</span></span>
+        <span className="block truncate text-sm text-dim" title={track.artist}>{track.artist}</span>
+      </button>
+    </li>
+  );
+}
+
+/** Opens the artist's own page with all their songs. Nothing starts playing until a song is chosen. */
+function ArtistCard({ artist }: { artist: ArtistInfo }) {
+  return (
+    <li className="w-28 shrink-0 snap-start">
+      <Link href={`/artist/${encodeURIComponent(artist.name)}`} className="group flex w-full flex-col items-center text-center" aria-label={`${artist.name}, ${artist.count} ${artist.count === 1 ? 'song' : 'songs'}`}>
+        <span className="relative mb-2 block size-20 overflow-hidden rounded-full ring-1 ring-white/10 transition group-hover:ring-gold/60">
+          <Cover id={artist.coverId} has={artist.hasCover} size={80} className="!w-full !h-full" />
+        </span>
+        <span className="w-full truncate text-sm font-semibold" title={artist.name}>{artist.name}</span>
+        <span className="text-xs text-dim">{artist.count} {artist.count === 1 ? 'song' : 'songs'}</span>
+      </Link>
+    </li>
+  );
+}
+
+function greeting(h: number) { return h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 22 ? 'Good evening' : 'Late night'; }
+
+/** Picks up where the listener left off: one tap resumes the last song. */
+function Continue({ track, list }: { track: Track; list: Track[] }) {
+  const p = usePlayer();
+  const active = p.current?.id === track.id;
+  return (
+    <button onClick={() => { if (!active) p.play(list, 0); p.openPlayer(); }} className="group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl bg-plum/80 border border-white/[.07] p-3 pr-5 text-left shadow-lift transition hover:border-gold/40 mb-9 max-w-xl" aria-label={`Continue with ${track.title} by ${track.artist}`}>
+      <Cover id={track.id} has={!!track.cover_path} size={72} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] uppercase tracking-widest text-gold/90 mb-0.5">{active && p.playing ? 'Now playing' : 'Continue listening'}</span>
+        <span className="block truncate font-semibold">{track.title}</span>
+        <span className="block truncate text-sm text-dim">{track.artist}</span>
+      </span>
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gold text-ink shadow-glow transition group-hover:bg-gold2">{active && p.playing ? <Pause size={19} fill="currentColor" /> : <Play size={19} fill="currentColor" className="ml-0.5" />}</span>
+    </button>
+  );
+}
+
+export default function Home() {
+  const { sb, uid, ready, signedIn, me, cfg } = useApp();
+  const p = usePlayer();
+  const [hello, setHello] = useState('Hi');
+  useEffect(() => { setHello(greeting(new Date().getHours())); }, []);
+  const tracks = useLoad(() => searchTracks('', signedIn ? 60 : 30), [signedIn, ready], ready);
+  const popular = useLoad(() => popularTracks(signedIn ? 60 : 30), [signedIn, ready], ready);
+  const promos = useLoad(async () => ((await sb.from('promos').select('*').eq('active', true).order('starts_at', { ascending: false }).limit(5)).data as Promo[]) ?? [], [signedIn], ready);
+  const list = tracks.data ?? [];
+  const popularList = popular.data ?? [];
+  const artistsRes = useLoad(() => artistIndex(), [ready], ready);
+  const history = useLoad(async () => recentTracks(await historyRows(sb, uid!, 60), 12), [uid, signedIn], ready && signedIn && !!uid);
+  const allArtists = artistsRes.data ?? [];
+  const mine = (me?.favorite_artists ?? []).map((n) => allArtists.find((a) => a.name.toLowerCase() === n.toLowerCase())).filter((a): a is ArtistInfo => !!a);
+  const last = history.data?.[0];
+  return (
+    <div>
+      {ready && !signedIn && (
+        <section className="relative overflow-hidden rounded-[28px] mb-10 px-6 py-10 md:px-12 md:py-16 bg-plum border border-white/[.07] shadow-lift">
+          <div className="grooves" style={{ ['--gx' as string]: 'calc(100% - 70px)', ['--gy' as string]: '50%' }} aria-hidden />
+          <div className="relative max-w-lg">
+            <h1 className="text-5xl md:text-7xl">Music is better with your people.</h1>
+            <p className="mt-5 text-dim text-[15px] md:text-base leading-relaxed max-w-md">Tap any song for a {cfg.previewSeconds}-second preview. Sign up free for full songs, shared jams and chat with friends.</p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <SignUpButton mode="modal"><button className="btn btn-primary !px-6 !py-3 text-[15px]">Sign up free</button></SignUpButton>
+              {list.length > 0 && <button className="btn btn-ghost !px-5 !py-3 text-[15px]" onClick={() => { p.play(shuffled(list), 0); p.openPlayer(); }}><Shuffle size={16} />Try a preview</button>}
+            </div>
+          </div>
+        </section>
+      )}
+      {signedIn && <h1 className="text-5xl md:text-6xl mb-7">{hello}{me?.display_name ? `, ${me.display_name.split(' ')[0]}` : ''}</h1>}
+
+      {signedIn && last && history.data && <Continue track={last} list={history.data} />}
+
+      {!!promos.data?.length && (
+        <div className="flex gap-3 overflow-x-auto pb-3 mb-8 snap-x no-scrollbar" aria-label="Featured">
+          {promos.data.map((pr) => (
+            <a key={pr.id} href={pr.link_url || '#'} target={pr.link_url ? '_blank' : undefined} rel="noopener noreferrer sponsored" className="snap-start shrink-0 w-[85%] sm:w-80 rounded-2xl overflow-hidden ring-1 ring-white/10 relative shadow-lift transition hover:ring-gold/40">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={pr.image_url} alt={pr.title} className="w-full h-36 object-cover" />
+              <span className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 to-transparent pt-8 px-4 pb-3 text-sm font-semibold">{pr.title}</span>
+            </a>
+          ))}
+        </div>
+      )}
+
+      {signedIn && history.data && history.data.length > 1 && (
+        <Shelf title="Recently played">{history.data.map((t, i) => <SongCard key={t.id} track={t} list={history.data!} i={i} />)}</Shelf>
+      )}
+
+      {mine.length > 0 && <Shelf title="Your artists" round>{mine.map((a) => <ArtistCard key={a.name} artist={a} />)}</Shelf>}
+
+      {tracks.error ? (
+        <section className="mb-10"><h2 className="font-display text-3xl md:text-4xl mb-2" style={{ fontWeight: 400 }}>Songs</h2><Empty title="Couldn’t load songs" hint={tracks.error} action={<button className="btn btn-ghost" onClick={tracks.reload}>Try again</button>} /></section>
+      ) : !tracks.loading && list.length === 0 ? (
+        <section className="mb-10"><h2 className="font-display text-3xl md:text-4xl mb-2" style={{ fontWeight: 400 }}>Songs</h2><Empty title="No songs yet" hint="Songs added by the Geet team will appear here." /></section>
+      ) : (
+        <Shelf title="Songs" loading={tracks.loading} action={list.length > 0 && (
+          <span className="flex gap-2">
+            <button className="btn btn-primary" onClick={() => p.play(list, 0)}><Play size={16} fill="currentColor" />Play</button>
+            <button className="btn btn-ghost" onClick={() => p.play(shuffled(list), 0)}><Shuffle size={16} />Shuffle</button>
+          </span>
+        )}>
+          {list.slice(0, 20).map((track, i) => <SongCard key={track.id} track={track} list={list} i={i} />)}
+        </Shelf>
+      )}
+
+      {!popular.error && (popular.loading || popularList.length > 0) && (
+        <Shelf title="Popular songs" loading={popular.loading} action={popularList.length > 0 && <button className="btn btn-ghost" onClick={() => p.play(popularList, 0)}><Play size={16} fill="currentColor" />Play</button>}>
+          {popularList.slice(0, 20).map((track, i) => <SongCard key={track.id} track={track} list={popularList} i={i} />)}
+        </Shelf>
+      )}
+
+      {!artistsRes.error && (artistsRes.loading || allArtists.length > 0) && (
+        <Shelf title="Artists" loading={artistsRes.loading} round>{allArtists.slice(0, 24).map((a) => <ArtistCard key={a.name} artist={a} />)}</Shelf>
+      )}
+    </div>
+  );
+}
