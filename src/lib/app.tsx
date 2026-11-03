@@ -7,6 +7,7 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import type { Profile } from './types';
 import { api } from './format';
 import { syncOffline, type OfflineConfig } from './offline';
+import { forgetRecs } from './recs';
 
 export type Config = OfflineConfig & { dailyFullPlays: number; dailyUploads: number; maxUploadMb: number; previewSeconds: number };
 type AppCtx = { sb: SupabaseClient; ready: boolean; signedIn: boolean; uid: string | null; me: Profile | null; cfg: Config; refreshMe: () => Promise<void>; isAdmin: boolean };
@@ -36,8 +37,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (isLoaded && !isSignedIn) {
       // Signed out: forget the cached session, pages and personal lists so the next person on this device starts clean.
-      try { ['lg_session', 'lg_cache_favs', 'lg_cache_hist', 'lg_player'].forEach((k) => localStorage.removeItem(k)); } catch {}
+      try { ['lg_session', 'lg_cache_favs', 'lg_cache_hist', 'lg_cache_recs', 'lg_player'].forEach((k) => localStorage.removeItem(k)); } catch {}
       try { caches.delete('geet-pages-v2'); } catch {}
+      forgetRecs();
     }
   }, [isLoaded, isSignedIn]);
   useEffect(() => {

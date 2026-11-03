@@ -13,3 +13,7 @@ export const TRACK_COLS = 'id,title,artist,album,duration_s,cover_path,uploader,
 export type HistoryRow = { id: string; played_at: string; track: Track | null };
 export type LyricLine = { t: number | null; text: string };
 export type Lyrics = { lines: LyricLine[]; synced: boolean; preview: boolean; source: string } | null;
+
+/** A recommended song plus the main reason it was picked (artist, similar, friends, album, time, language, popular, sequence). */
+export type Rec = Track & { reason?: string };
+export type HomeRecs = { madeForYou: Rec[]; because: { seed: Track; tracks: Rec[] }[]; dailyMix: { id: string; name: string; tracks: Track[] } | null };

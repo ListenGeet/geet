@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { handle, HttpError, requireAdmin } from '@/lib/api';
 import { db } from '@/lib/supabase-admin';
 import { getStorage } from '@/lib/storage';
+import { canonicalLanguage } from '@/lib/language';
 
 /** Takedown: deletes files from storage, hides the track everywhere, removes it from playlists, resolves its reports. */
 export const DELETE = handle<{ id: string }>(async (_req, ctx) => {
@@ -21,4 +23,21 @@ export const DELETE = handle<{ id: string }>(async (_req, ctx) => {
   await db().from('reports').update({ status: 'resolved', handled_by: admin }).eq('track_id', id).eq('status', 'open');
   console.info(`[audit] admin ${admin} removed track ${id}`);
   return NextResponse.json({ ok: true });
+});
+
+/** Set (or clear) the language of one song, or of every song by the same artist. Manual values are never overwritten by detection. */
+export const PATCH = handle<{ id: string }>(async (req, ctx) => {
+  const admin = await requireAdmin();
+  const { id } = await ctx.params;
+  const body = z.object({ language: z.string().max(40).nullable(), wholeArtist: z.boolean().optional() }).parse(await req.json().catch(() => ({})));
+  const lang = body.language === null ? null : canonicalLanguage(body.language);
+  if (body.language !== null && !lang) throw new HttpError(400, 'Pick one of the languages Geet knows (for example Punjabi, Hindi or English).');
+  const { data: t } = await db().from('tracks').select('id,artist').eq('id', id).maybeSingle();
+  if (!t) throw new HttpError(404, 'Track not found.');
+  const patch = { language: lang, language_source: lang ? 'manual' : null, language_checked_at: lang ? new Date().toISOString() : null };
+  const q = db().from('tracks').update(patch);
+  const { data, error } = await (body.wholeArtist ? q.eq('artist', t.artist) : q.eq('id', id)).select('id');
+  if (error) throw new Error(error.message);
+  console.info(`[audit] admin ${admin} set language ${lang ?? '(cleared)'} on ${data?.length ?? 0} track(s)`);
+  return NextResponse.json({ ok: true, updated: data?.length ?? 0 });
 });

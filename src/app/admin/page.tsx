@@ -8,6 +8,7 @@ import type { Promo, Track } from '@/lib/types';
 import { Empty, PageTitle, Spinner, useConfirm } from '@/components/ui';
 
 type Report = { id: string; reason: string; status: string; created_at: string; track: Track | null; reporter: string };
+type LangStats = { total: number; tagged: number; by: Record<string, number> };
 type Usage = { provider: string; usedBytes: number; freeBytes: number; tracks: number; users: number };
 
 export default function Admin() {
@@ -15,6 +16,8 @@ export default function Admin() {
   const isAdmin = me?.role === 'admin';
   const reports = useLoad(async () => ((await sb.from('reports').select('id,reason,status,created_at,reporter,track:tracks(id,title,artist,status,uploader)').eq('status', 'open').order('created_at')).data as any[]) as Report[], [me?.id], ready && isAdmin);
   const usage = useLoad(() => api<Usage>('/api/admin/usage'), [me?.id], ready && isAdmin);
+  const langs = useLoad(() => api<LangStats>('/api/admin/languages'), [me?.id], ready && isAdmin);
+  const [detecting, setDetecting] = useState(false);
   const promos = useLoad(async () => ((await sb.from('promos').select('*').order('starts_at', { ascending: false })).data as Promo[]) ?? [], [me?.id], ready && isAdmin);
   const [f, setF] = useState({ title: '', image_url: '', link_url: '' });
 
@@ -28,6 +31,14 @@ export default function Admin() {
     const { error } = await sb.from('promos').insert({ ...f, created_by: me!.id });
     if (error) return toast(error.message, 'error'); setF({ title: '', image_url: '', link_url: '' }); promos.reload();
   }
+  async function detectLanguages() {
+    setDetecting(true);
+    try {
+      const r = await api<{ scanned: number; script: number; lyrics: number; inherited: number; ai: number; unresolved: number; aiSkipped?: string }>('/api/admin/languages', { method: 'POST' });
+      toast(r.scanned ? `Checked ${r.scanned} songs: ${r.script + r.lyrics + r.inherited + r.ai} tagged, ${r.unresolved} unknown.${r.aiSkipped ? ` (${r.aiSkipped})` : ''}` : 'Every song already has a language.', r.aiSkipped ? 'info' : 'ok');
+      langs.reload();
+    } catch (e: any) { toast(e.message, 'error'); } finally { setDetecting(false); }
+  }
   const pct = usage.data ? Math.min(100, (usage.data.usedBytes / usage.data.freeBytes) * 100) : 0;
 
   return (
@@ -36,6 +47,14 @@ export default function Admin() {
       <section><h2 className="font-semibold mb-2">Storage</h2>
         {usage.data ? <div className="card p-4"><div className="flex justify-between text-sm mb-2"><span>{fmtBytes(usage.data.usedBytes)} of {fmtBytes(usage.data.freeBytes)} free on {usage.data.provider}</span><span className="text-dim">{usage.data.tracks} songs · {usage.data.users} users</span></div>
           <div className="h-2 rounded-full bg-line overflow-hidden"><div className={`h-full ${pct > 85 ? 'bg-warn' : 'bg-mint'}`} style={{ width: `${pct}%` }} /></div>{pct > 85 && <p className="text-sm text-warn mt-2">Storage is almost full. Follow the “full storage” steps in docs/RUNBOOK.md.</p>}</div> : <Spinner />}</section>
+      <section><h2 className="font-semibold mb-2">Song languages</h2>
+        <div className="card p-4 space-y-3">
+          {langs.data ? (
+            <p className="text-sm">{langs.data.tagged} of {langs.data.total} songs have a language. <span className="text-dim">{Object.entries(langs.data.by).sort((a, b) => b[1] - a[1]).map(([l, n]) => `${l} ${n}`).join(' · ')}</span></p>
+          ) : <Spinner />}
+          <p className="text-xs text-dim">Used to match the language people pick when they sign up. It runs daily by itself; run it now after adding songs.</p>
+          <button className="btn btn-ghost" onClick={detectLanguages} disabled={detecting}>{detecting ? 'Detecting…' : 'Detect languages now'}</button>
+        </div></section>
       <section><h2 className="font-semibold mb-2">Open reports</h2>
         {reports.loading ? <Spinner /> : !reports.data?.length ? <p className="text-sm text-dim">No open reports.</p> :
           <ul className="space-y-2">{reports.data.map((r) => <li key={r.id} className="card p-3 flex items-center gap-3"><div className="min-w-0 flex-1"><p className="font-medium truncate">{r.track?.title ?? 'Removed track'} <span className="text-dim font-normal text-sm">· {r.track?.artist}</span></p><p className="text-sm text-dim">{r.reason} · {timeAgo(r.created_at)}</p></div>

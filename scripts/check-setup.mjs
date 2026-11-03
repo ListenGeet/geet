@@ -34,6 +34,17 @@ if (base && key) {
   }
   const col = await get(`${base}/rest/v1/profiles?select=onboarded,language,favorite_artists&limit=1`, h);
   col.ok ? ok('profiles.onboarded / language / favorite_artists') : bad('profiles is missing the onboarding columns (run supabase/migrations/002_features.sql)');
+  // Migration 003 (recommendations)
+  const c3 = await get(`${base}/rest/v1/play_history?select=outcome,listened_s,finished&limit=1`, h);
+  c3.ok ? ok('play_history skip / completion columns') : bad('play_history is missing outcome columns (run supabase/migrations/003_recommendations.sql)');
+  const c4 = await get(`${base}/rest/v1/tracks?select=language,language_source&limit=1`, h);
+  c4.ok ? ok('tracks.language') : bad('tracks is missing language columns (run supabase/migrations/003_recommendations.sql)');
+  const c5 = await get(`${base}/rest/v1/playlists?select=kind,generated_on&limit=1`, h);
+  c5.ok ? ok('playlists.kind (Daily Mix)') : bad('playlists is missing kind (run supabase/migrations/003_recommendations.sql)');
+  try {
+    const rr = await fetch(`${base}/rest/v1/rpc/recommend_for_user`, { method: 'POST', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_user: 'check-setup', p_limit: 1 }), signal: AbortSignal.timeout(10000) });
+    rr.ok ? ok('function recommend_for_user') : bad(`function recommend_for_user: ${rr.status} (run supabase/migrations/003_recommendations.sql)`);
+  } catch (e) { bad(`function recommend_for_user: ${e.message}`); }
   const b = await get(`${base}/storage/v1/bucket`, h);
   if (b.ok) { const list = await b.json(); list.some((x) => x.name === (E.STORAGE_BUCKET || 'audio')) ? ok(`storage bucket "${E.STORAGE_BUCKET || 'audio'}"`) : bad(`storage bucket "${E.STORAGE_BUCKET || 'audio'}" missing`); } else bad(`storage API: ${b.status || b.err}`);
 }

@@ -4,15 +4,19 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import {
   Play, Pause, SkipBack, SkipForward, Shuffle, Repeat, Repeat1, ChevronDown, ListMusic, Mic2,
-  SlidersHorizontal, X, Loader2, MonitorSmartphone, Volume2, Volume1, VolumeX, RotateCcw, RotateCw,
+  SlidersHorizontal, X, Loader2, MonitorSmartphone, Volume2, Volume1, VolumeX, RotateCcw, RotateCw, Sparkles,
 } from 'lucide-react';
 import { usePlayer, EQ_PRESETS } from '@/lib/player';
 import { fmtTime } from '@/lib/format';
+import { useApp } from '@/lib/app';
+import { useLoad } from '@/lib/hooks';
+import { similarTo } from '@/lib/recs';
 import { Cover, coverHue } from './ui';
 import { useRemote } from './Remote';
 import FavButton from './FavButton';
 import TrackMenu from './TrackMenu';
 import { FullLyrics, LyricsPreview } from './Lyrics';
+import { TrackRow } from './TrackList';
 
 type P = ReturnType<typeof usePlayer>;
 
@@ -183,7 +187,10 @@ function Queue({ p }: { p: P }) {
     );
   };
 
-  const upNext = p.queue.slice(p.index + 1);
+  const { signedIn } = useApp();
+  const autoStart = p.autoFrom !== null ? Math.max(p.autoFrom, p.index + 1) : p.queue.length;
+  const manualCount = Math.max(0, autoStart - (p.index + 1));
+  const autoCount = p.queue.length - autoStart;
   return (
     <div className="space-y-4">
       <section>
@@ -191,13 +198,23 @@ function Queue({ p }: { p: P }) {
         <ol>{row(p.queue[p.index], p.index)}</ol>
       </section>
       <section>
-        <h3 className="text-[11px] uppercase tracking-widest text-dim mb-1.5 px-2">Up next · {upNext.length}</h3>
-        {upNext.length ? (
-          <ol className="space-y-0.5">{p.queue.map((q, i) => (i > p.index ? row(q, i) : null))}</ol>
-        ) : (
-          <p className="text-sm text-dim px-2 py-3">Nothing queued. {p.repeat === 'off' ? 'Turn on repeat to keep it going.' : ''}</p>
-        )}
+        <h3 className="text-[11px] uppercase tracking-widest text-dim mb-1.5 px-2">Up next · {manualCount}</h3>
+        {manualCount > 0 ? (
+          <ol className="space-y-0.5">{p.queue.map((q, i) => (i > p.index && i < autoStart ? row(q, i) : null))}</ol>
+        ) : autoCount === 0 ? (
+          <p className="text-sm text-dim px-2 py-3">Nothing queued. {p.autoplay ? 'Similar songs will play when this ends.' : p.repeat === 'off' ? 'Turn on Autoplay or repeat to keep it going.' : ''}</p>
+        ) : null}
       </section>
+      {signedIn && <section>
+        <div className="flex items-center justify-between gap-2 mb-1.5 px-2">
+          <h3 className="text-[11px] uppercase tracking-widest text-dim">Autoplay{autoCount > 0 ? ` · similar songs · ${autoCount}` : ''}</h3>
+          <button role="switch" aria-checked={p.autoplay} onClick={() => p.setAutoplay(!p.autoplay)} aria-label="Autoplay similar songs when the queue ends"
+            className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${p.autoplay ? 'bg-gold' : 'bg-white/15'}`}>
+            <span className={`absolute top-0.5 size-4 rounded-full bg-white shadow transition-all ${p.autoplay ? 'left-[18px]' : 'left-0.5'}`} />
+          </button>
+        </div>
+        {autoCount > 0 && <ol className="space-y-0.5">{p.queue.map((q, i) => (i >= autoStart ? row(q, i) : null))}</ol>}
+      </section>}
       {p.index > 0 && (
         <section>
           <h3 className="text-[11px] uppercase tracking-widest text-dim mb-1.5 px-2">Played</h3>
@@ -205,6 +222,21 @@ function Queue({ p }: { p: P }) {
         </section>
       )}
     </div>
+  );
+}
+
+/* ---------- Similar songs ---------- */
+function Similar({ p }: { p: P }) {
+  const t = p.current;
+  const res = useLoad(() => (t ? similarTo(t.id, [], 15) : Promise.resolve([])), [t?.id], !!t);
+  const list = res.data ?? [];
+  if (res.loading && !res.data) return <p className="text-sm text-dim px-2 py-3">Finding songs that fit…</p>;
+  if (res.error || !list.length) return <p className="text-sm text-dim px-2 py-3">No similar songs yet. As more people listen, this fills up.</p>;
+  return (
+    <section>
+      <h3 className="text-[11px] uppercase tracking-widest text-dim mb-1.5 px-2">Similar to {t?.title}</h3>
+      <ul className="space-y-0.5">{list.map((s, i) => <TrackRow key={s.id} t={s} list={list} i={i} />)}</ul>
+    </section>
   );
 }
 
@@ -246,7 +278,7 @@ export default function PlayerBar() {
   const p = usePlayer();
   const remote = useRemote();
   const open = p.fullOpen;
-  const [tab, setTab] = useState<'queue' | 'eq'>('queue');
+  const [tab, setTab] = useState<'queue' | 'similar' | 'eq'>('queue');
   const [lyricsOpen, setLyricsOpen] = useState(false);
   const touchY = useRef<number | null>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -359,9 +391,12 @@ export default function PlayerBar() {
             <div className="flex justify-between items-center gap-2">
               <button ref={closeBtn} onClick={p.closePlayer} aria-label="Close player" className="grid place-items-center size-10 -ml-2 rounded-full hover:bg-white/10 transition shrink-0"><ChevronDown size={26} /></button>
               <div role="tablist" className="flex gap-1 rounded-full bg-black/30 p-1 ring-1 ring-white/10 backdrop-blur min-w-0">
-                <button role="tab" aria-selected={tab === 'queue'} onClick={() => setTab('queue')} className={`btn !py-1.5 !px-3 ${tab === 'queue' ? 'bg-mist text-ink' : 'text-dim hover:text-mist'}`}><ListMusic size={16} />Queue</button>
-                <button role="tab" aria-selected={tab === 'eq'} onClick={() => setTab('eq')} className={`btn !py-1.5 !px-3 ${tab === 'eq' ? 'bg-mist text-ink' : 'text-dim hover:text-mist'}`}><SlidersHorizontal size={16} />Sound</button>
-                <button onClick={() => setLyricsOpen(true)} className="btn !py-1.5 !px-3 text-dim hover:text-mist" aria-label="Open lyrics"><Mic2 size={16} />Lyrics</button>
+                {([['queue', 'Queue', ListMusic], ['similar', 'Similar', Sparkles], ['eq', 'Sound', SlidersHorizontal]] as const).map(([id, label, Icon]) => (
+                  <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} aria-label={label} className={`btn !py-1.5 !px-3 ${tab === id ? 'bg-mist text-ink' : 'text-dim hover:text-mist'}`}>
+                    <Icon size={16} /><span className={tab === id ? '' : 'hidden sm:inline'}>{label}</span>
+                  </button>
+                ))}
+                <button onClick={() => setLyricsOpen(true)} className="btn !py-1.5 !px-3 text-dim hover:text-mist" aria-label="Open lyrics"><Mic2 size={16} /><span className="hidden sm:inline">Lyrics</span></button>
               </div>
             </div>
 
@@ -397,7 +432,7 @@ export default function PlayerBar() {
             <LyricsPreview track={t} position={p.position} onOpen={() => setLyricsOpen(true)} />
 
             <div className="mt-6 flex-1 min-w-0" role="tabpanel">
-              {tab === 'queue' ? <Queue p={p} /> : <Sound p={p} />}
+              {tab === 'queue' ? <Queue p={p} /> : tab === 'similar' ? <Similar p={p} /> : <Sound p={p} />}
             </div>
 
             <p className="hidden md:block mt-4 text-center text-[11px] text-dim/70">

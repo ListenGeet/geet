@@ -1,19 +1,20 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Play, Pause, Shuffle } from 'lucide-react';
+import { Play, Pause, Shuffle, Sparkles } from 'lucide-react';
 import { SignUpButton } from '@clerk/nextjs';
 import { useApp } from '@/lib/app';
 import { useLoad, popularTracks, searchTracks, artistIndex, type ArtistInfo } from '@/lib/hooks';
 import { historyRows, recentTracks } from '@/lib/library';
+import { homeRecs, reasonLabel } from '@/lib/recs';
 import { usePlayer } from '@/lib/player';
 import { Bars, Cover, Empty, Shelf } from '@/components/ui';
-import type { Promo, Track } from '@/lib/types';
+import type { HomeRecs, Promo, Rec, Track } from '@/lib/types';
 
 const shuffled = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
 /** A square song card. Tapping it plays the song and opens the song window. */
-function SongCard({ track, list, i }: { track: Track; list: Track[]; i: number }) {
+function SongCard({ track, list, i, why }: { track: Track; list: Track[]; i: number; why?: string | null }) {
   const p = usePlayer();
   const active = p.current?.id === track.id;
   return (
@@ -27,6 +28,7 @@ function SongCard({ track, list, i }: { track: Track; list: Track[]; i: number }
         </span>
         <span className={`flex items-center gap-1.5 text-sm font-semibold ${active ? 'text-gold2' : ''}`}>{active && p.playing && <Bars />}<span className="truncate" title={track.title}>{track.title}</span></span>
         <span className="block truncate text-sm text-dim" title={track.artist}>{track.artist}</span>
+        {why && <span className="block truncate text-xs text-gold/80" title={why}>{why}</span>}
       </button>
     </li>
   );
@@ -44,6 +46,42 @@ function ArtistCard({ artist }: { artist: ArtistInfo }) {
         <span className="text-xs text-dim">{artist.count} {artist.count === 1 ? 'song' : 'songs'}</span>
       </Link>
     </li>
+  );
+}
+
+/** Today's Daily Mix: a normal playlist, rebuilt once a day. The card plays it; the title opens it. */
+function DailyMixCard({ mix }: { mix: NonNullable<HomeRecs['dailyMix']> }) {
+  const p = usePlayer();
+  const first = mix.tracks[0];
+  const active = !!p.current && mix.tracks.some((t) => t.id === p.current!.id);
+  const covers = mix.tracks.slice(0, 4);
+  return (
+    <div className="relative mb-9 flex max-w-xl items-center gap-4 overflow-hidden rounded-2xl border border-white/[.07] bg-plum/80 p-3 pr-5 shadow-lift transition hover:border-gold/40">
+      <Link href={`/playlists/${mix.id}`} className="flex min-w-0 flex-1 items-center gap-4" aria-label={`Open ${mix.name}, ${mix.tracks.length} songs`}>
+        <span className="grid size-[72px] shrink-0 grid-cols-2 overflow-hidden rounded-xl ring-1 ring-white/10">
+          {covers.map((t) => <Cover key={t.id} id={t.id} has={!!t.cover_path} size={36} className="!w-full !h-full !rounded-none" />)}
+        </span>
+        <span className="min-w-0">
+          <span className="mb-0.5 flex items-center gap-1 text-[11px] uppercase tracking-widest text-gold/90"><Sparkles size={12} />Made for you · today</span>
+          <span className="block truncate font-semibold">{mix.name}</span>
+          <span className="block truncate text-sm text-dim">{mix.tracks.length} songs · {[...new Set(mix.tracks.slice(0, 6).map((t) => t.artist))].slice(0, 3).join(', ')}</span>
+        </span>
+      </Link>
+      <button onClick={() => { if (first) { p.play(mix.tracks, 0); p.openPlayer(); } }} aria-label={`Play ${mix.name}`}
+        className="grid size-11 shrink-0 place-items-center rounded-full bg-gold text-ink shadow-glow transition hover:bg-gold2">
+        {active && p.playing ? <Pause size={19} fill="currentColor" /> : <Play size={19} fill="currentColor" className="ml-0.5" />}
+      </button>
+    </div>
+  );
+}
+
+/** A shelf of recommended songs, each with a one-line reason. */
+function RecShelf({ title, tracks }: { title: string; tracks: Rec[] }) {
+  const p = usePlayer();
+  return (
+    <Shelf title={title} action={<button className="btn btn-ghost" onClick={() => p.play(tracks, 0)}><Play size={16} fill="currentColor" />Play</button>}>
+      {tracks.map((t, i) => <SongCard key={t.id} track={t} list={tracks} i={i} why={reasonLabel(t)} />)}
+    </Shelf>
   );
 }
 
@@ -78,6 +116,7 @@ export default function Home() {
   const popularList = popular.data ?? [];
   const artistsRes = useLoad(() => artistIndex(), [ready], ready);
   const history = useLoad(async () => recentTracks(await historyRows(sb, uid!, 60), 12), [uid, signedIn], ready && signedIn && !!uid);
+  const recs = useLoad(() => homeRecs(uid!), [uid, signedIn], ready && signedIn && !!uid);
   const allArtists = artistsRes.data ?? [];
   const mine = (me?.favorite_artists ?? []).map((n) => allArtists.find((a) => a.name.toLowerCase() === n.toLowerCase())).filter((a): a is ArtistInfo => !!a);
   const last = history.data?.[0];
@@ -111,6 +150,10 @@ export default function Home() {
           ))}
         </div>
       )}
+
+      {signedIn && recs.data?.dailyMix && <DailyMixCard mix={recs.data.dailyMix} />}
+      {signedIn && (recs.loading && !recs.data ? <Shelf title="Made for you" loading /> : !!recs.data?.madeForYou.length && <RecShelf title="Made for you" tracks={recs.data.madeForYou} />)}
+      {signedIn && recs.data?.because.map((b) => <RecShelf key={b.seed.id} title={`Because you played ${b.seed.title}`} tracks={b.tracks} />)}
 
       {signedIn && history.data && history.data.length > 1 && (
         <Shelf title="Recently played">{history.data.map((t, i) => <SongCard key={t.id} track={t} list={history.data!} i={i} />)}</Shelf>

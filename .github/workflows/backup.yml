@@ -1,18 +1,20 @@
-# Weekly JSON export of the catalog tables. Keep this repository PRIVATE.
+# Weekly catalogue backup as a private GitHub Actions artifact (30-day retention).
+# Use a PRIVATE repository. Secrets required: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 name: backup
 on:
   schedule: [{ cron: '0 4 * * 0' }]
-  workflow_dispatch:
+  workflow_dispatch: {}
 jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: node scripts/backup.mjs
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run backup
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       - uses: actions/upload-artifact@v4
-        with: { name: geet-backup, path: backups/, retention-days: 30 }
+        with: { name: geet-backup, path: backups, retention-days: 30 }

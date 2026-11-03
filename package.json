@@ -10,7 +10,9 @@
     "check": "node scripts/check-setup.mjs",
     "seed": "node scripts/bulk-import.mjs",
     "backup": "node scripts/backup.mjs",
-    "restore": "node scripts/restore.mjs"
+    "restore": "node scripts/restore.mjs",
+    "test": "tsx --tsconfig tsconfig.json --test tests/*.test.ts",
+    "test:sql": "bash tests/run-sql-tests.sh"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.717.0",
@@ -34,6 +36,7 @@
     "autoprefixer": "10.4.20",
     "postcss": "8.4.49",
     "tailwindcss": "3.4.17",
+    "tsx": "^4.23.15",
     "typescript": "5.7.2"
   },
   "engines": {

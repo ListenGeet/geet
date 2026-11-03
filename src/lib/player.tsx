@@ -4,6 +4,7 @@ import type { Track } from './types';
 import { api } from './format';
 import { isSaved, offlineUrl } from './offline';
 import { useApp, useToast } from './app';
+import { similarTo } from './recs';
 
 export type Repeat = 'off' | 'all' | 'one';
 export type EqState = { preset: string; low: number; mid: number; high: number };
@@ -19,6 +20,8 @@ type PlayerApi = {
   addToQueue(t: Track): void; playNext(t: Track): void; removeFromQueue(i: number): void; jumpTo(i: number): void;
   toggleShuffle(): void; cycleRepeat(): void; setVolume(volume: number): void; setEq(e: Partial<EqState>): void;
   signInPrompt: boolean; closePrompt(): void;
+  /** Auto-queue: when the queue runs out, similar songs are added (signed-in people only). `autoFrom` is where those songs start in the queue. */
+  autoplay: boolean; setAutoplay(on: boolean): void; autoFrom: number | null;
   /** The full-screen "Now playing" window (banner + controls). Opened when a song is clicked. */
   fullOpen: boolean; openPlayer(): void; closePlayer(): void;
   /** Used by jams: load one track at a position and set playing state; and take over the "ended" event. */
@@ -43,6 +46,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const noCors = useRef(false);
   const resumeAt = useRef<number | null>(null); // set when a previous session was restored but no audio is loaded yet
   const lastLogged = useRef<{ id: string; at: number } | null>(null);
+  /** The play being listened to right now, for skip / completion tracking. */
+  const cur = useRef<{ id: string | null; listened: number; last: number | null; sent: number; pending: ((id: string) => void) | null } | null>(null);
+  const extending = useRef(false);
+  const autoplayRef = useRef(true);
 
   const [queue, setQueue] = useState<Track[]>([]);
   const [index, setIndex] = useState(-1);
@@ -59,6 +66,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [signInPrompt, setSignInPrompt] = useState(false);
   const [previewOnly, setPreviewOnly] = useState(false);
   const [fullOpen, setFullOpen] = useState(false);
+  const [autoplay, setAutoplayState] = useState(true);
+  const [autoFrom, setAutoFrom] = useState<number | null>(null);
 
   // Refs mirror state so event handlers never see stale values.
   const S = useRef({ queue, index, shuffle, repeat, signedIn, uid });
@@ -75,15 +84,17 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const p = new Audio(); p.preload = 'auto'; p.crossOrigin = 'anonymous'; pre.current = p;
     const onTime = () => {
       setPosition(a.currentTime);
+      const c = cur.current; // listened time: normal progress only, so seeking does not count
+      if (c) { if (c.last !== null && a.currentTime > c.last && a.currentTime - c.last < 2) c.listened += a.currentTime - c.last; c.last = a.currentTime; }
       if (limited() && a.currentTime >= 39.6) endGuestPreview();
     };
     const onMeta = () => setDuration(a.duration || 0);
-    const onEnd = () => { if (limited()) return endGuestPreview(); if (endedHandler.current) return endedHandler.current(); advance(true); };
+    const onEnd = () => { finishPlay('ended'); if (limited()) return endGuestPreview(); if (endedHandler.current) return endedHandler.current(); advance(true); };
     const onErr = () => {
       // Retry once without CORS: playback keeps working, the EQ is just unavailable.
       if (a.crossOrigin && !noCors.current && a.src && !a.src.startsWith(location.origin)) {
         noCors.current = true; setEqAvailable(false); const t = a.currentTime; a.removeAttribute('crossorigin'); a.crossOrigin = null; a.load(); a.currentTime = t; a.play().catch(() => {});
-      } else { setLoading(false); setPlaying(false); toast('That track couldn’t be played. Skipping may help.', 'error'); }
+      } else { cur.current = null; setLoading(false); setPlaying(false); toast('That track couldn’t be played. Skipping may help.', 'error'); }
     };
     a.addEventListener('timeupdate', onTime); a.addEventListener('loadedmetadata', onMeta); a.addEventListener('ended', onEnd); a.addEventListener('error', onErr);
     a.addEventListener('play', () => setPlaying(true)); a.addEventListener('pause', () => setPlaying(false));
@@ -127,6 +138,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   const startTrack = useCallback(async (t: Track, startSec = 0, autoplay = true) => {
     const a = audio.current!; setLoading(true); setLimitMsg(null);
+    finishPlay('switch'); // the previous song stops here: completed, partial or skipped
     try {
       const cached = urls.current.get(t.id);
       let url: string;
@@ -143,6 +155,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       if (autoplay) { await a.play(); recordPlay(t); }
       resumeAt.current = null;
       preloadNext();
+      maybeExtend();
     } catch (e: any) {
       setLoading(false); setPlaying(false);
       if (/limit/i.test(e.message)) setLimitMsg(e.message);
@@ -157,8 +170,46 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const last = lastLogged.current;
     if (last && last.id === t.id && Date.now() - last.at < 30_000) return;
     lastLogged.current = { id: t.id, at: Date.now() };
-    sb.from('play_history').insert({ user_id: u, track_id: t.id }).then(() => {}, () => {});
+    const c = { id: null as string | null, listened: 0, last: null as number | null, sent: -99, pending: null as ((id: string) => void) | null };
+    cur.current = c;
+    sb.from('play_history').insert({ user_id: u, track_id: t.id }).select('id').single().then(
+      (r) => { c.id = (r.data?.id as string | undefined) ?? null; if (c.id && c.pending) c.pending(c.id); },
+      () => {},
+    );
   }
+
+  /**
+   * Tell the server how the current play ended, so it can tell a completed song from a skip (see /api/recommendations/feedback).
+   * 'ended' = played to the end, 'switch' = moved to another song, 'hide' = page hidden (progress only, never a skip).
+   */
+  function finishPlay(reason: 'ended' | 'switch' | 'hide') {
+    const c = cur.current; if (!c) return;
+    const listened = Math.round(c.listened);
+    if (reason === 'hide') { if (!c.id || listened - c.sent < 5) return; c.sent = listened; } else cur.current = null;
+    const send = (id: string) => { fetch('/api/recommendations/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, listened_s: listened, reason }), keepalive: true }).catch(() => {}); };
+    if (c.id) send(c.id); else c.pending = send; // the row id may still be on its way
+  }
+
+  /** Auto-queue: add songs that fit the current one when the queue is about to run out. Returns true if songs were added. */
+  async function extendQueue(): Promise<boolean> {
+    const { queue, index, signedIn } = S.current;
+    if (!signedIn || !autoplayRef.current || endedHandler.current || extending.current) return false;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return false;
+    const seed = queue[index]; if (!seed) return false;
+    extending.current = true;
+    let stale = false;
+    try {
+      const more = await similarTo(seed.id, queue.map((t) => t.id), 10);
+      if (S.current.queue[S.current.index]?.id !== seed.id) { stale = true; return false; } // moved on while the request was in flight
+      if (!more.length) return false;
+      const start = S.current.queue.length;
+      const q = [...S.current.queue, ...more.map(({ reason: _r, ...t }) => t as Track)];
+      S.current.queue = q; setQueue(q); setAutoFrom((f) => f ?? start);
+      return true;
+    } catch { return false; }
+    finally { extending.current = false; if (stale) maybeExtend(); }
+  }
+  function maybeExtend() { if (peekNext() < 0) extendQueue().then((added) => { if (added) preloadNext(); }); }
 
   function peekNext(): number {
     const { queue, index, shuffle, repeat } = S.current;
@@ -184,7 +235,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const { repeat, index } = S.current;
     if (auto && repeat === 'one') { audio.current!.currentTime = 0; audio.current!.play(); return; }
     const n = nextPick.current >= 0 && auto ? nextPick.current : peekNext();
-    if (n < 0) { setPlaying(false); return; }
+    if (n < 0) { extendQueue().then((added) => { const m = added ? peekNext() : -1; if (m >= 0) go(m); else setPlaying(false); }); return; }
     if (n === 0 && index === S.current.queue.length - 1) played.current.clear();
     go(n);
   }
@@ -194,7 +245,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     if (!tracks.length) return;
     played.current = new Set([start]); history.current = [];
     S.current.queue = tracks; S.current.index = start;
-    setQueue(tracks); setIndex(start); setSignInPrompt(false);
+    setQueue(tracks); setIndex(start); setSignInPrompt(false); setAutoFrom(null);
     startTrack(tracks[start]);
   }, [startTrack]);
   const toggle = useCallback(() => {
@@ -217,12 +268,12 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const playNext = useCallback((t: Track) => {
     const { queue, index } = S.current;
     if (!queue.length) return play([t]);
-    const q = [...queue]; q.splice(index + 1, 0, t); S.current.queue = q; setQueue(q); toast('Playing next', 'ok'); preloadNext();
+    const q = [...queue]; q.splice(index + 1, 0, t); S.current.queue = q; setQueue(q); setAutoFrom((f) => (f !== null && index + 1 <= f ? f + 1 : f)); toast('Playing next', 'ok'); preloadNext();
   }, [play, toast]); // eslint-disable-line react-hooks/exhaustive-deps
   const removeFromQueue = useCallback((i: number) => {
     const { queue, index } = S.current; if (i === index) return;
     const q = queue.filter((_, k) => k !== i); const ni = i < index ? index - 1 : index;
-    S.current.queue = q; S.current.index = ni; setQueue(q); setIndex(ni);
+    S.current.queue = q; S.current.index = ni; setQueue(q); setIndex(ni); setAutoFrom((f) => (f !== null && i < f ? f - 1 : f));
   }, []);
   const openPlayer = useCallback(() => setFullOpen(true), []);
   const closePlayer = useCallback(() => setFullOpen(false), []);
@@ -242,10 +293,17 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const setAutoplay = useCallback((on: boolean) => {
+    autoplayRef.current = on; setAutoplayState(on);
+    try { localStorage.setItem('lg_autoplay', on ? '1' : '0'); } catch {}
+    if (on) maybeExtend();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { try { if (localStorage.getItem('lg_autoplay') === '0') { autoplayRef.current = false; setAutoplayState(false); } } catch {} }, []);
+
   const syncTo = useCallback(async (t: Track, startSec: number, shouldPlay: boolean) => {
     const a = audio.current!;
     const same = S.current.queue[S.current.index]?.id === t.id && a.src;
-    if (!same) { S.current.queue = [t]; S.current.index = 0; setQueue([t]); setIndex(0); await startTrack(t, startSec, shouldPlay); return; }
+    if (!same) { S.current.queue = [t]; S.current.index = 0; setQueue([t]); setIndex(0); setAutoFrom(null); await startTrack(t, startSec, shouldPlay); return; }
     if (Math.abs(a.currentTime - startSec) > 1.2) a.currentTime = startSec;
     if (shouldPlay && a.paused) a.play().catch(() => {}); else if (!shouldPlay && !a.paused) a.pause();
   }, [startTrack]);
@@ -310,15 +368,17 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       try { localStorage.setItem('lg_player', JSON.stringify({ queue: queue.slice(0, 200), index, position, shuffle, repeat, volume: a?.volume ?? 1 })); } catch {}
     };
     const timer = setInterval(save, 5000);
-    const onHide = () => { if (document.visibilityState === 'hidden') save(); };
-    document.addEventListener('visibilitychange', onHide); window.addEventListener('pagehide', save);
-    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', save); };
+    const onHide = () => { if (document.visibilityState === 'hidden') { save(); finishPlay('hide'); } };
+    const onPageHide = () => { save(); finishPlay('hide'); };
+    document.addEventListener('visibilitychange', onHide); window.addEventListener('pagehide', onPageHide);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', onPageHide); };
   }, []);
 
   const value: PlayerApi = useMemo(() => ({
     queue, index, current, playing, position, duration, shuffle, repeat, volume, eq, eqAvailable, loading, previewOnly, limitMsg,
     play, toggle, next, prev, seek, addToQueue, playNext, removeFromQueue, jumpTo, toggleShuffle, cycleRepeat, setVolume, setEq,
+    autoplay, setAutoplay, autoFrom,
     signInPrompt, closePrompt: () => setSignInPrompt(false), syncTo, setEndedHandler, getPosition, pause, resume, fullOpen, openPlayer, closePlayer,
-  }), [queue, index, current, playing, position, duration, shuffle, repeat, volume, eq, eqAvailable, loading, previewOnly, limitMsg, signInPrompt, fullOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [queue, index, current, playing, position, duration, shuffle, repeat, volume, eq, eqAvailable, loading, previewOnly, limitMsg, signInPrompt, fullOpen, autoplay, autoFrom]); // eslint-disable-line react-hooks/exhaustive-deps
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

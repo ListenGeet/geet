@@ -11,7 +11,7 @@ Requires Node 20+ (22 recommended).
 ```bash
 npm install                 # versions are pinned in package.json; commit the generated package-lock.json
 cp .env.example .env.local  # or use the .env.local shipped in this zip (development keys)
-# 1) Supabase Dashboard > SQL Editor > run supabase/migrations/001_schema.sql once, then 002_features.sql once
+# 1) Supabase Dashboard > SQL Editor > run supabase/migrations/001_schema.sql once, then 002_features.sql, then 003_recommendations.sql (each once; 002 and 003 are safe to re-run)
 # 2) Supabase Dashboard > Storage > create a PRIVATE bucket named "audio"
 # 3) Clerk Dashboard > Supabase integration: activate it and copy the Clerk domain
 # 4) Supabase Dashboard > Authentication > Sign In / Providers > Third-Party Auth > Clerk: add that Clerk domain
@@ -61,6 +61,7 @@ Make yourself an admin: put your email in `ADMIN_EMAILS` (comma-separated, **at 
 - `src/lib/storage.ts`: the only module that knows where audio lives.
 - `src/lib/realtime.ts` + `/dev/realtime`: jams, remote play, presence in one commented module with a two-device test page.
 - `supabase/migrations/001_schema.sql`: 16 tables, RLS, friends-only messaging policy, realtime publication.
+- `supabase/migrations/003_recommendations.sql` + `src/lib/recommend.ts`: scoring for Made for you, Daily Mix, Because you played and Similar songs / autoplay.
 - `scripts/`: `check` (setup check), `seed` (bulk import), `backup`, `restore`.
 
 ## 5. Add a new storage provider
@@ -92,3 +93,13 @@ node scripts/bulk-import.mjs ./music --uploader <Clerk user id of an admin>   # 
 - **Playback in the background.** The player keeps going when the screen locks or you switch apps, and shows lock-screen controls. No website can keep playing after the browser app is fully closed or swiped away; install Geet to the home screen (Share > Add to Home Screen, or the browser's Install option) for the most reliable background playback, and use Save for offline for songs you want without a connection.
 - **Offline.** Pages you have opened, covers and lyrics of saved songs, favourites and history are kept on the device, so the same screens open without a connection. Only saved songs can be played offline.
 - **First sign-in.** New accounts see a short setup (language, favourite artists). Existing accounts are marked as done by migration 002.
+
+## 9. Recommendations
+
+Scoring runs in Postgres (`recommend_for_user`, `similar_tracks`; service-role only). `src/lib/recommend.ts` turns the returned ids into tracks and builds the Daily Mix playlist. The Daily Mix is refreshed lazily on the first Home visit of each India-local day.
+
+Signals include recent plays (completed / partial / skipped, with a 21-day half-life), favourites, playlist adds, onboarding language and artists, co-listening patterns, accepted friends' listening, time of day (IST), popularity and newness. `/api/recommendations/feedback` records play outcomes. The reason label favours specific signals (artist, similar listeners, friends, album, time) before broad language and popularity.
+
+Song language is detected daily by the keep-alive job: title script, stored lyrics, known artist, then AI classification per artist. Admins can override language on `/admin`. Romanised titles are not guessed from title text alone; they remain unknown until other evidence is available.
+
+Apply `003_recommendations.sql` after migrations 001 and 002. Run `npm run lint` and `npm run build` before deployment. The SQL ranking checks described in the recovery conversation were run against a temporary local Postgres database; no automated SQL test harness is currently included in this project.
