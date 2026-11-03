@@ -1,283 +1,28 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import {
-  Play, Pause, SkipBack, SkipForward, Shuffle, Repeat, Repeat1, ChevronDown, ListMusic, Mic2,
-  SlidersHorizontal, X, Loader2, MonitorSmartphone, Volume2, Volume1, VolumeX, RotateCcw, RotateCw, Sparkles,
+  Play, Pause, SkipBack, SkipForward, ChevronDown, ListMusic, Mic2,
+  SlidersHorizontal, X, MonitorSmartphone, Sparkles, Moon,
 } from 'lucide-react';
-import { usePlayer, EQ_PRESETS } from '@/lib/player';
+import { usePlayer } from '@/lib/player';
 import { fmtTime } from '@/lib/format';
-import { useApp } from '@/lib/app';
-import { useLoad } from '@/lib/hooks';
-import { similarTo } from '@/lib/recs';
 import { Cover, coverHue } from './ui';
 import { useRemote } from './Remote';
 import FavButton from './FavButton';
 import TrackMenu from './TrackMenu';
 import { FullLyrics, LyricsPreview } from './Lyrics';
-import { TrackRow } from './TrackList';
-
-type P = ReturnType<typeof usePlayer>;
-
-const fill = (v: number, min: number, max: number) =>
-  ({ '--p': `${((v - min) / (max - min || 1)) * 100}%` }) as CSSProperties;
-
-const buzz = (ms = 8) => { try { navigator.vibrate?.(ms); } catch {} };
-
-/* ---------- Transport controls (hoisted so buttons never remount) ---------- */
-function Controls({ p, big = false }: { p: P; big?: boolean }) {
-  const side = big ? 'p-2 sm:p-3' : 'p-2';
-  const skipBy = (d: number) => { buzz(); p.seek(Math.max(0, Math.min(p.duration || 0, p.position + d))); };
-  return (
-    <div className={`flex items-center ${big ? 'w-full max-w-sm justify-between sm:gap-2' : 'gap-1 sm:gap-3'}`}>
-      <button onClick={p.toggleShuffle} aria-pressed={p.shuffle} aria-label={`Shuffle ${p.shuffle ? 'on' : 'off'}`}
-        className={`${side} rounded-full transition-colors hover:text-mist ${p.shuffle ? 'text-gold' : 'text-dim'} ${big ? '' : 'hidden sm:block'}`}>
-        <Shuffle size={big ? 20 : 18} />
-      </button>
-
-      {big && (
-        <button onClick={() => skipBy(-10)} aria-label="Back 10 seconds" className={`${side} rounded-full text-dim hover:text-mist transition-colors relative`}>
-          <RotateCcw size={24} /><span className="absolute inset-0 grid place-items-center text-[8px] font-bold pt-0.5">10</span>
-        </button>
-      )}
-
-      <button onClick={p.prev} aria-label="Previous" className={`${side} rounded-full text-mist/90 hover:text-white active:scale-90 transition`}>
-        <SkipBack size={big ? 26 : 20} fill="currentColor" />
-      </button>
-
-      <button
-        onClick={() => { buzz(12); p.toggle(); }}
-        aria-label={p.playing ? 'Pause' : 'Play'}
-        className={`grid place-items-center rounded-full bg-mist text-ink transition active:scale-95 hover:bg-white shrink-0
-          ${big ? 'size-16 sm:size-[72px] shadow-[0_14px_36px_-10px_rgba(255,255,255,.35)]' : 'size-10'}`}
-      >
-        {p.loading ? <Loader2 className="animate-spin motion-reduce:animate-none" size={big ? 28 : 18} />
-          : p.playing ? <Pause size={big ? 30 : 20} fill="currentColor" />
-          : <Play size={big ? 30 : 20} fill="currentColor" className="ml-0.5" />}
-      </button>
-
-      <button onClick={p.next} aria-label="Next" className={`${side} rounded-full text-mist/90 hover:text-white active:scale-90 transition`}>
-        <SkipForward size={big ? 26 : 20} fill="currentColor" />
-      </button>
-
-      {big && (
-        <button onClick={() => skipBy(10)} aria-label="Forward 10 seconds" className={`${side} rounded-full text-dim hover:text-mist transition-colors relative`}>
-          <RotateCw size={24} /><span className="absolute inset-0 grid place-items-center text-[8px] font-bold pt-0.5">10</span>
-        </button>
-      )}
-
-      <button onClick={p.cycleRepeat} aria-label={`Repeat ${p.repeat}`}
-        className={`${side} rounded-full transition-colors hover:text-mist ${p.repeat !== 'off' ? 'text-gold' : 'text-dim'} ${big ? '' : 'hidden sm:block'}`}>
-        {p.repeat === 'one' ? <Repeat1 size={big ? 20 : 18} /> : <Repeat size={big ? 20 : 18} />}
-      </button>
-    </div>
-  );
-}
-
-/* ---------- Volume: mute button + slider, reused in the mini bar and full player ---------- */
-function VolumeControl({ p, className = '' }: { p: P; className?: string }) {
-  const lastVol = useRef(0.8);
-  const muted = p.volume === 0;
-  const Icon = muted ? VolumeX : p.volume < 0.5 ? Volume1 : Volume2;
-  const toggleMute = () => {
-    if (muted) p.setVolume(lastVol.current || 0.8);
-    else { lastVol.current = p.volume; p.setVolume(0); }
-  };
-  return (
-    <div className={`flex items-center gap-2 ${className}`}>
-      <button onClick={toggleMute} aria-label={muted ? 'Unmute' : 'Mute'} aria-pressed={muted}
-        className="p-2 rounded-full text-dim hover:text-mist transition-colors shrink-0">
-        <Icon size={20} />
-      </button>
-      <input type="range" min={0} max={1} step={0.01} value={p.volume} style={fill(p.volume, 0, 1)}
-        onChange={(e) => p.setVolume(Number(e.target.value))}
-        aria-label="Volume" aria-valuetext={`${Math.round(p.volume * 100)}%`} className="flex-1 min-w-0" />
-      <span className="w-9 text-right text-xs tabular-nums text-dim shrink-0">{Math.round(p.volume * 100)}%</span>
-    </div>
-  );
-}
-
-/* ---------- Mini-bar progress line: click or drag to seek ---------- */
-function MiniSeek({ p }: { p: P }) {
-  const [scrub, setScrub] = useState<number | null>(null);
-  const max = p.duration || 1;
-  const value = Math.min(scrub ?? p.position, max);
-  const pct = (value / max) * 100;
-  const commit = () => { if (scrub !== null) { p.seek(scrub); setScrub(null); } };
-
-  return (
-    <div className="group relative h-3 cursor-pointer touch-none">
-      {/* visible line grows on hover/drag */}
-      <div className={`absolute inset-x-0 top-0 bg-white/10 transition-[height] ${scrub !== null ? 'h-1.5' : 'h-[3px] group-hover:h-1.5'}`}>
-        <div className={`h-full bg-gold shadow-[0_0_10px_rgba(232,176,74,.7)] rounded-r-full ${scrub !== null ? '' : 'transition-[width] duration-300 ease-linear'}`}
-          style={{ width: `${pct}%` }} />
-      </div>
-      {/* invisible slider on top handles all input (mouse, touch, keyboard) */}
-      <input type="range" min={0} max={max} step={0.5} value={value}
-        onChange={(e) => setScrub(Number(e.target.value))}
-        onPointerUp={commit} onTouchEnd={commit} onKeyUp={commit} onBlur={commit}
-        aria-label="Seek" aria-valuetext={`${fmtTime(value)} of ${fmtTime(max)}`}
-        className="absolute inset-0 w-full h-full m-0 opacity-0 cursor-pointer" />
-    </div>
-  );
-}
-
-/* ---------- Seek bar with local scrubbing + time bubble ---------- */
-function SeekBar({ p }: { p: P }) {
-  const [scrub, setScrub] = useState<number | null>(null);
-  const [remaining, setRemaining] = useState(false);
-  const max = p.duration || 1;
-  const value = Math.min(scrub ?? p.position, max);
-  const commit = () => { if (scrub !== null) { p.seek(scrub); setScrub(null); } };
-
-  return (
-    <div className="mt-6">
-      <div className="relative">
-        {scrub !== null && (
-          <div className="absolute -top-9 -translate-x-1/2 rounded-lg bg-mist text-ink text-xs font-semibold tabular-nums px-2 py-1 shadow-lift pointer-events-none"
-            style={{ left: `clamp(24px, ${(value / max) * 100}%, calc(100% - 24px))` }}>
-            {fmtTime(value)}
-          </div>
-        )}
-        <input type="range" min={0} max={max} step={0.5} value={value} style={fill(value, 0, max)}
-          onChange={(e) => setScrub(Number(e.target.value))}
-          onPointerUp={commit} onKeyUp={commit} onBlur={commit} onTouchEnd={commit}
-          aria-label="Seek" aria-valuetext={`${fmtTime(value)} of ${fmtTime(max)}`} className="w-full" />
-      </div>
-      <div className="flex justify-between text-xs text-dim tabular-nums -mt-0.5">
-        <span>{fmtTime(value)}</span>
-        <button onClick={() => setRemaining((r) => !r)} aria-label="Toggle remaining time" className="hover:text-mist transition-colors">
-          {remaining ? `-${fmtTime(Math.max(0, max - value))}` : fmtTime(p.duration)}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/* ---------- Queue ---------- */
-function Queue({ p }: { p: P }) {
-  const cur = useRef<HTMLLIElement>(null);
-  useEffect(() => { cur.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, [p.index]);
-
-  const row = (q: P['queue'][number], i: number) => {
-    const active = i === p.index;
-    return (
-      <li key={q.id + i} ref={active ? cur : undefined}
-        className={`group flex items-center gap-2 rounded-xl px-2 py-1.5 transition-colors ${active ? 'bg-white/[.08]' : 'hover:bg-white/[.04]'}`}>
-        <button className="flex items-center gap-3 flex-1 min-w-0 text-left" onClick={() => p.jumpTo(i)} aria-current={active ? 'true' : undefined}>
-          <Cover id={q.id} has={!!q.cover_path} size={40} />
-          <span className="min-w-0">
-            <span className={`block truncate text-sm ${active ? 'text-gold2 font-semibold' : 'font-medium'}`}>{q.title}</span>
-            <span className="block truncate text-xs text-dim">{q.artist}</span>
-          </span>
-        </button>
-        {active ? (
-          <span aria-hidden className="flex items-end gap-[2px] h-3.5 mr-2">
-            {[0, 1, 2].map((b) => (
-              <i key={b} className={`w-[3px] rounded-full bg-gold ${p.playing ? 'animate-pulse motion-reduce:animate-none' : ''}`}
-                style={{ height: p.playing ? `${60 + ((b * 37) % 40)}%` : '40%', animationDelay: `${b * 150}ms` }} />
-            ))}
-          </span>
-        ) : (
-          <button className="p-2 text-dim hover:text-mist md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition"
-            aria-label={`Remove ${q.title} from queue`} onClick={() => p.removeFromQueue(i)}><X size={16} /></button>
-        )}
-      </li>
-    );
-  };
-
-  const { signedIn } = useApp();
-  const autoStart = p.autoFrom !== null ? Math.max(p.autoFrom, p.index + 1) : p.queue.length;
-  const manualCount = Math.max(0, autoStart - (p.index + 1));
-  const autoCount = p.queue.length - autoStart;
-  return (
-    <div className="space-y-4">
-      <section>
-        <h3 className="text-[11px] uppercase tracking-widest text-dim mb-1.5 px-2">Now playing</h3>
-        <ol>{row(p.queue[p.index], p.index)}</ol>
-      </section>
-      <section>
-        <h3 className="text-[11px] uppercase tracking-widest text-dim mb-1.5 px-2">Up next · {manualCount}</h3>
-        {manualCount > 0 ? (
-          <ol className="space-y-0.5">{p.queue.map((q, i) => (i > p.index && i < autoStart ? row(q, i) : null))}</ol>
-        ) : autoCount === 0 ? (
-          <p className="text-sm text-dim px-2 py-3">Nothing queued. {p.autoplay ? 'Similar songs will play when this ends.' : p.repeat === 'off' ? 'Turn on Autoplay or repeat to keep it going.' : ''}</p>
-        ) : null}
-      </section>
-      {signedIn && <section>
-        <div className="flex items-center justify-between gap-2 mb-1.5 px-2">
-          <h3 className="text-[11px] uppercase tracking-widest text-dim">Autoplay{autoCount > 0 ? ` · similar songs · ${autoCount}` : ''}</h3>
-          <button role="switch" aria-checked={p.autoplay} onClick={() => p.setAutoplay(!p.autoplay)} aria-label="Autoplay similar songs when the queue ends"
-            className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${p.autoplay ? 'bg-gold' : 'bg-white/15'}`}>
-            <span className={`absolute top-0.5 size-4 rounded-full bg-white shadow transition-all ${p.autoplay ? 'left-[18px]' : 'left-0.5'}`} />
-          </button>
-        </div>
-        {autoCount > 0 && <ol className="space-y-0.5">{p.queue.map((q, i) => (i >= autoStart ? row(q, i) : null))}</ol>}
-      </section>}
-      {p.index > 0 && (
-        <section>
-          <h3 className="text-[11px] uppercase tracking-widest text-dim mb-1.5 px-2">Played</h3>
-          <ol className="space-y-0.5 opacity-60">{p.queue.map((q, i) => (i < p.index ? row(q, i) : null))}</ol>
-        </section>
-      )}
-    </div>
-  );
-}
-
-/* ---------- Similar songs ---------- */
-function Similar({ p }: { p: P }) {
-  const t = p.current;
-  const res = useLoad(() => (t ? similarTo(t.id, [], 15) : Promise.resolve([])), [t?.id], !!t);
-  const list = res.data ?? [];
-  if (res.loading && !res.data) return <p className="text-sm text-dim px-2 py-3">Finding songs that fit…</p>;
-  if (res.error || !list.length) return <p className="text-sm text-dim px-2 py-3">No similar songs yet. As more people listen, this fills up.</p>;
-  return (
-    <section>
-      <h3 className="text-[11px] uppercase tracking-widest text-dim mb-1.5 px-2">Similar to {t?.title}</h3>
-      <ul className="space-y-0.5">{list.map((s, i) => <TrackRow key={s.id} t={s} list={list} i={i} />)}</ul>
-    </section>
-  );
-}
-
-/* ---------- Sound / EQ (volume lives under the transport controls) ---------- */
-function Sound({ p }: { p: P }) {
-  const dirty = p.eq.low !== 0 || p.eq.mid !== 0 || p.eq.high !== 0;
-
-  return (
-    <div className="space-y-5">
-      {!p.eqAvailable && <p className="text-sm text-warn">The equalizer isn’t available for this audio source on your browser.</p>}
-
-      <div className={p.eqAvailable ? '' : 'opacity-50 pointer-events-none'}>
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-[11px] uppercase tracking-widest text-dim">Equalizer</h3>
-          {dirty && <button onClick={() => p.setEq({ low: 0, mid: 0, high: 0 })} className="text-xs text-dim hover:text-mist transition-colors">Reset</button>}
-        </div>
-        <div className="flex gap-2 overflow-x-auto max-w-full pb-2 snap-x [scrollbar-width:none] overscroll-x-contain">
-          {Object.keys(EQ_PRESETS).map((n) => (
-            <button key={n} onClick={() => { buzz(); p.setEq({ preset: n }); }} aria-pressed={p.eq.preset === n}
-              className={`btn shrink-0 snap-start ${p.eq.preset === n ? 'btn-primary' : 'btn-ghost'}`}>{n}</button>
-          ))}
-        </div>
-        <div className="mt-3 space-y-4">
-          {([['low', 'Bass'], ['mid', 'Voice'], ['high', 'Treble']] as const).map(([k, label]) => (
-            <label key={k} className="block text-sm">
-              <span className="flex justify-between text-dim"><span>{label}</span><span className="tabular-nums">{p.eq[k] > 0 ? '+' : ''}{p.eq[k]} dB</span></span>
-              <input type="range" min={-12} max={12} step={1} value={p.eq[k]} style={fill(p.eq[k], -12, 12)}
-                disabled={!p.eqAvailable} onChange={(e) => p.setEq({ [k]: Number(e.target.value) })} className="w-full" />
-            </label>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
+import { Controls, MiniSeek, SeekBar, VolumeControl } from './PlayerControls';
+import { Queue, Similar } from './PlayerQueue';
+import { Sound } from './PlayerSound';
+import { SleepTimer } from './SleepTimer';
 
 /* ---------- Main ---------- */
 export default function PlayerBar() {
   const p = usePlayer();
   const remote = useRemote();
   const open = p.fullOpen;
+  const [sleepOpen, setSleepOpen] = useState(false);
   const [tab, setTab] = useState<'queue' | 'similar' | 'eq'>('queue');
   const [lyricsOpen, setLyricsOpen] = useState(false);
   const touchY = useRef<number | null>(null);
@@ -293,7 +38,7 @@ export default function PlayerBar() {
     document.body.style.overflow = 'hidden';
     closeBtn.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
-      if (lyricsOpen) return;
+      if (lyricsOpen || sleepOpen) return;
       const el = e.target as HTMLElement;
       if (e.key === 'Escape') return p.closePlayer();
       if (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && (el as HTMLInputElement).type !== 'range')) return;
@@ -311,7 +56,7 @@ export default function PlayerBar() {
     };
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
-  }, [open, p, lyricsOpen]);
+  }, [open, p, lyricsOpen, sleepOpen]);
 
   // Keyboard shortcuts while the full player is closed: Space play/pause, Shift+arrows change track.
   useEffect(() => {
@@ -358,6 +103,7 @@ export default function PlayerBar() {
               </button>
               <FavButton trackId={t.id} size={18} className="hidden sm:grid" />
               <Controls p={p} />
+              <button onClick={() => setSleepOpen(true)} aria-label="Sleep timer" aria-haspopup="dialog" className="grid place-items-center size-10 rounded-full text-dim hover:text-mist hover:bg-white/10 transition shrink-0"><Moon size={19} /></button>
               <span className="hidden md:block text-xs tabular-nums text-dim w-24 text-right">{fmtTime(p.position)} / {fmtTime(p.duration)}</span>
               <VolumeControl p={p} className="hidden md:flex w-44" />
             </div>
@@ -389,7 +135,10 @@ export default function PlayerBar() {
           <div className="relative mx-auto w-full max-w-md px-5 sm:px-6 pt-2 pb-5 min-h-dvh flex flex-col">
             <div className="mx-auto h-1 w-10 rounded-full bg-white/20 mb-2" aria-hidden />
             <div className="flex justify-between items-center gap-2">
-              <button ref={closeBtn} onClick={p.closePlayer} aria-label="Close player" className="grid place-items-center size-10 -ml-2 rounded-full hover:bg-white/10 transition shrink-0"><ChevronDown size={26} /></button>
+              <div className="flex items-center shrink-0">
+                <button ref={closeBtn} onClick={p.closePlayer} aria-label="Close player" className="grid place-items-center size-10 -ml-2 rounded-full hover:bg-white/10 transition shrink-0"><ChevronDown size={26} /></button>
+                <button onClick={() => setSleepOpen(true)} aria-label="Sleep timer" aria-haspopup="dialog" className="grid place-items-center size-10 rounded-full text-dim hover:text-mist hover:bg-white/10 transition"><Moon size={19} /></button>
+              </div>
               <div role="tablist" className="flex gap-1 rounded-full bg-black/30 p-1 ring-1 ring-white/10 backdrop-blur min-w-0">
                 {([['queue', 'Queue', ListMusic], ['similar', 'Similar', Sparkles], ['eq', 'Sound', SlidersHorizontal]] as const).map(([id, label, Icon]) => (
                   <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} aria-label={label} className={`btn !py-1.5 !px-3 ${tab === id ? 'bg-mist text-ink' : 'text-dim hover:text-mist'}`}>
@@ -442,6 +191,7 @@ export default function PlayerBar() {
         </div>
       )}
       {open && t && lyricsOpen && <FullLyrics track={t} onClose={() => setLyricsOpen(false)} />}
+      <SleepTimer p={p} open={sleepOpen} onClose={() => setSleepOpen(false)} />
     </>
   );
 }
