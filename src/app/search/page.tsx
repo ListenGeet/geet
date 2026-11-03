@@ -104,8 +104,8 @@ export default function SearchPage() {
           {!signedIn && <p className="text-sm text-dim px-1"><SignInButton mode="modal"><button className="underline underline-offset-4 hover:text-mist">Sign in</button></SignInButton> to keep your recent searches.</p>}
           {(artists.loading || popular.loading) && !artists.data && !popular.data && <Spinner label="Loading suggestions" />}
         </div>
-      ) : res.loading ? <Spinner label="Searching" /> : res.error ? <Empty title="Search failed" hint={res.error} /> :
-        !res.data?.length ? <Empty title={`No results for “${debounced}”`} hint="Check the spelling or try an artist name." /> :
+      ) : res.loading ? <Spinner label="Searching" /> : res.error ? <Empty title="Search failed" hint={res.error} illustration="/illustrations/error.svg" /> :
+        !res.data?.length ? <Empty title={`No results for “${debounced}”`} hint="Check the spelling or try an artist name." illustration="/illustrations/no-results.svg" /> :
         <>
           {matchedArtists.length > 0 && (
             <section className="mb-6" aria-label="Artists">

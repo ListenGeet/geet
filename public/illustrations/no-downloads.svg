@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-label="No songs saved on this device"><title>No songs saved on this device</title><defs><radialGradient id="g" cx=".5" cy=".42" r=".55"><stop offset="0" stop-color="#E8B04A" stop-opacity=".16"/><stop offset="1" stop-color="#E8B04A" stop-opacity="0"/></radialGradient></defs><ellipse cx="240" cy="150" rx="200" ry="130" fill="url(#g)"/>
+<rect x="150" y="212" width="180" height="14" rx="7" fill="#2C2437"/>
+<path d="M240 70v92" stroke="#E8B04A" stroke-width="12" stroke-linecap="round"/><path d="M202 128l38 40 38-40" fill="none" stroke="#E8B04A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M166 196h148" stroke="#F3CB7B" stroke-width="12" stroke-linecap="round"/>
+<circle cx="120" cy="90" r="4" fill="#6FE3B9" opacity=".7"/><circle cx="372" cy="120" r="3" fill="#F3CB7B" opacity=".7"/><circle cx="340" cy="60" r="2.5" fill="#9D93A8"/></svg>

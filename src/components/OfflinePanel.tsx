@@ -26,7 +26,7 @@ export default function OfflinePanel() {
     <div>
       <p className="text-dim text-sm mb-4 max-w-xl leading-relaxed">Saved on this device. Up to {cfg.offlineMaxSongs} songs. Saves expire after {cfg.offlineExpiryDays} days without a connection, and removed tracks are deleted when you reconnect.</p>
       {persisted === false && <p className="text-sm text-warn mb-4">Your browser may clear saved songs when storage runs low. Installing Geet to your home screen helps keep them.</p>}
-      {items.length === 0 ? <Empty title="Nothing saved yet" hint="Open the ⋯ menu on any song and choose Save for offline." /> : (
+      {items.length === 0 ? <Empty title="Nothing saved yet" hint="Open the ⋯ menu on any song and choose Save for offline." illustration="/illustrations/no-downloads.svg" /> : (
         <>
           <div className="flex items-center gap-3 mb-4 flex-wrap"><button className="btn btn-primary" onClick={() => p.play(toTracks(), 0)}><Play size={16} fill="currentColor" />Play all</button><span className="text-sm text-dim flex items-center gap-1.5"><HardDriveDownload size={15} />{items.length} / {cfg.offlineMaxSongs} songs · {fmtBytes(total)}</span></div>
           <ul className="space-y-1">{items.map((s, i) => (

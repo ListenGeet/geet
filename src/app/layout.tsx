@@ -15,7 +15,27 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
   appleWebApp: { capable: true, title: 'Geet', statusBarStyle: 'black-translucent' },
-  icons: { icon: '/icons/icon-192.png', apple: '/icons/icon-192.png' },
+  icons: {
+    icon: [
+      { url: '/favicon.ico' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: '/icons/apple-touch-icon.png',
+  },
+  openGraph: {
+    type: 'website',
+    url: '/',
+    title: 'Geet',
+    description: 'Free music with friends. Listen together, chat, and build playlists.',
+    images: [{ url: '/og/geet-default.jpg', width: 1200, height: 630, alt: 'Geet music app' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Geet',
+    description: 'Free music with friends. Listen together, chat, and build playlists.',
+    images: ['/og/geet-default.jpg'],
+  },
 };
 export const viewport: Viewport = { themeColor: '#0C0910', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 

@@ -7,17 +7,11 @@ export function coverHue(id: string) { return ((id.charCodeAt(0) || 0) * 7 + (id
 
 export function Cover({ id, has, size = 48, playlist = false, className = '' }: { id: string; has: boolean; size?: number; playlist?: boolean; className?: string }) {
   const [bad, setBad] = useState(false);
-  const hue = coverHue(id);
   const radius = Math.max(8, Math.round(size * 0.075));
   const style = { width: size, height: size, minWidth: size, borderRadius: radius };
   if (!has || bad) return (
-    <div
-      style={{
-        ...style,
-        background: `radial-gradient(circle at 28% 18%, hsl(${hue} 70% 62% / .38), transparent 58%), linear-gradient(150deg, hsl(${hue} 42% 30%), hsl(${(hue + 40) % 360} 48% 13%))`,
-      }}
-      className={`relative grid place-items-center text-white/55 ring-1 ring-inset ring-white/10 ${className}`}
-    ><Music2 size={size * 0.38} strokeWidth={1.6} /></div>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/illustrations/cover-fallback.svg" alt="" style={style} className={`object-cover ring-1 ring-inset ring-white/10 ${className}`} />
   );
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={`/api/cover/${id}${playlist ? '?type=playlist' : ''}`} alt="" loading="lazy" onError={() => setBad(true)} style={style} className={`object-cover bg-plum2 ring-1 ring-inset ring-white/10 ${className}`} />;
@@ -122,10 +116,13 @@ export function Shelf({ title, label, action, children, loading = false, round =
   );
 }
 
-export function Empty({ title, hint, action }: { title: string; hint?: string; action?: React.ReactNode }) {
+export function Empty({ title, hint, action, illustration }: { title: string; hint?: string; action?: React.ReactNode; illustration?: string }) {
   return (
     <div className="text-center py-16 px-6">
-      <div className="mx-auto mb-4 grid place-items-center size-14 rounded-full bg-gold/10 ring-1 ring-gold/25 text-gold"><Music2 size={22} strokeWidth={1.6} /></div>
+      {illustration ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={illustration} alt="" className="mx-auto mb-4 h-40 w-60 max-w-full object-contain" />
+      ) : <div className="mx-auto mb-4 grid place-items-center size-14 rounded-full bg-gold/10 ring-1 ring-gold/25 text-gold"><Music2 size={22} strokeWidth={1.6} /></div>}
       <p className="font-display text-2xl">{title}</p>
       {hint && <p className="text-sm text-dim mt-2 max-w-sm mx-auto leading-relaxed">{hint}</p>}
       {action && <div className="mt-5">{action}</div>}
