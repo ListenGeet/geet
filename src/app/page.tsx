@@ -87,7 +87,7 @@ export default function Home() {
         <section className="relative overflow-hidden rounded-[28px] mb-10 px-6 py-10 md:px-12 md:py-16 bg-plum border border-white/[.07] shadow-lift">
           <div className="grooves" style={{ ['--gx' as string]: 'calc(100% - 70px)', ['--gy' as string]: '50%' }} aria-hidden />
           <div className="relative max-w-lg">
-            <h1 className="text-5xl md:text-7xl">Music is better with your people.</h1>
+            <h1 className="text-5xl md:text-7xl">Music Sounds Better Together</h1>
             <p className="mt-5 text-dim text-[15px] md:text-base leading-relaxed max-w-md">Tap any song for a {cfg.previewSeconds}-second preview. Sign up free for full songs, shared jams and chat with friends.</p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <SignUpButton mode="modal"><button className="btn btn-primary !px-6 !py-3 text-[15px]">Sign up free</button></SignUpButton>
