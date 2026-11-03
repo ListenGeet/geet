@@ -259,7 +259,7 @@ export default function PlayerBar() {
     if (!open) { setLyricsOpen(false); return; }
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    closeBtn.current?.focus();
+    closeBtn.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (lyricsOpen) return;
       const el = e.target as HTMLElement;
