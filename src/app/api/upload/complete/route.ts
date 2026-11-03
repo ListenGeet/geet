@@ -7,6 +7,14 @@ import { processAudio } from '@/lib/media';
 import { TRACK_COLS } from '@/lib/types';
 import { looksSynced } from '@/lib/lyrics';
 
+function normalizeMetadata(value: string) {
+  return value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+function escapeLike(value: string) {
+  return value.replace(/[\\%_]/g, '\\$&');
+}
+
 export const maxDuration = 300;
 export const runtime = 'nodejs';
 
@@ -22,6 +30,22 @@ export const POST = handle(async (req) => {
   try {
     const raw = await st.get(incoming);
     const p = await processAudio(raw, t.title);
+    const title = p.title || t.title;
+    const artist = p.artist || 'Unknown artist';
+    const { data: candidates, error: duplicateCheckError } = await db().from('tracks')
+      .select('id,title,artist,duration_s')
+      .eq('status', 'ready')
+      .neq('id', trackId)
+      .ilike('title', escapeLike(title))
+      .ilike('artist', escapeLike(artist));
+    if (duplicateCheckError) throw new Error(duplicateCheckError.message);
+    const duplicate = candidates?.some((candidate) =>
+      normalizeMetadata(candidate.title) === normalizeMetadata(title)
+      && normalizeMetadata(candidate.artist) === normalizeMetadata(artist)
+      && Math.abs(candidate.duration_s - p.durationS) <= 2,
+    );
+    if (duplicate) throw new HttpError(409, 'This song appears to already be in the catalog.');
+
     const fullKey = `tracks/${trackId}/full.m4a`, prevKey = `tracks/${trackId}/preview.m4a`;
     await st.put(fullKey, p.full, 'audio/mp4');
     await st.put(prevKey, p.preview, 'audio/mp4');
@@ -42,6 +66,7 @@ export const POST = handle(async (req) => {
   } catch (e) {
     await db().from('tracks').update({ status: 'failed' }).eq('id', trackId);
     await st.remove([incoming]).catch(() => {});
+    if (e instanceof HttpError) throw e;
     console.error('[upload/complete]', e);
     throw new HttpError(422, "We couldn't read that audio file. Try another format such as MP3, M4A or WAV.");
   }
