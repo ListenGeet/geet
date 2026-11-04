@@ -10,7 +10,12 @@ import type { PlayerState } from './player-types';
 
 export function Queue({ p }: { p: PlayerState }) {
   const cur = useRef<HTMLLIElement>(null);
-  useEffect(() => { cur.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, [p.index]);
+  const previousIndex = useRef(p.index);
+  useEffect(() => {
+    if (previousIndex.current === p.index) return;
+    previousIndex.current = p.index;
+    cur.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [p.index]);
 
   const row = (q: PlayerState['queue'][number], i: number) => {
     const active = i === p.index;
