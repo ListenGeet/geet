@@ -97,7 +97,7 @@ export function MiniSeek({ p }: { p: PlayerState }) {
         <div className={`h-full bg-accent shadow-[0_0_10px_rgba(232,176,74,.7)] rounded-r-full ${scrub !== null ? '' : 'transition-[width] duration-300 ease-linear'}`}
           style={{ width: `${pct}%` }} />
       </div>
-      <div aria-hidden className="pointer-events-none absolute left-0 top-1/2 z-10 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_8px_rgba(232,176,74,.8)]"
+      <div aria-hidden className="pointer-events-none absolute left-0 top-[1.5px] z-10 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,.8)]"
         style={{ left: `${pct}%` }} />
       <input type="range" min={0} max={max} step={0.5} value={value}
         onChange={(e) => setScrub(Number(e.target.value))}
