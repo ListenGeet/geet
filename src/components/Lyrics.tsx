@@ -47,10 +47,13 @@ export function LyricsPreview({ track, position, onOpen }: { track: Track; posit
   const shown = lines.slice(cur, cur + 3);
   return (
     <button onClick={onOpen} className="mt-5 w-full text-left rounded-lg bg-white/[.06] ring-1 ring-white/10 px-4 py-4 transition hover:bg-white/[.09] active:scale-[.99]" aria-label="Open full lyrics">
-      <span className="flex items-center justify-between text-[11px] uppercase tracking-widest text-dim mb-2"><span>Lyrics</span><span className="normal-case tracking-normal text-accent2">Tap for full lyrics</span></span>
-      {shown.map((l, i) => (
-        <span key={`${cur}-${i}`} className={`block text-[17px] leading-snug ${i === 0 && synced ? 'text-mist font-semibold' : 'text-dim'} ${i > 0 ? 'mt-1' : ''}`}>{l.text || '♪'}</span>
-      ))}
+      <span className="block text-[11px] uppercase tracking-widest text-dim mb-2">Lyrics</span>
+      <span className="block" style={{ maskImage: 'linear-gradient(to bottom, #000 45%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, #000 45%, transparent 100%)' }}>
+        {shown.map((l, i) => (
+          <span key={`${cur}-${i}`} className={`block text-[17px] leading-snug ${i === 0 && synced ? 'text-mist font-semibold' : 'text-dim'} ${i > 0 ? 'mt-1' : ''}`}>{l.text || '♪'}</span>
+        ))}
+      </span>
+      <span className="mt-3 block text-center text-xs text-accent2">Tap for full lyrics</span>
     </button>
   );
 }
@@ -64,6 +67,10 @@ export function FullLyrics({ track, onClose }: { track: Track; onClose: () => vo
   const manualUntil = useRef(0);
   const synced = !!lyrics?.synced;
   const cur = lyrics && synced ? activeLine(lyrics.lines, p.position) : -1;
+  const provider = lyrics?.source === 'lrclib' ? 'LRCLIB'
+    : lyrics?.source === 'manual' ? 'Geet contributor'
+      : lyrics?.source === 'file' ? 'embedded metadata'
+        : lyrics?.source;
 
   useEffect(() => {
     if (!synced || cur < 0 || Date.now() < manualUntil.current) return;
@@ -100,6 +107,7 @@ export function FullLyrics({ track, onClose }: { track: Track; onClose: () => vo
               <SignUpButton mode="modal"><button className="btn btn-primary">Sign up free</button></SignUpButton>
             </div>
           )}
+          {provider && <p className="mt-10 pb-6 text-center text-xs text-dim">Lyrics by {provider}</p>}
         </div>
       </div>
       <footer className="relative flex items-center gap-3 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-white/[.07] bg-ink/90 backdrop-blur-xl">
