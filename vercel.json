@@ -1,4 +1,0 @@
-{ "crons": [
-  { "path": "/api/cron/keepalive", "schedule": "0 3 * * *" },
-  { "path": "/api/jobs/run", "schedule": "30 3 * * *" }
-] }
