@@ -69,7 +69,7 @@ export default function Chat({ params }: { params: Promise<{ friendId: string }>
   if (err) return <p className="text-sm text-dim">{err} <Link className="underline" href="/friends">Go to Friends</Link></p>;
   if (!cid) return <Spinner />;
   return (
-    <div className="flex flex-col h-[calc(100dvh-14rem)] md:h-[calc(100dvh-11rem)]">
+    <div className="flex flex-col h-[var(--chat-height)] md:h-[var(--chat-height-md)]">
       <header className="flex items-center gap-3 mb-3"><Link href="/friends" aria-label="Back to friends" className="grid place-items-center size-12 -ml-2 rounded-full text-dim hover:text-mist hover:bg-white/10 shrink-0"><ChevronLeft size={22} /></Link><Avatar src={friend?.avatar_url} name={friend?.display_name ?? '?'} size={44} /><div className="min-w-0"><h1 className="text-xl font-bold truncate">{friend?.display_name ?? 'Chat'}</h1><p className="text-dim text-sm truncate">@{friend?.username}</p></div></header>
       <div className="flex-1 overflow-y-auto space-y-2 pr-1" aria-live="polite">
         {msgs.length === 0 && <p className="text-sm text-dim text-center mt-10">Say hi, or share a song.</p>}

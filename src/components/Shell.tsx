@@ -115,9 +115,20 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
       {!online && <div role="status" className="flex items-center justify-center gap-2 bg-warn/10 border-b border-warn/25 text-warn text-xs font-medium px-4 py-1.5"><WifiOff size={14} />You’re offline. Saved songs, favourites and history still work.</div>}
 
-      <main id="main" ref={main} key={path} tabIndex={-1} className={`animate-fade px-4 md:px-10 pt-8 md:pt-10 ${player.current && !playerBarHidden ? 'pb-24 md:pb-40' : 'pb-5 md:pb-40'} max-w-5xl outline-none`}>{children}</main>
+      <main
+        id="main"
+        ref={main}
+        key={path}
+        tabIndex={-1}
+        data-player-bar-visible={player.current && !playerBarHidden ? 'true' : 'false'}
+        style={{
+          '--chat-height': player.current && !playerBarHidden ? 'calc(100dvh - 14rem)' : 'calc(100dvh - 10rem)',
+          '--chat-height-md': player.current && !playerBarHidden ? 'calc(100dvh - 11rem)' : 'calc(100dvh - 7rem)',
+        } as React.CSSProperties}
+        className={`animate-fade px-4 md:px-10 pt-8 md:pt-10 ${player.current && !playerBarHidden ? 'pb-24 md:pb-40' : 'pb-5 md:pb-5'} max-w-5xl outline-none`}
+      >{children}</main>
 
-      <PlayerBar miniHidden={playerBarHidden} onHide={() => setPlayerBarHidden(true)} />
+      <PlayerBar miniHidden={playerBarHidden} onHide={() => { player.pause(); setPlayerBarHidden(true); }} />
 
       {/* Bottom nav (mobile) */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-gradient-to-t from-black via-black/95 to-black/80 grid grid-cols-5 items-center h-[calc(64px+var(--safe-b))] pb-[var(--safe-b)]" aria-label="Primary">
