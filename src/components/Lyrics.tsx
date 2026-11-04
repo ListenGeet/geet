@@ -42,7 +42,7 @@ export function LyricsPreview({ track, position, onOpen }: { track: Track; posit
   const { lyrics, loading } = useLyrics(track.id);
   if (loading) return (
     <div className="mt-5 rounded-lg bg-white/[.04] ring-1 ring-white/[.06] px-4 py-4">
-      <div className="flex items-center gap-2 text-sm text-dim"><Loader2 size={15} className="animate-spin" />Looking for lyrics…</div>
+      <div className="flex items-center gap-2 text-sm text-dim"><Loader2 size={15} className="animate-spin" />Loading lyrics…</div>
       <div aria-hidden className="mt-4 space-y-2">
         <div className="h-5 w-[86%] rounded bg-white/10" />
         <div className="h-5 w-[66%] rounded bg-white/[.08]" />
