@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { SignInButton, SignUpButton, UserButton } from '@clerk/nextjs';
-import { Home, Search, Library, Users, Inbox, Sparkles, WifiOff, ShieldCheck, Eye, EyeOff } from 'lucide-react';
+import { Home, Search, Library, Users, Inbox, Sparkles, WifiOff, ShieldCheck } from 'lucide-react';
 import { useApp } from '@/lib/app';
 import { usePlayer } from '@/lib/player';
 import PlayerBar from './PlayerBar';
@@ -30,7 +30,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [online, setOnline] = useState(true);
   const [playerBarHidden, setPlayerBarHidden] = useState(false);
-  const [playerBarPreferenceReady, setPlayerBarPreferenceReady] = useState(false);
   const main = useRef<HTMLElement>(null);
   const player = usePlayer();
   const { sb, uid } = useApp();
@@ -41,15 +40,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { main.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }, [path]);
 
-  useEffect(() => {
-    try { setPlayerBarHidden(localStorage.getItem('lg_player_bar_hidden') === 'true'); } catch {}
-    setPlayerBarPreferenceReady(true);
-  }, []);
-  useEffect(() => {
-    if (playerBarPreferenceReady) {
-      try { localStorage.setItem('lg_player_bar_hidden', String(playerBarHidden)); } catch {}
-    }
-  }, [playerBarHidden, playerBarPreferenceReady]);
+  useEffect(() => { setPlayerBarHidden(false); }, [player.current?.id]);
 
   // Pending friend requests -> badge on Friends. One count at start, then live updates; re-checked when the tab comes back to the front.
   useEffect(() => {
@@ -116,7 +107,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <Link href="/" className="md:hidden rounded-lg" aria-label="Geet home"><Wordmark className="w-[112px] h-auto" /></Link>
         <div className="hidden md:block" />
         <div className="flex items-center justify-end gap-2 min-w-[76px]">
-          <button type="button" onClick={() => setPlayerBarHidden((hidden) => !hidden)} aria-label={playerBarHidden ? 'Show player bar' : 'Hide player bar'} aria-pressed={playerBarHidden} title={playerBarHidden ? 'Show player bar' : 'Hide player bar'} className="grid place-items-center size-12 rounded-full text-dim hover:text-mist hover:bg-white/10 transition"><span className="sr-only">{playerBarHidden ? 'Show player bar' : 'Hide player bar'}</span>{playerBarHidden ? <Eye size={19} /> : <EyeOff size={19} />}</button>
           {ready && !signedIn && (<><SignInButton mode="modal"><button className="btn btn-ghost">Sign in</button></SignInButton><SignUpButton mode="modal"><button className="btn btn-primary">Sign up free</button></SignUpButton></>)}
           {signedIn && <Link href="/inbox" aria-label="Inbox" className="md:hidden grid place-items-center size-12 rounded-full text-dim hover:text-mist"><Inbox size={21} strokeWidth={1.8} /></Link>}
           {signedIn && <UserButton />}

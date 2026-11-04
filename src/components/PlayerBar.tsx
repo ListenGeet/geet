@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  Play, Pause, SkipBack, SkipForward, ChevronDown, X, MonitorSmartphone, Moon, EyeOff,
+  Play, Pause, SkipBack, SkipForward, ChevronDown, X, MonitorSmartphone, Moon,
 } from 'lucide-react';
 import { usePlayer } from '@/lib/player';
 import { fmtTime } from '@/lib/format';
@@ -115,7 +115,7 @@ export default function PlayerBar({ miniHidden = false, onHide }: { miniHidden?:
               <FavButton trackId={t.id} size={18} className="hidden sm:grid" />
               <Controls p={p} />
               <button onClick={() => setSleepOpen(true)} aria-label="Sleep timer" aria-haspopup="dialog" className="grid place-items-center size-12 rounded-full text-dim hover:text-mist transition shrink-0"><Moon size={19} /></button>
-              {onHide && <button onClick={onHide} aria-label="Hide player bar" title="Hide player bar" className="grid place-items-center size-12 rounded-full text-dim hover:text-mist transition shrink-0"><EyeOff size={19} /></button>}
+              {onHide && <button onClick={onHide} aria-label="Dismiss player bar" title="Dismiss player bar" className="grid place-items-center size-12 rounded-full text-dim hover:text-mist transition shrink-0"><X size={19} /></button>}
               <span className="hidden md:block text-xs tabular-nums text-dim w-24 text-right">{fmtTime(p.position)} / {fmtTime(p.duration)}</span>
               <VolumeControl p={p} className="hidden md:flex w-44" />
             </div>
