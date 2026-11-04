@@ -16,7 +16,7 @@ import { Queue } from './PlayerQueue';
 import { SleepTimer } from './SleepTimer';
 
 /* ---------- Main ---------- */
-export default function PlayerBar() {
+export default function PlayerBar({ miniHidden = false }: { miniHidden?: boolean }) {
   const p = usePlayer();
   const remote = useRemote();
   const open = p.fullOpen;
@@ -89,7 +89,7 @@ export default function PlayerBar() {
   return (
     <>
       {/* Mini bar */}
-      <div className="fixed inset-x-0 bottom-[calc(64px+var(--safe-b))] md:bottom-0 md:left-64 z-40 px-2 md:px-0">
+      {!miniHidden && <div className="fixed inset-x-0 bottom-[calc(64px+var(--safe-b))] md:bottom-0 md:left-64 z-40 px-2 md:px-0">
         {remote.controller && (
           <div className="mx-auto max-w-3xl mb-1 rounded-lg bg-plum2 px-3.5 py-1 text-sm flex items-center gap-2 shadow-lift">
             <MonitorSmartphone size={16} className="text-mint shrink-0" />
@@ -120,7 +120,7 @@ export default function PlayerBar() {
             </div>
           </div>
         )}
-      </div>
+      </div>}
 
       {/* Full player ("song window"): banner, playback controls, lyrics preview, queue and sound */}
       {open && t && (
