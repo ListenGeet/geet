@@ -33,7 +33,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const player = usePlayer();
   const { sb, uid } = useApp();
   const [pending, setPending] = useState(0);
-  const items = [...MAIN, ...(isAdmin ? [{ href: '/admin', label: 'Admin', icon: ShieldCheck }] : [])];
+  const items = [...MAIN.filter((item) => signedIn || item.guest), ...(isAdmin ? [{ href: '/admin', label: 'Admin', icon: ShieldCheck }] : [])];
   const active = (h: string) => (h === '/' ? path === '/' : path.startsWith(h));
 
   useEffect(() => { main.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }, [path]);
@@ -118,7 +118,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <PlayerBar />
 
       {/* Bottom nav (mobile) */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-ink/85 backdrop-blur-xl border-t border-white/[.07] grid grid-cols-5 items-start pt-1.5 h-[calc(58px+var(--safe-b))] pb-[var(--safe-b)]" aria-label="Primary">
+      <nav className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-ink/85 backdrop-blur-xl border-t border-white/[.07] grid ${signedIn ? 'grid-cols-5' : 'grid-cols-2'} items-start pt-1.5 h-[calc(58px+var(--safe-b))] pb-[var(--safe-b)]`} aria-label="Primary">
         {items.filter((i) => MOBILE.includes(i.href)).map(({ href, label, icon: I }) => (
           <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined} className={`flex flex-col items-center gap-0.5 text-[10.5px] font-semibold ${active(href) ? 'text-gold2' : 'text-dim'}`}>
             <span className={`relative grid place-items-center h-7 w-12 rounded-full transition-colors ${active(href) ? 'bg-gold/15' : ''}`}><I size={20} strokeWidth={active(href) ? 2.2 : 1.8} />{href === '/friends' && pending > 0 && <span className="absolute top-0 right-1.5 grid place-items-center min-w-4 h-4 px-1 rounded-full bg-gold text-ink text-[10px] font-bold ring-2 ring-ink" aria-label={`${pending} friend requests`}>{pending}</span>}</span>{label}

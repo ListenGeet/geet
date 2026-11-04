@@ -112,12 +112,12 @@ export default function Home() {
   const [hello, setHello] = useState('Hi');
   useEffect(() => { setHello(greeting(new Date().getHours())); }, []);
   // Every list below goes through the UI cache (lib/query.ts): shown at once if already loaded, refreshed in the background only when stale.
-  const tracks = useNewest(ready, signedIn ? 60 : 30);
-  const popular = usePopular(ready, signedIn ? 60 : 30);
-  const promos = useQuery(`cat:promos:${signedIn ? 1 : 0}`, async () => ((await sb.from('promos').select('*').eq('active', true).order('starts_at', { ascending: false }).limit(5)).data as Promo[]) ?? [], { staleMs: 5 * 60_000, persist: true, enabled: ready });
+  const tracks = useNewest(true, signedIn ? 60 : 30);
+  const popular = usePopular(true, signedIn ? 60 : 30);
+  const promos = useQuery(`cat:promos:${signedIn ? 1 : 0}`, async () => ((await sb.from('promos').select('*').eq('active', true).order('starts_at', { ascending: false }).limit(5)).data as Promo[]) ?? [], { staleMs: 5 * 60_000, persist: true });
   const list = tracks.data ?? [];
   const popularList = popular.data ?? [];
-  const artistsRes = useArtists(ready);
+  const artistsRes = useArtists(true);
   const history = useQuery(uid && signedIn ? `history:home:${uid}` : null, async () => recentTracks(await historyRows(sb, uid!, 60), 12), { staleMs: 60_000, enabled: ready });
   const recs = useQuery(uid && signedIn ? `recs:${uid}` : null, () => homeRecs(uid!), { staleMs: 5 * 60_000, enabled: ready });
   const allArtists = artistsRes.data ?? [];
