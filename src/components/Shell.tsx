@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { SignInButton, SignUpButton, UserButton } from '@clerk/nextjs';
-import { Home, Search, Library, ListMusic, Users, Inbox, Sparkles, WifiOff, ShieldCheck } from 'lucide-react';
+import { Home, Search, Library, Users, Inbox, Sparkles, WifiOff, ShieldCheck } from 'lucide-react';
 import { useApp } from '@/lib/app';
 import { usePlayer } from '@/lib/player';
 import PlayerBar from './PlayerBar';
@@ -12,13 +12,13 @@ import SignInPrompt from './SignInPrompt';
 
 const MAIN = [
   { href: '/', label: 'Home', icon: Home, guest: true }, { href: '/search', label: 'Search', icon: Search, guest: true },
-  { href: '/library', label: 'Library', icon: Library }, { href: '/playlists', label: 'Playlists', icon: ListMusic },
+  { href: '/library', label: 'Library', icon: Library },
   { href: '/friends', label: 'Friends', icon: Users }, { href: '/inbox', label: 'Inbox', icon: Inbox },
-  { href: '/assistant', label: 'Assistant', icon: Sparkles }, { href: '/offline', label: 'Offline', icon: WifiOff },
+  { href: '/assistant', label: 'Assistant', icon: Sparkles },
 ];
 const MOBILE = ['/', '/search', '/library', '/friends', '/assistant'];
 // Sidebar sections, separated by hairlines: discover, your music, people.
-const GROUPS = [['/', '/search', '/assistant'], ['/library', '/playlists', '/offline'], ['/friends', '/inbox']];
+const GROUPS = [['/', '/search', '/assistant'], ['/library'], ['/friends', '/inbox']];
 
 function Wordmark({ className = '' }: { className?: string }) {
   return <Image src="/brand/geet-wordmark-white.png" alt="" width={272} height={89} sizes="272px" priority className={className} />;

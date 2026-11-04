@@ -10,6 +10,6 @@
   "shortcuts": [
     { "name": "Search", "short_name": "Search", "description": "Find a song or artist", "url": "/search", "icons": [{ "src": "/icons/shortcut-search-96.png", "sizes": "96x96", "type": "image/png" }] },
     { "name": "Library", "short_name": "Library", "description": "Your playlists and favourites", "url": "/library", "icons": [{ "src": "/icons/shortcut-library-96.png", "sizes": "96x96", "type": "image/png" }] },
-    { "name": "Offline songs", "short_name": "Offline", "description": "Songs saved on this device", "url": "/offline", "icons": [{ "src": "/icons/shortcut-offline-96.png", "sizes": "96x96", "type": "image/png" }] }
+    { "name": "Downloads", "short_name": "Downloads", "description": "Songs saved on this device", "url": "/library#downloads", "icons": [{ "src": "/icons/shortcut-offline-96.png", "sizes": "96x96", "type": "image/png" }] }
   ]
 }

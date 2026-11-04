@@ -9,7 +9,7 @@ import { fmtBytes } from '@/lib/format';
 import type { Track } from '@/lib/types';
 import { Cover, Empty } from './ui';
 
-/** Songs saved on this device. Used by the Library "Downloads" tab and by /offline. */
+/** Songs saved on this device for the Library "Downloads" tab. */
 export default function OfflinePanel() {
   const { cfg } = useApp(); const p = usePlayer();
   const [items, setItems] = useState<SavedTrack[]>([]);

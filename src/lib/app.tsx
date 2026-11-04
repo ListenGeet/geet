@@ -65,7 +65,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // Each page is a server render, so do it at most twice a day, when the browser is idle, never on Data Saver, one page at a time.
     let last = 0; try { last = Number(localStorage.getItem('lg_warm_at') || 0); } catch {}
     if (Date.now() - last < WARM_EVERY_MS || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-    const pages = ['/', '/search', '/library', '/playlists', '/friends', '/assistant', '/inbox', '/offline'];
+    const pages = ['/', '/search', '/library', '/friends', '/assistant', '/inbox'];
     let off = false;
     const idle = (window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 4000));
     idle(async () => {

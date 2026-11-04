@@ -1,7 +1,7 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 
-// Guests may browse the home page, search and playlists-by-link are signed-in only; everything social needs an account.
-const isProtected = createRouteMatcher(['/library(.*)', '/playlists(.*)', '/friends(.*)', '/chat(.*)', '/inbox(.*)', '/jam(.*)', '/assistant(.*)', '/offline(.*)', '/admin(.*)', '/onboarding(.*)', '/p/(.*)', '/dev(.*)']);
+// Guests may browse home and search; the library, playlist details, and social features need an account.
+const isProtected = createRouteMatcher(['/library(.*)', '/playlists(.*)', '/friends(.*)', '/chat(.*)', '/inbox(.*)', '/jam(.*)', '/assistant(.*)', '/admin(.*)', '/onboarding(.*)', '/p/(.*)', '/dev(.*)']);
 
 export default clerkMiddleware(async (auth, req) => {
   if (isProtected(req)) await auth.protect();

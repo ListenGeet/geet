@@ -43,7 +43,7 @@ export default function PlaylistPage({ params }: { params: Promise<{ id: string 
     res.reload();
   }
   async function unshare() { await sb.from('playlists').update({ shared: false }).eq('id', id); toast('Sharing turned off'); res.reload(); }
-  async function del() { if (!(await confirm({ title: `Delete “${pl.name}”?`, body: 'The playlist is removed. The songs stay in Geet.', confirmLabel: 'Delete playlist', danger: true }))) return; await sb.from('playlists').delete().eq('id', id); invalidate('playlists:'); router.push('/playlists'); }
+  async function del() { if (!(await confirm({ title: `Delete “${pl.name}”?`, body: 'The playlist is removed. The songs stay in Geet.', confirmLabel: 'Delete playlist', danger: true }))) return; await sb.from('playlists').delete().eq('id', id); invalidate('playlists:'); router.push('/library#playlists'); }
   async function cover(f?: File) {
     if (!f) return; const fd = new FormData(); fd.append('file', f);
     const r = await fetch(`/api/playlists/${id}/cover`, { method: 'POST', body: fd });

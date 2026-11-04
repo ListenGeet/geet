@@ -7,7 +7,7 @@ import { invalidate, useQuery } from '@/lib/query';
 import type { Playlist } from '@/lib/types';
 import { Cover, Empty, Spinner } from './ui';
 
-/** Your playlists plus a box to create one. Used by the Library tab and by /playlists. */
+/** Your playlists plus a box to create one. */
 export default function PlaylistsPanel() {
   const { sb, uid, ready } = useApp(); const toast = useToast();
   const [name, setName] = useState('');
