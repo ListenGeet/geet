@@ -114,7 +114,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
       {!online && <div role="status" className="flex items-center justify-center gap-2 bg-warn/10 border-b border-warn/25 text-warn text-xs font-medium px-4 py-1.5"><WifiOff size={14} />You’re offline. Saved songs, favourites and history still work.</div>}
 
-      <main id="main" ref={main} key={path} tabIndex={-1} className="animate-fade px-4 md:px-10 pt-8 md:pt-10 pb-60 md:pb-40 max-w-5xl outline-none">{children}</main>
+      <main id="main" ref={main} key={path} tabIndex={-1} className={`animate-fade px-4 md:px-10 pt-8 md:pt-10 ${player.current ? 'pb-24' : 'pb-5'} md:pb-40 max-w-5xl outline-none`}>{children}</main>
 
       <PlayerBar />
 
