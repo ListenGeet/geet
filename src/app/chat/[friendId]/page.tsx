@@ -129,7 +129,7 @@ export default function Friends() {
   return (
     <div className="max-w-3xl">
       <header className="mb-5 flex items-center gap-2">
-        <Link href="/" aria-label="Back" className="grid size-12 shrink-0 place-items-center rounded-full text-dim hover:bg-white/10 hover:text-mist"><ChevronLeft size={23} /></Link>
+        <Link href="/friends" aria-label="Back" className="grid size-12 shrink-0 place-items-center rounded-full text-dim hover:bg-white/10 hover:text-mist"><ChevronLeft size={23} /></Link>
         <h1 className="min-w-0 flex-1 truncate text-xl font-bold">@{me?.username ?? 'friends'}</h1>
       </header>
 
