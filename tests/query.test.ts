@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clearQueries, fetchQuery, invalidate, peekQuery, pruneQueries, setQueryData } from '../src/lib/query';
+import { clearPrivateQueries, clearQueries, fetchQuery, invalidate, peekQuery, pruneQueries, setQueryData } from '../src/lib/query';
 
 const tick = () => new Promise((r) => setTimeout(r, 5));
 
@@ -61,8 +61,16 @@ test('pruneQueries keeps the newest entries per prefix', async () => {
   assert.equal(peekQuery('search:5'), 5);
 });
 
-test('clearQueries forgets everything (sign-out)', async () => {
+test('clearQueries forgets every entry', async () => {
   await fetchQuery('favs:u9', async () => 'secret');
   clearQueries();
   assert.equal(peekQuery('favs:u9'), undefined);
+});
+
+test('sign-out cleanup clears private entries but keeps public catalog data', async () => {
+  await fetchQuery('favs:u9', async () => 'secret');
+  await fetchQuery('cat:newest', async () => ['public song']);
+  clearPrivateQueries();
+  assert.equal(peekQuery('favs:u9'), undefined);
+  assert.deepEqual(peekQuery('cat:newest'), ['public song']);
 });

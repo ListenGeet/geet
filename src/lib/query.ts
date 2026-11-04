@@ -18,6 +18,7 @@ type Entry = { data?: unknown; has: boolean; at: number; inflight?: Promise<unkn
 const store = new Map<string, Entry>();
 const PERSIST = 'lg_q:';
 const MAX_PERSIST_BYTES = 200_000;
+const PUBLIC_PREFIXES = ['cat:', 'search:', 'artist:', 'similar:'];
 const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;
 const entry = (key: string): Entry => { let e = store.get(key); if (!e) { e = { has: false, at: 0, subs: new Set() }; store.set(key, e); } return e; };
 const notify = (e: Entry) => e.subs.forEach((f) => f());
@@ -73,6 +74,17 @@ export function pruneQueries(prefix: string, max: number) {
 export function clearQueries() {
   store.clear();
   try { Object.keys(localStorage).filter((k) => k.startsWith(PERSIST)).forEach((k) => localStorage.removeItem(k)); } catch {}
+}
+
+/** Forget user-scoped data on sign-out while keeping the public catalog useful for guests. */
+export function clearPrivateQueries() {
+  for (const key of store.keys()) {
+    if (!PUBLIC_PREFIXES.some((prefix) => key.startsWith(prefix))) store.delete(key);
+  }
+  try {
+    Object.keys(localStorage).filter((k) => k.startsWith(PERSIST) && !PUBLIC_PREFIXES.some((prefix) => k.slice(PERSIST.length).startsWith(prefix)))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch {}
 }
 
 // ───────── persistence (catalog data only)

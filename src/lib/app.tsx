@@ -8,7 +8,7 @@ import type { Profile } from './types';
 import { api } from './format';
 import { syncOffline, type OfflineConfig } from './offline';
 import { forgetRecs } from './recs';
-import { clearQueries } from './query';
+import { clearPrivateQueries } from './query';
 
 export type Config = OfflineConfig & { dailyFullPlays: number; dailyUploads: number; maxUploadMb: number; previewSeconds: number };
 type AppCtx = { sb: SupabaseClient; ready: boolean; signedIn: boolean; uid: string | null; me: Profile | null; cfg: Config; refreshMe: () => Promise<void>; isAdmin: boolean };
@@ -49,7 +49,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       try { ['lg_session', 'lg_cache_favs', 'lg_cache_hist', 'lg_cache_recs', 'lg_player', 'lg_warm_at'].forEach((k) => localStorage.removeItem(k)); } catch {}
       try { caches.delete('geet-pages-v2'); } catch {}
       forgetRecs();
-      clearQueries();
+      clearPrivateQueries();
     }
   }, [isLoaded, isSignedIn]);
   useEffect(() => {
