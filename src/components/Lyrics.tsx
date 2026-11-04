@@ -73,7 +73,7 @@ export function FullLyrics({ track, onClose }: { track: Track; onClose: () => vo
 
   return (
     <div className="fixed inset-0 z-[55] flex flex-col bg-ink overflow-hidden animate-sheet" role="dialog" aria-modal="true" aria-label={`Lyrics for ${track.title}`}>
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(80% 50% at 50% 0%, rgba(30,215,96,.18), transparent 70%)' }} />
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(80% 50% at 50% 0%, rgba(232,176,74,.18), transparent 70%)' }} />
       <header className="relative flex items-center gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
         <button onClick={onClose} aria-label="Close lyrics" className="grid place-items-center size-12 rounded-full hover:bg-white/10 transition shrink-0"><ChevronDown size={26} /></button>
         <Cover id={track.id} has={!!track.cover_path} size={40} />

@@ -15,7 +15,7 @@ body {
 /* Headlines: bold sans, Spotify-style. */
 h1, .font-display { font-family: var(--font-body), system-ui, sans-serif; font-weight: 800 !important; letter-spacing: -0.03em; line-height: 1.1; }
 h2, h3 { font-family: var(--font-body), system-ui, sans-serif; letter-spacing: -0.02em; }
-::selection { background: rgba(30, 215, 96, .35); }
+::selection { background: rgba(232, 176, 74, .35); }
 
 :focus-visible { outline: 2px solid #F3CB7B; outline-offset: 2px; border-radius: 8px; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -43,7 +43,7 @@ html, body { max-width: 100%; overflow-x: clip; }
 input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; height: 22px; cursor: pointer; --p: 0%; }
 input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: linear-gradient(to right, #fff var(--p), rgba(255, 255, 255, .3) var(--p)); }
 input[type=range]::-moz-range-track { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, .14); }
-input[type=range]::-moz-range-progress { height: 4px; border-radius: 99px; background: #1ED760; }
+input[type=range]::-moz-range-progress { height: 4px; border-radius: 99px; background: #E8B04A; }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #F2EDE6; border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); transition: transform .12s; }
 input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #F2EDE6; border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
 input[type=range]:active::-webkit-slider-thumb { transform: scale(1.25); }

@@ -94,7 +94,7 @@ export function MiniSeek({ p }: { p: PlayerState }) {
   return (
     <div className="group relative h-3 cursor-pointer touch-none">
       <div className={`absolute inset-x-0 top-0 bg-white/10 transition-[height] ${scrub !== null ? 'h-1.5' : 'h-[3px] group-hover:h-1.5'}`}>
-        <div className={`h-full bg-accent shadow-[0_0_10px_rgba(30,215,96,.7)] rounded-r-full ${scrub !== null ? '' : 'transition-[width] duration-300 ease-linear'}`}
+        <div className={`h-full bg-accent shadow-[0_0_10px_rgba(232,176,74,.7)] rounded-r-full ${scrub !== null ? '' : 'transition-[width] duration-300 ease-linear'}`}
           style={{ width: `${pct}%` }} />
       </div>
       <input type="range" min={0} max={max} step={0.5} value={value}

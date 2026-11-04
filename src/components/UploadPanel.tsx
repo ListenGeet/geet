@@ -72,7 +72,7 @@ export default function UploadPanel() {
       <section className="rounded-lg border border-dashed border-white/20 bg-plum p-5 mb-6">
         <div className="flex items-start justify-between gap-3 mb-1"><h2 className="text-xl font-bold">Upload songs</h2><Link href="/admin" className="btn btn-ghost shrink-0"><ShieldCheck size={15} />Admin tools</Link></div>
         <p className="text-sm text-dim mb-3">MP3, M4A, WAV, FLAC or OGG up to {cfg.maxUploadMb} MB each. We convert them for fast streaming and read the title, artist, cover and lyrics from the file.</p>
-        <label className="flex items-start gap-3 text-sm mb-4 min-h-12"><input type="checkbox" className="mt-0.5 size-6 shrink-0 accent-[#1ED760]" checked={terms} onChange={(e) => setTerms(e.target.checked)} /><span>I confirm I own these recordings or have permission to share them, and I agree that Geet may remove them if a rights holder complains.</span></label>
+        <label className="flex items-start gap-3 text-sm mb-4 min-h-12"><input type="checkbox" className="mt-0.5 size-6 shrink-0 accent-[#E8B04A]" checked={terms} onChange={(e) => setTerms(e.target.checked)} /><span>I confirm I own these recordings or have permission to share them, and I agree that Geet may remove them if a rights holder complains.</span></label>
         <input ref={input} type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
         <button className="btn btn-primary" onClick={() => input.current?.click()} disabled={!terms}><Upload size={16} />Choose files</button>
         {jobs.length > 0 && (
