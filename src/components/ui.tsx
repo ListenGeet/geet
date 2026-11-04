@@ -95,7 +95,7 @@ export function Shelf({ title, label, action, children, loading = false, round =
   const go = (d: number) => ref.current?.scrollBy({ left: d * Math.max(240, ref.current.clientWidth * 0.8), behavior: 'smooth' });
   return (
     <section className="mb-10" aria-label={label ?? title}>
-      <div className="flex items-end justify-between gap-3 mb-4">
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <h2 className="font-display text-3xl md:text-4xl" style={{ fontWeight: 400 }}>{title}</h2>
         <div className="flex items-center gap-2 shrink-0">
           {action}
