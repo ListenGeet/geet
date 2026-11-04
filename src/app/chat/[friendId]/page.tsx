@@ -3,23 +3,38 @@ import Link from 'next/link';
 import { use, useEffect, useRef, useState } from 'react';
 import { Send, Music2, Radio, Play, ChevronLeft } from 'lucide-react';
 import { useApp, useToast } from '@/lib/app';
+import { invalidate, setQueryData, useQuery } from '@/lib/query';
 import { usePlayer } from '@/lib/player';
 import { TRACK_COLS, type Message, type Profile, type Track } from '@/lib/types';
 import { Avatar, Cover, Spinner } from '@/components/ui';
 import { TrackPicker } from '@/components/TrackPicker';
 import { timeAgo } from '@/lib/format';
 
+type ChatData = { friend: Profile | null; cid: string; msgs: Message[] };
+
 export default function Chat({ params }: { params: Promise<{ friendId: string }> }) {
   const { friendId } = use(params);
   const { sb, uid, ready } = useApp(); const toast = useToast(); const player = usePlayer();
-  const [friend, setFriend] = useState<Profile | null>(null);
-  const [cid, setCid] = useState<string | null>(null);
-  const [msgs, setMsgs] = useState<Message[]>([]);
   const [tracks, setTracks] = useState<Record<string, Track>>({});
   const [text, setText] = useState('');
-  const [err, setErr] = useState<string | null>(null);
   const [picker, setPicker] = useState(false);
   const end = useRef<HTMLDivElement>(null);
+  const chatKey = uid ? `chat:${uid}:${friendId}` : null;
+
+  const chat = useQuery(chatKey, async (): Promise<ChatData> => {
+    const [{ data: profile }, { data: conversationId, error: conversationError }] = await Promise.all([
+      sb.from('profiles').select('*').eq('id', friendId).maybeSingle(),
+      sb.rpc('open_conversation', { friend: friendId }),
+    ]);
+    if (conversationError || !conversationId) throw new Error('You can only chat with accepted friends.');
+    const { data: messages, error: messagesError } = await sb.from('messages').select('*').eq('conversation_id', conversationId).order('created_at').limit(200);
+    if (messagesError) throw new Error(messagesError.message);
+    return { friend: (profile as Profile | null) ?? null, cid: conversationId as string, msgs: (messages as Message[]) ?? [] };
+  }, { enabled: ready && !!uid, staleMs: 30_000 });
+
+  const friend = chat.data?.friend ?? null;
+  const cid = chat.data?.cid ?? null;
+  const msgs = chat.data?.msgs ?? [];
 
   const loadTracks = async (ms: Message[]) => {
     const need = ms.map((m) => m.track_id).filter((i): i is string => !!i && !tracks[i]);
@@ -28,32 +43,38 @@ export default function Chat({ params }: { params: Promise<{ friendId: string }>
     setTracks((t) => ({ ...t, ...Object.fromEntries(((data as Track[]) ?? []).map((x) => [x.id, x])) }));
   };
 
+  useEffect(() => { if (chat.data) void loadTracks(chat.data.msgs); }, [chat.data?.msgs]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!ready || !uid) return;
-    let ch: ReturnType<typeof sb.channel> | null = null; let off = false;
-    (async () => {
-      const { data: p } = await sb.from('profiles').select('*').eq('id', friendId).maybeSingle(); setFriend(p as Profile);
-      const { data: id, error } = await sb.rpc('open_conversation', { friend: friendId });
-      if (error || !id) return setErr('You can only chat with accepted friends.');
-      if (off) return; setCid(id as string);
-      const { data: ms } = await sb.from('messages').select('*').eq('conversation_id', id).order('created_at').limit(200);
-      setMsgs((ms as Message[]) ?? []); loadTracks((ms as Message[]) ?? []);
-      await sb.rpc('mark_conversation_read', { p_conversation: id });
-      ch = sb.channel(`chat:${id}`).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${id}` }, (payload) => {
-        const m = payload.new as Message; setMsgs((x) => (x.some((y) => y.id === m.id) ? x : [...x, m])); loadTracks([m]);
-        if (m.sender !== uid) void sb.rpc('mark_conversation_read', { p_conversation: id });
-      }).subscribe();
-    })();
-    return () => { off = true; if (ch) sb.removeChannel(ch); };
-  }, [ready, uid, friendId]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!chat.data || !chatKey || !uid) return;
+    const { cid: conversationId } = chat.data;
+    void sb.rpc('mark_conversation_read', { p_conversation: conversationId }).then(() => invalidate(`friendlist:${uid}`));
+    const ch = sb.channel(`chat:${conversationId}`).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` }, ({ new: row }) => {
+      const message = row as Message;
+      setQueryData<ChatData>(chatKey, (old) => {
+        const current = old ?? chat.data!;
+        return { ...current, msgs: current.msgs.some((item) => item.id === message.id) ? current.msgs : [...current.msgs, message] };
+      });
+      void loadTracks([message]);
+      if (message.sender !== uid) void sb.rpc('mark_conversation_read', { p_conversation: conversationId }).then(() => invalidate(`friendlist:${uid}`));
+    }).subscribe();
+    return () => { sb.removeChannel(ch); };
+  }, [sb, uid, chatKey, cid]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [msgs.length]);
 
   async function send(m: Partial<Message>): Promise<boolean> {
-    if (!cid) return false;
+    if (!cid || !chatKey || !chat.data) return false;
     const { data, error } = await sb.from('messages').insert({ conversation_id: cid, sender: uid, ...m }).select('*').single();
     if (error) { toast('Message not sent. You can only message accepted friends.', 'error'); return false; }
     // Show it straight away; the realtime event for the same id is ignored as a duplicate.
-    if (data) setMsgs((x) => (x.some((y) => y.id === (data as Message).id) ? x : [...x, data as Message]));
+    if (data) {
+      const message = data as Message;
+      setQueryData<ChatData>(chatKey, (old) => {
+        const current = old ?? chat.data!;
+        return { ...current, msgs: current.msgs.some((item) => item.id === message.id) ? current.msgs : [...current.msgs, message] };
+      });
+      void loadTracks([message]);
+    }
+    invalidate(`friendlist:${uid}`);
     return true;
   }
   async function sendText() {
@@ -66,8 +87,8 @@ export default function Chat({ params }: { params: Promise<{ friendId: string }>
     await send({ type: 'jam', body: 'Join my jam', jam_id: jam.id }); window.location.href = `/jam/${jam.id}`;
   }
 
-  if (err) return <p className="text-sm text-dim">{err} <Link className="underline" href="/friends">Go to Friends</Link></p>;
-  if (!cid) return <Spinner />;
+  if (chat.error) return <p className="text-sm text-dim">{chat.error} <Link className="underline" href="/friends">Go to Friends</Link></p>;
+  if (!chat.data) return <Spinner />;
   return (
     <div className="flex flex-col h-[var(--chat-height)] md:h-[var(--chat-height-md)]">
       <header className="flex items-center gap-3 mb-3"><Link href="/friends" aria-label="Back to friends" className="grid place-items-center size-12 -ml-2 rounded-full text-dim hover:text-mist hover:bg-white/10 shrink-0"><ChevronLeft size={22} /></Link><Avatar src={friend?.avatar_url} name={friend?.display_name ?? '?'} size={44} /><div className="min-w-0"><h1 className="text-xl font-bold truncate">{friend?.display_name ?? 'Chat'}</h1><p className="text-dim text-sm truncate">@{friend?.username}</p></div></header>

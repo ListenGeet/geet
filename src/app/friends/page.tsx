@@ -4,8 +4,7 @@ import { useEffect, useState } from 'react';
 import { Check, ChevronLeft, X, UserPlus, MessageCircle, Radio, MonitorSmartphone, Ban, Search, MoreVertical, Inbox as InboxIcon, UserMinus } from 'lucide-react';
 import { timeAgo } from '@/lib/format';
 import { useApp, useToast } from '@/lib/app';
-import { invalidate } from '@/lib/query';
-import { useLoad } from '@/lib/hooks';
+import { invalidate, useQuery } from '@/lib/query';
 import { useRemote } from '@/components/Remote';
 import { watchOnline } from '@/lib/realtime';
 import type { Friendship, Profile } from '@/lib/types';
@@ -30,7 +29,8 @@ export default function Friends() {
   const [menu, setMenu] = useState<{ friendship: Friendship; person: Profile } | null>(null);
   const [section, setSection] = useState<'messages' | 'requests'>('messages');
 
-  const data = useLoad(async () => {
+  const friendsCacheKey = uid ? `friendlist:${uid}` : null;
+  const data = useQuery(friendsCacheKey, async () => {
     const [{ data: fr, error: friendError }, { data: summaries, error: summaryError }] = await Promise.all([
       sb.from('friendships').select('*'), sb.rpc('friend_message_summaries'),
     ]);
@@ -43,19 +43,32 @@ export default function Friends() {
     const friendIds = rows.filter((f) => f.status === 'accepted').map((f) => (f.requester === uid ? f.addressee : f.requester));
     const { data: dv } = friendIds.length ? await sb.from('devices').select('id,user_id,name').in('user_id', friendIds) : { data: [] };
     return { rows, people, devices: (dv as Device[]) ?? [], summaries: (summaries as ConversationSummary[]) ?? [] };
-  }, [uid], ready && !!uid);
+  }, { enabled: ready && !!uid, staleMs: Infinity });
 
   const friendIds = (data.data?.rows ?? []).filter((f) => f.status === 'accepted').map((f) => (f.requester === uid ? f.addressee : f.requester));
   const key = friendIds.join(',');
   useEffect(() => { if (!friendIds.length) return; return watchOnline(sb, friendIds, setOnline); }, [key, sb]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!uid) return;
-    const ch = sb.channel(`friends-live:${uid}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'friendships' }, () => data.reload())
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => data.reload())
+    const ch = sb.channel(`friendlist-live:${uid}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'friendships' }, ({ eventType, new: row, old }) => {
+        if (eventType === 'DELETE') { invalidate(`friendlist:${uid}`); return; }
+        const changed = { ...(old as Partial<Friendship>), ...(row as Partial<Friendship>) };
+        if (changed.requester === uid || changed.addressee === uid) invalidate(`friendlist:${uid}`);
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, ({ new: row }) => {
+        const sender = (row as { sender?: string }).sender;
+        if (sender === uid) invalidate(`chat:${uid}:`);
+        if (sender === uid || friendIds.includes(sender ?? '')) invalidate(`friendlist:${uid}`);
+        if (sender && friendIds.includes(sender)) invalidate(`chat:${uid}:${sender}`);
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'devices' }, ({ new: row }) => {
+        const owner = (row as { user_id?: string }).user_id;
+        if (friendIds.includes(owner ?? '')) invalidate(`friendlist:${uid}`);
+      })
       .subscribe();
     return () => { sb.removeChannel(ch); };
-  }, [sb, uid]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sb, uid, key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function search() {
     const term = q.trim().replace(/[%,()@]/g, '');
@@ -80,10 +93,10 @@ export default function Friends() {
   async function request(p: Profile) {
     const { error } = await sb.from('friendships').insert({ requester: uid, addressee: p.id, status: 'pending' });
     if (error) return toast(/duplicate/.test(error.message) ? 'You already have a request with them.' : 'Couldn’t send the request.', 'error');
-    toast(`Request sent to ${p.display_name}`, 'ok'); setFound(null); setQ(''); data.reload();
+    toast(`Request sent to ${p.display_name}`, 'ok'); setFound(null); setQ(''); invalidate(`friendlist:${uid}`);
   }
-  const respond = async (f: Friendship, status: 'accepted' | 'declined' | 'blocked') => { await sb.from('friendships').update({ status }).eq('id', f.id); invalidate('friends:'); data.reload(); };
-  const unfriend = async (f: Friendship) => { if (await confirm({ title: 'Remove this friend?', body: 'You’ll stop being able to chat, jam or send songs to each other.', confirmLabel: 'Remove', danger: true })) { await sb.from('friendships').delete().eq('id', f.id); invalidate('friends:'); data.reload(); } };
+  const respond = async (f: Friendship, status: 'accepted' | 'declined' | 'blocked') => { await sb.from('friendships').update({ status }).eq('id', f.id); invalidate(`friendlist:${uid}`); };
+  const unfriend = async (f: Friendship) => { if (await confirm({ title: 'Remove this friend?', body: 'You’ll stop being able to chat, jam or send songs to each other.', confirmLabel: 'Remove', danger: true })) { await sb.from('friendships').delete().eq('id', f.id); invalidate(`friendlist:${uid}`); } };
   async function startJam(p: Profile) {
     const { data: jam, error } = await sb.from('jams').insert({ host: uid, name: `${p.display_name} & you` }).select('id').single();
     if (error || !jam) return toast('Couldn’t start a jam.', 'error');
