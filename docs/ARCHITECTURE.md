@@ -68,6 +68,6 @@ Rule for new screens: use `useQuery(key, fetcher, { staleMs })`, put the user id
 
 ## Operations
 
-- Apply `supabase/migrations/004_scale.sql` before deploying. It is safe to re-run.
+- Apply `supabase/migrations/005_friend_message_summaries.sql` after migrations 001–004 and before deploying. It is safe to re-run.
 - New environment variables: none. Limits live in `policies` (`lib/ratelimit.ts`) and the existing `DAILY_*` variables.
 - Tests: `npm test` (unit) and `npm run test:sql` (migrations + SQL behaviour, needs local Postgres).

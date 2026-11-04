@@ -38,8 +38,10 @@ export default function Chat({ params }: { params: Promise<{ friendId: string }>
       if (off) return; setCid(id as string);
       const { data: ms } = await sb.from('messages').select('*').eq('conversation_id', id).order('created_at').limit(200);
       setMsgs((ms as Message[]) ?? []); loadTracks((ms as Message[]) ?? []);
+      await sb.rpc('mark_conversation_read', { p_conversation: id });
       ch = sb.channel(`chat:${id}`).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${id}` }, (payload) => {
         const m = payload.new as Message; setMsgs((x) => (x.some((y) => y.id === m.id) ? x : [...x, m])); loadTracks([m]);
+        if (m.sender !== uid) void sb.rpc('mark_conversation_read', { p_conversation: id });
       }).subscribe();
     })();
     return () => { off = true; if (ch) sb.removeChannel(ch); };
