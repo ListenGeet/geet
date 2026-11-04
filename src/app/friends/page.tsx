@@ -130,14 +130,13 @@ export default function Friends() {
       </div>
 
       {section === 'messages' ? <section role="tabpanel" aria-label="Messages">
-        <div className="mb-4 flex items-center gap-2">
+        <form className="mb-4 flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); search(); }}>
           <label className="relative min-w-0 flex-1">
             <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-dim" />
-            <input className="field !rounded-full !pl-11 !pr-4" placeholder="Find a friend by username" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && search()} aria-label="Find a friend by username" />
+            <input className="field !rounded-full !pl-11 !pr-4" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
           </label>
-          <button className="btn btn-primary !px-4" onClick={search}>Find</button>
           <Link href="/inbox" aria-label="Songs sent to you" title="Songs sent to you" className="grid size-12 shrink-0 place-items-center rounded-full text-dim hover:bg-white/10 hover:text-mist"><InboxIcon size={19} /></Link>
-        </div>
+        </form>
         {found && (found.length === 0 ? <p className="mb-4 text-sm text-dim">No one with that username. Ask your friend for the exact one.</p> :
           <ul className="mb-4 rounded-lg bg-plum2/70 p-2">{found.map((p) => <li key={p.id} className="flex items-center gap-3 px-2 py-2"><Avatar src={p.avatar_url} name={p.display_name} size={40} /><span className="min-w-0 flex-1"><span className="block truncate font-medium">{p.display_name}</span><span className="block truncate text-sm text-dim">@{p.username}</span></span><button className="btn btn-ghost shrink-0" onClick={() => request(p)}><UserPlus size={15} />Add</button></li>)}</ul>)}
 
