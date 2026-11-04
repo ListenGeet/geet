@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Check, ChevronLeft, X, UserPlus, MessageCircle, Radio, MonitorSmartphone, Ban, Search, MoreVertical, Inbox as InboxIcon, UserMinus } from 'lucide-react';
+import { timeAgo } from '@/lib/format';
 import { useApp, useToast } from '@/lib/app';
 import { invalidate } from '@/lib/query';
 import { useLoad } from '@/lib/hooks';
