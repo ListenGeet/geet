@@ -40,7 +40,16 @@ export function useLyrics(trackId: string | undefined) {
 /** Small card in the song window: the current line (or the first lines) with the next ones. Tap it for the full lyrics. */
 export function LyricsPreview({ track, position, onOpen }: { track: Track; position: number; onOpen: () => void }) {
   const { lyrics, loading } = useLyrics(track.id);
-  if (loading) return <div className="mt-5 rounded-lg bg-white/[.04] ring-1 ring-white/[.06] px-4 py-4 text-sm text-dim flex items-center gap-2"><Loader2 size={15} className="animate-spin" />Looking for lyrics…</div>;
+  if (loading) return (
+    <div className="mt-5 rounded-lg bg-white/[.04] ring-1 ring-white/[.06] px-4 py-4">
+      <div className="flex items-center gap-2 text-sm text-dim"><Loader2 size={15} className="animate-spin" />Looking for lyrics…</div>
+      <div aria-hidden className="mt-4 space-y-2">
+        <div className="h-5 w-[86%] rounded bg-white/10" />
+        <div className="h-5 w-[66%] rounded bg-white/[.08]" />
+        <div className="h-5 w-[76%] rounded bg-white/[.06]" />
+      </div>
+    </div>
+  );
   if (!lyrics?.lines.length) return <div className="mt-5 rounded-lg bg-white/[.04] ring-1 ring-white/[.06] px-4 py-4 text-sm text-dim">Lyrics aren’t available for this song yet.</div>;
   const { lines, synced } = lyrics;
   const cur = synced ? Math.max(0, activeLine(lines, position)) : 0;

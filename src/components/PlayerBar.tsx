@@ -22,11 +22,22 @@ export default function PlayerBar() {
   const open = p.fullOpen;
   const [sleepOpen, setSleepOpen] = useState(false);
   const [lyricsOpen, setLyricsOpen] = useState(false);
+  const [pullOffset, setPullOffset] = useState(0);
+  const [pulling, setPulling] = useState(false);
   const touchY = useRef<number | null>(null);
+  const pullDistance = useRef(0);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const t = p.current;
 
   // (Lock-screen / headset controls are registered once, in PlayerProvider.)
+
+  useEffect(() => {
+    if (!open) return;
+    setPullOffset(0);
+    setPulling(false);
+    if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; }
+  }, [open]);
 
   // Full-player: scroll lock, focus, keyboard shortcuts
   useEffect(() => {
@@ -54,6 +65,8 @@ export default function PlayerBar() {
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, [open, p, lyricsOpen, sleepOpen]);
+
+  useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
 
   // Keyboard shortcuts while the full player is closed: Space play/pause, Shift+arrows change track.
   useEffect(() => {
@@ -112,13 +125,36 @@ export default function PlayerBar() {
       {/* Full player ("song window"): banner, playback controls, lyrics preview, queue and sound */}
       {open && t && (
         <div
-          className="fixed inset-0 z-50 bg-ink overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y pb-[var(--safe-b)] animate-sheet"
+          className={`fixed inset-0 z-50 bg-ink overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y pb-[var(--safe-b)] animate-sheet ${pulling ? '' : 'transition-transform duration-300 ease-out motion-reduce:transition-none'}`}
+          style={{ transform: pullOffset ? `translateY(${pullOffset}px)` : undefined }}
           role="dialog" aria-modal="true" aria-label="Music player"
-          onTouchStart={(e) => { touchY.current = e.currentTarget.scrollTop === 0 ? e.touches[0].clientY : null; }}
-          onTouchEnd={(e) => {
-            if (touchY.current !== null && e.changedTouches[0].clientY - touchY.current > 110) p.closePlayer();
-            touchY.current = null;
+          onTouchStart={(e) => {
+            touchY.current = e.currentTarget.scrollTop === 0 ? e.touches[0].clientY : null;
+            pullDistance.current = 0;
           }}
+          onTouchMove={(e) => {
+            if (touchY.current === null || e.currentTarget.scrollTop > 0) return;
+            const distance = Math.max(0, e.touches[0].clientY - touchY.current);
+            pullDistance.current = distance;
+            if (distance > 0) {
+              setPulling(true);
+              setPullOffset(Math.min(distance * 0.6, window.innerHeight));
+            }
+          }}
+          onTouchEnd={(e) => {
+            if (touchY.current !== null && pullDistance.current > 110) {
+              setPulling(false);
+              setPullOffset(window.innerHeight);
+              const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300;
+              closeTimer.current = setTimeout(() => { p.closePlayer(); closeTimer.current = null; }, delay);
+            } else {
+              setPulling(false);
+              setPullOffset(0);
+            }
+            touchY.current = null;
+            pullDistance.current = 0;
+          }}
+          onTouchCancel={() => { touchY.current = null; pullDistance.current = 0; setPulling(false); setPullOffset(0); }}
         >
           {/* Banner: the cover, blurred, fading into the page; falls back to a glow in the cover's hue */}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[72vh] overflow-hidden transition-opacity duration-700" style={{ opacity: p.playing ? 1 : 0.6 }}>
@@ -131,10 +167,10 @@ export default function PlayerBar() {
           </div>
 
           <div className="relative mx-auto w-full max-w-md px-5 sm:px-6 pt-2 pb-5 min-h-dvh flex flex-col">
-            <div className="mx-auto h-1 w-10 rounded-full bg-white/20 mb-2" aria-hidden />
+            <div className="mx-auto h-1 w-10 rounded-full bg-white/20 mb-2 md:hidden" aria-hidden />
             <div className="flex items-center gap-2">
               <div className="flex items-center shrink-0">
-                <button ref={closeBtn} onClick={p.closePlayer} aria-label="Close player" className="grid place-items-center size-12 -ml-2 rounded-full hover:bg-white/10 transition shrink-0"><ChevronDown size={26} /></button>
+                <button ref={closeBtn} onClick={p.closePlayer} aria-label="Close player" className="group grid place-items-center size-12 -ml-2 rounded-full hover:bg-white/10 transition shrink-0"><ChevronDown className="transition-transform duration-200 group-hover:translate-y-1 group-active:translate-y-1 motion-reduce:transition-none" size={26} /></button>
                 <button onClick={() => setSleepOpen(true)} aria-label="Sleep timer" aria-haspopup="dialog" className="grid place-items-center size-12 rounded-full text-dim hover:text-mist transition"><Moon size={19} /></button>
               </div>
             </div>
