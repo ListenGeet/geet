@@ -149,9 +149,10 @@ export class JamChannel {
 // ───────── Devices + presence
 export type DeviceInfo = { deviceId: string; name: string };
 
-export function localDevice(): DeviceInfo {
-  let id = localStorage.getItem('lg_device_id');
-  if (!id) { id = crypto.randomUUID(); localStorage.setItem('lg_device_id', id); }
+export function localDevice(uid: string): DeviceInfo {
+  const storageKey = `lg_device_id:${uid}`;
+  let id = localStorage.getItem(storageKey);
+  if (!id) { id = crypto.randomUUID(); localStorage.setItem(storageKey, id); }
   const ua = navigator.userAgent;
   const kind = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android phone' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows PC' : 'Browser';
   const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : /Firefox\//.test(ua) ? 'Firefox' : '';

@@ -25,7 +25,7 @@ export function RemoteProvider({ children }: { children: React.ReactNode }) {
   // Register this device, announce it as online, and listen for invites.
   useEffect(() => {
     if (!signedIn || !uid || !me) return;
-    const d = localDevice();
+    const d = localDevice(uid);
     registerDevice(sb, uid, d).catch(() => {});
     const stopPresence = announcePresence(sb, uid, d);
     const stopInvites = listenForInvites(sb, uid, d, async (inv) => {
