@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { useApp } from '@/lib/app';
-import { useLoad } from '@/lib/hooks';
+import { useQuery } from '@/lib/query';
 import { similarTo } from '@/lib/recs';
 import { Cover } from './ui';
 import { TrackRow } from './TrackList';
@@ -79,7 +79,7 @@ export function Queue({ p }: { p: PlayerState }) {
 
 export function Similar({ p }: { p: PlayerState }) {
   const t = p.current;
-  const res = useLoad(() => (t ? similarTo(t.id, [], 15) : Promise.resolve([])), [t?.id], !!t);
+  const res = useQuery(t ? `similar:${t.id}` : null, () => similarTo(t!.id, [], 15), { staleMs: 10 * 60_000 });
   const list = res.data ?? [];
   if (res.loading && !res.data) return <p className="text-sm text-dim px-2 py-3">Finding songs that fit…</p>;
   if (res.error || !list.length) return <p className="text-sm text-dim px-2 py-3">No similar songs yet. As more people listen, this fills up.</p>;

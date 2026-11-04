@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Check, X, UserPlus, MessageCircle, Radio, MonitorSmartphone, Ban, Search, MoreVertical, Inbox as InboxIcon, UserMinus } from 'lucide-react';
 import { useApp, useToast } from '@/lib/app';
+import { invalidate } from '@/lib/query';
 import { useLoad } from '@/lib/hooks';
 import { useRemote } from '@/components/Remote';
 import { watchOnline } from '@/lib/realtime';
@@ -62,8 +63,8 @@ export default function Friends() {
     if (error) return toast(/duplicate/.test(error.message) ? 'You already have a request with them.' : 'Couldn’t send the request.', 'error');
     toast(`Request sent to ${p.display_name}`, 'ok'); setFound(null); setQ(''); data.reload();
   }
-  const respond = async (f: Friendship, status: 'accepted' | 'declined' | 'blocked') => { await sb.from('friendships').update({ status }).eq('id', f.id); data.reload(); };
-  const unfriend = async (f: Friendship) => { if (await confirm({ title: 'Remove this friend?', body: 'You’ll stop being able to chat, jam or send songs to each other.', confirmLabel: 'Remove', danger: true })) { await sb.from('friendships').delete().eq('id', f.id); data.reload(); } };
+  const respond = async (f: Friendship, status: 'accepted' | 'declined' | 'blocked') => { await sb.from('friendships').update({ status }).eq('id', f.id); invalidate('friends:'); data.reload(); };
+  const unfriend = async (f: Friendship) => { if (await confirm({ title: 'Remove this friend?', body: 'You’ll stop being able to chat, jam or send songs to each other.', confirmLabel: 'Remove', danger: true })) { await sb.from('friendships').delete().eq('id', f.id); invalidate('friends:'); data.reload(); } };
   async function startJam(p: Profile) {
     const { data: jam, error } = await sb.from('jams').insert({ host: uid, name: `${p.display_name} & you` }).select('id').single();
     if (error || !jam) return toast('Couldn’t start a jam.', 'error');

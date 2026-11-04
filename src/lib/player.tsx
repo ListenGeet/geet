@@ -5,6 +5,7 @@ import { api } from './format';
 import { isSaved, offlineUrl } from './offline';
 import { useApp, useToast } from './app';
 import { similarTo } from './recs';
+import { invalidate } from './query';
 
 export type Repeat = 'off' | 'all' | 'one';
 export type EqState = { preset: string; low: number; mid: number; high: number };
@@ -173,7 +174,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const c = { id: null as string | null, listened: 0, last: null as number | null, sent: -99, pending: null as ((id: string) => void) | null };
     cur.current = c;
     sb.from('play_history').insert({ user_id: u, track_id: t.id }).select('id').single().then(
-      (r) => { c.id = (r.data?.id as string | undefined) ?? null; if (c.id && c.pending) c.pending(c.id); },
+      (r) => { c.id = (r.data?.id as string | undefined) ?? null; invalidate('history:', { refetch: false }); if (c.id && c.pending) c.pending(c.id); },
       () => {},
     );
   }

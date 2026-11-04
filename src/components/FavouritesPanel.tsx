@@ -1,8 +1,7 @@
 'use client';
 import { Heart, Play, Shuffle } from 'lucide-react';
 import { useApp } from '@/lib/app';
-import { useFavs } from '@/lib/favs';
-import { useLoad } from '@/lib/hooks';
+import { useQuery } from '@/lib/query';
 import { favouriteTracks } from '@/lib/library';
 import { usePlayer } from '@/lib/player';
 import { TrackList } from './TrackList';
@@ -10,8 +9,9 @@ import { Empty, Spinner } from './ui';
 
 /** Songs you tapped the heart on, newest first. */
 export default function FavouritesPanel() {
-  const { sb, uid, ready } = useApp(); const p = usePlayer(); const { version } = useFavs();
-  const res = useLoad(() => favouriteTracks(sb, uid!), [uid, version], ready && !!uid);
+  const { sb, uid, ready } = useApp(); const p = usePlayer();
+  // Cached per user; tapping a heart invalidates `favs:` (see lib/favs.tsx), so this refetches only when the list really changed.
+  const res = useQuery(uid ? `favs:${uid}` : null, () => favouriteTracks(sb, uid!), { staleMs: 5 * 60_000, enabled: ready });
   const list = res.data ?? [];
   if (res.loading && !res.data) return <Spinner />;
   if (res.error) return <Empty title="Couldn’t load favourites" hint={res.error} action={<button className="btn btn-ghost" onClick={res.reload}>Try again</button>} />;

@@ -15,7 +15,7 @@ export function Cover({ id, has, size = 48, playlist = false, className = '' }: 
     <img src="/illustrations/cover-fallback.svg" alt="" style={style} className={`object-cover ring-1 ring-inset ring-white/10 ${className}`} />
   );
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" loading="lazy" onError={() => setBadSrc(src)} style={style} className={`object-cover bg-plum2 ring-1 ring-inset ring-white/10 ${className}`} />;
+  return <img src={src} alt="" loading="lazy" decoding="async" onError={() => setBadSrc(src)} style={style} className={`object-cover bg-plum2 ring-1 ring-inset ring-white/10 ${className}`} />;
 }
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';

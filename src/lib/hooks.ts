@@ -1,9 +1,10 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { TRACK_COLS, type Track } from './types';
 import { savedAsTracks } from './offline';
 import { primaryArtist } from './artist';
+import { fetchQuery, pruneQueries, useQuery } from './query';
 
 const catalog = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
@@ -39,44 +40,77 @@ export function useOnline() {
 const isOffline = () => typeof navigator !== 'undefined' && !navigator.onLine;
 const matches = (t: Track, term: string) => !term || `${t.title} ${t.artist} ${t.album}`.toLowerCase().includes(term.toLowerCase());
 
-const cache = new Map<string, { at: number; rows: Track[] }>();
-/** Search the catalog. Results are cached for a minute to protect database egress. */
+/** How long catalog lists stay fresh in the UI cache. Songs are added by admins, not by the minute. */
+export const CATALOG_STALE_MS = 2 * 60_000;
+const CATALOG_PAGE = 60;
+
+/** Newest songs. One query shared by every screen; callers slice what they need. */
+export async function newestTracks(): Promise<Track[]> {
+  if (isOffline()) return savedAsTracks().slice(0, CATALOG_PAGE);
+  const { data, error } = await catalog.from('tracks').select(TRACK_COLS).eq('status', 'ready').order('created_at', { ascending: false }).limit(CATALOG_PAGE);
+  if (error) throw new Error(error.message);
+  return (data as Track[]) ?? [];
+}
+
+/** Cache key for a search; use with `useQuery` so going back to an earlier search is instant. */
+export const searchKey = (q: string, limit: number) => `search:${q.replace(/[%,()]/g, ' ').trim().toLowerCase()}|${limit}`;
+
+/** Search the catalog. Results go through the UI cache (see lib/query.ts), so repeating a search costs nothing for a minute. */
 export async function searchTracks(q: string, limit: number): Promise<Track[]> {
   const term = q.replace(/[%,()]/g, ' ').trim();
   if (isOffline()) return savedAsTracks().filter((t) => matches(t, term)).slice(0, limit);
-  const key = `${term}|${limit}`;
-  const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < 60_000) return hit.rows;
-  let query = catalog.from('tracks').select(TRACK_COLS).eq('status', 'ready');
-  if (term) query = query.or(`title.ilike.%${term}%,artist.ilike.%${term}%,album.ilike.%${term}%`);
-  const { data, error } = await query.order('created_at', { ascending: false }).limit(limit);
-  if (error) throw new Error(error.message);
-  cache.set(key, { at: Date.now(), rows: (data as Track[]) ?? [] });
-  return (data as Track[]) ?? [];
+  if (!term) return (await fetchQuery('cat:newest', newestTracks, { persist: true, staleMs: CATALOG_STALE_MS })).slice(0, limit);
+  const rows = await fetchQuery(searchKey(term, limit), async () => {
+    const { data, error } = await catalog.from('tracks').select(TRACK_COLS).eq('status', 'ready')
+      .or(`title.ilike.%${term}%,artist.ilike.%${term}%,album.ilike.%${term}%`).order('created_at', { ascending: false }).limit(limit);
+    if (error) throw new Error(error.message);
+    return (data as Track[]) ?? [];
+  }, { staleMs: 60_000 });
+  pruneQueries('search:', 40);
+  return rows;
 }
 
 export async function popularTracks(limit: number): Promise<Track[]> {
   if (isOffline()) return savedAsTracks().slice(0, limit);
+  return (await fetchQuery('cat:popular', fetchPopular, { persist: true, staleMs: CATALOG_STALE_MS })).slice(0, limit);
+}
+async function fetchPopular(): Promise<Track[]> {
+  if (isOffline()) return savedAsTracks().slice(0, CATALOG_PAGE);
   const { data, error } = await catalog.from('tracks').select(TRACK_COLS).eq('status', 'ready')
-    .order('plays', { ascending: false }).order('created_at', { ascending: false }).limit(limit);
+    .order('plays', { ascending: false }).order('created_at', { ascending: false }).limit(CATALOG_PAGE);
   if (error) throw new Error(error.message);
   return (data as Track[]) ?? [];
+}
+
+const CATALOG = { staleMs: CATALOG_STALE_MS, persist: true } as const;
+const head = <T,>(r: { data: T[] | null; error: string | null; loading: boolean; reload: () => void }, limit: number) =>
+  ({ ...r, data: r.data ? r.data.slice(0, limit) : null });
+
+/** Newest songs for a screen. Home and Search share one cached request. */
+export function useNewest(enabled: boolean, limit = CATALOG_PAGE) {
+  const r = useQuery<Track[]>('cat:newest', newestTracks, { ...CATALOG, enabled });
+  return useMemo(() => head(r, limit), [r.data, r.error, r.loading, r.reload, limit]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+/** Most played songs for a screen. Home and Search share one cached request. */
+export function usePopular(enabled: boolean, limit = CATALOG_PAGE) {
+  const r = useQuery<Track[]>('cat:popular', fetchPopular, { ...CATALOG, enabled });
+  return useMemo(() => head(r, limit), [r.data, r.error, r.loading, r.reload, limit]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+/** Every artist, from the cached index (one query for the whole app). */
+export function useArtists(enabled = true) {
+  return useQuery<ArtistInfo[]>('cat:artists', artistIndex, { staleMs: 5 * 60_000, persist: true, enabled });
 }
 
 export type ArtistInfo = { name: string; count: number; coverId: string; hasCover: boolean };
 const norm = (s: string) => s.trim().toLocaleLowerCase();
 const isUnknown = (s: string) => !s.trim() || norm(s) === 'unknown artist';
 
-/** Every artist in the catalog (grouped case-insensitively), most songs first. One light query, cached for a minute. */
-let artistCache: { at: number; rows: ArtistInfo[] } | null = null;
+/** Every artist in the catalog (grouped case-insensitively), most songs first. One light query; callers go through `useArtists` (UI cache). */
 export async function artistIndex(): Promise<ArtistInfo[]> {
   if (isOffline()) return groupArtists(savedAsTracks());
-  if (artistCache && Date.now() - artistCache.at < 60_000) return artistCache.rows;
   const { data, error } = await catalog.from('tracks').select('id,artist,cover_path').eq('status', 'ready').order('plays', { ascending: false }).limit(1000);
   if (error) throw new Error(error.message);
-  const rows = groupArtists((data ?? []) as Pick<Track, 'id' | 'artist' | 'cover_path'>[]);
-  artistCache = { at: Date.now(), rows };
-  return rows;
+  return groupArtists((data ?? []) as Pick<Track, 'id' | 'artist' | 'cover_path'>[]);
 }
 function groupArtists(list: Pick<Track, 'id' | 'artist' | 'cover_path'>[]): ArtistInfo[] {
   const m = new Map<string, ArtistInfo>();

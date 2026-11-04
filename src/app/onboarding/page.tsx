@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Check, Search as SearchIcon } from 'lucide-react';
 import { useApp, useToast } from '@/lib/app';
 import { api } from '@/lib/format';
-import { artistIndex, useLoad } from '@/lib/hooks';
+import { useArtists } from '@/lib/hooks';
 import { Cover, Spinner } from '@/components/ui';
 
 const LANGUAGES = ['Punjabi', 'Hindi', 'English', 'Haryanvi', 'Urdu', 'Bengali', 'Tamil', 'Telugu', 'Marathi', 'Gujarati', 'Kannada', 'Malayalam', 'Other'];
@@ -19,7 +19,7 @@ export default function Onboarding() {
   const [picked, setPicked] = useState<string[]>([]);
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
-  const artists = useLoad(() => artistIndex(), [], ready && signedIn);
+  const artists = useArtists(ready && signedIn);
 
   useEffect(() => { if (me) { if (me.language) setLanguage((l) => l ?? me.language!); if (me.favorite_artists?.length) setPicked((p) => (p.length ? p : me.favorite_artists!)); } }, [me]);
 

@@ -3,7 +3,8 @@ import { use, useMemo } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Play, Shuffle } from 'lucide-react';
 import { useApp } from '@/lib/app';
-import { artistTracks, useLoad } from '@/lib/hooks';
+import { artistTracks } from '@/lib/hooks';
+import { useQuery } from '@/lib/query';
 import { usePlayer } from '@/lib/player';
 import { TrackList } from '@/components/TrackList';
 import { Cover, Empty, Spinner } from '@/components/ui';
@@ -14,7 +15,7 @@ export default function ArtistPage({ params }: { params: Promise<{ name: string 
   const name = useMemo(() => { try { return decodeURIComponent(raw); } catch { return raw; } }, [raw]);
   const { ready } = useApp();
   const p = usePlayer();
-  const res = useLoad(() => artistTracks(name), [name], ready);
+  const res = useQuery(`artist:${name.trim().toLowerCase()}`, () => artistTracks(name), { staleMs: 2 * 60_000, enabled: ready });
   const list = res.data ?? [];
   const lead = list.find((t) => t.cover_path) ?? list[0];
 

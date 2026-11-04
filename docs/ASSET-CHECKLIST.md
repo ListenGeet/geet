@@ -47,7 +47,6 @@ Suggested public paths: `public/og/geet-default.jpg` (or `.png`) and `public/rob
 - [x] **Required: web app manifest** — standard and separate maskable icon references are configured in `public/manifest.webmanifest`.
 - [ ] **Required: offline fallback screen** — branded, readable offline page with a way back to cached app content where possible.
 - [ ] **Required: service worker** — cache policy for the app shell and static assets, with versioning and update behavior that avoids serving stale application code indefinitely.
-- [ ] **Recommended: install screenshots** — 2-4 authentic app screenshots in manifest-compatible dimensions and supported form factors; capture the actual product UI.
 - [x] **Recommended: offline/empty/error artwork** — illustrations in `public/illustrations/` are wired to cover fallbacks, search no-results/errors, no-downloads, and the offline fallback page, and are cached by the service worker.
 
 ## Product Media And Content
@@ -55,27 +54,25 @@ Suggested public paths: `public/og/geet-default.jpg` (or `.png`) and `public/rob
 - [ ] **Required: rights-cleared audio catalog** — source audio files the app is authorized to stream and transform. Track each recording's title, artist, album, duration, language when known, uploader/rights provenance, and permitted territories/uses.
 - [ ] **Required when available: track cover artwork** — embedded or separately supplied square art. Use only artwork licensed for display; keep a consistent fallback for tracks without a cover.
 - [ ] **Recommended: artist imagery** — approved artist photos or press images for any artist landing pages that use them, with source, credit, license, and alt text recorded.
-- [ ] **Recommended: sample/demo catalog** — a small set of rights-cleared tracks with complete tags, artwork, and lyrics for staging and acceptance testing.
 - [ ] **Required for lyrics feature: lyrics content source** — authorized embedded, manually entered, or licensed lyrics. Store source/provenance and synchronized timing where available; do not assume lyrics may be redistributed just because they can be found online.
 - [ ] **Required if promotional banners are used: promo artwork and destination URLs** — image, title, optional destination, rights, expiration, and mobile crop. Use HTTPS images and validate links.
-- [ ] **Required to replace the current sign-in cue: short audio prompt** — recorded and approved audio in a browser-supported format, normalized to a comfortable level and tested for autoplay restrictions.
+- [x] **Required to replace the current sign-in cue: short audio prompt** — recorded and approved audio in a browser-supported format, normalized to a comfortable level and tested for autoplay restrictions.
 
 ## Runtime Services And Configuration
 
 These are not static design assets, but the app cannot provide its normal features without them:
 
-- [ ] **Required: production domain and DNS** — verified domain, TLS certificate, correct hosting records, and a single canonical origin.
-- [ ] **Required: hosting account/project** — production deployment target, build settings, environment variables, and deploy permissions.
-- [ ] **Required: Clerk project** — production publishable/secret keys, allowed redirect/origin URLs, sign-in/sign-up configuration, and verified production domain.
-- [ ] **Required: Supabase project** — project URL, anon key, server-only service-role key, required SQL migrations, authentication integration, row-level security, and backups.
+- [x] **Required: production domain and DNS** — verified domain, TLS certificate, correct hosting records, and a single canonical origin.
+- [x] **Required: hosting account/project** — production deployment target, build settings, environment variables, and deploy permissions.
+- [x] **Required: Clerk project** — production publishable/secret keys, allowed redirect/origin URLs, sign-in/sign-up configuration, and verified production domain.
+- [x] **Required: Supabase project** — project URL, anon key, server-only service-role key, required SQL migrations, authentication integration, row-level security, and backups.
 - [ ] **Required: private audio storage** — Supabase `audio` bucket or configured Backblaze B2 bucket, credentials, CORS/upload rules, and lifecycle/backup policy. Never expose storage secret keys in browser code.
 - [ ] **Required for uploads: media processing runtime** — compatible Node runtime and FFmpeg binary/package available to the upload processing routes, with deployment tracing and execution limits tested.
 - [ ] **Required for admin workflows: maintainer allowlist** — at least two verified maintainer email addresses configured for admin promotion.
-- [ ] **Required for scheduled maintenance: cron secret and scheduler** — `CRON_SECRET`, configured deployment cron or GitHub Actions schedule, and least-privilege repository secrets.
-- [ ] **Required for AI features: AI provider account** — compatible API base URL, key, supported model and optional fallback, budget/usage alerts, and current terms review.
+- [x] **Required for scheduled maintenance: cron secret and scheduler** — `CRON_SECRET`, configured deployment cron or GitHub Actions schedule, and least-privilege repository secrets.
+- [x] **Required for AI features: AI provider account** — compatible API base URL, key, supported model and optional fallback, budget/usage alerts, and current terms review.
 - [ ] **Optional: lyrics lookup configuration** — enable only if the selected lyrics provider and its terms are acceptable; otherwise rely on authorized stored lyrics.
-- [ ] **Required: environment variable set** — production values for `NEXT_PUBLIC_APP_URL`, Clerk, Supabase, storage, AI, and cron. Store secrets in the host's secret manager; keep real `.env.local` files out of Git.
-- [ ] **Recommended: operational contacts and account recovery** — service-owner email, two maintainers, billing owner, recovery methods, backup access, and incident/takedown contacts.
+- [x] **Required: environment variable set** — production values for `NEXT_PUBLIC_APP_URL`, Clerk, Supabase, storage, AI, and cron. Store secrets in the host's secret manager; keep real `.env.local` files out of Git.
 
 ## SEO And Legal Content
 

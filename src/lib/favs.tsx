@@ -1,6 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp, useToast } from './app';
+import { invalidate } from './query';
 
 type FavApi = { ids: Set<string>; version: number; isFav(id: string): boolean; toggle(id: string): Promise<void> };
 const Ctx = createContext<FavApi>({ ids: new Set(), version: 0, isFav: () => false, toggle: async () => {} });
@@ -32,6 +33,7 @@ export function FavProvider({ children }: { children: React.ReactNode }) {
       : await sb.from('favorites').insert({ user_id: uid, track_id: id });
     if (error) { flip(); toast('Couldn’t update your favourites. Check your connection and try again.', 'error'); return; }
     setVersion((v) => v + 1);
+    invalidate('favs:'); // the Favourites list refetches only if it is open; otherwise on its next visit
     if (!had) toast('Added to Favourites', 'ok');
   }, [sb, uid, toast]);
 

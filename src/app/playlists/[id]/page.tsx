@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowDown, ArrowUp, Camera, Link2, Play, Trash2, X } from 'lucide-react';
 import { useApp, useToast } from '@/lib/app';
 import { useLoad } from '@/lib/hooks';
+import { invalidate } from '@/lib/query';
 import { usePlayer } from '@/lib/player';
 import { TRACK_COLS, type Playlist, type Track } from '@/lib/types';
 import { Cover, Empty, Spinner, useConfirm } from '@/components/ui';
@@ -34,7 +35,7 @@ export default function PlaylistPage({ params }: { params: Promise<{ id: string 
     if (error) { toast('Couldn’t save the new order.', 'error'); res.reload(); }
   }
   async function removeTrack(t: Track) { await sb.from('playlist_tracks').delete().eq('playlist_id', id).eq('track_id', t.id); res.reload(); }
-  async function saveName() { if (rename?.trim()) await sb.from('playlists').update({ name: rename.trim() }).eq('id', id); setRename(null); res.reload(); }
+  async function saveName() { if (rename?.trim()) await sb.from('playlists').update({ name: rename.trim() }).eq('id', id); setRename(null); invalidate('playlists:'); res.reload(); }
   async function share() {
     if (!pl.shared) await sb.from('playlists').update({ shared: true }).eq('id', id);
     const link = `${location.origin}/p/${pl.share_code}`;
@@ -42,7 +43,7 @@ export default function PlaylistPage({ params }: { params: Promise<{ id: string 
     res.reload();
   }
   async function unshare() { await sb.from('playlists').update({ shared: false }).eq('id', id); toast('Sharing turned off'); res.reload(); }
-  async function del() { if (!(await confirm({ title: `Delete “${pl.name}”?`, body: 'The playlist is removed. The songs stay in Geet.', confirmLabel: 'Delete playlist', danger: true }))) return; await sb.from('playlists').delete().eq('id', id); router.push('/playlists'); }
+  async function del() { if (!(await confirm({ title: `Delete “${pl.name}”?`, body: 'The playlist is removed. The songs stay in Geet.', confirmLabel: 'Delete playlist', danger: true }))) return; await sb.from('playlists').delete().eq('id', id); invalidate('playlists:'); router.push('/playlists'); }
   async function cover(f?: File) {
     if (!f) return; const fd = new FormData(); fd.append('file', f);
     const r = await fetch(`/api/playlists/${id}/cover`, { method: 'POST', body: fd });

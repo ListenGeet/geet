@@ -1,7 +1,7 @@
 'use client';
 import { Trash2 } from 'lucide-react';
 import { useApp, useToast } from '@/lib/app';
-import { useLoad } from '@/lib/hooks';
+import { invalidate, setQueryData, useQuery } from '@/lib/query';
 import { clockTime, dayLabel, historyRows } from '@/lib/library';
 import { TrackRow } from './TrackList';
 import { Empty, Spinner, useConfirm } from './ui';
@@ -9,14 +9,15 @@ import { Empty, Spinner, useConfirm } from './ui';
 /** Everything you played, newest first, grouped by day. */
 export default function HistoryPanel() {
   const { sb, uid, ready } = useApp(); const toast = useToast(); const confirm = useConfirm();
-  const res = useLoad(() => historyRows(sb, uid!), [uid], ready && !!uid);
+  const res = useQuery(uid ? `history:full:${uid}` : null, () => historyRows(sb, uid!), { staleMs: 60_000, enabled: ready });
   const rows = res.data ?? [];
   async function clear() {
     if (!(await confirm({ title: 'Clear your listening history?', body: 'This removes every song from your history. It can’t be undone.', confirmLabel: 'Clear history', danger: true }))) return;
     const { error } = await sb.from('play_history').delete().eq('user_id', uid!);
     if (error) return toast('Couldn’t clear your history.', 'error');
     try { localStorage.removeItem('lg_cache_hist'); } catch {}
-    res.reload();
+    setQueryData(`history:full:${uid}`, []);
+    invalidate('history:home:', { refetch: false });
   }
   if (res.loading && !res.data) return <Spinner />;
   if (res.error) return <Empty title="Couldn’t load history" hint={res.error} action={<button className="btn btn-ghost" onClick={res.reload}>Try again</button>} />;

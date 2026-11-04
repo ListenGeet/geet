@@ -8,9 +8,12 @@ import type { Profile } from './types';
 import { api } from './format';
 import { syncOffline, type OfflineConfig } from './offline';
 import { forgetRecs } from './recs';
+import { clearQueries } from './query';
 
 export type Config = OfflineConfig & { dailyFullPlays: number; dailyUploads: number; maxUploadMb: number; previewSeconds: number };
 type AppCtx = { sb: SupabaseClient; ready: boolean; signedIn: boolean; uid: string | null; me: Profile | null; cfg: Config; refreshMe: () => Promise<void>; isAdmin: boolean };
+const ME_FRESH_MS = 10 * 60_000;
+const WARM_EVERY_MS = 12 * 3600_000;
 const defaults: Config = { offlineMaxSongs: 30, offlineExpiryDays: 30, dailyFullPlays: 100, dailyUploads: 100, maxUploadMb: 40, previewSeconds: 40 };
 const Ctx = createContext<AppCtx | null>(null);
 export const useApp = () => { const c = useContext(Ctx); if (!c) throw new Error('AppProvider missing'); return c; };
@@ -32,29 +35,50 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!isLoaded) return;
     if (!isSignedIn) { setMe(null); return; }
-    api<Profile>('/api/me', { method: 'POST' }).then((p) => { setMe(p); try { localStorage.setItem('lg_session', JSON.stringify({ uid: userId, me: p })); } catch {} }).catch(() => {});
+    // A profile fetched in the last 10 minutes is reused: no request on reloads, tab restores or app launches.
+    // Anything that changes the profile (onboarding, settings) calls refreshMe(), which always asks the server.
+    try {
+      const s = JSON.parse(localStorage.getItem('lg_session') || 'null');
+      if (s?.uid === userId && s.me && Date.now() - (s.at ?? 0) < ME_FRESH_MS) { setMe(s.me); return; }
+    } catch {}
+    api<Profile>('/api/me', { method: 'POST' }).then((p) => { setMe(p); try { localStorage.setItem('lg_session', JSON.stringify({ uid: userId, me: p, at: Date.now() })); } catch {} }).catch(() => {});
   }, [isLoaded, isSignedIn]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (isLoaded && !isSignedIn) {
       // Signed out: forget the cached session, pages and personal lists so the next person on this device starts clean.
-      try { ['lg_session', 'lg_cache_favs', 'lg_cache_hist', 'lg_cache_recs', 'lg_player'].forEach((k) => localStorage.removeItem(k)); } catch {}
+      try { ['lg_session', 'lg_cache_favs', 'lg_cache_hist', 'lg_cache_recs', 'lg_player', 'lg_warm_at'].forEach((k) => localStorage.removeItem(k)); } catch {}
       try { caches.delete('geet-pages-v2'); } catch {}
       forgetRecs();
+      clearQueries();
     }
   }, [isLoaded, isSignedIn]);
   useEffect(() => {
     if (!isSignedIn) return;
-    syncOffline(cfg).catch(() => {});
-    // Warm the page cache so the same screens open offline (the service worker stores these HTML responses).
-    if (navigator.onLine) ['/', '/search', '/library', '/playlists', '/friends', '/assistant', '/inbox', '/offline'].forEach((u) => fetch(u, { headers: { Accept: 'text/html' } }).catch(() => {}));
-    const on = () => syncOffline(cfg).catch(() => {});
+    syncOffline(cfg).catch(() => {}); // skips itself if it ran in the last 10 minutes
+    const on = () => syncOffline(cfg, true).catch(() => {});
     window.addEventListener('online', on);
     return () => window.removeEventListener('online', on);
-  }, [isSignedIn, cfg]);
+  }, [isSignedIn, cfg.offlineMaxSongs, cfg.offlineExpiryDays]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!isSignedIn || !navigator.onLine) return;
+    // Warm the page cache so the same screens open offline (the service worker stores these HTML responses).
+    // Each page is a server render, so do it at most twice a day, when the browser is idle, never on Data Saver, one page at a time.
+    let last = 0; try { last = Number(localStorage.getItem('lg_warm_at') || 0); } catch {}
+    if (Date.now() - last < WARM_EVERY_MS || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const pages = ['/', '/search', '/library', '/playlists', '/friends', '/assistant', '/inbox', '/offline'];
+    let off = false;
+    const idle = (window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 4000));
+    idle(async () => {
+      if (off) return;
+      try { localStorage.setItem('lg_warm_at', String(Date.now())); } catch {}
+      for (const u of pages) { if (off || !navigator.onLine) break; await fetch(u, { headers: { Accept: 'text/html' } }).catch(() => {}); await new Promise((r) => setTimeout(r, 500)); }
+    }, { timeout: 15_000 });
+    return () => { off = true; };
+  }, [isSignedIn]);
   useEffect(() => { if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {}); }, []);
 
   const refreshMe = useCallback(async () => {
-    try { const p = await api<Profile>('/api/me', { method: 'POST' }); setMe(p); try { localStorage.setItem('lg_session', JSON.stringify({ uid: userId, me: p })); } catch {} } catch {}
+    try { const p = await api<Profile>('/api/me', { method: 'POST' }); setMe(p); try { localStorage.setItem('lg_session', JSON.stringify({ uid: userId, me: p, at: Date.now() })); } catch {} } catch {}
   }, [userId]);
 
   const offlineMode = !isLoaded && !!cached;
@@ -75,6 +99,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [items, setItems] = useState<Toast[]>([]);
   const seenMessages = useRef(new Set<string>());
+  const pathRef = useRef(pathname); pathRef.current = pathname; // read inside the handler, so navigating never re-subscribes
+  const names = useRef(new Map<string, string>()); // sender id -> display name, looked up once
   const push = useCallback((msg: string, kind: Toast['kind'] = 'info', href?: string) => {
     const id = Date.now() + Math.random();
     setItems((x) => [...x.slice(-2), { id, msg, kind, href }]);
@@ -88,11 +114,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         const message = row as { id: string; sender: string; type: string; body: string; jam_id: string | null };
         if (off || message.sender === uid || seenMessages.current.has(message.id)) return;
         seenMessages.current.add(message.id);
-        if (pathname === `/chat/${message.sender}`) return;
+        if (pathRef.current === `/chat/${message.sender}`) return;
 
-        const { data: sender } = await sb.from('profiles').select('display_name').eq('id', message.sender).maybeSingle();
+        let name: string = names.current.get(message.sender) ?? '';
+        if (!name) {
+          const { data: sender } = await sb.from('profiles').select('display_name').eq('id', message.sender).maybeSingle();
+          name = sender?.display_name || 'A friend';
+          if (sender?.display_name) names.current.set(message.sender, sender.display_name);
+        }
         if (off) return;
-        const name = sender?.display_name || 'A friend';
         const text = message.type === 'jam'
           ? `${name} invited you to a jam.`
           : message.type === 'track'
@@ -103,7 +133,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       })
       .subscribe();
     return () => { off = true; sb.removeChannel(channel); };
-  }, [sb, uid, ready, signedIn, pathname, push]);
+  }, [sb, uid, ready, signedIn, push]);
   return (
     <ToastCtx.Provider value={push}>
       {children}

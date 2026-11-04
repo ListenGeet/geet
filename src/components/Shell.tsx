@@ -38,15 +38,17 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { main.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }, [path]);
 
-  // Pending friend requests -> badge on Friends (refreshes on navigation and when a request arrives).
+  // Pending friend requests -> badge on Friends. One count at start, then live updates; re-checked when the tab comes back to the front.
   useEffect(() => {
     if (!ready || !signedIn || !uid || !online) { setPending(0); return; }
     let off = false;
     const load = () => sb.from('friendships').select('id', { count: 'exact', head: true }).eq('addressee', uid).eq('status', 'pending').then(({ count }) => { if (!off) setPending(count ?? 0); });
     load();
     const ch = sb.channel(`shell-friend-badge:${uid}`).on('postgres_changes', { event: '*', schema: 'public', table: 'friendships' }, load).subscribe();
-    return () => { off = true; sb.removeChannel(ch); };
-  }, [sb, uid, ready, signedIn, online, path]);
+    const visible = () => { if (!document.hidden) load(); };
+    document.addEventListener('visibilitychange', visible);
+    return () => { off = true; document.removeEventListener('visibilitychange', visible); sb.removeChannel(ch); };
+  }, [sb, uid, ready, signedIn, online]);
 
   // Browser tab shows what is playing.
   useEffect(() => {

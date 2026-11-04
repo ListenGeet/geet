@@ -8,6 +8,7 @@ import { usePlayer } from '@/lib/player';
 import { useRemote } from './Remote';
 import { isSaved, removeOffline, saveOffline } from '@/lib/offline';
 import { api } from '@/lib/format';
+import { invalidate, useQuery } from '@/lib/query';
 import type { Friendship, Playlist, Profile, Track } from '@/lib/types';
 import { Modal, useConfirm } from './ui';
 
@@ -42,7 +43,7 @@ export default function TrackMenu({ track, onChanged, extra }: { track: Track; o
   }
   async function remove() {
     if (!(await confirm({ title: `Remove “${track.title}”?`, body: 'It will be deleted from Geet for everyone, including its audio files.', confirmLabel: 'Remove song', danger: true }))) return;
-    try { await api(`/api/admin/tracks/${track.id}`, { method: 'DELETE' }); toast('Track removed', 'ok'); onChanged?.(); } catch (e: any) { toast(e.message, 'error'); }
+    try { await api(`/api/admin/tracks/${track.id}`, { method: 'DELETE' }); toast('Track removed', 'ok'); dropCatalogCaches(); onChanged?.(); } catch (e: any) { toast(e.message, 'error'); }
   }
 
   return (
@@ -73,8 +74,9 @@ export default function TrackMenu({ track, onChanged, extra }: { track: Track; o
 
 function AddToPlaylist({ track, onClose }: { track: Track; onClose: () => void }) {
   const { sb, uid } = useApp(); const toast = useToast();
-  const [lists, setLists] = useState<Playlist[] | null>(null); const [name, setName] = useState('');
-  useEffect(() => { sb.from('playlists').select('*').eq('owner', uid!).order('created_at', { ascending: false }).then(({ data }) => setLists((data as Playlist[]) ?? [])); }, [sb, uid]);
+  const [name, setName] = useState('');
+  // Same cached list the Library shows, so opening this dialog on every song costs one request per few minutes, not one per tap.
+  const { data: lists } = useQuery(uid ? `playlists:${uid}` : null, async () => ((await sb.from('playlists').select('*').eq('owner', uid!).order('created_at', { ascending: false })).data as Playlist[]) ?? [], { staleMs: 5 * 60_000 });
   async function add(id: string) {
     const { count } = await sb.from('playlist_tracks').select('track_id', { count: 'exact', head: true }).eq('playlist_id', id);
     const { error } = await sb.from('playlist_tracks').upsert({ playlist_id: id, track_id: track.id, position: count ?? 0 });
@@ -85,12 +87,13 @@ function AddToPlaylist({ track, onClose }: { track: Track; onClose: () => void }
     if (!name.trim()) return;
     const { data, error } = await sb.from('playlists').insert({ owner: uid, name: name.trim() }).select('*').single();
     if (error || !data) return toast(error?.message ?? 'Could not create playlist', 'error');
+    invalidate('playlists:');
     add(data.id);
   }
   return (
     <Modal title="Add to playlist" onClose={onClose}>
       <div className="flex gap-2 mb-4"><input className="field" placeholder="New playlist name" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && create()} /><button className="btn btn-primary" onClick={create}>Create</button></div>
-      {lists === null ? <p className="text-sm text-dim">Loading…</p> : lists.length === 0 ? <p className="text-sm text-dim">You have no playlists yet. Name one above.</p> :
+      {!lists ? <p className="text-sm text-dim">Loading…</p> : lists.length === 0 ? <p className="text-sm text-dim">You have no playlists yet. Name one above.</p> :
         <ul className="space-y-1">{lists.map((p) => <li key={p.id}><button className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-plum2" onClick={() => add(p.id)}>{p.name}</button></li>)}</ul>}
     </Modal>
   );
@@ -98,13 +101,14 @@ function AddToPlaylist({ track, onClose }: { track: Track; onClose: () => void }
 
 function SendToFriend({ track, onClose }: { track: Track; onClose: () => void }) {
   const { sb, uid } = useApp(); const toast = useToast();
-  const [friends, setFriends] = useState<Profile[] | null>(null); const [note, setNote] = useState('');
-  useEffect(() => { (async () => {
+  const [note, setNote] = useState('');
+  const { data: friends } = useQuery(uid ? `friends:${uid}` : null, async () => {
     const { data } = await sb.from('friendships').select('*').eq('status', 'accepted');
     const ids = ((data as Friendship[]) ?? []).map((f) => (f.requester === uid ? f.addressee : f.requester));
-    if (!ids.length) return setFriends([]);
-    const { data: ps } = await sb.from('profiles').select('*').in('id', ids); setFriends((ps as Profile[]) ?? []);
-  })(); }, [sb, uid]);
+    if (!ids.length) return [] as Profile[];
+    const { data: ps } = await sb.from('profiles').select('*').in('id', ids);
+    return (ps as Profile[]) ?? [];
+  }, { staleMs: 2 * 60_000 });
   async function send(f: Profile) {
     const { error } = await sb.from('suggestions').insert({ sender: uid, recipient: f.id, track_id: track.id, note: note.trim() });
     if (error) return toast('Could not send. You can only send to accepted friends.', 'error');
@@ -113,7 +117,7 @@ function SendToFriend({ track, onClose }: { track: Track; onClose: () => void })
   return (
     <Modal title={`Send “${track.title}”`} onClose={onClose}>
       <input className="field mb-3" placeholder="Add a note (optional)" maxLength={140} value={note} onChange={(e) => setNote(e.target.value)} />
-      {friends === null ? <p className="text-sm text-dim">Loading…</p> : friends.length === 0 ? <p className="text-sm text-dim">Add a friend first, then you can send them songs.</p> :
+      {!friends ? <p className="text-sm text-dim">Loading…</p> : friends.length === 0 ? <p className="text-sm text-dim">Add a friend first, then you can send them songs.</p> :
         <ul className="space-y-1">{friends.map((f) => <li key={f.id}><button className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-plum2 flex justify-between" onClick={() => send(f)}><span>{f.display_name}</span><span className="text-dim text-sm">@{f.username}</span></button></li>)}</ul>}
     </Modal>
   );
@@ -139,6 +143,9 @@ function Report({ track, onClose }: { track: Track; onClose: () => void }) {
   );
 }
 
+/** A song was edited or removed: every cached list that may contain it is out of date. */
+const dropCatalogCaches = () => { for (const p of ['cat:', 'search:', 'artist:', 'similar:']) invalidate(p); };
+
 function Edit({ track, onClose, onSaved }: { track: Track; onClose: () => void; onSaved?: () => void }) {
   const { sb } = useApp(); const toast = useToast();
   const [f, setF] = useState({ title: track.title, artist: track.artist, album: track.album });
@@ -152,7 +159,7 @@ function Edit({ track, onClose, onSaved }: { track: Track; onClose: () => void; 
       try { await api(`/api/lyrics/${track.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: lyrics }) }); }
       catch (e: any) { return toast(e.message, 'error'); }
     }
-    toast('Saved', 'ok'); onSaved?.(); onClose();
+    toast('Saved', 'ok'); dropCatalogCaches(); onSaved?.(); onClose();
   }
   return (
     <Modal title="Edit track details" onClose={onClose}>

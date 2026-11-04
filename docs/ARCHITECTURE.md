@@ -39,6 +39,24 @@ cron  daily   ─▶ /api/jobs/run         sweeper for anything left over
 
 Job states: `queued → running → done | failed`. A worker that dies leaves `locked_until` in the past; the next claim picks the job up again and counts an attempt. After `max_attempts` the job and its track become `failed` and the incoming file is deleted.
 
+## UI data layer (keeps requests off the backend)
+
+`src/lib/query.ts` is a small client-side query store. Every list a screen shows goes through it.
+
+| Mechanism | Effect |
+| --- | --- |
+| One cache per tab | Home, Search and Library share data. `cat:newest`, `cat:popular`, `cat:artists`, `cat:promos` are each loaded once and reused across screens. |
+| Stale-while-revalidate | Cached data paints at once; a background refresh runs only when older than the key's `staleMs` (2 min catalog, 5 min artists and playlists, 1 min history). |
+| In-flight de-duplication | Any number of components asking for one key send one request. |
+| Persisted catalog data | Non-personal keys are mirrored to localStorage, so a reload or app launch paints from the device first. Personal keys are never persisted. |
+| Targeted invalidation | Writes call `invalidate('favs:')`, `invalidate('playlists:')` and so on. History is only marked stale while a song plays (no refetch). |
+| Optimistic edits | Search history is updated locally: one upsert instead of four queries per saved search. |
+| Safety | Personal keys carry the user id. `clearQueries()` runs on sign-out. Data read offline is stored already-stale. |
+
+Other load removed from the UI: the 8-page offline warm-up runs at most twice a day, when idle, one page at a time, never on Data Saver; `/api/me` is reused for 10 minutes; offline reconciliation runs at most every 10 minutes; the message-notification and friend-badge realtime channels no longer re-subscribe on every navigation; "similar songs" are cached per track for 10 minutes; static images and icons are cacheable for a week.
+
+Rule for new screens: use `useQuery(key, fetcher, { staleMs })`, put the user id in personal keys, and call `invalidate(prefix)` from every write that changes that data.
+
 ## Known limits (be honest about these)
 
 - **Caches are per serverless instance.** A takedown clears the local cache at once but other warm instances may serve the old file for up to 30 s (the signed URL itself stays valid up to 2 h; delete from storage removes the file regardless).

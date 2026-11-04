@@ -45,9 +45,10 @@ export async function removeOffline(id: string) {
 }
 
 /** Run when the app connects: purge expired saves, drop removed tracks, and reconcile with what the browser still holds. */
-export async function syncOffline(cfg: OfflineConfig) {
+export async function syncOffline(cfg: OfflineConfig, force = false) {
   if (!offlineSupported() || !navigator.onLine) return;
   const last = Number(localStorage.getItem(SEEN) || 0);
+  if (!force && last && Date.now() - last < 10 * 60_000) return; // reconciled a moment ago: no cache scan, no validate request
   if (last && Date.now() - last > cfg.offlineExpiryDays * 86400_000) {
     for (const id of Object.keys(read())) await removeOffline(id);
   }

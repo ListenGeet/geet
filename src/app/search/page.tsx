@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { Clock, Search as SearchIcon, X, Flame } from 'lucide-react';
 import { SignInButton, SignUpButton } from '@clerk/nextjs';
 import { useApp } from '@/lib/app';
-import { artistIndex, popularTracks, searchTracks, useLoad } from '@/lib/hooks';
+import { searchKey, searchTracks, useArtists, usePopular } from '@/lib/hooks';
+import { peekQuery, setQueryData, useQuery } from '@/lib/query';
 import { TrackList } from '@/components/TrackList';
 import { Cover, Empty, PageTitle, Spinner } from '@/components/ui';
 
@@ -19,31 +20,42 @@ export default function SearchPage() {
   const [debounced, setDebounced] = useState('');
   useEffect(() => { const t = setTimeout(() => setDebounced(q.trim()), 250); return () => clearTimeout(t); }, [q]);
 
-  // Search history lives in the database (table search_history), newest first.
-  const past = useLoad(async () => {
+  // Search history lives in the database (table search_history), newest first. It is cached and edited locally,
+  // so saving, forgetting or clearing a search costs one write and no re-read.
+  const histKey = uid ? `searchhist:${uid}` : null;
+  const past = useQuery(histKey, async () => {
     const { data } = await sb.from('search_history').select('id,term').eq('user_id', uid!).order('searched_at', { ascending: false }).limit(KEEP + 10);
     return (data as Past[]) ?? [];
-  }, [uid], ready && signedIn && !!uid);
+  }, { staleMs: 5 * 60_000, enabled: ready && signedIn });
 
   const save = useCallback(async (raw: string) => {
     const term = norm(raw);
     if (!uid || term.length < 2) return;
-    await sb.from('search_history').upsert({ user_id: uid, term, searched_at: new Date().toISOString() }, { onConflict: 'user_id,term' });
-    const { data } = await sb.from('search_history').select('id').eq('user_id', uid).order('searched_at', { ascending: false });
-    const extra = ((data as { id: string }[]) ?? []).slice(KEEP).map((r) => r.id);
+    const { data } = await sb.from('search_history').upsert({ user_id: uid, term, searched_at: new Date().toISOString() }, { onConflict: 'user_id,term' }).select('id').single();
+    if (!data) return;
+    const next = [{ id: data.id as string, term }, ...(peekQuery<Past[]>(`searchhist:${uid}`) ?? []).filter((h) => h.term !== term)];
+    setQueryData(`searchhist:${uid}`, next.slice(0, KEEP + 10));
+    const extra = next.slice(KEEP).map((r) => r.id); // only ever over by one, so this is rare
     if (extra.length) await sb.from('search_history').delete().in('id', extra);
-    past.reload();
-  }, [sb, uid]); // eslint-disable-line react-hooks/exhaustive-deps
-  const forget = async (id: string) => { await sb.from('search_history').delete().eq('id', id); past.reload(); };
-  const clearAll = async () => { await sb.from('search_history').delete().eq('user_id', uid!); past.reload(); };
+  }, [sb, uid]);
+  const forget = async (id: string) => {
+    if (histKey) setQueryData<Past[]>(histKey, (old) => (old ?? []).filter((h) => h.id !== id));
+    await sb.from('search_history').delete().eq('id', id);
+  };
+  const clearAll = async () => {
+    if (histKey) setQueryData<Past[]>(histKey, []);
+    await sb.from('search_history').delete().eq('user_id', uid!);
+  };
 
   // Only songs that match what was typed are listed here; the full catalog is not shown on this page.
+  // Results are cached per term (lib/hooks.ts), so typing back to an earlier search is instant and costs no request.
   const searching = debounced.length > 0;
-  const res = useLoad(() => searchTracks(debounced, signedIn ? 50 : GUEST_LIMIT), [debounced, signedIn], ready && searching);
+  const limit = signedIn ? 50 : GUEST_LIMIT;
+  const res = useQuery(searching ? searchKey(debounced, limit) : null, () => searchTracks(debounced, limit), { staleMs: 60_000, enabled: ready });
 
-  // Browse data for the empty state (everyone) and matching artists while typing.
-  const artists = useLoad(() => artistIndex(), [ready], ready);
-  const popular = useLoad(() => popularTracks(8), [ready], ready && !searching);
+  // Browse data for the empty state (everyone) and matching artists while typing. Shared with Home, so usually already loaded.
+  const artists = useArtists(ready);
+  const popular = usePopular(ready && !searching, 8);
   const needle = debounced.toLowerCase();
   const matchedArtists = searching ? (artists.data ?? []).filter((a) => a.name.toLowerCase().includes(needle)).slice(0, 8) : [];
 
@@ -120,7 +132,7 @@ export default function SearchPage() {
               </ul>
             </section>
           )}
-          <h2 className="font-semibold mb-2 px-1">Songs <span className="text-dim font-normal text-sm">· {res.data.length}{res.data.length >= (signedIn ? 50 : GUEST_LIMIT) ? '+' : ''}</span></h2>
+          <h2 className="font-semibold mb-2 px-1">Songs <span className="text-dim font-normal text-sm">· {res.data.length}{res.data.length >= limit ? '+' : ''}</span></h2>
           <TrackList tracks={res.data} onChanged={res.reload} />
           {!signedIn && res.data.length >= GUEST_LIMIT && (
             <div className="card p-4 mt-4 text-sm flex items-center justify-between gap-3"><span className="text-dim">Guests see the first {GUEST_LIMIT} results.</span><SignUpButton mode="modal"><button className="btn btn-primary">Sign up for full search</button></SignUpButton></div>
