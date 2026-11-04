@@ -6,7 +6,7 @@ export type Profile = { id: string; username: string; display_name: string; avat
 export type Playlist = { id: string; owner: string; name: string; cover_path: string | null; share_code: string; shared: boolean };
 export type Friendship = { id: string; requester: string; addressee: string; status: 'pending' | 'accepted' | 'declined' | 'blocked' };
 export type Message = { id: string; conversation_id: string; sender: string; type: 'text' | 'track' | 'jam'; body: string; track_id: string | null; jam_id: string | null; created_at: string };
-export type Jam = { id: string; host: string; name: string; track_id: string | null; is_playing: boolean; position_ms: number; updated_at: string; ended: boolean };
+export type Jam = { id: string; host: string; name: string; track_id: string | null; is_playing: boolean; position_ms: number; updated_at: string; ended: boolean; rev?: number };
 export type Promo = { id: string; title: string; image_url: string; link_url: string; active: boolean };
 export const TRACK_COLS = 'id,title,artist,album,duration_s,cover_path,uploader,status,plays,created_at';
 

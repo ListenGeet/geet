@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { handle, HttpError, requireUser, ensureProfile } from '@/lib/api';
+import { rateLimit, policies } from '@/lib/ratelimit';
 import { homeRecs } from '@/lib/recommend';
 
 export const maxDuration = 30;
@@ -7,6 +8,7 @@ export const maxDuration = 30;
 /** Home page shelves for the signed-in person: Made for you, Because you played X, and today's Daily Mix. */
 export const GET = handle(async () => {
   const uid = await requireUser();
+  await rateLimit(policies.recs, uid);
   await ensureProfile(uid); // the scoring reads the onboarding language and artists from the profile
   try {
     return NextResponse.json(await homeRecs(uid), { headers: { 'Cache-Control': 'private, no-store' } });

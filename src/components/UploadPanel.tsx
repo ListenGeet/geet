@@ -12,6 +12,19 @@ import { Empty, Spinner } from './ui';
 
 type Job = { id: string; name: string; state: 'uploading' | 'processing' | 'done' | 'error'; msg?: string };
 
+/** Poll the server until the track is ready or failed. Gives up after 10 minutes (the server keeps retrying in the background). */
+async function waitForTrack(trackId: string): Promise<void> {
+  const until = Date.now() + 10 * 60_000; let delay = 1500;
+  while (Date.now() < until) {
+    await new Promise((r) => setTimeout(r, delay)); delay = Math.min(5000, delay + 500);
+    const { uploads } = await api<{ uploads: { status: string; error: string | null }[] }>(`/api/upload/status?ids=${trackId}`).catch(() => ({ uploads: [] }));
+    const u = uploads[0];
+    if (u?.status === 'ready') return;
+    if (u?.status === 'failed') throw new Error(u.error ?? 'Processing failed.');
+  }
+  throw new Error('Still processing. It will appear in your uploads when it finishes.');
+}
+
 /** Admin-only: add songs to the catalogue. The server checks the role again, so hiding this for others is not the only protection. */
 export default function UploadPanel() {
   const { sb, uid, ready, cfg, isAdmin } = useApp();
@@ -28,7 +41,7 @@ export default function UploadPanel() {
     if (!terms) return toast('Tick the box to confirm you have the rights to upload.', 'error');
     const selected = Array.from(files, (file) => ({ file, id: crypto.randomUUID() }));
     setJobs((a) => [...a, ...selected.map(({ file, id }) => ({ id, name: file.name, state: 'uploading' as const }))]);
-    let uploaded = 0;
+    let uploaded = 0; const waits: Promise<unknown>[] = [];
     for (const { file: f, id } of selected) {
       try {
         // 1) ask the server for a signed target, 2) send the file straight to storage (never through Vercel), 3) server transcodes.
@@ -42,10 +55,12 @@ export default function UploadPanel() {
           if (!r.ok) throw new Error('Upload failed. Check your connection and try again.');
         }
         patch(id, { state: 'processing' });
+        // The server only queues the transcode now (202). Keep uploading the next file while this one converts.
         await api('/api/upload/complete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trackId }) });
-        patch(id, { state: 'done' }); uploaded++;
+        waits.push(waitForTrack(trackId).then(() => { patch(id, { state: 'done' }); uploaded++; }, (e: any) => patch(id, { state: 'error', msg: e.message })));
       } catch (e: any) { patch(id, { state: 'error', msg: e.message }); }
     }
+    await Promise.allSettled(waits);
     mine.reload();
     toast(uploaded === selected.length
       ? `${uploaded} ${uploaded === 1 ? 'file' : 'files'} uploaded successfully.`

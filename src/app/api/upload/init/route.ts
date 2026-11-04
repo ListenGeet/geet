@@ -4,11 +4,13 @@ import { handle, HttpError, requireUser, requireAdmin, ensureProfile, bump } fro
 import { db } from '@/lib/supabase-admin';
 import { getStorage } from '@/lib/storage';
 import { limits } from '@/lib/env';
+import { rateLimit, policies } from '@/lib/ratelimit';
 
 const Body = z.object({ filename: z.string().min(1).max(200), size: z.number().int().positive(), type: z.string().max(100), terms: z.literal(true) });
 
 export const POST = handle(async (req) => {
   const uid = await requireUser();
+  await rateLimit(policies.uploadInit, uid);
   await ensureProfile(uid); // promotes the account to admin first if its email is in ADMIN_EMAILS
   await requireAdmin(); // only admins upload songs; everyone else browses, plays and saves
   const parsed = Body.safeParse(await req.json().catch(() => ({})));

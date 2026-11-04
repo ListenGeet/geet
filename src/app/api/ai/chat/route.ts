@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import OpenAI from 'openai';
 import { z } from 'zod';
 import { handle, HttpError, requireUser, ensureProfile, bump } from '@/lib/api';
+import { rateLimit, policies } from '@/lib/ratelimit';
 import { db } from '@/lib/supabase-admin';
 import { limits } from '@/lib/env';
 import { TRACK_COLS } from '@/lib/types';
@@ -140,6 +141,7 @@ async function runTool(uid: string, name: string, args: any, out: Out) {
 
 export const POST = handle(async (req) => {
   const uid = await requireUser();
+  await rateLimit(policies.aiBurst, uid); // short burst guard first, so a flood cannot burn the daily quota
   const profile = await ensureProfile(uid);
   const { messages } = z.object({ messages: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().max(2000) })).min(1).max(16) }).parse(await req.json());
   if (!process.env.AI_API_KEY) throw new HttpError(503, 'The assistant is not configured yet.');

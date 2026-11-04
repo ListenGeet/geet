@@ -9,7 +9,7 @@ import { Empty, PageTitle, Spinner, useConfirm } from '@/components/ui';
 
 type Report = { id: string; reason: string; status: string; created_at: string; track: Track | null; reporter: string };
 type LangStats = { total: number; tagged: number; by: Record<string, number> };
-type Usage = { provider: string; usedBytes: number; freeBytes: number; tracks: number; users: number };
+type Usage = { provider: string; usedBytes: number; freeBytes: number; tracks: number; users: number; egress?: { monthBytes: number; monthlyFreeBytes: number; available: boolean }; uploadQueue?: { queued: number; running: number; failed: number } };
 
 export default function Admin() {
   const { sb, me, ready } = useApp(); const toast = useToast(); const confirm = useConfirm();
@@ -46,7 +46,9 @@ export default function Admin() {
       <PageTitle>Admin</PageTitle>
       <section><h2 className="font-semibold mb-2">Storage</h2>
         {usage.data ? <div className="card p-4"><div className="flex justify-between text-sm mb-2"><span>{fmtBytes(usage.data.usedBytes)} of {fmtBytes(usage.data.freeBytes)} free on {usage.data.provider}</span><span className="text-dim">{usage.data.tracks} songs · {usage.data.users} users</span></div>
-          <div className="h-2 rounded-full bg-line overflow-hidden"><div className={`h-full ${pct > 85 ? 'bg-warn' : 'bg-mint'}`} style={{ width: `${pct}%` }} /></div>{pct > 85 && <p className="text-sm text-warn mt-2">Storage is almost full. Follow the “full storage” steps in docs/RUNBOOK.md.</p>}</div> : <Spinner />}</section>
+          <div className="h-2 rounded-full bg-line overflow-hidden"><div className={`h-full ${pct > 85 ? 'bg-warn' : 'bg-mint'}`} style={{ width: `${pct}%` }} /></div>{pct > 85 && <p className="text-sm text-warn mt-2">Storage is almost full. Follow the “full storage” steps in docs/RUNBOOK.md.</p>}
+          {usage.data.egress?.available && (() => { const e = usage.data.egress!; const ep = Math.min(100, (e.monthBytes / Math.max(1, e.monthlyFreeBytes)) * 100); return <div className="mt-4"><div className="flex justify-between text-sm mb-2"><span>~{fmtBytes(e.monthBytes)} downloaded this month</span><span className="text-dim">free allowance ~{fmtBytes(e.monthlyFreeBytes)}</span></div><div className="h-2 rounded-full bg-line overflow-hidden"><div className={`h-full ${ep > 80 ? 'bg-warn' : 'bg-mint'}`} style={{ width: `${ep}%` }} /></div><p className="text-xs text-dim mt-2">An estimate: song sizes are counted each time a play or preview starts.{ep > 80 ? ' Close to the limit; see the “bandwidth” steps in docs/RUNBOOK.md.' : ''}</p></div>; })()}
+          {usage.data.uploadQueue && (usage.data.uploadQueue.queued + usage.data.uploadQueue.running + usage.data.uploadQueue.failed > 0) && <p className="text-sm text-dim mt-3">Upload queue: {usage.data.uploadQueue.running} processing · {usage.data.uploadQueue.queued} waiting · {usage.data.uploadQueue.failed} failed</p>}</div> : <Spinner />}</section>
       <section><h2 className="font-semibold mb-2">Song languages</h2>
         <div className="card p-4 space-y-3">
           {langs.data ? (

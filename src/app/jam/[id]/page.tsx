@@ -41,7 +41,7 @@ export default function JamPage({ params }: { params: Promise<{ id: string }> })
 
   useEffect(() => {
     if (!ready || !uid) return;
-    let off = false; let drift: ReturnType<typeof setInterval>;
+    let off = false; let drift: ReturnType<typeof setInterval>; let offsetTimer: ReturnType<typeof setInterval>;
     (async () => {
       // Join (friends of the host only: enforced by RLS). Already a member is fine.
       const { error: joinErr } = await sb.from('jam_members').upsert({ jam_id: id, user_id: uid }, { ignoreDuplicates: true });
@@ -53,12 +53,15 @@ export default function JamPage({ params }: { params: Promise<{ id: string }> })
         onState: (s) => apply(s), onQueue: loadQueue,
         onPeople: async (ids) => { if (!ids.length) return setPeople([]); const { data } = await sb.from('profiles').select('*').in('id', ids); setPeople((data as Profile[]) ?? []); },
       });
+      c.seed(j2 as Jam);
       await c.join(); ch.current = c;
       setState('ready'); await loadQueue(); await apply(j2 as Jam);
       // Gentle drift correction every 10 s (no continuous broadcast).
+      // The clock offset drifts too (laptop sleep, NTP adjustments): re-measure every 5 minutes.
+      offsetTimer = setInterval(async () => { offset.current = await serverOffsetMs(sb, 3).catch(() => offset.current); }, 5 * 60_000);
       drift = setInterval(() => { const cur = jamRef.current; if (cur?.is_playing) { const want = expectedPositionMs(cur, offset.current) / 1000; if (Math.abs(player.getPosition() - want) > 1.5) player.seek(want); } }, 10_000);
     })().catch(() => setState('denied'));
-    return () => { off = true; clearInterval(drift); ch.current?.leave(); player.setEndedHandler(null); };
+    return () => { off = true; clearInterval(drift); clearInterval(offsetTimer); ch.current?.leave(); player.setEndedHandler(null); };
   }, [ready, uid, id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // When a track ends, the host moves everyone to the next song in the shared queue.

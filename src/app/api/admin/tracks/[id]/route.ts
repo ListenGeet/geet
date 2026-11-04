@@ -4,6 +4,7 @@ import { handle, HttpError, requireAdmin } from '@/lib/api';
 import { db } from '@/lib/supabase-admin';
 import { getStorage } from '@/lib/storage';
 import { canonicalLanguage } from '@/lib/language';
+import { forgetTrack } from '@/lib/media-cache';
 
 /** Takedown: deletes files from storage, hides the track everywhere, removes it from playlists, resolves its reports. */
 export const DELETE = handle<{ id: string }>(async (_req, ctx) => {
@@ -21,6 +22,7 @@ export const DELETE = handle<{ id: string }>(async (_req, ctx) => {
   await db().from('jam_queue').delete().eq('track_id', id);
   await db().from('tracks').update({ status: 'removed', cover_path: null }).eq('id', id);
   await db().from('reports').update({ status: 'resolved', handled_by: admin }).eq('track_id', id).eq('status', 'open');
+  forgetTrack(id); // this instance stops serving it immediately; other warm instances within 30 s
   console.info(`[audit] admin ${admin} removed track ${id}`);
   return NextResponse.json({ ok: true });
 });

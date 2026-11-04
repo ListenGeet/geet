@@ -3,14 +3,14 @@ import { auth, currentUser } from '@clerk/nextjs/server';
 import { db } from './supabase-admin';
 import { adminEmails } from './env';
 
-export class HttpError extends Error { constructor(public status: number, message: string) { super(message); } }
+export class HttpError extends Error { constructor(public status: number, message: string, public headers?: Record<string, string>) { super(message); } }
 
 type Ctx<P> = { params: Promise<P> };
 export function handle<P = Record<string, string>>(fn: (req: NextRequest, ctx: Ctx<P>) => Promise<Response>) {
   return async (req: NextRequest, ctx: Ctx<P>) => {
     try { return await fn(req, ctx); }
     catch (e: any) {
-      if (e instanceof HttpError) return NextResponse.json({ error: e.message }, { status: e.status });
+      if (e instanceof HttpError) return NextResponse.json({ error: e.message }, { status: e.status, headers: e.headers });
       console.error('[api]', req.nextUrl.pathname, e);
       return NextResponse.json({ error: 'Something went wrong on our side. Try again in a moment.' }, { status: 500 });
     }

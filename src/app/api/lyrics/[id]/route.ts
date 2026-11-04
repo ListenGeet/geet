@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { z } from 'zod';
 import { handle, HttpError, requireUser } from '@/lib/api';
+import { rateLimit, policies, clientIp } from '@/lib/ratelimit';
 import { db } from '@/lib/supabase-admin';
 import { looksSynced, parseLyrics } from '@/lib/lyrics';
 
@@ -37,6 +38,7 @@ export const GET = handle<{ id: string }>(async (req, ctx) => {
   const { id } = await ctx.params;
   if (!z.string().uuid().safeParse(id).success) throw new HttpError(404, 'Track not found.');
   const { userId } = await auth();
+  await rateLimit(policies.lyrics, userId ?? clientIp(req));
   const { data: t } = await db().from('tracks').select('id,title,artist,album,duration_s,uploader,status').eq('id', id).maybeSingle();
   if (!t || t.status !== 'ready') throw new HttpError(404, 'This track is no longer available.');
 
