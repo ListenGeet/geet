@@ -2,8 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  Play, Pause, SkipBack, SkipForward, ChevronDown, ListMusic, Mic2,
-  SlidersHorizontal, X, MonitorSmartphone, Sparkles, Moon,
+  Play, Pause, SkipBack, SkipForward, ChevronDown, X, MonitorSmartphone, Moon,
 } from 'lucide-react';
 import { usePlayer } from '@/lib/player';
 import { fmtTime } from '@/lib/format';
@@ -13,8 +12,7 @@ import FavButton from './FavButton';
 import TrackMenu from './TrackMenu';
 import { FullLyrics, LyricsPreview } from './Lyrics';
 import { Controls, MiniSeek, SeekBar, VolumeControl } from './PlayerControls';
-import { Queue, Similar } from './PlayerQueue';
-import { Sound } from './PlayerSound';
+import { Queue } from './PlayerQueue';
 import { SleepTimer } from './SleepTimer';
 
 /* ---------- Main ---------- */
@@ -23,7 +21,6 @@ export default function PlayerBar() {
   const remote = useRemote();
   const open = p.fullOpen;
   const [sleepOpen, setSleepOpen] = useState(false);
-  const [tab, setTab] = useState<'queue' | 'similar' | 'eq'>('queue');
   const [lyricsOpen, setLyricsOpen] = useState(false);
   const touchY = useRef<number | null>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -116,7 +113,7 @@ export default function PlayerBar() {
       {open && t && (
         <div
           className="fixed inset-0 z-50 bg-ink overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y pb-[var(--safe-b)] animate-sheet"
-          role="dialog" aria-modal="true" aria-label="Now playing"
+          role="dialog" aria-modal="true" aria-label="Music player"
           onTouchStart={(e) => { touchY.current = e.currentTarget.scrollTop === 0 ? e.touches[0].clientY : null; }}
           onTouchEnd={(e) => {
             if (touchY.current !== null && e.changedTouches[0].clientY - touchY.current > 110) p.closePlayer();
@@ -135,18 +132,10 @@ export default function PlayerBar() {
 
           <div className="relative mx-auto w-full max-w-md px-5 sm:px-6 pt-2 pb-5 min-h-dvh flex flex-col">
             <div className="mx-auto h-1 w-10 rounded-full bg-white/20 mb-2" aria-hidden />
-            <div className="flex justify-between items-center gap-2">
+            <div className="flex items-center gap-2">
               <div className="flex items-center shrink-0">
                 <button ref={closeBtn} onClick={p.closePlayer} aria-label="Close player" className="grid place-items-center size-12 -ml-2 rounded-full hover:bg-white/10 transition shrink-0"><ChevronDown size={26} /></button>
                 <button onClick={() => setSleepOpen(true)} aria-label="Sleep timer" aria-haspopup="dialog" className="grid place-items-center size-12 rounded-full text-dim hover:text-mist transition"><Moon size={19} /></button>
-              </div>
-              <div role="tablist" className="flex gap-1 rounded-full bg-black/30 p-1 ring-1 ring-white/10 backdrop-blur min-w-0">
-                {([['queue', 'Queue', ListMusic], ['similar', 'Similar', Sparkles], ['eq', 'Sound', SlidersHorizontal]] as const).map(([id, label, Icon]) => (
-                  <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} aria-label={label} className={`btn !px-3 ${tab === id ? 'bg-mist text-ink' : 'text-dim hover:text-mist'}`}>
-                    <Icon size={16} /><span className={tab === id ? '' : 'hidden sm:inline'}>{label}</span>
-                  </button>
-                ))}
-                <button onClick={() => setLyricsOpen(true)} className="btn !px-3 text-dim hover:text-mist" aria-label="Open lyrics"><Mic2 size={16} /><span className="hidden sm:inline">Lyrics</span></button>
               </div>
             </div>
 
@@ -181,8 +170,8 @@ export default function PlayerBar() {
 
             <LyricsPreview track={t} position={p.position} onOpen={() => setLyricsOpen(true)} />
 
-            <div className="mt-6 flex-1 min-w-0" role="tabpanel">
-              {tab === 'queue' ? <Queue p={p} /> : tab === 'similar' ? <Similar p={p} /> : <Sound p={p} />}
+            <div className="mt-6 flex-1 min-w-0">
+              <Queue p={p} />
             </div>
 
             <p className="hidden md:block mt-4 text-center text-[11px] text-dim/70">
