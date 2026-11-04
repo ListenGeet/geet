@@ -19,7 +19,7 @@ export default function SignInPrompt() {
   if (!signInPrompt) return null;
   return (
     <Modal title="Keep listening" onClose={closePrompt}>
-      <div className="grid place-items-center size-12 rounded-full bg-gold/15 text-gold mb-3"><Lock size={22} /></div>
+      <div className="grid place-items-center size-12 rounded-full bg-accent/15 text-accent mb-3"><Lock size={22} /></div>
       <p className="text-[15px]">That was a {cfg.previewSeconds}-second preview{current ? ` of “${current.title}”` : ''}. Sign up free to hear full songs, make playlists, chat with friends and start jams.</p>
       <div className="flex gap-2 mt-5">
         <SignUpButton mode="modal"><button className="btn btn-primary flex-1">Sign up free</button></SignUpButton>

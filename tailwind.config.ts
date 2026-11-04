@@ -4,17 +4,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Surfaces: warm aubergine-black, stepping up in lightness
-        ink: '#0C0910', plum: '#15101C', plum2: '#1F1829', line: '#2C2437',
-        // Text
-        mist: '#F2EDE6', dim: '#9D93A8',
-        // Brass accent (active / playing / primary) and signal colors
-        gold: '#E8B04A', gold2: '#F3CB7B', mint: '#6FE3B9', warn: '#FF8A5C',
+        // Surfaces: neutral near-black, stepping up in lightness
+        ink: '#000000', plum: '#181818', plum2: '#242424', line: '#2A2A2A',
+        // Text (dim is 8:1 on #121212)
+        mist: '#FFFFFF', dim: '#B3B3B3',
+        // Green accent (play / primary / active) and signal colors. `gold` kept as an alias so existing classes re-skin.
+        accent: '#1ED760', accent2: '#3BE477', gold: '#1ED760', gold2: '#3BE477', mint: '#1ED760', warn: '#FF8A5C',
       },
       fontFamily: { display: ['var(--font-display)', 'Georgia', 'serif'], sans: ['var(--font-body)', 'system-ui', 'sans-serif'] },
       boxShadow: {
-        lift: '0 1px 0 0 rgba(255,255,255,.05) inset, 0 18px 40px -18px rgba(0,0,0,.75)',
-        glow: '0 8px 24px -10px rgba(232,176,74,.55)',
+        lift: '0 1px 0 0 rgba(255,255,255,.05) inset, 0 8px 24px -8px rgba(0,0,0,.6)',
+        glow: '0 8px 24px -12px rgba(30,215,96,.5)',
       },
       keyframes: {
         sheet: { from: { opacity: '0', transform: 'translateY(24px) scale(.985)' }, to: { opacity: '1', transform: 'none' } },

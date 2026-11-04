@@ -1,4 +1,5 @@
 'use client';
+import { Hero, PlayFab } from '@/components/ui';
 import { use } from 'react';
 import { useRouter } from 'next/navigation';
 import { Play, Copy } from 'lucide-react';
@@ -29,8 +30,8 @@ export default function Shared({ params }: { params: Promise<{ code: string }> }
   }
   return (
     <div>
-      <h1 className="text-4xl md:text-5xl">{pl.name}</h1><p className="text-dim text-sm mt-1 mb-4">{tracks.length} songs · shared with you</p>
-      <div className="flex gap-2 mb-5"><button className="btn btn-primary" onClick={() => p.play(tracks, 0)} disabled={!tracks.length}><Play size={16} fill="currentColor" />Play</button><button className="btn btn-ghost" onClick={copy}><Copy size={16} />Save a copy</button></div>
+      <Hero id={pl.id}><h1 className="text-3xl md:text-6xl">{pl.name}</h1><p className="text-white/70 font-medium text-sm mt-2 mb-4">{tracks.length} songs · shared with you</p>
+      <div className="flex items-center gap-3"><PlayFab onClick={() => p.play(tracks, 0)} disabled={!tracks.length} /><button className="btn btn-ghost" onClick={copy}><Copy size={16} />Save a copy</button></div></Hero>
       <TrackList tracks={tracks} />
     </div>
   );

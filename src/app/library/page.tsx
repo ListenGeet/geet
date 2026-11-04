@@ -27,9 +27,9 @@ export default function Library() {
   return (
     <div>
       <PageTitle>Library</PageTitle>
-      <div role="tablist" aria-label="Library sections" className="flex gap-2 mb-6 overflow-x-auto no-scrollbar pb-1">
+      <div role="tablist" aria-label="Library sections" className="flex gap-2 mb-6 -mx-4 px-4 md:mx-0 md:px-0 overflow-x-auto no-scrollbar pb-1">
         {tabs.map(({ id, label, icon: I }) => (
-          <button key={id} role="tab" aria-selected={tab === id} onClick={() => choose(id)} className={`shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-inset transition ${tab === id ? 'bg-gold text-ink ring-gold' : 'bg-white/[.04] ring-white/10 text-dim hover:text-mist'}`}>
+          <button key={id} role="tab" aria-selected={tab === id} onClick={() => choose(id)} className={`shrink-0 inline-flex items-center gap-2 rounded-full min-h-12 px-5 text-sm font-bold transition ${tab === id ? 'bg-white text-black' : 'bg-plum2 text-white hover:bg-[#2f2f2f]'}`}>
             <I size={16} />{label}
           </button>
         ))}

@@ -1,13 +1,13 @@
 'use client';
 import { use, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowDown, ArrowUp, Camera, Link2, Play, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Camera, Link2, Trash2, X } from 'lucide-react';
 import { useApp, useToast } from '@/lib/app';
 import { useLoad } from '@/lib/hooks';
 import { invalidate } from '@/lib/query';
 import { usePlayer } from '@/lib/player';
 import { TRACK_COLS, type Playlist, type Track } from '@/lib/types';
-import { Cover, Empty, Spinner, useConfirm } from '@/components/ui';
+import { Cover, Empty, Hero, PlayFab, Spinner, useConfirm } from '@/components/ui';
 import { TrackRow } from '@/components/TrackList';
 
 export default function PlaylistPage({ params }: { params: Promise<{ id: string }> }) {
@@ -53,28 +53,28 @@ export default function PlaylistPage({ params }: { params: Promise<{ id: string 
 
   return (
     <div>
-      <div className="flex flex-col sm:flex-row gap-5 mb-6 sm:items-end">
-        <div className="relative w-40 shrink-0"><Cover id={pl.id} has={!!pl.cover_path} playlist size={160} className="w-40 !h-40" />
-          {mine && <><button onClick={() => file.current?.click()} className="absolute bottom-2 right-2 grid place-items-center size-9 rounded-full bg-ink/80" aria-label="Change cover"><Camera size={16} /></button><input ref={file} type="file" accept="image/*" hidden onChange={(e) => cover(e.target.files?.[0])} /></>}</div>
+      <Hero id={pl.id}><div className="flex flex-col sm:flex-row gap-5 sm:items-end">
+        <div className="relative w-44 sm:w-56 shrink-0"><Cover id={pl.id} has={!!pl.cover_path} playlist size={224} className="!w-44 !h-44 sm:!w-56 sm:!h-56 shadow-[0_8px_40px_rgba(0,0,0,.5)]" />
+          {mine && <><button onClick={() => file.current?.click()} className="absolute bottom-2 right-2 grid place-items-center size-12 rounded-full bg-black/70" aria-label="Change cover"><Camera size={16} /></button><input ref={file} type="file" accept="image/*" hidden onChange={(e) => cover(e.target.files?.[0])} /></>}</div>
         <div className="min-w-0">
           {rename !== null ? <input autoFocus className="field text-2xl font-bold" value={rename} onChange={(e) => setRename(e.target.value)} onBlur={saveName} onKeyDown={(e) => e.key === 'Enter' && saveName()} />
-            : <h1 className="text-4xl md:text-5xl truncate" onDoubleClick={() => mine && setRename(pl.name)} title={mine ? 'Double-click to rename' : undefined}>{pl.name}</h1>}
-          <p className="text-dim text-sm mt-1">{tracks.length} songs{pl.shared && ' · shared by link'}</p>
-          <div className="flex flex-wrap gap-2 mt-3">
-            <button className="btn btn-primary" disabled={!tracks.length} onClick={() => p.play(tracks, 0)}><Play size={16} fill="currentColor" />Play</button>
+            : <h1 className="text-3xl md:text-5xl truncate" onDoubleClick={() => mine && setRename(pl.name)} title={mine ? 'Double-click to rename' : undefined}>{pl.name}</h1>}
+          <p className="text-white/70 text-sm mt-2 font-medium">{tracks.length} songs{pl.shared && ' · shared by link'}</p>
+          <div className="flex flex-wrap items-center gap-2 mt-4">
+            <PlayFab disabled={!tracks.length} onClick={() => p.play(tracks, 0)} />
             {mine && <button className="btn btn-ghost" onClick={share}><Link2 size={16} />{pl.shared ? 'Copy link' : 'Share link'}</button>}
             {mine && pl.shared && <button className="btn btn-ghost" onClick={unshare}>Stop sharing</button>}
             {mine && <button className="btn btn-danger" onClick={del}><Trash2 size={16} />Delete</button>}
           </div>
         </div>
-      </div>
+      </div></Hero>
       {!tracks.length ? <Empty title="This playlist is empty" hint="Add songs from the ⋯ menu on any track." /> :
         <ul className="space-y-0.5">{tracks.map((t, i) => (
           <TrackRow key={t.id} t={t} list={tracks} i={i} onChanged={res.reload} extra={mine ? (
             <div className="flex border-t border-line mt-1 pt-1">
-              <button className="flex-1 p-2 hover:bg-plum2 rounded-lg grid place-items-center" aria-label="Move up" onClick={() => move(i, -1)}><ArrowUp size={16} /></button>
-              <button className="flex-1 p-2 hover:bg-plum2 rounded-lg grid place-items-center" aria-label="Move down" onClick={() => move(i, 1)}><ArrowDown size={16} /></button>
-              <button className="flex-1 p-2 hover:bg-plum2 rounded-lg grid place-items-center text-warn" aria-label="Remove from playlist" onClick={() => removeTrack(t)}><X size={16} /></button>
+              <button className="flex-1 min-h-12 hover:bg-white/10 rounded-lg grid place-items-center" aria-label="Move up" onClick={() => move(i, -1)}><ArrowUp size={16} /></button>
+              <button className="flex-1 min-h-12 hover:bg-white/10 rounded-lg grid place-items-center" aria-label="Move down" onClick={() => move(i, 1)}><ArrowDown size={16} /></button>
+              <button className="flex-1 min-h-12 hover:bg-white/10 rounded-lg grid place-items-center text-warn" aria-label="Remove from playlist" onClick={() => removeTrack(t)}><X size={16} /></button>
             </div>) : null} />
         ))}</ul>}
     </div>

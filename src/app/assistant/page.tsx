@@ -43,18 +43,18 @@ export default function Assistant() {
       <div className="space-y-4 mb-4" aria-live="polite">
         {msgs.map((m, i) => (
           <div key={i} className={m.role === 'user' ? 'flex justify-end' : ''}>
-            <div className={m.role === 'user' ? 'max-w-[85%] bg-gold text-ink rounded-2xl rounded-br-md px-4 py-2.5' : 'w-full'}>
+            <div className={m.role === 'user' ? 'max-w-[85%] bg-accent text-black rounded-2xl rounded-br-md px-4 py-2.5' : 'w-full'}>
               <p className="whitespace-pre-wrap">{m.content}</p>
-              {m.playlist && <Link href={`/playlists/${m.playlist.id}`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-gold/10 ring-1 ring-gold/30 px-3.5 py-1.5 text-sm font-semibold text-gold2 hover:bg-gold/15">Open “{m.playlist.name}”</Link>}
+              {m.playlist && <Link href={`/playlists/${m.playlist.id}`} className="mt-2 inline-flex items-center gap-1.5 rounded-full min-h-12 bg-accent px-6 text-sm font-bold text-black hover:bg-accent2">Open “{m.playlist.name}”</Link>}
               {!!m.tracks?.length && <div className="mt-3"><TrackList tracks={m.tracks} /></div>}
             </div>
           </div>))}
-        {busy && <div className="flex items-center gap-1.5 py-1" role="status" aria-label="Assistant is thinking">{[0, 1, 2].map((i) => <span key={i} className="size-2 rounded-full bg-gold/80 animate-bounce motion-reduce:animate-none" style={{ animationDelay: `${i * 140}ms` }} />)}</div>}
+        {busy && <div className="flex items-center gap-1.5 py-1" role="status" aria-label="Assistant is thinking">{[0, 1, 2].map((i) => <span key={i} className="size-2 rounded-full bg-accent/80 animate-bounce motion-reduce:animate-none" style={{ animationDelay: `${i * 140}ms` }} />)}</div>}
         <div ref={end} />
       </div>
-      <div className="sticky bottom-44 md:bottom-32 flex gap-2 bg-ink/90 backdrop-blur py-2">
-        <input className="field py-3" placeholder="Ask for a playlist or a recommendation" value={text} maxLength={500} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && ask(text)} enterKeyHint="send" aria-label="Message the assistant" />
-        <button className="btn btn-primary px-4" disabled={busy || !text.trim()} onClick={() => ask(text)} aria-label="Send"><Send size={18} /></button>
+      <div className="sticky bottom-44 md:bottom-32 flex items-center gap-2 bg-[#121212]/95 py-2">
+        <input className="field !rounded-full !px-5" placeholder="Ask for a playlist or a recommendation" value={text} maxLength={500} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && ask(text)} enterKeyHint="send" aria-label="Message the assistant" />
+        <button className="grid place-items-center size-12 shrink-0 rounded-full bg-accent text-black hover:bg-accent2 disabled:opacity-45" disabled={busy || !text.trim()} onClick={() => ask(text)} aria-label="Send"><Send size={18} /></button>
       </div>
     </div>
   );

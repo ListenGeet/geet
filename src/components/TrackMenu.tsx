@@ -29,7 +29,7 @@ export default function TrackMenu({ track, onChanged, extra }: { track: Track; o
     document.addEventListener('mousedown', h); return () => document.removeEventListener('mousedown', h);
   }, [open]);
 
-  const item = 'flex w-full items-center gap-3 px-3 py-2.5 text-sm text-left hover:bg-plum2 rounded-lg';
+  const item = 'flex w-full items-center gap-3 px-3 min-h-12 text-[15px] font-medium text-left hover:bg-white/10 rounded-lg';
   const gate = (node: React.ReactNode, label: string, icon: React.ReactNode) => signedIn ? node : (
     <SignInButton mode="modal"><button className={item}>{icon}{label} <span className="text-dim text-xs ml-auto">Sign in</span></button></SignInButton>
   );
@@ -48,7 +48,7 @@ export default function TrackMenu({ track, onChanged, extra }: { track: Track; o
 
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen((o) => !o)} className="p-2 text-dim hover:text-mist rounded-full" aria-label={`More options for ${track.title}`} aria-expanded={open}><MoreHorizontal size={20} /></button>
+      <button onClick={() => setOpen((o) => !o)} className="grid place-items-center size-12 text-dim hover:text-mist rounded-full" aria-label={`More options for ${track.title}`} aria-expanded={open}><MoreHorizontal size={20} /></button>
       {open && (
         <div className="absolute right-0 z-40 mt-1 w-60 card p-1.5 shadow-2xl" onClick={(e) => { if ((e.target as HTMLElement).closest('button')) setTimeout(() => setOpen(false), 0); }}>
           {track.artist && track.artist.toLowerCase() !== 'unknown artist' && <Link className={item} href={`/artist/${encodeURIComponent(track.artist)}`} onClick={player.closePlayer}><User size={16} />Go to artist</Link>}

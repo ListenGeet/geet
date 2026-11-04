@@ -137,12 +137,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div aria-live="polite" className="fixed left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-[92vw] max-w-md bottom-40 md:bottom-28 pointer-events-none">
+      <div aria-live="polite" className="fixed left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-[92vw] max-w-md bottom-[calc(144px+var(--safe-b))] md:bottom-28 pointer-events-none">
         {items.map((t) => {
-          const className = `pointer-events-auto block rounded-2xl px-4 py-3 text-sm font-medium shadow-2xl backdrop-blur-xl border animate-drop ${t.kind === 'error' ? 'bg-[#2B1611]/95 border-warn/50' : t.kind === 'ok' ? 'bg-[#10261F]/95 border-mint/40' : 'bg-plum2/95 border-white/10'}`;
+          const className = `pointer-events-auto flex items-center gap-3 min-h-12 rounded-lg px-4 py-2 text-sm font-semibold text-white shadow-lift animate-drop ${t.kind === 'error' ? 'bg-[#3a1d14] border-l-4 border-warn' : 'bg-[#2a2a2a]'}`;
+          const body = <>{t.kind === 'ok' && <span className="grid place-items-center size-5 shrink-0 rounded-full bg-accent text-black text-xs font-black" aria-hidden>✓</span>}{t.kind === 'error' && <span className="grid place-items-center size-5 shrink-0 rounded-full bg-warn text-black text-xs font-black" aria-hidden>!</span>}<span className="flex-1">{t.msg}</span></>;
           return t.href
-            ? <Link key={t.id} href={t.href} className={`${className} hover:ring-1 hover:ring-gold/40`}>{t.msg}</Link>
-            : <div key={t.id} className={className}>{t.msg}</div>;
+            ? <Link key={t.id} href={t.href} className={`${className} hover:bg-[#333]`}>{body}</Link>
+            : <div key={t.id} role={t.kind === 'error' ? 'alert' : 'status'} className={className}>{body}</div>;
         })}
       </div>
     </ToastCtx.Provider>

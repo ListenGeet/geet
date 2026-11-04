@@ -40,14 +40,14 @@ export function useLyrics(trackId: string | undefined) {
 /** Small card in the song window: the current line (or the first lines) with the next ones. Tap it for the full lyrics. */
 export function LyricsPreview({ track, position, onOpen }: { track: Track; position: number; onOpen: () => void }) {
   const { lyrics, loading } = useLyrics(track.id);
-  if (loading) return <div className="mt-5 rounded-2xl bg-white/[.04] ring-1 ring-white/[.06] px-4 py-4 text-sm text-dim flex items-center gap-2"><Loader2 size={15} className="animate-spin" />Looking for lyrics…</div>;
-  if (!lyrics?.lines.length) return <div className="mt-5 rounded-2xl bg-white/[.04] ring-1 ring-white/[.06] px-4 py-4 text-sm text-dim">Lyrics aren’t available for this song yet.</div>;
+  if (loading) return <div className="mt-5 rounded-lg bg-white/[.04] ring-1 ring-white/[.06] px-4 py-4 text-sm text-dim flex items-center gap-2"><Loader2 size={15} className="animate-spin" />Looking for lyrics…</div>;
+  if (!lyrics?.lines.length) return <div className="mt-5 rounded-lg bg-white/[.04] ring-1 ring-white/[.06] px-4 py-4 text-sm text-dim">Lyrics aren’t available for this song yet.</div>;
   const { lines, synced } = lyrics;
   const cur = synced ? Math.max(0, activeLine(lines, position)) : 0;
   const shown = lines.slice(cur, cur + 3);
   return (
-    <button onClick={onOpen} className="mt-5 w-full text-left rounded-2xl bg-white/[.06] ring-1 ring-white/10 px-4 py-4 transition hover:bg-white/[.09] active:scale-[.99]" aria-label="Open full lyrics">
-      <span className="flex items-center justify-between text-[11px] uppercase tracking-widest text-dim mb-2"><span>Lyrics</span><span className="normal-case tracking-normal text-gold2">Tap for full lyrics</span></span>
+    <button onClick={onOpen} className="mt-5 w-full text-left rounded-lg bg-white/[.06] ring-1 ring-white/10 px-4 py-4 transition hover:bg-white/[.09] active:scale-[.99]" aria-label="Open full lyrics">
+      <span className="flex items-center justify-between text-[11px] uppercase tracking-widest text-dim mb-2"><span>Lyrics</span><span className="normal-case tracking-normal text-accent2">Tap for full lyrics</span></span>
       {shown.map((l, i) => (
         <span key={`${cur}-${i}`} className={`block text-[17px] leading-snug ${i === 0 && synced ? 'text-mist font-semibold' : 'text-dim'} ${i > 0 ? 'mt-1' : ''}`}>{l.text || '♪'}</span>
       ))}
@@ -73,9 +73,9 @@ export function FullLyrics({ track, onClose }: { track: Track; onClose: () => vo
 
   return (
     <div className="fixed inset-0 z-[55] flex flex-col bg-ink overflow-hidden animate-sheet" role="dialog" aria-modal="true" aria-label={`Lyrics for ${track.title}`}>
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(80% 50% at 50% 0%, rgba(232,176,74,.18), transparent 70%)' }} />
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(80% 50% at 50% 0%, rgba(30,215,96,.18), transparent 70%)' }} />
       <header className="relative flex items-center gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
-        <button onClick={onClose} aria-label="Close lyrics" className="grid place-items-center size-10 rounded-full hover:bg-white/10 transition shrink-0"><ChevronDown size={26} /></button>
+        <button onClick={onClose} aria-label="Close lyrics" className="grid place-items-center size-12 rounded-full hover:bg-white/10 transition shrink-0"><ChevronDown size={26} /></button>
         <Cover id={track.id} has={!!track.cover_path} size={40} />
         <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{track.title}</p><p className="truncate text-xs text-dim">{track.artist}</p></div>
       </header>
@@ -94,8 +94,8 @@ export function FullLyrics({ track, onClose }: { track: Track; onClose: () => vo
             <p key={i} ref={(el) => { lineRefs.current[i] = el; }} className={`py-1 text-xl leading-relaxed ${l.text ? 'text-mist/90' : 'h-4'}`}>{l.text}</p>
           ))}
           {lyrics?.preview && (
-            <div className="mt-8 rounded-2xl bg-white/[.06] ring-1 ring-white/10 p-5 text-center">
-              <div className="mx-auto mb-3 grid place-items-center size-11 rounded-full bg-gold/15 text-gold"><Lock size={20} /></div>
+            <div className="mt-8 rounded-lg bg-white/[.06] ring-1 ring-white/10 p-5 text-center">
+              <div className="mx-auto mb-3 grid place-items-center size-11 rounded-full bg-accent/15 text-accent"><Lock size={20} /></div>
               <p className="text-sm text-dim mb-4">Sign up free to read the full lyrics, synced with the song.</p>
               <SignUpButton mode="modal"><button className="btn btn-primary">Sign up free</button></SignUpButton>
             </div>

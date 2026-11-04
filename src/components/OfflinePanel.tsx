@@ -1,4 +1,5 @@
 'use client';
+import { PlayFab } from '@/components/ui';
 import { useEffect, useState } from 'react';
 import { Play, Trash2, HardDriveDownload } from 'lucide-react';
 import { useApp } from '@/lib/app';
@@ -28,11 +29,11 @@ export default function OfflinePanel() {
       {persisted === false && <p className="text-sm text-warn mb-4">Your browser may clear saved songs when storage runs low. Installing Geet to your home screen helps keep them.</p>}
       {items.length === 0 ? <Empty title="Nothing saved yet" hint="Open the ⋯ menu on any song and choose Save for offline." illustration="/illustrations/no-downloads.svg" /> : (
         <>
-          <div className="flex items-center gap-3 mb-4 flex-wrap"><button className="btn btn-primary" onClick={() => p.play(toTracks(), 0)}><Play size={16} fill="currentColor" />Play all</button><span className="text-sm text-dim flex items-center gap-1.5"><HardDriveDownload size={15} />{items.length} / {cfg.offlineMaxSongs} songs · {fmtBytes(total)}</span></div>
+          <div className="flex items-center gap-3 mb-4 flex-wrap"><PlayFab label="Play all" onClick={() => p.play(toTracks(), 0)} /><span className="text-sm text-dim flex items-center gap-1.5"><HardDriveDownload size={15} />{items.length} / {cfg.offlineMaxSongs} songs · {fmtBytes(total)}</span></div>
           <ul className="space-y-1">{items.map((s, i) => (
-            <li key={s.id} className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-white/[.04]">
+            <li key={s.id} className="flex items-center gap-3 px-2 min-h-14 rounded-lg hover:bg-white/[.07]">
               <button className="flex items-center gap-3 flex-1 min-w-0 text-left" onClick={() => { p.play(toTracks(), i); p.openPlayer(); }}><Cover id={s.id} has={!!s.cover_path} size={48} /><span className="min-w-0"><span className="block truncate font-semibold text-[15px]">{s.title}</span><span className="block truncate text-sm text-dim">{s.artist} · {fmtBytes(s.bytes)}</span></span></button>
-              <button className="p-2 text-dim hover:text-warn" aria-label={`Remove ${s.title} from this device`} onClick={() => removeOffline(s.id)}><Trash2 size={18} /></button>
+              <button className="grid place-items-center size-12 text-dim hover:text-warn" aria-label={`Remove ${s.title} from this device`} onClick={() => removeOffline(s.id)}><Trash2 size={18} /></button>
             </li>))}</ul>
         </>)}
     </div>

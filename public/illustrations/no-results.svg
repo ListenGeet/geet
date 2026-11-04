@@ -3,8 +3,8 @@
 
   <defs>
     <radialGradient id="glow" cx=".5" cy=".42" r=".55">
-      <stop offset="0" stop-color="#E8B04A" stop-opacity=".16"/>
-      <stop offset="1" stop-color="#E8B04A" stop-opacity="0"/>
+      <stop offset="0" stop-color="#1ED760" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#1ED760" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
@@ -12,13 +12,13 @@
   <ellipse cx="240" cy="150" rx="200" ry="130" fill="url(#glow)"/>
 
   <!-- Magnifier handle (drawn first so the lens overlaps its start) -->
-  <path d="M272 188l50 50" stroke="#E8B04A" stroke-width="16" stroke-linecap="round"/>
+  <path d="M272 188l50 50" stroke="#1ED760" stroke-width="16" stroke-linecap="round"/>
 
   <!-- Magnifier lens -->
-  <circle cx="224" cy="140" r="62" fill="#15101C" stroke="#E8B04A" stroke-width="12"/>
+  <circle cx="224" cy="140" r="62" fill="#181818" stroke="#1ED760" stroke-width="12"/>
 
   <!-- Quiet equalizer inside the lens -->
-  <g fill="#9D93A8">
+  <g fill="#B3B3B3">
     <rect x="204" y="130" width="8" height="20" rx="4"/>
     <rect x="220" y="120" width="8" height="40" rx="4"/>
     <rect x="236" y="130" width="8" height="20" rx="4"/>
@@ -26,5 +26,5 @@
 
   <!-- Sparkles -->
   <circle cx="120" cy="80"  r="4" fill="#6FE3B9" opacity=".7"/>
-  <circle cx="380" cy="110" r="3" fill="#F3CB7B" opacity=".7"/>
+  <circle cx="380" cy="110" r="3" fill="#3BE477" opacity=".7"/>
 </svg>

@@ -78,36 +78,35 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh md:pl-64">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] btn btn-primary">Skip to content</a>
       {/* Sidebar (desktop) */}
-      <aside className="hidden md:flex fixed inset-y-0 left-0 w-64 flex-col border-r border-white/[.06] bg-ink/80 backdrop-blur-xl px-4 pt-6 pb-28">
+      <aside className="hidden md:flex fixed inset-y-0 left-0 w-64 flex-col bg-ink px-3 pt-5 pb-28">
         <Link href="/" className="px-3 mb-8 rounded-lg" aria-label="Geet home"><Wordmark className="w-[136px] h-auto" /></Link>
         <nav className="flex flex-col" aria-label="Main">
           {GROUPS.map((g, gi) => (
-            <div key={gi} className={`flex flex-col gap-0.5 ${gi > 0 ? 'mt-3 pt-3 border-t border-white/[.06]' : ''}`}>
+            <div key={gi} className={`flex flex-col gap-0.5 ${gi > 0 ? 'mt-2 pt-2 border-t border-white/[.08]' : ''}`}>
               {items.filter((i) => g.includes(i.href)).sort((a, b) => g.indexOf(a.href) - g.indexOf(b.href)).map(({ href, label, icon: I }) => (
-                <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined} className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] transition-colors ${active(href) ? 'bg-white/[.07] text-mist font-semibold' : 'text-dim hover:text-mist hover:bg-white/[.04]'}`}>
-                  {active(href) && <span className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-full bg-gold" aria-hidden />}
-                  <I size={19} strokeWidth={active(href) ? 2.2 : 1.8} className={active(href) ? 'text-gold' : ''} />{label}
-                  {href === '/friends' && pending > 0 && <span className="ml-auto grid place-items-center min-w-5 h-5 px-1.5 rounded-full bg-gold text-ink text-xs font-bold" aria-label={`${pending} friend requests`}>{pending}</span>}
+                <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined} className={`relative flex items-center gap-3 rounded-lg px-3 min-h-12 text-[15px] font-bold transition-colors ${active(href) ? 'text-mist' : 'text-dim hover:text-mist'}`}>
+                                    <I size={24} strokeWidth={active(href) ? 2.6 : 1.8} />{label}
+                  {href === '/friends' && pending > 0 && <span className="ml-auto grid place-items-center min-w-5 h-5 px-1.5 rounded-full bg-accent text-ink text-xs font-bold" aria-label={`${pending} friend requests`}>{pending}</span>}
                 </Link>
               ))}
             </div>
           ))}
           {items.some((i) => i.href === '/admin') && (
-            <div className="mt-3 pt-3 border-t border-white/[.06]">
-              <Link href="/admin" aria-current={active('/admin') ? 'page' : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] ${active('/admin') ? 'bg-white/[.07] text-mist font-semibold' : 'text-dim hover:text-mist hover:bg-white/[.04]'}`}><ShieldCheck size={19} strokeWidth={1.8} />Admin</Link>
+            <div className="mt-2 pt-2 border-t border-white/[.08]">
+              <Link href="/admin" aria-current={active('/admin') ? 'page' : undefined} className={`flex items-center gap-3 rounded-lg px-3 min-h-12 text-[15px] font-bold ${active('/admin') ? 'text-mist' : 'text-dim hover:text-mist'}`}><ShieldCheck size={19} strokeWidth={1.8} />Admin</Link>
             </div>
           )}
         </nav>
       </aside>
 
       {/* Top bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 md:px-8 h-14 bg-ink/70 backdrop-blur-xl border-b border-white/[.05]">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 md:px-8 h-14 bg-[#121212]/90 backdrop-blur-md">
         <Link href="/" className="md:hidden rounded-lg" aria-label="Geet home"><Wordmark className="w-[112px] h-auto" /></Link>
         <div className="hidden md:block" />
         <div className="flex items-center justify-end gap-2 min-w-[76px]">
           
           {ready && !signedIn && (<><SignInButton mode="modal"><button className="btn btn-ghost">Sign in</button></SignInButton><SignUpButton mode="modal"><button className="btn btn-primary">Sign up free</button></SignUpButton></>)}
-          {signedIn && <Link href="/inbox" aria-label="Inbox" className="md:hidden grid place-items-center size-10 rounded-full text-dim hover:text-mist"><Inbox size={21} strokeWidth={1.8} /></Link>}
+          {signedIn && <Link href="/inbox" aria-label="Inbox" className="md:hidden grid place-items-center size-12 rounded-full text-dim hover:text-mist"><Inbox size={21} strokeWidth={1.8} /></Link>}
           {signedIn && <UserButton />}
         </div>
       </header>
@@ -119,10 +118,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <PlayerBar />
 
       {/* Bottom nav (mobile) */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-ink/85 backdrop-blur-xl border-t border-white/[.07] grid grid-cols-5 items-start pt-1.5 h-[calc(58px+var(--safe-b))] pb-[var(--safe-b)]" aria-label="Primary">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-gradient-to-t from-black via-black/95 to-black/80 grid grid-cols-5 items-center h-[calc(64px+var(--safe-b))] pb-[var(--safe-b)]" aria-label="Primary">
         {mobileItems.map(({ href, label, icon: I }) => (
-          <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined} className={`flex flex-col items-center gap-0.5 text-[10.5px] font-semibold ${active(href) ? 'text-gold2' : 'text-dim'}`}>
-            <span className={`relative grid place-items-center h-7 w-12 rounded-full transition-colors ${active(href) ? 'bg-gold/15' : ''}`}><I size={20} strokeWidth={active(href) ? 2.2 : 1.8} />{href === '/friends' && pending > 0 && <span className="absolute top-0 right-1.5 grid place-items-center min-w-4 h-4 px-1 rounded-full bg-gold text-ink text-[10px] font-bold ring-2 ring-ink" aria-label={`${pending} friend requests`}>{pending}</span>}</span>{label}
+          <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined} className={`flex flex-col items-center justify-center gap-0.5 min-h-12 text-[11px] font-semibold ${active(href) ? 'text-mist' : 'text-dim'}`}>
+            <span className={`relative grid place-items-center h-7 w-12`}><I size={24} strokeWidth={active(href) ? 2.6 : 1.8} />{href === '/friends' && pending > 0 && <span className="absolute top-0 right-1.5 grid place-items-center min-w-4 h-4 px-1 rounded-full bg-accent text-ink text-[10px] font-bold ring-2 ring-ink" aria-label={`${pending} friend requests`}>{pending}</span>}</span>{label}
           </Link>
         ))}
       </nav>

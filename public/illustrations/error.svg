@@ -3,8 +3,8 @@
 
   <defs>
     <radialGradient id="glow" cx=".5" cy=".42" r=".55">
-      <stop offset="0" stop-color="#E8B04A" stop-opacity=".16"/>
-      <stop offset="1" stop-color="#E8B04A" stop-opacity="0"/>
+      <stop offset="0" stop-color="#1ED760" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#1ED760" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
@@ -12,14 +12,14 @@
   <ellipse cx="240" cy="150" rx="200" ry="130" fill="url(#glow)"/>
 
   <!-- Badge -->
-  <circle cx="240" cy="150" r="70" fill="#15101C" stroke="#2C2437" stroke-width="3"/>
+  <circle cx="240" cy="150" r="70" fill="#181818" stroke="#2A2A2A" stroke-width="3"/>
 
   <!-- Equalizer bars: left side live, right side faded -->
-  <g fill="#E8B04A">
+  <g fill="#1ED760">
     <rect x="196" y="140" width="10" height="20" rx="5"/>
     <rect x="212" y="126" width="10" height="48" rx="5"/>
   </g>
-  <g fill="#E8B04A" opacity=".45">
+  <g fill="#1ED760" opacity=".45">
     <rect x="258" y="126" width="10" height="48" rx="5"/>
     <rect x="274" y="140" width="10" height="20" rx="5"/>
   </g>

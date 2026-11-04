@@ -13,21 +13,21 @@ export function TrackRow({ t, list, i, onChanged, extra, showStatus, meta }: { t
   const active = p.current?.id === t.id;
   const open = () => { if (!active) p.play(list, i); p.openPlayer(); };
   return (
-    <li className={`group flex items-center gap-1 sm:gap-2 pr-0.5 pl-2 py-2 rounded-xl transition-colors ${active ? 'bg-white/[.07]' : 'hover:bg-white/[.04]'}`}>
-      <button onClick={open} className="flex items-center gap-3 min-w-0 flex-1 text-left">
+    <li className={`group flex items-center gap-1 sm:gap-2 pr-0.5 pl-2 min-h-14 rounded-lg cv-auto transition-colors ${active ? 'bg-white/[.1]' : 'hover:bg-white/[.07]'}`}>
+      <button onClick={open} className="flex items-center gap-3 min-w-0 flex-1 min-h-14 text-left">
         <span className="sr-only">Play </span>
         <span className="relative shrink-0">
           <Cover id={t.id} has={!!t.cover_path} size={48} />
-          <span className="absolute inset-0 grid place-items-center rounded-[10px] bg-black/50 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 focus-visible:opacity-100">{active && p.playing ? <Pause size={20} fill="white" /> : <Play size={20} fill="white" />}</span>
+          <span className="absolute inset-0 grid place-items-center rounded bg-black/60 opacity-0 group-hover:opacity-100 focus-visible:opacity-100">{active && p.playing ? <Pause size={20} fill="white" /> : <Play size={20} fill="white" />}</span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className={`block truncate text-[15px] font-semibold ${active ? 'text-gold2' : ''}`}>{t.title}{showStatus && t.status !== 'ready' && <span className="ml-2 text-xs text-warn">{t.status}</span>}</span>
+          <span className={`block truncate text-[15px] font-semibold ${active ? 'text-accent' : ''}`}>{t.title}{showStatus && t.status !== 'ready' && <span className="ml-2 text-xs text-warn">{t.status}</span>}</span>
           <span className="block truncate text-sm text-dim">{t.artist}{t.album ? ` · ${t.album}` : ''}</span>
         </span>
       </button>
       {active && p.playing && <Bars />}
       <span className="hidden sm:block text-sm text-dim tabular-nums w-14 text-right shrink-0">{meta ?? fmtTime(t.duration_s)}</span>
-      <FavButton trackId={t.id} size={18} />
+      <FavButton trackId={t.id} size={22} />
       <TrackMenu track={t} onChanged={onChanged} extra={extra} />
     </li>
   );

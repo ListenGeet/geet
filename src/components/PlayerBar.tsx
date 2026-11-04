@@ -79,19 +79,19 @@ export default function PlayerBar() {
   return (
     <>
       {/* Mini bar */}
-      <div className="fixed inset-x-0 bottom-[calc(58px+var(--safe-b))] md:bottom-0 md:left-64 z-40 px-2 md:px-0">
+      <div className="fixed inset-x-0 bottom-[calc(64px+var(--safe-b))] md:bottom-0 md:left-64 z-40 px-2 md:px-0">
         {remote.controller && (
-          <div className="mx-auto max-w-3xl mb-1 rounded-2xl bg-plum2/90 backdrop-blur-xl border border-white/10 px-3.5 py-2.5 text-sm flex items-center gap-2 shadow-lift">
+          <div className="mx-auto max-w-3xl mb-1 rounded-lg bg-plum2 px-3.5 py-1 text-sm flex items-center gap-2 shadow-lift">
             <MonitorSmartphone size={16} className="text-mint shrink-0" />
             <span className="truncate flex-1">Controlling {remote.controller.deviceName}{remote.status ? ` · ${remote.status.title}` : ''}</span>
-            <button className="p-1.5" aria-label="Previous on remote" onClick={() => remote.controller!.send({ action: 'prev' })}><SkipBack size={16} /></button>
-            <button className="p-1.5" aria-label={remote.status?.playing ? 'Pause remote' : 'Resume remote'} onClick={() => remote.controller!.send({ action: remote.status?.playing ? 'pause' : 'resume' })}>{remote.status?.playing ? <Pause size={16} /> : <Play size={16} />}</button>
-            <button className="p-1.5" aria-label="Next on remote" onClick={() => remote.controller!.send({ action: 'next' })}><SkipForward size={16} /></button>
-            <button className="p-1.5 text-dim" aria-label="Disconnect" onClick={remote.disconnect}><X size={16} /></button>
+            <button className="p-3" aria-label="Previous on remote" onClick={() => remote.controller!.send({ action: 'prev' })}><SkipBack size={16} /></button>
+            <button className="p-3" aria-label={remote.status?.playing ? 'Pause remote' : 'Resume remote'} onClick={() => remote.controller!.send({ action: remote.status?.playing ? 'pause' : 'resume' })}>{remote.status?.playing ? <Pause size={16} /> : <Play size={16} />}</button>
+            <button className="p-3" aria-label="Next on remote" onClick={() => remote.controller!.send({ action: 'next' })}><SkipForward size={16} /></button>
+            <button className="p-3 text-dim" aria-label="Disconnect" onClick={remote.disconnect}><X size={16} /></button>
           </div>
         )}
         {t && (
-          <div onTouchStart={(e) => { miniY.current = e.touches[0].clientY; }} onTouchEnd={(e) => { if (miniY.current !== null && miniY.current - e.changedTouches[0].clientY > 40) p.openPlayer(); miniY.current = null; }} className="mx-auto max-w-3xl md:max-w-none md:mx-0 rounded-2xl md:rounded-none bg-plum/85 backdrop-blur-2xl border md:border-0 md:border-t border-white/10 shadow-[0_20px_50px_-12px_rgba(0,0,0,.8)] md:shadow-none overflow-hidden">
+          <div onTouchStart={(e) => { miniY.current = e.touches[0].clientY; }} onTouchEnd={(e) => { if (miniY.current !== null && miniY.current - e.changedTouches[0].clientY > 40) p.openPlayer(); miniY.current = null; }} className="mx-auto max-w-3xl md:max-w-none md:mx-0 rounded-lg md:rounded-none bg-plum2 md:bg-[#000] md:border-t border-white/10 shadow-[0_8px_24px_-8px_rgba(0,0,0,.8)] md:shadow-none overflow-hidden">
             <MiniSeek p={p} />
             <div className="flex items-center gap-3 p-2.5 pt-0 md:px-6">
               <button className="flex items-center gap-3 min-w-0 flex-1 text-left" onClick={p.openPlayer} aria-haspopup="dialog">
@@ -104,7 +104,7 @@ export default function PlayerBar() {
               </button>
               <FavButton trackId={t.id} size={18} className="hidden sm:grid" />
               <Controls p={p} />
-              <button onClick={() => setSleepOpen(true)} aria-label="Sleep timer" aria-haspopup="dialog" className="grid place-items-center size-10 rounded-full text-dim hover:text-mist hover:bg-white/10 transition shrink-0"><Moon size={19} /></button>
+              <button onClick={() => setSleepOpen(true)} aria-label="Sleep timer" aria-haspopup="dialog" className="grid place-items-center size-12 rounded-full text-dim hover:text-mist transition shrink-0"><Moon size={19} /></button>
               <span className="hidden md:block text-xs tabular-nums text-dim w-24 text-right">{fmtTime(p.position)} / {fmtTime(p.duration)}</span>
               <VolumeControl p={p} className="hidden md:flex w-44" />
             </div>
@@ -137,16 +137,16 @@ export default function PlayerBar() {
             <div className="mx-auto h-1 w-10 rounded-full bg-white/20 mb-2" aria-hidden />
             <div className="flex justify-between items-center gap-2">
               <div className="flex items-center shrink-0">
-                <button ref={closeBtn} onClick={p.closePlayer} aria-label="Close player" className="grid place-items-center size-10 -ml-2 rounded-full hover:bg-white/10 transition shrink-0"><ChevronDown size={26} /></button>
-                <button onClick={() => setSleepOpen(true)} aria-label="Sleep timer" aria-haspopup="dialog" className="grid place-items-center size-10 rounded-full text-dim hover:text-mist hover:bg-white/10 transition"><Moon size={19} /></button>
+                <button ref={closeBtn} onClick={p.closePlayer} aria-label="Close player" className="grid place-items-center size-12 -ml-2 rounded-full hover:bg-white/10 transition shrink-0"><ChevronDown size={26} /></button>
+                <button onClick={() => setSleepOpen(true)} aria-label="Sleep timer" aria-haspopup="dialog" className="grid place-items-center size-12 rounded-full text-dim hover:text-mist transition"><Moon size={19} /></button>
               </div>
               <div role="tablist" className="flex gap-1 rounded-full bg-black/30 p-1 ring-1 ring-white/10 backdrop-blur min-w-0">
                 {([['queue', 'Queue', ListMusic], ['similar', 'Similar', Sparkles], ['eq', 'Sound', SlidersHorizontal]] as const).map(([id, label, Icon]) => (
-                  <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} aria-label={label} className={`btn !py-1.5 !px-3 ${tab === id ? 'bg-mist text-ink' : 'text-dim hover:text-mist'}`}>
+                  <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} aria-label={label} className={`btn !px-3 ${tab === id ? 'bg-mist text-ink' : 'text-dim hover:text-mist'}`}>
                     <Icon size={16} /><span className={tab === id ? '' : 'hidden sm:inline'}>{label}</span>
                   </button>
                 ))}
-                <button onClick={() => setLyricsOpen(true)} className="btn !py-1.5 !px-3 text-dim hover:text-mist" aria-label="Open lyrics"><Mic2 size={16} /><span className="hidden sm:inline">Lyrics</span></button>
+                <button onClick={() => setLyricsOpen(true)} className="btn !px-3 text-dim hover:text-mist" aria-label="Open lyrics"><Mic2 size={16} /><span className="hidden sm:inline">Lyrics</span></button>
               </div>
             </div>
 
@@ -154,13 +154,13 @@ export default function PlayerBar() {
             <div className="mt-6 grid place-items-center">
               <div className={`transition-transform duration-500 ease-out motion-reduce:transition-none ${p.playing ? 'scale-100' : 'scale-[.88]'}`}
                 style={{ width: 'min(320px, calc(100vw - 56px))', aspectRatio: '1' }}>
-                <Cover id={t.id} has={!!t.cover_path} size={320} className="!w-full !h-full shadow-[0_40px_80px_-20px_rgba(0,0,0,.85)] !rounded-[20px]" />
+                <Cover id={t.id} has={!!t.cover_path} size={320} className="!w-full !h-full shadow-[0_40px_80px_-20px_rgba(0,0,0,.85)] !rounded-lg" />
               </div>
             </div>
 
             <div className="mt-7 flex items-end justify-between gap-2">
               <div className="min-w-0 flex-1">
-                <h2 className="font-display text-3xl sm:text-4xl leading-[1.05] truncate" style={{ fontWeight: 400 }}>{t.title}</h2>
+                <h2 className="font-display text-2xl sm:text-3xl leading-tight truncate" style={{ fontWeight: 700 }}>{t.title}</h2>
                 {t.artist && t.artist.toLowerCase() !== 'unknown artist'
                   ? <Link href={`/artist/${encodeURIComponent(t.artist)}`} onClick={p.closePlayer} className="block text-dim truncate mt-1.5 text-[15px] hover:text-mist hover:underline underline-offset-4">{t.artist}</Link>
                   : <p className="text-dim truncate mt-1.5 text-[15px]">{t.artist}</p>}

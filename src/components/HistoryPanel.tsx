@@ -30,7 +30,7 @@ export default function HistoryPanel() {
       <div className="flex justify-end mb-2"><button className="btn btn-ghost" onClick={clear}><Trash2 size={15} />Clear history</button></div>
       {groups.map((g) => (
         <section key={g.label + g.items[0]} className="mb-5" aria-label={g.label}>
-          <h3 className="text-xs uppercase tracking-widest text-dim mb-1 px-2">{g.label}</h3>
+          <h3 className="text-lg font-bold text-white mb-1 px-2">{g.label}</h3>
           <ul className="space-y-0.5">{g.items.map((i) => <TrackRow key={rows[i].id} t={tracks[i]} list={tracks} i={i} meta={clockTime(rows[i].played_at)} />)}</ul>
         </section>
       ))}

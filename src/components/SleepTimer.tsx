@@ -104,38 +104,38 @@ export function SleepTimer({ p, open, onClose }: { p: PlayerState; open: boolean
   return open ? (
     <Modal title="Sleep timer" onClose={onClose}>
       <div className="space-y-5">
-        {timer && <div className="flex items-center justify-between gap-3 rounded-xl bg-gold/10 ring-1 ring-inset ring-gold/20 px-4 py-3" aria-live="polite">
-          <div className="min-w-0"><p className="text-sm font-semibold text-gold2">{timer.label}</p><p className="text-xs text-dim mt-0.5">Pauses in {sleepTime(timer.deadline - now)}</p></div>
+        {timer && <div className="flex items-center justify-between gap-3 rounded-lg bg-plum2 px-4 py-3" aria-live="polite">
+          <div className="min-w-0"><p className="text-sm font-semibold text-accent2">{timer.label}</p><p className="text-xs text-dim mt-0.5">Pauses in {sleepTime(timer.deadline - now)}</p></div>
           <button onClick={cancel} className="btn btn-ghost shrink-0">Cancel</button>
         </div>}
         <section>
           <h3 className="text-[11px] uppercase tracking-widest text-dim mb-2">Stop after</h3>
           <div className="grid grid-cols-4 gap-2">
-            {presets.map((value) => <button key={value} onClick={() => begin(value * 60_000, `${value} minutes`)} className="btn btn-ghost min-h-11">{value} min</button>)}
+            {presets.map((value) => <button key={value} onClick={() => begin(value * 60_000, `${value} minutes`)} className="btn btn-ghost min-h-12">{value} min</button>)}
           </div>
           <div className="flex items-end gap-2 mt-3">
             <label className="flex-1 text-sm text-dim">Custom minutes
-              <input type="number" min="1" max="720" step="1" value={minutes} onChange={(e) => setMinutes(e.target.value)} className="mt-1 w-full rounded-lg bg-black/20 border border-white/15 px-3 py-2.5 text-mist" />
+              <input type="number" min="1" max="720" step="1" value={minutes} onChange={(e) => setMinutes(e.target.value)} className="mt-1 w-full min-h-12 rounded-lg bg-plum2 border border-transparent px-3 text-white focus:border-white outline-none" />
             </label>
-            <button onClick={() => { const value = Number(minutes); if (Number.isFinite(value) && value >= 1 && value <= 720) begin(value * 60_000, `${value} minutes`); }} disabled={!Number(minutes) || Number(minutes) < 1 || Number(minutes) > 720} className="btn btn-primary min-h-11">Start</button>
+            <button onClick={() => { const value = Number(minutes); if (Number.isFinite(value) && value >= 1 && value <= 720) begin(value * 60_000, `${value} minutes`); }} disabled={!Number(minutes) || Number(minutes) < 1 || Number(minutes) > 720} className="btn btn-primary min-h-12">Start</button>
           </div>
           <button onClick={() => begin(Math.max(1000, (p.duration - p.position) * 1000), 'End of current track')} disabled={!p.current || !p.duration || p.duration <= p.position}
-            className="btn btn-ghost w-full mt-2 min-h-11">At the end of this track</button>
+            className="btn btn-ghost w-full mt-2 min-h-12">At the end of this track</button>
         </section>
         <section className="border-t border-white/10 pt-4">
           <div className="flex items-center justify-between gap-3">
             <div><h3 className="text-sm font-semibold">Night schedule</h3><p className="text-xs text-dim mt-0.5">Pause playback during this window</p></div>
             <button role="switch" aria-checked={schedule.enabled} aria-label="Enable night schedule" onClick={() => updateSchedule({ ...schedule, enabled: !schedule.enabled })}
-              className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${schedule.enabled ? 'bg-gold' : 'bg-white/15'}`}>
-              <span className={`absolute top-1 size-4 rounded-full bg-white shadow transition-all ${schedule.enabled ? 'left-6' : 'left-1'}`} />
+              className={`relative h-8 w-14 shrink-0 rounded-full transition-colors before:absolute before:-inset-2 ${schedule.enabled ? 'bg-accent' : 'bg-white/25'}`}>
+              <span className={`absolute top-1 size-6 rounded-full ${schedule.enabled ? 'bg-black left-7' : 'bg-white left-1'} shadow transition-all`} />
             </button>
           </div>
           <div className={`grid grid-cols-2 gap-3 mt-3 ${schedule.enabled ? '' : 'opacity-50'}`}>
             <label className="text-xs text-dim">From
-              <input type="time" value={schedule.start} disabled={!schedule.enabled} onChange={(e) => updateSchedule({ ...schedule, start: e.target.value })} className="mt-1 w-full rounded-lg bg-black/20 border border-white/15 px-3 py-2.5 text-mist" />
+              <input type="time" value={schedule.start} disabled={!schedule.enabled} onChange={(e) => updateSchedule({ ...schedule, start: e.target.value })} className="mt-1 w-full min-h-12 rounded-lg bg-plum2 border border-transparent px-3 text-white focus:border-white outline-none" />
             </label>
             <label className="text-xs text-dim">Until
-              <input type="time" value={schedule.end} disabled={!schedule.enabled} onChange={(e) => updateSchedule({ ...schedule, end: e.target.value })} className="mt-1 w-full rounded-lg bg-black/20 border border-white/15 px-3 py-2.5 text-mist" />
+              <input type="time" value={schedule.end} disabled={!schedule.enabled} onChange={(e) => updateSchedule({ ...schedule, end: e.target.value })} className="mt-1 w-full min-h-12 rounded-lg bg-plum2 border border-transparent px-3 text-white focus:border-white outline-none" />
             </label>
           </div>
         </section>

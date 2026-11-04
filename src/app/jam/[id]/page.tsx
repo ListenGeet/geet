@@ -1,4 +1,5 @@
 'use client';
+import { PlayFab } from '@/components/ui';
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import { Copy, Pause, Play, Plus, SkipForward, Users } from 'lucide-react';
 import { useApp, useToast } from '@/lib/app';
@@ -92,18 +93,18 @@ export default function JamPage({ params }: { params: Promise<{ id: string }> })
   if (state === 'denied') return <Empty title="Can’t open this jam" hint="You can join jams started by your accepted friends. The link may be old or the jam may have ended." />;
   return (
     <div className="max-w-xl">
-      <div className="flex items-center justify-between mb-4"><h1 className="text-4xl md:text-5xl">{jam?.name}</h1>
+      <div className="flex items-center justify-between mb-4"><h1 className="text-3xl md:text-5xl">{jam?.name}</h1>
         <button className="btn btn-ghost" onClick={() => { navigator.clipboard?.writeText(location.href); toast('Jam link copied. Friends of the host can join.', 'ok'); }}><Copy size={15} />Link</button></div>
       <div className="flex items-center gap-2 text-sm text-dim mb-5"><Users size={16} />{people.length} listening{people.length > 0 && <span className="truncate">· {people.map((p) => p.display_name).join(', ')}</span>}</div>
-      <section className="card p-5 flex items-center gap-4 mb-6">
+      <section className="rounded-lg p-5 flex items-center gap-4 mb-6 bg-gradient-to-br from-accent/25 via-plum2 to-plum2">
         {track ? <Cover id={track.id} has={!!track.cover_path} size={88} /> : <div className="size-[88px] rounded-lg bg-plum2" />}
         <div className="min-w-0 flex-1"><p className="text-lg font-semibold truncate">{track?.title ?? 'Nothing playing'}</p><p className="text-sm text-dim truncate">{track?.artist ?? 'Add a song to start the jam'}</p>
-          <div className="flex gap-2 mt-3"><button className="btn btn-primary" disabled={!track} onClick={togglePlay}>{jam?.is_playing ? <><Pause size={16} />Pause</> : <><Play size={16} fill="currentColor" />Play</>}</button><button className="btn btn-ghost" disabled={!track} onClick={skip}><SkipForward size={16} />Next</button></div></div>
+          <div className="flex items-center gap-2 mt-3"><PlayFab disabled={!track} playing={!!jam?.is_playing} onClick={togglePlay} /><button className="btn btn-ghost" disabled={!track} onClick={skip}><SkipForward size={16} />Next</button></div></div>
       </section>
-      <div className="flex items-center justify-between mb-2"><h2 className="font-semibold">Shared queue</h2><button className="btn btn-ghost" onClick={() => setPicker(true)}><Plus size={15} />Add song</button></div>
+      <div className="flex items-center justify-between mb-2"><h2 className="text-xl font-bold">Shared queue</h2><button className="btn btn-ghost" onClick={() => setPicker(true)}><Plus size={15} />Add song</button></div>
       {queue.length === 0 ? <p className="text-sm text-dim">The queue is empty. Anyone in the jam can add songs.</p> :
         <ol className="space-y-1">{queue.map((r) => (
-          <li key={r.id}><button onClick={() => playQueued(r.track)} className={`w-full flex items-center gap-3 px-2 py-2 rounded-lg text-left ${r.track.id === jam?.track_id ? 'bg-plum2' : 'hover:bg-plum'}`}><Cover id={r.track.id} has={!!r.track.cover_path} size={40} /><span className="min-w-0"><span className={`block truncate text-sm ${r.track.id === jam?.track_id ? 'text-gold2 font-medium' : ''}`}>{r.track.title}</span><span className="block truncate text-xs text-dim">{r.track.artist}</span></span></button></li>))}</ol>}
+          <li key={r.id}><button onClick={() => playQueued(r.track)} className={`w-full flex items-center gap-3 px-2 min-h-14 rounded-lg text-left ${r.track.id === jam?.track_id ? 'bg-white/10' : 'hover:bg-white/[.07]'}`}><Cover id={r.track.id} has={!!r.track.cover_path} size={40} /><span className="min-w-0"><span className={`block truncate text-sm ${r.track.id === jam?.track_id ? 'text-accent2 font-medium' : ''}`}>{r.track.title}</span><span className="block truncate text-xs text-dim">{r.track.artist}</span></span></button></li>))}</ol>}
       {picker && <TrackPicker onClose={() => setPicker(false)} onPick={addToQueue} />}
     </div>
   );

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect } from 'react';
+import Link from 'next/link';
 import { Play } from 'lucide-react';
 import { useApp } from '@/lib/app';
 import { useLoad } from '@/lib/hooks';
@@ -28,12 +29,12 @@ export default function Inbox() {
   return (
     <div>
       <PageTitle sub="Songs your friends sent you.">Inbox</PageTitle>
-      {res.loading ? <Spinner /> : !res.data?.length ? <Empty title="Nothing here yet" hint="When a friend sends you a song, it shows up here." /> :
-        <ul className="space-y-2">{res.data.map((r) => (
-          <li key={r.id} className={`card p-3 flex items-center gap-3 ${r.seen ? 'opacity-70' : ''}`}>
+      {res.loading ? <Spinner /> : !res.data?.length ? <Empty title="Nothing here yet" hint="When a friend sends you a song, it shows up here." action={<Link className="btn btn-primary" href="/friends">Find friends</Link>} /> :
+        <ul className="space-y-1">{res.data.map((r) => (
+          <li key={r.id} className={`min-h-16 rounded-lg p-2 flex items-center gap-3 hover:bg-white/[.07] ${r.seen ? 'opacity-70' : ''}`}>
             {r.track ? <Cover id={r.track.id} has={!!r.track.cover_path} size={52} /> : null}
-            <div className="min-w-0 flex-1"><p className="font-medium truncate">{r.track?.title ?? 'Track removed'}</p><p className="text-sm text-dim truncate">From {r.from?.display_name ?? 'a friend'} · {timeAgo(r.created_at)}</p>{r.note && <p className="text-sm mt-0.5">“{r.note}”</p>}</div>
-            {r.track && <button className="btn btn-primary" onClick={() => { p.play([r.track!], 0); if (!r.seen) markSeen(r.id); }}><Play size={15} fill="currentColor" />Play</button>}
+            <div className="min-w-0 flex-1"><p className="font-bold truncate">{!r.seen && <span className="inline-block size-2 rounded-full bg-accent mr-2 align-middle" role="img" aria-label="Unread" />}{r.track?.title ?? 'Track removed'}</p><p className="text-sm text-dim truncate">From {r.from?.display_name ?? 'a friend'} · {timeAgo(r.created_at)}</p>{r.note && <p className="text-sm mt-0.5">“{r.note}”</p>}</div>
+            {r.track && <button aria-label={`Play ${r.track.title}`} className="grid place-items-center size-12 shrink-0 rounded-full bg-accent text-black hover:scale-105 hover:bg-accent2 transition" onClick={() => { p.play([r.track!], 0); if (!r.seen) markSeen(r.id); }}><Play size={20} fill="currentColor" className="ml-0.5" /></button>}
           </li>))}</ul>}
     </div>
   );

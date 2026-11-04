@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import { ClerkProvider } from '@clerk/nextjs';
 import { dark } from '@clerk/themes';
-import { Instrument_Serif, Manrope } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import './globals.css';
 import Providers from '@/components/Providers';
 import Shell from '@/components/Shell';
 
-const display = Instrument_Serif({ subsets: ['latin'], variable: '--font-display', weight: '400', style: ['normal', 'italic'] });
-const body = Manrope({ subsets: ['latin'], variable: '--font-body' });
+const body = Inter({ subsets: ['latin'], variable: '--font-body' });
 const SUPABASE_ORIGIN = (() => { try { return process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : ''; } catch { return ''; } })();
 
 export const metadata: Metadata = {
@@ -46,7 +45,7 @@ export const viewport: Viewport = { themeColor: '#0C0910', width: 'device-width'
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <ClerkProvider appearance={{ baseTheme: dark, variables: { colorPrimary: '#E8B04A', colorTextOnPrimaryBackground: '#0C0910', colorBackground: '#15101C', colorInputBackground: '#1F1829', colorText: '#F2EDE6', colorTextSecondary: '#9D93A8', borderRadius: '0.75rem', fontFamily: 'var(--font-body), system-ui, sans-serif' } }}>
-      <html lang="en" className={`${display.variable} ${body.variable}`}>
+      <html lang="en" className={`${body.variable}`}>
         <head>
           {SUPABASE_ORIGIN && <>
             {/* One connection pool for cover images (no CORS) and one for REST calls (CORS), opened before the JS asks for them. */}

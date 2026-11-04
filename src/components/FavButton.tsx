@@ -9,7 +9,7 @@ export default function FavButton({ trackId, size = 20, className = '' }: { trac
   const { signedIn } = useApp();
   const { isFav, toggle } = useFavs();
   const on = isFav(trackId);
-  const base = `grid place-items-center rounded-full p-2 transition active:scale-90 ${on ? 'text-gold' : 'text-dim hover:text-mist'} ${className}`;
+  const base = `grid place-items-center rounded-full size-12 transition active:scale-90 ${on ? 'text-accent' : 'text-dim hover:text-mist'} ${className}`;
   if (!signedIn) return (
     <SignInButton mode="modal"><button className={base} aria-label="Sign in to add to favourites"><Heart size={size} /></button></SignInButton>
   );

@@ -14,12 +14,12 @@ const fill = (v: number, min: number, max: number) =>
 const buzz = (ms = 8) => { try { navigator.vibrate?.(ms); } catch {} };
 
 export function Controls({ p, big = false }: { p: PlayerState; big?: boolean }) {
-  const side = big ? 'p-2 sm:p-3' : 'p-2';
+  const side = big ? 'p-3.5' : 'p-3';
   const skipBy = (d: number) => { buzz(); p.seek(Math.max(0, Math.min(p.duration || 0, p.position + d))); };
   return (
     <div className={`flex items-center ${big ? 'w-full max-w-sm justify-between sm:gap-2' : 'gap-1 sm:gap-3'}`}>
       <button onClick={p.toggleShuffle} aria-pressed={p.shuffle} aria-label={`Shuffle ${p.shuffle ? 'on' : 'off'}`}
-        className={`${side} rounded-full transition-colors hover:text-mist ${p.shuffle ? 'text-gold' : 'text-dim'} ${big ? '' : 'hidden sm:block'}`}>
+        className={`${side} rounded-full transition-colors hover:text-mist ${p.shuffle ? 'text-accent' : 'text-dim'} ${big ? '' : 'hidden sm:block'}`}>
         <Shuffle size={big ? 20 : 18} />
       </button>
 
@@ -37,7 +37,7 @@ export function Controls({ p, big = false }: { p: PlayerState; big?: boolean }) 
         onClick={() => { buzz(12); p.toggle(); }}
         aria-label={p.playing ? 'Pause' : 'Play'}
         className={`grid place-items-center rounded-full bg-mist text-ink transition active:scale-95 hover:bg-white shrink-0
-          ${big ? 'size-16 sm:size-[72px] shadow-[0_14px_36px_-10px_rgba(255,255,255,.35)]' : 'size-10'}`}
+          ${big ? 'size-16' : 'size-12'}`}
       >
         {p.loading ? <Loader2 className="animate-spin motion-reduce:animate-none" size={big ? 28 : 18} />
           : p.playing ? <Pause size={big ? 30 : 20} fill="currentColor" />
@@ -55,7 +55,7 @@ export function Controls({ p, big = false }: { p: PlayerState; big?: boolean }) 
       )}
 
       <button onClick={p.cycleRepeat} aria-label={`Repeat ${p.repeat}`}
-        className={`${side} rounded-full transition-colors hover:text-mist ${p.repeat !== 'off' ? 'text-gold' : 'text-dim'} ${big ? '' : 'hidden sm:block'}`}>
+        className={`${side} rounded-full transition-colors hover:text-mist ${p.repeat !== 'off' ? 'text-accent' : 'text-dim'} ${big ? '' : 'hidden sm:block'}`}>
         {p.repeat === 'one' ? <Repeat1 size={big ? 20 : 18} /> : <Repeat size={big ? 20 : 18} />}
       </button>
     </div>
@@ -73,7 +73,7 @@ export function VolumeControl({ p, className = '' }: { p: PlayerState; className
   return (
     <div className={`flex items-center gap-2 ${className}`}>
       <button onClick={toggleMute} aria-label={muted ? 'Unmute' : 'Mute'} aria-pressed={muted}
-        className="p-2 rounded-full text-dim hover:text-mist transition-colors shrink-0">
+        className="p-3 rounded-full text-dim hover:text-mist transition-colors shrink-0">
         <Icon size={20} />
       </button>
       <input type="range" min={0} max={1} step={0.01} value={p.volume} style={fill(p.volume, 0, 1)}
@@ -94,7 +94,7 @@ export function MiniSeek({ p }: { p: PlayerState }) {
   return (
     <div className="group relative h-3 cursor-pointer touch-none">
       <div className={`absolute inset-x-0 top-0 bg-white/10 transition-[height] ${scrub !== null ? 'h-1.5' : 'h-[3px] group-hover:h-1.5'}`}>
-        <div className={`h-full bg-gold shadow-[0_0_10px_rgba(232,176,74,.7)] rounded-r-full ${scrub !== null ? '' : 'transition-[width] duration-300 ease-linear'}`}
+        <div className={`h-full bg-accent shadow-[0_0_10px_rgba(30,215,96,.7)] rounded-r-full ${scrub !== null ? '' : 'transition-[width] duration-300 ease-linear'}`}
           style={{ width: `${pct}%` }} />
       </div>
       <input type="range" min={0} max={max} step={0.5} value={value}

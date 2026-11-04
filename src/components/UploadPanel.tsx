@@ -69,16 +69,16 @@ export default function UploadPanel() {
 
   return (
     <div>
-      <section className="card p-5 mb-6">
-        <div className="flex items-start justify-between gap-3 mb-1"><h2 className="font-semibold">Upload songs</h2><Link href="/admin" className="btn btn-ghost shrink-0"><ShieldCheck size={15} />Admin tools</Link></div>
+      <section className="rounded-lg border border-dashed border-white/20 bg-plum p-5 mb-6">
+        <div className="flex items-start justify-between gap-3 mb-1"><h2 className="text-xl font-bold">Upload songs</h2><Link href="/admin" className="btn btn-ghost shrink-0"><ShieldCheck size={15} />Admin tools</Link></div>
         <p className="text-sm text-dim mb-3">MP3, M4A, WAV, FLAC or OGG up to {cfg.maxUploadMb} MB each. We convert them for fast streaming and read the title, artist, cover and lyrics from the file.</p>
-        <label className="flex items-start gap-2 text-sm mb-4"><input type="checkbox" className="mt-1 accent-gold" checked={terms} onChange={(e) => setTerms(e.target.checked)} /><span>I confirm I own these recordings or have permission to share them, and I agree that Geet may remove them if a rights holder complains.</span></label>
+        <label className="flex items-start gap-3 text-sm mb-4 min-h-12"><input type="checkbox" className="mt-0.5 size-6 shrink-0 accent-[#1ED760]" checked={terms} onChange={(e) => setTerms(e.target.checked)} /><span>I confirm I own these recordings or have permission to share them, and I agree that Geet may remove them if a rights holder complains.</span></label>
         <input ref={input} type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
         <button className="btn btn-primary" onClick={() => input.current?.click()} disabled={!terms}><Upload size={16} />Choose files</button>
         {jobs.length > 0 && (
           <ul className="mt-4 space-y-2 text-sm" aria-live="polite" aria-label="Upload progress">
             {jobs.map((j) => (
-              <li key={j.id} className="flex items-center gap-2">
+              <li key={j.id} className="flex items-center gap-2 min-h-12">
                 {j.state === 'done' ? <CheckCircle2 size={16} className="text-mint shrink-0" /> : j.state === 'error' ? <AlertCircle size={16} className="text-warn shrink-0" /> : <Loader2 size={16} className="animate-spin text-dim shrink-0" />}
                 <span className="truncate flex-1">{j.name}</span>
                 <span className="text-dim text-right">{j.state === 'uploading' ? 'Uploading' : j.state === 'processing' ? 'Converting' : j.state === 'done' ? 'Ready' : j.msg}</span>

@@ -44,12 +44,12 @@ export default function Admin() {
   return (
     <div className="space-y-8">
       <PageTitle>Admin</PageTitle>
-      <section><h2 className="font-semibold mb-2">Storage</h2>
+      <section><h2 className="text-xl font-bold mb-3">Storage</h2>
         {usage.data ? <div className="card p-4"><div className="flex justify-between text-sm mb-2"><span>{fmtBytes(usage.data.usedBytes)} of {fmtBytes(usage.data.freeBytes)} free on {usage.data.provider}</span><span className="text-dim">{usage.data.tracks} songs · {usage.data.users} users</span></div>
           <div className="h-2 rounded-full bg-line overflow-hidden"><div className={`h-full ${pct > 85 ? 'bg-warn' : 'bg-mint'}`} style={{ width: `${pct}%` }} /></div>{pct > 85 && <p className="text-sm text-warn mt-2">Storage is almost full. Follow the “full storage” steps in docs/RUNBOOK.md.</p>}
           {usage.data.egress?.available && (() => { const e = usage.data.egress!; const ep = Math.min(100, (e.monthBytes / Math.max(1, e.monthlyFreeBytes)) * 100); return <div className="mt-4"><div className="flex justify-between text-sm mb-2"><span>~{fmtBytes(e.monthBytes)} downloaded this month</span><span className="text-dim">free allowance ~{fmtBytes(e.monthlyFreeBytes)}</span></div><div className="h-2 rounded-full bg-line overflow-hidden"><div className={`h-full ${ep > 80 ? 'bg-warn' : 'bg-mint'}`} style={{ width: `${ep}%` }} /></div><p className="text-xs text-dim mt-2">An estimate: song sizes are counted each time a play or preview starts.{ep > 80 ? ' Close to the limit; see the “bandwidth” steps in docs/RUNBOOK.md.' : ''}</p></div>; })()}
           {usage.data.uploadQueue && (usage.data.uploadQueue.queued + usage.data.uploadQueue.running + usage.data.uploadQueue.failed > 0) && <p className="text-sm text-dim mt-3">Upload queue: {usage.data.uploadQueue.running} processing · {usage.data.uploadQueue.queued} waiting · {usage.data.uploadQueue.failed} failed</p>}</div> : <Spinner />}</section>
-      <section><h2 className="font-semibold mb-2">Song languages</h2>
+      <section><h2 className="text-xl font-bold mb-3">Song languages</h2>
         <div className="card p-4 space-y-3">
           {langs.data ? (
             <p className="text-sm">{langs.data.tagged} of {langs.data.total} songs have a language. <span className="text-dim">{Object.entries(langs.data.by).sort((a, b) => b[1] - a[1]).map(([l, n]) => `${l} ${n}`).join(' · ')}</span></p>
@@ -57,13 +57,13 @@ export default function Admin() {
           <p className="text-xs text-dim">Used to match the language people pick when they sign up. It runs daily by itself; run it now after adding songs.</p>
           <button className="btn btn-ghost" onClick={detectLanguages} disabled={detecting}>{detecting ? 'Detecting…' : 'Detect languages now'}</button>
         </div></section>
-      <section><h2 className="font-semibold mb-2">Open reports</h2>
+      <section><h2 className="text-xl font-bold mb-3">Open reports</h2>
         {reports.loading ? <Spinner /> : !reports.data?.length ? <p className="text-sm text-dim">No open reports.</p> :
           <ul className="space-y-2">{reports.data.map((r) => <li key={r.id} className="card p-3 flex items-center gap-3"><div className="min-w-0 flex-1"><p className="font-medium truncate">{r.track?.title ?? 'Removed track'} <span className="text-dim font-normal text-sm">· {r.track?.artist}</span></p><p className="text-sm text-dim">{r.reason} · {timeAgo(r.created_at)}</p></div>
             <button className="btn btn-danger" onClick={() => takedown(r)}><Trash2 size={15} />Remove</button><button className="btn btn-ghost" onClick={() => dismiss(r)}><X size={15} />Dismiss</button></li>)}</ul>}</section>
-      <section><h2 className="font-semibold mb-2">Promo banners</h2>
+      <section><h2 className="text-xl font-bold mb-3">Promo banners</h2>
         <div className="card p-4 space-y-2 mb-3 max-w-xl"><input className="field" placeholder="Title" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /><input className="field" placeholder="Image URL (https)" value={f.image_url} onChange={(e) => setF({ ...f, image_url: e.target.value })} /><input className="field" placeholder="Link URL (optional)" value={f.link_url} onChange={(e) => setF({ ...f, link_url: e.target.value })} /><button className="btn btn-primary" onClick={addPromo}>Add banner</button></div>
-        <ul className="space-y-1">{promos.data?.map((p) => <li key={p.id} className="flex items-center justify-between text-sm px-2 py-1.5"><span className={p.active ? '' : 'text-dim line-through'}>{p.title}</span>
+        <ul className="space-y-1">{promos.data?.map((p) => <li key={p.id} className="flex items-center justify-between text-sm px-2 min-h-12"><span className={p.active ? '' : 'text-dim line-through'}>{p.title}</span>
           <span className="flex gap-1"><button className="btn btn-ghost" onClick={async () => { await sb.from('promos').update({ active: !p.active }).eq('id', p.id); promos.reload(); }}>{p.active ? 'Hide' : 'Show'}</button><button className="btn btn-ghost" aria-label="Delete banner" onClick={async () => { await sb.from('promos').delete().eq('id', p.id); promos.reload(); }}><Check size={14} className="hidden" /><Trash2 size={14} /></button></span></li>)}</ul></section>
     </div>
   );

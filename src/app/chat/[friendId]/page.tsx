@@ -68,24 +68,24 @@ export default function Chat({ params }: { params: Promise<{ friendId: string }>
   if (!cid) return <Spinner />;
   return (
     <div className="flex flex-col h-[calc(100dvh-14rem)] md:h-[calc(100dvh-11rem)]">
-      <header className="flex items-center gap-3 mb-3"><Link href="/friends" aria-label="Back to friends" className="grid place-items-center size-9 -ml-2 rounded-full text-dim hover:text-mist hover:bg-white/10 shrink-0"><ChevronLeft size={22} /></Link><Avatar src={friend?.avatar_url} name={friend?.display_name ?? '?'} size={44} /><div className="min-w-0"><h1 className="text-xl font-bold truncate">{friend?.display_name ?? 'Chat'}</h1><p className="text-dim text-sm truncate">@{friend?.username}</p></div></header>
+      <header className="flex items-center gap-3 mb-3"><Link href="/friends" aria-label="Back to friends" className="grid place-items-center size-12 -ml-2 rounded-full text-dim hover:text-mist hover:bg-white/10 shrink-0"><ChevronLeft size={22} /></Link><Avatar src={friend?.avatar_url} name={friend?.display_name ?? '?'} size={44} /><div className="min-w-0"><h1 className="text-xl font-bold truncate">{friend?.display_name ?? 'Chat'}</h1><p className="text-dim text-sm truncate">@{friend?.username}</p></div></header>
       <div className="flex-1 overflow-y-auto space-y-2 pr-1" aria-live="polite">
         {msgs.length === 0 && <p className="text-sm text-dim text-center mt-10">Say hi, or share a song.</p>}
         {msgs.map((m) => { const mine = m.sender === uid; const t = m.track_id ? tracks[m.track_id] : null; return (
           <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-[15px] ${mine ? 'bg-gold text-ink rounded-br-md' : 'bg-plum2 rounded-bl-md'}`}>
+            <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-[15px] ${mine ? 'bg-accent text-black rounded-br-md' : 'bg-plum2 rounded-bl-md'}`}>
               {m.type === 'text' && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
-              {m.type === 'track' && (t ? <button className="flex items-center gap-2 text-left" onClick={() => player.play([t], 0)}><Cover id={t.id} has={!!t.cover_path} size={40} /><span className="min-w-0"><span className="block truncate font-medium">{t.title}</span><span className={`block truncate text-xs ${mine ? 'text-ink/70' : 'text-dim'}`}>{t.artist}</span></span><Play size={16} fill="currentColor" /></button> : <p className="italic opacity-70">Track unavailable</p>)}
+              {m.type === 'track' && (t ? <button className="flex items-center gap-2 min-h-12 text-left" onClick={() => player.play([t], 0)}><Cover id={t.id} has={!!t.cover_path} size={40} /><span className="min-w-0"><span className="block truncate font-medium">{t.title}</span><span className={`block truncate text-xs ${mine ? 'text-ink/70' : 'text-dim'}`}>{t.artist}</span></span><Play size={16} fill="currentColor" /></button> : <p className="italic opacity-70">Track unavailable</p>)}
               {m.type === 'jam' && <Link href={`/jam/${m.jam_id}`} className="flex items-center gap-2 font-medium"><Radio size={16} />{m.body}</Link>}
-              <p className={`text-[10px] mt-1 ${mine ? 'text-ink/60' : 'text-dim'}`}>{timeAgo(m.created_at)}</p>
+              <p className={`text-[10px] mt-1 ${mine ? 'text-black/60' : 'text-dim'}`}>{timeAgo(m.created_at)}</p>
             </div></div>); })}
         <div ref={end} />
       </div>
-      <div className="flex gap-2 pt-3">
-        <button className="btn btn-ghost px-3" aria-label="Share a song" onClick={() => setPicker(true)}><Music2 size={18} /></button>
-        <button className="btn btn-ghost px-3" aria-label="Start a jam" onClick={shareJam}><Radio size={18} /></button>
-        <input className="field" placeholder="Message" value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && sendText()} enterKeyHint="send" aria-label="Message" />
-        <button className="btn btn-primary px-3" aria-label="Send" disabled={!text.trim()} onClick={sendText}><Send size={18} /></button>
+      <div className="flex items-center gap-2 pt-3">
+        <button className="grid place-items-center size-12 shrink-0 rounded-full bg-plum2 hover:bg-[#2f2f2f]" aria-label="Share a song" onClick={() => setPicker(true)}><Music2 size={18} /></button>
+        <button className="grid place-items-center size-12 shrink-0 rounded-full bg-plum2 hover:bg-[#2f2f2f]" aria-label="Start a jam" onClick={shareJam}><Radio size={18} /></button>
+        <input className="field !rounded-full !px-5" placeholder="Message" value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && sendText()} enterKeyHint="send" aria-label="Message" />
+        <button className="grid place-items-center size-12 shrink-0 rounded-full bg-accent text-black hover:bg-accent2 disabled:opacity-45" aria-label="Send" disabled={!text.trim()} onClick={sendText}><Send size={18} /></button>
       </div>
       {picker && <TrackPicker onClose={() => setPicker(false)} onPick={async (t) => { setPicker(false); await send({ type: 'track', body: t.title, track_id: t.id }); }} />}
     </div>

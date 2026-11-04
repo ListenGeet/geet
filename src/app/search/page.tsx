@@ -72,9 +72,9 @@ export default function SearchPage() {
       <PageTitle>Search</PageTitle>
       <div className="relative mb-5">
         <SearchIcon size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-dim" aria-hidden />
-        <input autoFocus type="search" enterKeyHint="search" className="field !pl-11 !pr-10 py-3 text-base [&::-webkit-search-cancel-button]:hidden" placeholder="Songs, artists or albums" value={q}
+        <input autoFocus type="search" enterKeyHint="search" className="field !rounded-full !pl-12 !pr-12 text-base [&::-webkit-search-cancel-button]:hidden" placeholder="Songs, artists or albums" value={q}
           onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && signedIn) { lastSaved.current = norm(q); save(q); } }} aria-label="Search the catalog" />
-        {q && <button className="absolute right-2 top-1/2 -translate-y-1/2 grid place-items-center size-8 rounded-full text-dim hover:text-mist" aria-label="Clear search" onClick={() => setQ('')}><X size={16} /></button>}
+        {q && <button className="absolute right-1 top-1/2 -translate-y-1/2 grid place-items-center size-12 rounded-full text-dim hover:text-mist" aria-label="Clear search" onClick={() => setQ('')}><X size={16} /></button>}
       </div>
 
       {!searching ? (
@@ -84,9 +84,9 @@ export default function SearchPage() {
               <div className="flex items-center justify-between mb-2 px-1"><h2 className="font-semibold">Recent searches</h2><button className="text-sm text-dim hover:text-mist" onClick={clearAll}>Clear all</button></div>
               <ul>
                 {past.data.slice(0, 8).map((h) => (
-                  <li key={h.id} className="flex items-center gap-1 rounded-xl hover:bg-white/[.04]">
-                    <button className="flex items-center gap-3 flex-1 min-w-0 px-3 py-2.5 text-left" onClick={() => setQ(h.term)}><Clock size={16} className="text-dim shrink-0" /><span className="truncate">{h.term}</span></button>
-                    <button className="p-2.5 text-dim hover:text-mist" aria-label={`Remove “${h.term}” from history`} onClick={() => forget(h.id)}><X size={16} /></button>
+                  <li key={h.id} className="flex items-center gap-1 rounded-lg hover:bg-white/[.04]">
+                    <button className="flex items-center gap-3 flex-1 min-w-0 px-3 min-h-12 text-left" onClick={() => setQ(h.term)}><Clock size={16} className="text-dim shrink-0" /><span className="truncate">{h.term}</span></button>
+                    <button className="grid place-items-center size-12 text-dim hover:text-mist" aria-label={`Remove “${h.term}” from history`} onClick={() => forget(h.id)}><X size={16} /></button>
                   </li>
                 ))}
               </ul>
@@ -98,7 +98,7 @@ export default function SearchPage() {
               <h2 className="font-semibold mb-3 px-1">Browse artists</h2>
               <ul className="flex flex-wrap gap-2">
                 {artists.data.slice(0, 14).map((a) => (
-                  <li key={a.name}><Link href={`/artist/${encodeURIComponent(a.name)}`} className="flex items-center gap-2 rounded-full bg-white/[.05] ring-1 ring-inset ring-white/10 pl-1 pr-4 py-1 text-sm font-medium transition hover:bg-white/10 hover:ring-gold/40">
+                  <li key={a.name}><Link href={`/artist/${encodeURIComponent(a.name)}`} className="flex items-center gap-2 rounded-full min-h-12 bg-plum2 pl-1 pr-5 text-sm font-bold transition hover:bg-[#2f2f2f]">
                     <Cover id={a.coverId} has={a.hasCover} size={28} className="!rounded-full" />{a.name}
                   </Link></li>
                 ))}
@@ -108,7 +108,7 @@ export default function SearchPage() {
 
           {!!popular.data?.length && (
             <section aria-label="Popular right now">
-              <h2 className="font-semibold mb-2 px-1 inline-flex items-center gap-2"><Flame size={16} className="text-gold" />Popular right now</h2>
+              <h2 className="font-semibold mb-2 px-1 inline-flex items-center gap-2"><Flame size={16} className="text-accent" />Popular right now</h2>
               <TrackList tracks={popular.data} />
             </section>
           )}
@@ -125,7 +125,7 @@ export default function SearchPage() {
               <ul className="flex gap-4 overflow-x-auto no-scrollbar pb-1">
                 {matchedArtists.map((a) => (
                   <li key={a.name} className="w-24 shrink-0"><Link href={`/artist/${encodeURIComponent(a.name)}`} className="group flex flex-col items-center text-center">
-                    <span className="mb-2 block size-20 overflow-hidden rounded-full ring-1 ring-white/10 transition group-hover:ring-gold/60"><Cover id={a.coverId} has={a.hasCover} size={80} className="!w-full !h-full" /></span>
+                    <span className="mb-2 block size-20 overflow-hidden rounded-full ring-1 ring-white/10 transition group-hover:ring-white/30"><Cover id={a.coverId} has={a.hasCover} size={80} className="!w-full !h-full" /></span>
                     <span className="w-full truncate text-sm font-semibold">{a.name}</span><span className="text-xs text-dim">{a.count} {a.count === 1 ? 'song' : 'songs'}</span>
                   </Link></li>
                 ))}
