@@ -105,20 +105,22 @@ export default function Friends() {
     window.location.href = `/jam/${jam.id}`;
   }
 
-  if (data.loading) return <Spinner label="Loading messages" />;
+  // Prerender / pre-auth: the query is disabled, so data is null with loading false.
   if (data.error) return <p role="alert" className="text-sm text-warn">Couldn’t load your messages: {data.error}</p>;
-  const { rows, people, devices } = data.data!;
+  if (data.loading || !data.data) return <Spinner label="Loading messages" />;
+  const { rows, people, devices, summaries } = data.data;
+
   const incoming = rows.filter((f) => f.status === 'pending' && f.addressee === uid);
   const outgoing = rows.filter((f) => f.status === 'pending' && f.requester === uid);
   const pendingCount = incoming.length + outgoing.length;
   const isFriendOnline = (f: Friendship) => { const pid = f.requester === uid ? f.addressee : f.requester; return devices.some((d) => d.user_id === pid && online.has(d.id)); };
-  const summaryByFriend = new Map((data.data?.summaries ?? []).map((s) => [s.friend_id, s]));
+  const summaryByFriend = new Map(summaries.map((s) => [s.friend_id, s]));
   const friends = rows.filter((f) => f.status === 'accepted').sort((a, b) => {
     const pa = a.requester === uid ? a.addressee : a.requester;
     const pb = b.requester === uid ? b.addressee : b.requester;
-    const sa = summaryByFriend.get(pa), sb = summaryByFriend.get(pb);
-    return Number(sb?.unread_count ?? 0) - Number(sa?.unread_count ?? 0)
-      || (sb?.last_created_at ?? '').localeCompare(sa?.last_created_at ?? '')
+    const sumA = summaryByFriend.get(pa), sumB = summaryByFriend.get(pb);
+    return Number(sumB?.unread_count ?? 0) - Number(sumA?.unread_count ?? 0)
+      || (sumB?.last_created_at ?? '').localeCompare(sumA?.last_created_at ?? '')
       || Number(isFriendOnline(b)) - Number(isFriendOnline(a));
   });
   const unreadTotal = [...summaryByFriend.values()].reduce((sum, s) => sum + Number(s.unread_count || 0), 0);
@@ -210,7 +212,7 @@ export default function Friends() {
           <p className="text-sm text-dim mb-3">They’ll get a request to accept. The app must be open on that device.</p>
           <ul className="space-y-1">{devices.filter((d) => d.user_id === pick.id).map((d) => { const on = online.has(d.id); return (
             <li key={d.id}><button disabled={!on || remote.connecting} className="w-full flex items-center justify-between px-3 min-h-12 rounded-lg hover:bg-white/10 disabled:opacity-50" onClick={async () => { await remote.connect(pick.id, pick.display_name, d.id, d.name); setPick(null); }}>
-              <span>{d.name}</span><span className={`text-xs ${on ? 'text-mint' : 'text-dim'}`}>{on ? 'Online' : 'Offline'}</span></button></li>); })}</ul>
+              <span>{d.name}</span><span className={`text-xs ${on ? 'text-mist' : 'text-dim'}`}>{on ? 'Online' : 'Offline'}</span></button></li>); })}</ul>
         </Modal>
       )}
     </div>
