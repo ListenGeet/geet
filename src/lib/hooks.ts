@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { TRACK_COLS, type Track } from './types';
 import { savedAsTracks } from './offline';
+import { primaryArtist } from './artist';
 
 const catalog = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
@@ -80,20 +81,30 @@ export async function artistIndex(): Promise<ArtistInfo[]> {
 function groupArtists(list: Pick<Track, 'id' | 'artist' | 'cover_path'>[]): ArtistInfo[] {
   const m = new Map<string, ArtistInfo>();
   for (const t of list) {
-    if (isUnknown(t.artist)) continue;
-    const k = norm(t.artist); const g = m.get(k);
+    const name = primaryArtist(t.artist);
+    if (isUnknown(name)) continue;
+    const k = norm(name); const g = m.get(k);
     if (g) { g.count++; if (!g.hasCover && t.cover_path) { g.coverId = t.id; g.hasCover = true; } }
-    else m.set(k, { name: t.artist.trim(), count: 1, coverId: t.id, hasCover: !!t.cover_path });
+    else m.set(k, { name, count: 1, coverId: t.id, hasCover: !!t.cover_path });
   }
   return [...m.values()].sort((a, b) => b.count - a.count);
 }
 
 /** All songs by one artist (case-insensitive exact match on the artist name). */
 export async function artistTracks(name: string): Promise<Track[]> {
-  if (isOffline()) return savedAsTracks().filter((t) => norm(t.artist) === norm(name));
+  if (isOffline()) return savedAsTracks().filter((t) => norm(primaryArtist(t.artist)) === norm(name));
   const pattern = name.trim().replace(/[\\%_]/g, (c) => `\\${c}`);
-  const { data, error } = await catalog.from('tracks').select(TRACK_COLS).eq('status', 'ready').ilike('artist', pattern)
+  const query = () => catalog.from('tracks').select(TRACK_COLS).eq('status', 'ready')
     .order('plays', { ascending: false }).order('created_at', { ascending: false }).limit(500);
-  if (error) throw new Error(error.message);
-  return (data as Track[]) ?? [];
+  const [exact, credited] = await Promise.all([
+    query().ilike('artist', pattern),
+    query().ilike('artist', `${pattern},%`),
+  ]);
+  if (exact.error) throw new Error(exact.error.message);
+  if (credited.error) throw new Error(credited.error.message);
+  const rows = new Map<string, Track>();
+  for (const t of [...(exact.data ?? []), ...(credited.data ?? [])] as Track[]) {
+    if (norm(primaryArtist(t.artist)) === norm(name)) rows.set(t.id, t);
+  }
+  return [...rows.values()].sort((a, b) => b.plays - a.plays || b.created_at.localeCompare(a.created_at));
 }

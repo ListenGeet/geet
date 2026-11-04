@@ -7,6 +7,7 @@
  */
 import { db } from './supabase-admin';
 import { TRACK_COLS, type Track } from './types';
+import { primaryArtist } from './artist';
 
 export type Rec = Track & { reason?: string };
 type Row = { track_id: string; score: number; reason: string };
@@ -68,7 +69,7 @@ async function becauseSeeds(uid: string, n: number): Promise<Track[]> {
   for (const r of (data ?? []) as any[]) {
     const t = r.track as Track | null;
     if (!t || t.status !== 'ready' || ids.has(t.id)) continue;
-    const a = t.artist.trim().toLowerCase();
+    const a = primaryArtist(t.artist).toLowerCase();
     if (a && a !== 'unknown artist' && artists.has(a)) continue;
     ids.add(t.id); artists.add(a); seeds.push(t);
     if (seeds.length >= n) break;
@@ -93,9 +94,9 @@ export async function becauseYouPlayed(uid: string, shown: string[], n = 2): Pro
 function spread<T extends { artist: string }>(list: T[]): T[] {
   const left = [...list]; const out: T[] = []; let last = '';
   while (left.length) {
-    let i = left.findIndex((t) => t.artist.trim().toLowerCase() !== last);
+    let i = left.findIndex((t) => primaryArtist(t.artist).toLowerCase() !== last);
     if (i < 0) i = 0;
-    const [t] = left.splice(i, 1); out.push(t); last = t.artist.trim().toLowerCase();
+    const [t] = left.splice(i, 1); out.push(t); last = primaryArtist(t.artist).toLowerCase();
   }
   return out;
 }

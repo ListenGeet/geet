@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { SignInButton, SignUpButton, UserButton } from '@clerk/nextjs';
@@ -19,15 +20,8 @@ const MOBILE = ['/', '/search', '/library', '/friends', '/assistant'];
 // Sidebar sections, separated by hairlines: discover, your music, people.
 const GROUPS = [['/', '/search', '/assistant'], ['/library', '/playlists', '/offline'], ['/friends', '/inbox']];
 
-function Wordmark({ size = 'text-3xl' }: { size?: string }) {
-  return (
-    <span className="inline-flex items-center gap-2.5">
-      <span className="inline-flex items-end gap-[3px] h-[18px]" aria-hidden>
-        <span className="w-[3px] h-[9px] rounded-full bg-gold" /><span className="w-[3px] h-[18px] rounded-full bg-gold" /><span className="w-[3px] h-[12px] rounded-full bg-gold" />
-      </span>
-      <span className={`font-display ${size} leading-none`}>Geet</span>
-    </span>
-  );
+function Wordmark({ className = '' }: { className?: string }) {
+  return <Image src="/brand/geet-wordmark-white.png" alt="" width={1168} height={381} priority className={className} />;
 }
 
 export default function Shell({ children }: { children: React.ReactNode }) {
@@ -82,7 +76,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] btn btn-primary">Skip to content</a>
       {/* Sidebar (desktop) */}
       <aside className="hidden md:flex fixed inset-y-0 left-0 w-64 flex-col border-r border-white/[.06] bg-ink/80 backdrop-blur-xl px-4 pt-6 pb-28">
-        <Link href="/" className="px-3 mb-8 rounded-lg" aria-label="Geet home"><Wordmark /></Link>
+        <Link href="/" className="px-3 mb-8 rounded-lg" aria-label="Geet home"><Wordmark className="w-[136px] h-auto" /></Link>
         <nav className="flex flex-col" aria-label="Main">
           {GROUPS.map((g, gi) => (
             <div key={gi} className={`flex flex-col gap-0.5 ${gi > 0 ? 'mt-3 pt-3 border-t border-white/[.06]' : ''}`}>
@@ -105,7 +99,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
       {/* Top bar */}
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 md:px-8 h-14 bg-ink/70 backdrop-blur-xl border-b border-white/[.05]">
-        <Link href="/" className="md:hidden rounded-lg" aria-label="Geet home"><Wordmark size="text-2xl" /></Link>
+        <Link href="/" className="md:hidden rounded-lg" aria-label="Geet home"><Wordmark className="w-[112px] h-auto" /></Link>
         <div className="hidden md:block" />
         <div className="flex items-center gap-2">
           
