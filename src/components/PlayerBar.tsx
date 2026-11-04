@@ -94,7 +94,8 @@ export default function PlayerBar() {
           <div onTouchStart={(e) => { miniY.current = e.touches[0].clientY; }} onTouchEnd={(e) => { if (miniY.current !== null && miniY.current - e.changedTouches[0].clientY > 40) p.openPlayer(); miniY.current = null; }} className="mx-auto max-w-3xl md:max-w-none md:mx-0 rounded-2xl md:rounded-none bg-plum/85 backdrop-blur-2xl border md:border-0 md:border-t border-white/10 shadow-[0_20px_50px_-12px_rgba(0,0,0,.8)] md:shadow-none overflow-hidden">
             <MiniSeek p={p} />
             <div className="flex items-center gap-3 p-2.5 pt-0 md:px-6">
-              <button className="flex items-center gap-3 min-w-0 flex-1 text-left" onClick={p.openPlayer} aria-label="Open player" aria-haspopup="dialog">
+              <button className="flex items-center gap-3 min-w-0 flex-1 text-left" onClick={p.openPlayer} aria-haspopup="dialog">
+                <span className="sr-only">Open player: </span>
                 <Cover id={t.id} has={!!t.cover_path} size={44} />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{t.title}</span>

@@ -26,11 +26,13 @@ begin
   returning r.hits, r.window_start, r.hits <= p_max;
 end $$;
 revoke all on function public.rate_hit from public, anon, authenticated;
+grant execute on function public.rate_hit(text, int, int) to service_role;
 
 -- Cleanup helper, called by the daily housekeeping job.
 create or replace function public.rate_limits_gc() returns int language sql security definer set search_path = public as $$
   with d as (delete from rate_limits where window_start < now() - interval '1 day' returning 1) select count(*)::int from d $$;
 revoke all on function public.rate_limits_gc from public, anon, authenticated;
+grant execute on function public.rate_limits_gc() to service_role;
 
 -- ───────── 2. Egress accounting (estimated from file sizes when a signed URL is issued)
 create table if not exists public.egress_daily (
@@ -48,6 +50,7 @@ language sql security definer set search_path = public as $$
   values ((now() at time zone 'Asia/Kolkata')::date, p_kind, 1, greatest(p_bytes, 0))
   on conflict (day, kind) do update set requests = egress_daily.requests + 1, bytes = egress_daily.bytes + excluded.bytes $$;
 revoke all on function public.add_egress from public, anon, authenticated;
+grant execute on function public.add_egress(text, bigint) to service_role;
 
 -- ───────── 3. Upload / transcode job queue
 create table if not exists public.upload_jobs (
@@ -88,6 +91,7 @@ begin
   return next j;
 end $$;
 revoke all on function public.claim_upload_job from public, anon, authenticated;
+grant execute on function public.claim_upload_job(int) to service_role;
 
 -- ───────── 4. Jam revision counter: clients drop stale or out-of-order broadcasts
 alter table public.jams add column if not exists rev bigint not null default 0;

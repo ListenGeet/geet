@@ -39,6 +39,13 @@
     "tsx": "^4.23.15",
     "typescript": "5.7.2"
   },
+  "browserslist": [
+    "chrome >= 93",
+    "edge >= 93",
+    "firefox >= 92",
+    "safari >= 15.4",
+    "ios_saf >= 15.4"
+  ],
   "engines": {
     "node": ">=20"
   }

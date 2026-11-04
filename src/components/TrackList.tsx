@@ -14,7 +14,8 @@ export function TrackRow({ t, list, i, onChanged, extra, showStatus, meta }: { t
   const open = () => { if (!active) p.play(list, i); p.openPlayer(); };
   return (
     <li className={`group flex items-center gap-1 sm:gap-2 pr-0.5 pl-2 py-2 rounded-xl transition-colors ${active ? 'bg-white/[.07]' : 'hover:bg-white/[.04]'}`}>
-      <button onClick={open} className="flex items-center gap-3 min-w-0 flex-1 text-left" aria-label={`Play ${t.title} by ${t.artist}`}>
+      <button onClick={open} className="flex items-center gap-3 min-w-0 flex-1 text-left">
+        <span className="sr-only">Play </span>
         <span className="relative shrink-0">
           <Cover id={t.id} has={!!t.cover_path} size={48} />
           <span className="absolute inset-0 grid place-items-center rounded-[10px] bg-black/50 backdrop-blur-[1px] opacity-0 group-hover:opacity-100 focus-visible:opacity-100">{active && p.playing ? <Pause size={20} fill="white" /> : <Play size={20} fill="white" />}</span>

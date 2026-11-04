@@ -15,14 +15,15 @@ import type { HomeRecs, Promo, Rec, Track } from '@/lib/types';
 const shuffled = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
 /** A square song card. Tapping it plays the song and opens the song window. */
-function SongCard({ track, list, i, why }: { track: Track; list: Track[]; i: number; why?: string | null }) {
+function SongCard({ track, list, i, why, eager = false }: { track: Track; list: Track[]; i: number; why?: string | null; eager?: boolean }) {
   const p = usePlayer();
   const active = p.current?.id === track.id;
   return (
     <li className="w-40 shrink-0 snap-start">
-      <button className="group w-full text-left" onClick={() => { if (!active) p.play(list, i); p.openPlayer(); }} aria-label={`Play ${track.title} by ${track.artist}`}>
+      <button className="group w-full text-left" onClick={() => { if (!active) p.play(list, i); p.openPlayer(); }}>
+        <span className="sr-only">Play </span>
         <span className={`relative mb-2 block overflow-hidden rounded-xl ring-1 transition group-hover:ring-gold/50 ${active ? 'ring-gold/70' : 'ring-white/10'}`}>
-          <Cover id={track.id} has={!!track.cover_path} size={160} className="!w-full !h-auto !aspect-square transition-transform duration-300 group-hover:scale-[1.03]" />
+          <Cover id={track.id} has={!!track.cover_path} size={160} eager={eager} className="!w-full !h-auto !aspect-square transition-transform duration-300 group-hover:scale-[1.03]" />
           <span className={`absolute bottom-2 right-2 grid size-10 place-items-center rounded-full bg-gold text-ink shadow-glow transition md:translate-y-1 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 group-focus-visible:opacity-100 ${active ? '!opacity-100 !translate-y-0' : ''}`}>
             {active && p.playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" className="ml-0.5" />}
           </span>
@@ -39,7 +40,7 @@ function SongCard({ track, list, i, why }: { track: Track; list: Track[]; i: num
 function ArtistCard({ artist }: { artist: ArtistInfo }) {
   return (
     <li className="w-28 shrink-0 snap-start">
-      <Link href={`/artist/${encodeURIComponent(artist.name)}`} className="group flex w-full flex-col items-center text-center" aria-label={`${artist.name}, ${artist.count} ${artist.count === 1 ? 'song' : 'songs'}`}>
+      <Link href={`/artist/${encodeURIComponent(artist.name)}`} className="group flex w-full flex-col items-center text-center">
         <span className="relative mb-2 block size-20 overflow-hidden rounded-full ring-1 ring-white/10 transition group-hover:ring-gold/60">
           <Cover id={artist.coverId} has={artist.hasCover} size={80} className="!w-full !h-full" />
         </span>
@@ -58,7 +59,7 @@ function DailyMixCard({ mix }: { mix: NonNullable<HomeRecs['dailyMix']> }) {
   const covers = mix.tracks.slice(0, 4);
   return (
     <div className="relative mb-9 flex max-w-xl items-center gap-4 overflow-hidden rounded-2xl border border-white/[.07] bg-plum/80 p-3 pr-5 shadow-lift transition hover:border-gold/40">
-      <Link href={`/playlists/${mix.id}`} className="flex min-w-0 flex-1 items-center gap-4" aria-label={`Open ${mix.name}, ${mix.tracks.length} songs`}>
+      <Link href={`/playlists/${mix.id}`} className="flex min-w-0 flex-1 items-center gap-4">
         <span className="grid size-[72px] shrink-0 grid-cols-2 overflow-hidden rounded-xl ring-1 ring-white/10">
           {covers.map((t) => <Cover key={t.id} id={t.id} has={!!t.cover_path} size={36} className="!w-full !h-full !rounded-none" />)}
         </span>
@@ -77,11 +78,11 @@ function DailyMixCard({ mix }: { mix: NonNullable<HomeRecs['dailyMix']> }) {
 }
 
 /** A shelf of recommended songs, each with a one-line reason. */
-function RecShelf({ title, tracks }: { title: string; tracks: Rec[] }) {
+function RecShelf({ title, tracks, eager = false }: { title: string; tracks: Rec[]; eager?: boolean }) {
   const p = usePlayer();
   return (
     <Shelf title={title} action={<button className="btn btn-ghost" onClick={() => p.play(tracks, 0)}><Play size={16} fill="currentColor" />Play</button>}>
-      {tracks.map((t, i) => <SongCard key={t.id} track={t} list={tracks} i={i} why={reasonLabel(t)} />)}
+      {tracks.map((t, i) => <SongCard key={t.id} track={t} list={tracks} i={i} why={reasonLabel(t)} eager={eager && i < 4} />)}
     </Shelf>
   );
 }
@@ -93,7 +94,7 @@ function Continue({ track, list }: { track: Track; list: Track[] }) {
   const p = usePlayer();
   const active = p.current?.id === track.id;
   return (
-    <button onClick={() => { if (!active) p.play(list, 0); p.openPlayer(); }} className="group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl bg-plum/80 border border-white/[.07] p-3 pr-5 text-left shadow-lift transition hover:border-gold/40 mb-9 max-w-xl" aria-label={`Continue with ${track.title} by ${track.artist}`}>
+    <button onClick={() => { if (!active) p.play(list, 0); p.openPlayer(); }} className="group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl bg-plum/80 border border-white/[.07] p-3 pr-5 text-left shadow-lift transition hover:border-gold/40 mb-9 max-w-xl">
       <Cover id={track.id} has={!!track.cover_path} size={72} />
       <span className="min-w-0 flex-1">
         <span className="block text-[11px] uppercase tracking-widest text-gold/90 mb-0.5">{active && p.playing ? 'Now playing' : 'Continue listening'}</span>
@@ -122,6 +123,14 @@ export default function Home() {
   const allArtists = artistsRes.data ?? [];
   const mine = (me?.favorite_artists ?? []).map((n) => allArtists.find((a) => a.name.toLowerCase() === n.toLowerCase())).filter((a): a is ArtistInfo => !!a);
   const last = history.data?.[0];
+  // Only the first shelf on screen loads its first covers eagerly (they are the largest-contentful-paint candidates); everything else stays lazy.
+  const hasMade = signedIn && !!recs.data?.madeForYou.length;
+  const hasBecause = signedIn && !!recs.data?.because.length;
+  const hasRecent = signedIn && !!history.data && history.data.length > 1;
+  const eagerMade = hasMade;
+  const eagerBecause = !hasMade && hasBecause;
+  const eagerRecent = !hasMade && !hasBecause && hasRecent;
+  const eagerSongs = !hasMade && !hasBecause && !hasRecent;
   return (
     <div>
       {ready && !signedIn && (
@@ -139,7 +148,9 @@ export default function Home() {
       )}
       {signedIn && <h1 className="text-5xl md:text-6xl mb-7">{hello}{me?.display_name ? `, ${me.display_name.split(' ')[0]}` : ''}</h1>}
 
-      {signedIn && last && history.data && <Continue track={last} list={history.data} />}
+      {signedIn && (last && history.data
+        ? <Continue track={last} list={history.data} />
+        : history.loading && !history.data && <div className="mb-9 h-[96px] max-w-xl animate-pulse rounded-2xl bg-white/[.04]" aria-hidden />)}
 
       {!!promos.data?.length && (
         <div className="flex gap-3 overflow-x-auto pb-3 mb-8 snap-x no-scrollbar" aria-label="Featured">
@@ -153,13 +164,15 @@ export default function Home() {
         </div>
       )}
 
-      {signedIn && recs.data?.dailyMix && <DailyMixCard mix={recs.data.dailyMix} />}
-      {signedIn && (recs.loading && !recs.data ? <Shelf title="Made for you" loading /> : !!recs.data?.madeForYou.length && <RecShelf title="Made for you" tracks={recs.data.madeForYou} />)}
-      {signedIn && recs.data?.because.map((b) => <RecShelf key={b.seed.id} title={`Because you played ${b.seed.title}`} tracks={b.tracks} />)}
+      {signedIn && (recs.data?.dailyMix
+        ? <DailyMixCard mix={recs.data.dailyMix} />
+        : recs.loading && !recs.data && <div className="mb-9 h-[96px] max-w-xl animate-pulse rounded-2xl bg-white/[.04]" aria-hidden />)}
+      {signedIn && (recs.loading && !recs.data ? <Shelf title="Made for you" loading /> : !!recs.data?.madeForYou.length && <RecShelf title="Made for you" tracks={recs.data.madeForYou} eager={eagerMade} />)}
+      {signedIn && recs.data?.because.map((b, bi) => <RecShelf key={b.seed.id} title={`Because you played ${b.seed.title}`} tracks={b.tracks} eager={eagerBecause && bi === 0} />)}
 
-      {signedIn && history.data && history.data.length > 1 && (
-        <Shelf title="Recently played">{history.data.map((t, i) => <SongCard key={t.id} track={t} list={history.data!} i={i} />)}</Shelf>
-      )}
+      {signedIn && (history.data && history.data.length > 1
+        ? <Shelf title="Recently played">{history.data.map((t, i) => <SongCard key={t.id} track={t} list={history.data!} i={i} eager={eagerRecent && i < 4} />)}</Shelf>
+        : history.loading && !history.data && <Shelf title="Recently played" loading />)}
 
       {mine.length > 0 && <Shelf title="Your artists" round>{mine.map((a) => <ArtistCard key={a.name} artist={a} />)}</Shelf>}
 
@@ -174,7 +187,7 @@ export default function Home() {
             <button className="btn btn-ghost" onClick={() => p.play(shuffled(list), 0)}><Shuffle size={16} />Shuffle</button>
           </span>
         )}>
-          {list.slice(0, 20).map((track, i) => <SongCard key={track.id} track={track} list={list} i={i} />)}
+          {list.slice(0, 20).map((track, i) => <SongCard key={track.id} track={track} list={list} i={i} eager={eagerSongs && i < 4} />)}
         </Shelf>
       )}
 

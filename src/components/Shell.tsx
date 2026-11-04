@@ -21,7 +21,7 @@ const MOBILE = ['/', '/search', '/library', '/friends', '/assistant'];
 const GROUPS = [['/', '/search', '/assistant'], ['/library', '/playlists', '/offline'], ['/friends', '/inbox']];
 
 function Wordmark({ className = '' }: { className?: string }) {
-  return <Image src="/brand/geet-wordmark-white.png" alt="" width={1168} height={381} priority className={className} />;
+  return <Image src="/brand/geet-wordmark-white.png" alt="" width={272} height={89} sizes="272px" priority className={className} />;
 }
 
 export default function Shell({ children }: { children: React.ReactNode }) {
@@ -103,7 +103,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 md:px-8 h-14 bg-ink/70 backdrop-blur-xl border-b border-white/[.05]">
         <Link href="/" className="md:hidden rounded-lg" aria-label="Geet home"><Wordmark className="w-[112px] h-auto" /></Link>
         <div className="hidden md:block" />
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-end gap-2 min-w-[76px]">
           
           {ready && !signedIn && (<><SignInButton mode="modal"><button className="btn btn-ghost">Sign in</button></SignInButton><SignUpButton mode="modal"><button className="btn btn-primary">Sign up free</button></SignUpButton></>)}
           {signedIn && <Link href="/inbox" aria-label="Inbox" className="md:hidden grid place-items-center size-10 rounded-full text-dim hover:text-mist"><Inbox size={21} strokeWidth={1.8} /></Link>}
