@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth, currentUser } from '@clerk/nextjs/server';
+import { currentUser } from '@clerk/nextjs/server';
+import { getCurrentGeetUserId } from './auth';
 import { db } from './supabase-admin';
 import { adminEmails } from './env';
 
@@ -18,9 +19,9 @@ export function handle<P = Record<string, string>>(fn: (req: NextRequest, ctx: C
 }
 
 export async function requireUser(): Promise<string> {
-  const { userId } = await auth();
-  if (!userId) throw new HttpError(401, 'Sign in to do that.');
-  return userId;
+  const id = await getCurrentGeetUserId();
+  if (!id) throw new HttpError(401, 'Sign in to do that.');
+  return id;
 }
 
 export async function requireAdmin(): Promise<string> {
