@@ -22,7 +22,7 @@ const config: Config = {
       },
       fontFamily: {
         display: ['var(--font-display)', 'Georgia', 'serif'],
-        sans: ['var(--font-body)', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-body)', 'var(--font-gurmukhi)', 'var(--font-devanagari)', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         lift: '0 1px 0 0 rgba(255,255,255,.05) inset, 0 8px 24px -8px rgba(0,0,0,.6)',

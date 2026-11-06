@@ -1,12 +1,18 @@
 import type { Metadata, Viewport } from 'next';
 import { ClerkProvider } from '@clerk/nextjs';
 import { dark } from '@clerk/themes';
-import { Inter } from 'next/font/google';
+import { Inter, Noto_Sans_Devanagari, Noto_Sans_Gurmukhi } from 'next/font/google';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getMessages } from 'next-intl/server';
 import './globals.css';
 import Providers from '@/components/Providers';
 import Shell from '@/components/Shell';
 
 const body = Inter({ subsets: ['latin'], variable: '--font-body' });
+// Punjabi and Hindi UI text. Inter has no Gurmukhi/Devanagari glyphs, so these sit behind it in the font stack and are
+// picked per character. Google splits each family by unicode-range, so an English-only visit downloads neither file.
+const gurmukhi = Noto_Sans_Gurmukhi({ subsets: ['gurmukhi'], variable: '--font-gurmukhi', display: 'swap', preload: false });
+const devanagari = Noto_Sans_Devanagari({ subsets: ['devanagari'], variable: '--font-devanagari', display: 'swap', preload: false });
 const SUPABASE_ORIGIN = (() => {
   try {
     return process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : '';
@@ -53,7 +59,8 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
   return (
     <ClerkProvider
       appearance={{
@@ -66,11 +73,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           colorText: '#F2EDE6',
           colorTextSecondary: '#9D93A8',
           borderRadius: '0.75rem',
-          fontFamily: 'var(--font-body), system-ui, sans-serif',
+          fontFamily: 'var(--font-body), var(--font-gurmukhi), var(--font-devanagari), system-ui, sans-serif',
         },
       }}
     >
-      <html lang="en" className={`${body.variable}`}>
+      <html lang={locale} className={`${body.variable} ${gurmukhi.variable} ${devanagari.variable}`}>
         <head>
           {SUPABASE_ORIGIN && (
             <>
@@ -81,9 +88,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           )}
         </head>
         <body>
-          <Providers>
-            <Shell>{children}</Shell>
-          </Providers>
+          <NextIntlClientProvider locale={locale} messages={messages}>
+            <Providers>
+              <Shell>{children}</Shell>
+            </Providers>
+          </NextIntlClientProvider>
         </body>
       </html>
     </ClerkProvider>

@@ -1,3 +1,4 @@
+import createNextIntlPlugin from 'next-intl/plugin';
 const safeOrigin = (v) => {
   try {
     return v ? new URL(v).origin : '';
@@ -87,6 +88,8 @@ export function buildCsp(env = process.env, { dev = false } = {}) {
 // Staging and Vercel previews must never be indexed.
 const indexable = process.env.APP_ENV !== 'staging' && (process.env.VERCEL_ENV ?? 'production') === 'production';
 
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+
 const nextConfig = {
   // Inlined at build time so the browser bundle knows the release (commit) and environment for error reports.
   env: {
@@ -133,10 +136,10 @@ const nextConfig = {
   },
 };
 // Source-map upload only runs when a Sentry auth token is present (Vercel env); local and CI builds are untouched.
-let config = nextConfig;
+let config = withNextIntl(nextConfig);
 if (process.env.SENTRY_AUTH_TOKEN) {
   const { withSentryConfig } = await import('@sentry/nextjs');
-  config = withSentryConfig(nextConfig, {
+  config = withSentryConfig(config, {
     org: process.env.SENTRY_ORG,
     project: process.env.SENTRY_PROJECT,
     authToken: process.env.SENTRY_AUTH_TOKEN,
