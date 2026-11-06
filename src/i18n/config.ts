@@ -5,7 +5,8 @@ export const LOCALE_COOKIE = 'geet-locale';
 /** Each language in its own script, so people can find theirs whatever the current UI language is. */
 export const LOCALE_NAMES: Record<Locale, string> = { en: 'English', pa: 'ਪੰਜਾਬੀ', hi: 'हिन्दी' };
 
-export const isLocale = (v: unknown): v is Locale => typeof v === 'string' && (LOCALES as readonly string[]).includes(v);
+export const isLocale = (v: unknown): v is Locale =>
+  typeof v === 'string' && (LOCALES as readonly string[]).includes(v);
 
 /** The saved choice wins; otherwise the first supported language in Accept-Language (by q); otherwise English. */
 export function pickLocale(cookie: string | undefined, acceptLanguage: string | null | undefined): Locale {

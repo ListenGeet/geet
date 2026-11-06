@@ -13,8 +13,18 @@ import Shell from '@/components/Shell';
 const body = Inter({ subsets: ['latin'], variable: '--font-body' });
 // Punjabi and Hindi UI text. Inter has no Gurmukhi/Devanagari glyphs, so these sit behind it in the font stack and are
 // picked per character. Google splits each family by unicode-range, so an English-only visit downloads neither file.
-const gurmukhi = Noto_Sans_Gurmukhi({ subsets: ['gurmukhi'], variable: '--font-gurmukhi', display: 'swap', preload: false });
-const devanagari = Noto_Sans_Devanagari({ subsets: ['devanagari'], variable: '--font-devanagari', display: 'swap', preload: false });
+const gurmukhi = Noto_Sans_Gurmukhi({
+  subsets: ['gurmukhi'],
+  variable: '--font-gurmukhi',
+  display: 'swap',
+  preload: false,
+});
+const devanagari = Noto_Sans_Devanagari({
+  subsets: ['devanagari'],
+  variable: '--font-devanagari',
+  display: 'swap',
+  preload: false,
+});
 const SUPABASE_ORIGIN = (() => {
   try {
     return process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : '';
@@ -92,7 +102,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <body>
           <NextIntlClientProvider locale={locale} messages={messages}>
             <Providers>
-              <Shell initialCollapsed={sidebarCollapsedFrom(jar.get(SIDEBAR_COOKIE)?.value)}>{children}</Shell>
+              <Shell initialCollapsed={sidebarCollapsedFrom(jar.get(SIDEBAR_COOKIE)?.value)}>
+                {children}
+              </Shell>
             </Providers>
           </NextIntlClientProvider>
         </body>

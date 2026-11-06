@@ -30,7 +30,10 @@ export function scrubEvent<E extends Scrubbable>(event: E): E {
 }
 
 /** Noise that is never actionable. */
-export const SENTRY_IGNORE = ['ResizeObserver loop limit exceeded', 'ResizeObserver loop completed with undelivered notifications.'];
+export const SENTRY_IGNORE = [
+  'ResizeObserver loop limit exceeded',
+  'ResizeObserver loop completed with undelivered notifications.',
+];
 
 /** Options common to every runtime. With no DSN the SDK stays off, so local dev and CI send nothing. */
 export function sentryCommon() {

@@ -25,7 +25,10 @@ export default function ShortcutsDialog() {
         >
           <div className="mb-3 flex items-center justify-between">
             <Dialog.Title className="text-lg font-extrabold">{t('title')}</Dialog.Title>
-            <Dialog.Close className="grid size-11 place-items-center rounded-lg text-dim hover:text-mist" aria-label={tc('close')}>
+            <Dialog.Close
+              className="grid size-11 place-items-center rounded-lg text-dim hover:text-mist"
+              aria-label={tc('close')}
+            >
               <X size={20} aria-hidden="true" />
             </Dialog.Close>
           </div>
@@ -37,7 +40,10 @@ export default function ShortcutsDialog() {
                   {combos.map((combo, i) => (
                     <span key={i} className="flex items-center gap-1">
                       {combo.map((k) => (
-                        <kbd key={k} className="min-w-7 rounded-md border border-white/15 bg-plum2 px-2 py-1 text-center text-xs font-bold">
+                        <kbd
+                          key={k}
+                          className="min-w-7 rounded-md border border-white/15 bg-plum2 px-2 py-1 text-center text-xs font-bold"
+                        >
                           {k === 'space' ? t('space') : k}
                         </kbd>
                       ))}

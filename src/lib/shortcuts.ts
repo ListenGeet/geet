@@ -18,7 +18,8 @@ export type KeyInfo = {
 
 const TEXT_TAGS = /^(INPUT|TEXTAREA|SELECT)$/;
 // Widgets that use the arrow keys themselves (the seek bar, tabs, menus, radio groups...).
-const ARROW_ROLES = /^(slider|spinbutton|tab|tablist|menu|menubar|menuitem|menuitemradio|menuitemcheckbox|listbox|option|radio|radiogroup|combobox|grid|tree|treeitem)$/;
+const ARROW_ROLES =
+  /^(slider|spinbutton|tab|tablist|menu|menubar|menuitem|menuitemradio|menuitemcheckbox|listbox|option|radio|radiogroup|combobox|grid|tree|treeitem)$/;
 
 /**
  * What a key press should do, or null to leave it alone.
@@ -44,7 +45,13 @@ export const SEEK_STEP_S = 5;
 export const SHORTCUT_LIST = [
   { id: 'playPause', combos: [['space']] },
   { id: 'seek', combos: [['←'], ['→']] },
-  { id: 'trackChange', combos: [['Shift', '←'], ['Shift', '→']] },
+  {
+    id: 'trackChange',
+    combos: [
+      ['Shift', '←'],
+      ['Shift', '→'],
+    ],
+  },
   { id: 'mute', combos: [['M']] },
   { id: 'search', combos: [['/']] },
   { id: 'help', combos: [['?']] },

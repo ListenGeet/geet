@@ -1,4 +1,14 @@
-import { Home, Search, Library, Users, Inbox, Sparkles, ShieldCheck, Settings, type LucideIcon } from 'lucide-react';
+import {
+  Home,
+  Search,
+  Library,
+  Users,
+  Inbox,
+  Sparkles,
+  ShieldCheck,
+  Settings,
+  type LucideIcon,
+} from 'lucide-react';
 import type { NavKey } from '@/lib/nav';
 
 export const NAV_ICONS: Record<NavKey, LucideIcon> = {

@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BOTTOM_NAV, NAV_GROUPS, SETTINGS_ITEM, isActive, sidebarCollapsedFrom, visibleGroups } from '../src/lib/nav';
+import {
+  BOTTOM_NAV,
+  NAV_GROUPS,
+  SETTINGS_ITEM,
+  isActive,
+  sidebarCollapsedFrom,
+  visibleGroups,
+} from '../src/lib/nav';
 import { LIBRARY_TABS, parseTab } from '../src/features/library/useLibraryTab';
 import en from '../src/messages/en.json';
 
@@ -15,15 +22,24 @@ test('isActive: exact for home, prefix on a path boundary for the rest', () => {
 });
 
 test('Admin is in the groups but only shown to admins', () => {
-  const keys = (admin: boolean) => visibleGroups(admin).flat().map((i) => i.key);
+  const keys = (admin: boolean) =>
+    visibleGroups(admin)
+      .flat()
+      .map((i) => i.key);
   assert.ok(NAV_GROUPS.flat().some((i) => i.key === 'admin' && i.adminOnly));
   assert.ok(!keys(false).includes('admin'));
   assert.ok(keys(true).includes('admin'));
-  assert.ok(visibleGroups(false).every((g) => g.length > 0), 'no empty group (would draw a stray divider)');
+  assert.ok(
+    visibleGroups(false).every((g) => g.length > 0),
+    'no empty group (would draw a stray divider)',
+  );
 });
 
 test('phones get exactly five bottom items, all also reachable from the sidebar', () => {
-  assert.deepEqual(BOTTOM_NAV.map((i) => i.key), ['home', 'search', 'library', 'friends', 'assistant']);
+  assert.deepEqual(
+    BOTTOM_NAV.map((i) => i.key),
+    ['home', 'search', 'library', 'friends', 'assistant'],
+  );
   const side = NAV_GROUPS.flat().map((i) => i.href);
   for (const i of BOTTOM_NAV) assert.ok(side.includes(i.href), i.href);
 });

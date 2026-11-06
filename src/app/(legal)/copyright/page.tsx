@@ -11,12 +11,15 @@ export default function CopyrightPage() {
   return (
     <>
       <h1>Copyright &amp; takedown</h1>
-      <p>Last updated {LEGAL.updated}. {LEGAL.service} respects creators and rights holders and acts on valid complaints.</p>
+      <p>
+        Last updated {LEGAL.updated}. {LEGAL.service} respects creators and rights holders and acts on valid
+        complaints.
+      </p>
 
       <h2>Report infringing content</h2>
       <p>
-        If you own or control rights in a song, cover art or lyrics on {LEGAL.service} and did not authorise its
-        use, email <a href={`mailto:${email.copyright}`}>{email.copyright}</a> with:
+        If you own or control rights in a song, cover art or lyrics on {LEGAL.service} and did not authorise
+        its use, email <a href={`mailto:${email.copyright}`}>{email.copyright}</a> with:
       </p>
       <ul>
         <li>your name, role and contact details (and the rights holder’s name if you act for them);</li>
@@ -25,27 +28,29 @@ export default function CopyrightPage() {
         <li>a statement that you believe in good faith the use is not authorised;</li>
         <li>a statement that the information is accurate and you are authorised to act.</li>
       </ul>
-      <p>Signed-in users can also press <strong>Report</strong> on any song.</p>
+      <p>
+        Signed-in users can also press <strong>Report</strong> on any song.
+      </p>
 
       <h2>What we do</h2>
       <p>
-        We review rights complaints within {LEGAL.takedownHours} hours. Where a complaint is valid we remove the
-        audio from storage and the song from the catalogue. Already-issued playback links can keep working for up
-        to 2 hours. We log each action and may remove the accounts of repeat infringers. We keep your contact
-        details only as long as needed to handle the complaint.
+        We review rights complaints within {LEGAL.takedownHours} hours. Where a complaint is valid we remove
+        the audio from storage and the song from the catalogue. Already-issued playback links can keep working
+        for up to 2 hours. We log each action and may remove the accounts of repeat infringers. We keep your
+        contact details only as long as needed to handle the complaint.
       </p>
 
       <h2>If your content was removed</h2>
       <p>
-        If you believe a removal was a mistake, email <a href={`mailto:${email.copyright}`}>{email.copyright}</a>{' '}
-        with the song and why you have the right to share it. We will review it and may restore it, or ask the
-        complainant to respond.
+        If you believe a removal was a mistake, email{' '}
+        <a href={`mailto:${email.copyright}`}>{email.copyright}</a> with the song and why you have the right
+        to share it. We will review it and may restore it, or ask the complainant to respond.
       </p>
 
       <h2 id="grievance">Grievance Officer</h2>
       <p>
-        Complaints about content, accounts or privacy can be sent to our Grievance Officer under the Information
-        Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021.
+        Complaints about content, accounts or privacy can be sent to our Grievance Officer under the
+        Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021.
       </p>
       <ul>
         <li>Name: {go.name}</li>

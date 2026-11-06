@@ -20,7 +20,11 @@ export default function AccountSection() {
   // Ends every other web session first, then this one, so the page never keeps a half signed-in state.
   async function signOutEverywhere() {
     if (!user || busy) return;
-    const ok = await confirm({ title: t('signOutAll'), body: t('signOutAllHelp'), confirmLabel: t('signOutAll') });
+    const ok = await confirm({
+      title: t('signOutAll'),
+      body: t('signOutAllHelp'),
+      confirmLabel: t('signOutAll'),
+    });
     if (!ok) return;
     setBusy(true);
     try {

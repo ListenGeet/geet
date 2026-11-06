@@ -2,14 +2,14 @@
 
 Staging is a full copy of production with **separate** accounts and keys, so tests never touch real users or the real catalogue.
 
-| Piece | Production | Staging |
-| --- | --- | --- |
-| Vercel | Production deployment of `main` | A second Vercel project (or the `staging` branch's stable preview URL) |
-| Domain | `listengeet.com` | `staging.listengeet.com` |
-| Clerk | Production instance | **Development** instance (its own keys) |
-| Supabase | Production project | A separate project, migrations 001 to 007 applied first |
-| Storage | `audio` bucket / production B2 bucket | Own bucket (Supabase `audio` or a separate B2 bucket) |
-| Sentry | `environment=production` | `environment=staging` (same project, filter by environment) |
+| Piece    | Production                            | Staging                                                                |
+| -------- | ------------------------------------- | ---------------------------------------------------------------------- |
+| Vercel   | Production deployment of `main`       | A second Vercel project (or the `staging` branch's stable preview URL) |
+| Domain   | `listengeet.com`                      | `staging.listengeet.com`                                               |
+| Clerk    | Production instance                   | **Development** instance (its own keys)                                |
+| Supabase | Production project                    | A separate project, migrations 001 to 007 applied first                |
+| Storage  | `audio` bucket / production B2 bucket | Own bucket (Supabase `audio` or a separate B2 bucket)                  |
+| Sentry   | `environment=production`              | `environment=staging` (same project, filter by environment)            |
 
 ## Set up once
 

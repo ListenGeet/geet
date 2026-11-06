@@ -44,7 +44,10 @@ export default function MoreSheet({ unread, online }: { unread: number; online: 
           <Menu size={23} aria-hidden="true" />
           {unread > 0 && (
             <>
-              <span className="absolute right-2 top-2 size-2.5 rounded-full bg-accent ring-2 ring-[#121212]" aria-hidden="true" />
+              <span
+                className="absolute right-2 top-2 size-2.5 rounded-full bg-accent ring-2 ring-[#121212]"
+                aria-hidden="true"
+              />
               <span className="sr-only">{t('nav.unreadSongs', { count: unread })}</span>
             </>
           )}
@@ -59,7 +62,9 @@ export default function MoreSheet({ unread, online }: { unread: number; online: 
           <div
             className="-mx-4 grid h-7 cursor-grab touch-none place-items-center"
             onTouchStart={(e) => (dragFrom.current = e.touches[0].clientY)}
-            onTouchMove={(e) => dragFrom.current !== null && setDy(Math.max(0, e.touches[0].clientY - dragFrom.current))}
+            onTouchMove={(e) =>
+              dragFrom.current !== null && setDy(Math.max(0, e.touches[0].clientY - dragFrom.current))
+            }
             onTouchEnd={onTouchEnd}
             aria-hidden="true"
           >
@@ -138,25 +143,30 @@ export default function MoreSheet({ unread, online }: { unread: number; online: 
           </nav>
 
           <div className="mt-3 border-t border-white/[.08] pt-3">
-            <p className="mb-2 px-1 text-xs font-bold uppercase tracking-wide text-dim">{t('common.language')}</p>
+            <p className="mb-2 px-1 text-xs font-bold uppercase tracking-wide text-dim">
+              {t('common.language')}
+            </p>
             <LocaleSwitch />
           </div>
 
           {signedIn && (
-            <button
-              type="button"
-              className={`${item} mt-3`}
-              onClick={() => signOut({ redirectUrl: '/' })}
-            >
+            <button type="button" className={`${item} mt-3`} onClick={() => signOut({ redirectUrl: '/' })}>
               <LogOut size={21} aria-hidden="true" />
               {t('common.signOut')}
             </button>
           )}
 
-          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 px-1 text-xs text-dim" aria-label={t('more.legal')}>
+          <ul
+            className="mt-3 flex flex-wrap gap-x-5 gap-y-1 px-1 text-xs text-dim"
+            aria-label={t('more.legal')}
+          >
             {LEGAL_LINKS.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="inline-block py-2 underline-offset-2 hover:text-mist hover:underline" onClick={close}>
+                <Link
+                  href={l.href}
+                  className="inline-block py-2 underline-offset-2 hover:text-mist hover:underline"
+                  onClick={close}
+                >
                   {l.label}
                 </Link>
               </li>

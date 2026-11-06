@@ -11,7 +11,9 @@ export default function PrivacyPage() {
   return (
     <>
       <h1>Privacy Policy</h1>
-      <p>Last updated {LEGAL.updated}. This explains what {LEGAL.service} ({LEGAL.site}) collects and why.</p>
+      <p>
+        Last updated {LEGAL.updated}. This explains what {LEGAL.service} ({LEGAL.site}) collects and why.
+      </p>
 
       <h2>What we collect</h2>
       <ul>
@@ -31,11 +33,14 @@ export default function PrivacyPage() {
           <strong>Uploads:</strong> audio and cover art you upload, and tags read from the files.
         </li>
         <li>
-          <strong>Technical data:</strong> IP address, browser and device type, and error reports, used to keep
-          the service secure and working. If you enable notifications, a push token for your device.
+          <strong>Technical data:</strong> IP address, browser and device type, and error reports, used to
+          keep the service secure and working. If you enable notifications, a push token for your device.
         </li>
       </ul>
-      <p>We do not store your age or date of birth. We do not sell your data and we do not run advertising trackers.</p>
+      <p>
+        We do not store your age or date of birth. We do not sell your data and we do not run advertising
+        trackers.
+      </p>
 
       <h2>How we use it</h2>
       <p>
@@ -53,13 +58,16 @@ export default function PrivacyPage() {
         <li>Sentry: error monitoring. Reports are stripped of cookies, IP address and user details.</li>
         <li>An AI model provider (OpenAI-compatible API): the Assistant, see below.</li>
       </ul>
-      <p>These providers may process data outside India. We choose providers that publish security and privacy terms.</p>
+      <p>
+        These providers may process data outside India. We choose providers that publish security and privacy
+        terms.
+      </p>
 
       <h2>The AI assistant</h2>
       <p>
-        When you use the Assistant, your message and some listening context (for example recent songs, favourites
-        and artists) are sent to a third-party AI provider to produce an answer. Do not enter anything sensitive.
-        Usage is limited per user per day.
+        When you use the Assistant, your message and some listening context (for example recent songs,
+        favourites and artists) are sent to a third-party AI provider to produce an answer. Do not enter
+        anything sensitive. Usage is limited per user per day.
       </p>
 
       <h2>Cookies and local storage</h2>
@@ -71,31 +79,37 @@ export default function PrivacyPage() {
       <h2>How long we keep it</h2>
       <p>
         Account and listening data are kept while your account exists. Messages and history may be removed
-        sooner by routine clean-up. Backups are kept for a limited period. Takedown records are kept as long as
-        needed to show we acted.
+        sooner by routine clean-up. Backups are kept for a limited period. Takedown records are kept as long
+        as needed to show we acted.
       </p>
 
       <h2>Your rights and choices</h2>
       <p>
-        You can access, correct, export or delete your data, and withdraw consent for notifications at any time.
-        Email <a href={`mailto:${email.privacy}`}>{email.privacy}</a> from the address on your account and we
-        will act on it. Account deletion removes your profile, playlists, favourites, history and messages,
-        except what we must keep by law or to handle abuse. You may also complain to our{' '}
+        You can access, correct, export or delete your data, and withdraw consent for notifications at any
+        time. Email <a href={`mailto:${email.privacy}`}>{email.privacy}</a> from the address on your account
+        and we will act on it. Account deletion removes your profile, playlists, favourites, history and
+        messages, except what we must keep by law or to handle abuse. You may also complain to our{' '}
         <a href="/copyright#grievance">Grievance Officer</a>.
       </p>
 
       <h2>Children</h2>
-      <p>{LEGAL.service} is for people aged {LEGAL.minAge} and over. If you believe a younger child has an account, email us and we will remove it.</p>
+      <p>
+        {LEGAL.service} is for people aged {LEGAL.minAge} and over. If you believe a younger child has an
+        account, email us and we will remove it.
+      </p>
 
       <h2>Security</h2>
       <p>
-        Traffic is encrypted, audio is served through short-lived signed links, and database access is restricted
-        by row-level rules. No system is perfectly secure; tell us at{' '}
+        Traffic is encrypted, audio is served through short-lived signed links, and database access is
+        restricted by row-level rules. No system is perfectly secure; tell us at{' '}
         <a href={`mailto:${email.support}`}>{email.support}</a> if you find a problem.
       </p>
 
       <h2>Changes</h2>
-      <p>We will update this page and its date when practices change. Material changes will be announced in the app.</p>
+      <p>
+        We will update this page and its date when practices change. Material changes will be announced in the
+        app.
+      </p>
     </>
   );
 }

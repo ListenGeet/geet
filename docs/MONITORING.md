@@ -28,10 +28,10 @@ Every `logger.error(...)` in server code is also sent to Sentry, so handled fail
 
 Create two 1-minute monitors, alert by e-mail and WhatsApp/phone to two people:
 
-| URL | Expect |
-| --- | --- |
+| URL                                 | Expect                                           |
+| ----------------------------------- | ------------------------------------------------ |
 | `https://listengeet.com/api/health` | HTTP 200 (503 means database or storage is down) |
-| `https://listengeet.com/` | HTTP 200 |
+| `https://listengeet.com/`           | HTTP 200                                         |
 
 Add the same pair for staging with a 5-minute interval. Publish a status page only if you want one.
 

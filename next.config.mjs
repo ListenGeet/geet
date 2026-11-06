@@ -86,7 +86,8 @@ export function buildCsp(env = process.env, { dev = false } = {}) {
 }
 
 // Staging and Vercel previews must never be indexed.
-const indexable = process.env.APP_ENV !== 'staging' && (process.env.VERCEL_ENV ?? 'production') === 'production';
+const indexable =
+  process.env.APP_ENV !== 'staging' && (process.env.VERCEL_ENV ?? 'production') === 'production';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 

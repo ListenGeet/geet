@@ -28,17 +28,20 @@ test('plain keys map to their actions', () => {
 });
 
 test('typing in a field never triggers a shortcut', () => {
-  for (const tag of ['INPUT', 'TEXTAREA', 'SELECT']) for (const k of ['/', '?', 'm', 'ArrowLeft']) assert.equal(press(k, { tag }), null);
+  for (const tag of ['INPUT', 'TEXTAREA', 'SELECT'])
+    for (const k of ['/', '?', 'm', 'ArrowLeft']) assert.equal(press(k, { tag }), null);
   assert.equal(press('m', { editable: true }), null);
 });
 
 test('modifier combos and handled events are left to the browser', () => {
-  for (const mod of ['ctrlKey', 'metaKey', 'altKey'] as const) assert.equal(press('m', { [mod]: true }), null);
+  for (const mod of ['ctrlKey', 'metaKey', 'altKey'] as const)
+    assert.equal(press('m', { [mod]: true }), null);
   assert.equal(press('/', { defaultPrevented: true }), null);
 });
 
 test('an open dialog (full player, lyrics, More sheet, any modal) owns the keyboard', () => {
-  for (const k of ['/', '?', 'm', 'ArrowLeft', 'ArrowRight']) assert.equal(press(k, { dialogOpen: true }), null);
+  for (const k of ['/', '?', 'm', 'ArrowLeft', 'ArrowRight'])
+    assert.equal(press(k, { dialogOpen: true }), null);
 });
 
 test('arrows are not taken from widgets that use them (seek bar, tabs, menus, radios)', () => {
