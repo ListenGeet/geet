@@ -17,6 +17,8 @@ import NavItem from './layout/NavItem';
 import MoreSheet from './layout/MoreSheet';
 import SidebarLibrary from './layout/SidebarLibrary';
 import { useNavBadges } from './layout/useNavBadges';
+import { useGlobalShortcuts } from './layout/useGlobalShortcuts';
+import ShortcutsDialog from './layout/ShortcutsDialog';
 
 function Wordmark({ className = '' }: { className?: string }) {
   return (
@@ -74,25 +76,7 @@ export default function Shell({
     document.title = nowTitle ? `${nowPlaying ? '▶ ' : ''}${nowTitle}` : 'Geet';
   }, [nowTitle, nowPlaying]);
 
-  // "/" jumps to search (like most music apps), unless you are typing somewhere.
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement;
-      if (
-        e.key !== '/' ||
-        e.metaKey ||
-        e.ctrlKey ||
-        e.altKey ||
-        /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) ||
-        el.isContentEditable
-      )
-        return;
-      e.preventDefault();
-      router.push('/search');
-    };
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  }, [router]);
+  useGlobalShortcuts();
   // First sign-in: ask for language and favourite artists once (onboarded is false only for brand-new accounts).
   useEffect(() => {
     if (
@@ -335,6 +319,7 @@ export default function Shell({
         ))}
       </nav>
       <SignInPrompt />
+      <ShortcutsDialog />
     </div>
   );
 }
