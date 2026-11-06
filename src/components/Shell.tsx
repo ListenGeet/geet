@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/lib/app';
 import { usePlayer } from '@/lib/player';
+import { LEGAL_LINKS } from '@/lib/legal';
 import PlayerBar from './PlayerBar';
 import SignInPrompt from './SignInPrompt';
 
@@ -424,6 +425,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         className={`animate-fade px-4 md:px-10 pt-8 md:pt-10 ${player.current && !playerBarHidden ? 'pb-24 md:pb-40' : 'pb-5 md:pb-5'} max-w-5xl outline-none`}
       >
         {children}
+        <footer className="mt-12 flex flex-wrap gap-x-5 gap-y-1 text-xs text-dim">
+          {LEGAL_LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className="underline-offset-2 hover:text-mist hover:underline">
+              {l.label}
+            </Link>
+          ))}
+        </footer>
       </main>
 
       <PlayerBar

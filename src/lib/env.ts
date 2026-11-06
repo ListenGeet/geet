@@ -20,3 +20,6 @@ export const adminEmails = () =>
     .split(',')
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
+/** False on staging and Vercel previews: they must not be indexed by search engines. */
+export const isIndexable = () =>
+  process.env.APP_ENV !== 'staging' && (process.env.VERCEL_ENV ?? 'production') === 'production';

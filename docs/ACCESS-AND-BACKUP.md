@@ -25,4 +25,4 @@ Test quarterly on an empty staging Supabase project: run the migration, point `.
 
 ## Scheduled jobs
 
-Keep-alive: Vercel cron (daily) + GitHub Action `keepalive` (daily). Failure alerts: enable GitHub Actions failure e-mail to the team mailbox and Vercel cron alerts. Backup maintainer for jobs: second named maintainer.
+Keep-alive: Vercel cron (`vercel.json`, daily) + GitHub Action `keepalive` (daily). Both send `Authorization: Bearer $CRON_SECRET`; the query-string form is no longer accepted. GitHub pauses scheduled workflows after 60 days of repository inactivity: re-enable or run them manually if that happens. Failure alerts: enable GitHub Actions failure e-mail to the team mailbox and Vercel cron alerts. Backup maintainer for jobs: second named maintainer.

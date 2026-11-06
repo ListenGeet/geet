@@ -45,13 +45,18 @@ Make yourself an admin: put your email in `ADMIN_EMAILS` (comma-separated, **at 
 | `CRON_SECRET`                                               | Shared secret for `/api/cron/keepalive` (Vercel cron + GitHub Action).                                                                                 |
 | `FFMPEG_PATH`                                               | Optional: use a system ffmpeg instead of `ffmpeg-static`.                                                                                              |
 | `LYRICS_LRCLIB`                                             | `1` = also look up lyrics on LRCLIB when a song has none stored (cached in the database). `0` = only lyrics embedded in the file or typed by an admin. |
+| `CDN_ORIGIN`, `CSP_ENFORCE`                                 | Optional CDN origin for audio/images; `1` switches the CSP from Report-Only to enforcing.                                                              |
+| `NEXT_PUBLIC_SENTRY_DSN`                                    | Sentry project DSN. Empty = error reporting off. See `docs/MONITORING.md`.                                                                             |
+| `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`         | Build-time only (Vercel): upload source maps so stack traces are readable.                                                                             |
+| `APP_ENV`                                                   | `staging` on the staging deploy (noindex, labelled in Sentry). Empty in production. See `docs/STAGING.md`.                                             |
+| `GRIEVANCE_OFFICER_NAME`, `GRIEVANCE_OFFICER_ADDRESS`       | Shown on `/copyright` (IT Rules 2021). Read at build time.                                                                                             |
 
 ## 3. Deploy (Vercel Hobby)
 
 1. Import the **organization-owned** GitHub repo into an organization-owned Vercel account.
 2. Add every variable above in Vercel > Settings > Environment Variables (production values, not dev keys).
 3. Domain: add `listengeet.com` in Vercel and create the DNS records it shows; add Clerk's and Supabase's DNS/TXT records.
-4. GitHub repo secrets for the workflows: `APP_URL`, `CRON_SECRET`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
+4. GitHub repo secrets for the workflows (`keepalive`, `backup`): `APP_URL`, `CRON_SECRET`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. Vercel crons are defined in `vercel.json` (daily on Hobby; every 5 minutes for `/api/jobs/run` is possible on Pro). Staging: `docs/STAGING.md`. Monitoring: `docs/MONITORING.md`.
 5. Vercel Hobby is non-commercial only; an ad network or paid promotion requires Vercel Pro or another host.
 
 ## 4. What is where

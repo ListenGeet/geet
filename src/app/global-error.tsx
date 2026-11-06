@@ -1,5 +1,6 @@
 'use client';
 import { useEffect } from 'react';
+import * as Sentry from '@sentry/nextjs';
 
 /** Last-resort boundary: replaces the whole document, so it cannot rely on the app's providers or CSS. */
 export default function GlobalError({
@@ -10,6 +11,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
+    Sentry.captureException(error);
     console.error('[global-error]', error.digest ?? '', error);
   }, [error]);
   return (

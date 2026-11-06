@@ -24,6 +24,7 @@
     "@aws-sdk/s3-request-presigner": "3.1163.0",
     "@clerk/nextjs": "6.39.8",
     "@clerk/themes": "2.4.57",
+    "@sentry/nextjs": "11.9.0",
     "@supabase/supabase-js": "2.119.0",
     "ffmpeg-static": "5.2.0",
     "jose": "6.2.15",

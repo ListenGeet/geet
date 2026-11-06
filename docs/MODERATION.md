@@ -10,3 +10,7 @@
 ## Takedown latency (signed URLs)
 
 Playback uses signed storage URLs that stay valid for about 2 hours, and `/api/stream/[id]` caches the signed URL for 1 hour. After **Remove** deletes the audio objects, a listener who already holds a signed URL can keep streaming until it expires or the object is gone from the CDN. This is accepted: deleting the object is what ends playback for new requests (this instance stops serving it immediately; other warm instances within 30 s). If a rights holder asks for confirmation, tell them removal is complete within 2 hours.
+
+## Public pages
+
+The public takedown and grievance procedure is `/copyright`; the grievance contact name and address come from `GRIEVANCE_OFFICER_NAME` / `GRIEVANCE_OFFICER_ADDRESS`. Mailboxes `copyright@`, `grievance@`, `privacy@` and `support@listengeet.com` must exist and be read by at least two people. Acknowledge grievances within 24 hours; the SLAs on the page must match what you actually do.

@@ -50,3 +50,40 @@ test('security headers are present and CSP is report-only until CSP_ENFORCE=1', 
   assert.ok(enforced.includes('Content-Security-Policy'));
   delete process.env.CSP_ENFORCE;
 });
+
+test('CSP lets the browser reach Sentry and reports violations there, only when a DSN is set', async () => {
+  const { buildCsp } = await load();
+  const withDsn = buildCsp({ ...env, NEXT_PUBLIC_SENTRY_DSN: 'https://pubkey@o123.ingest.us.sentry.io/456' });
+  assert.match(withDsn, /connect-src[^;]*https:\/\/o123\.ingest\.us\.sentry\.io/);
+  assert.match(
+    withDsn,
+    /report-uri https:\/\/o123\.ingest\.us\.sentry\.io\/api\/456\/security\/\?sentry_key=pubkey/,
+  );
+  const without = buildCsp(env);
+  assert.doesNotMatch(without, /report-uri/);
+  assert.doesNotMatch(without, /sentry/);
+  assert.doesNotMatch(buildCsp({ ...env, NEXT_PUBLIC_SENTRY_DSN: 'not a dsn' }), /report-uri/);
+});
+
+test('staging and previews are marked noindex; production is not', async () => {
+  const keys = ['APP_ENV', 'VERCEL_ENV'] as const;
+  const prev = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  const noindex = async (e: Record<string, string>) => {
+    for (const k of keys) delete process.env[k];
+    Object.assign(process.env, e);
+    const mod = (await import(`${configPath}?${Math.random()}`)) as Awaited<ReturnType<typeof load>>;
+    const rules = await mod.default.headers();
+    return rules.some((r) => r.headers.some((h) => h.key === 'X-Robots-Tag'));
+  };
+  try {
+    assert.equal(await noindex({}), false);
+    assert.equal(await noindex({ VERCEL_ENV: 'production' }), false);
+    assert.equal(await noindex({ VERCEL_ENV: 'preview' }), true);
+    assert.equal(await noindex({ APP_ENV: 'staging', VERCEL_ENV: 'production' }), true);
+  } finally {
+    for (const k of keys) {
+      if (prev[k] === undefined) delete process.env[k];
+      else process.env[k] = prev[k];
+    }
+  }
+});

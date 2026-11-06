@@ -35,10 +35,24 @@ function write(level: Level, msg: string, fields?: Record<string, unknown>, err?
   (level === 'error' ? process.stderr : process.stdout).write(line + '\n');
 }
 
+type Reporter = (msg: string, err: unknown, fields?: Record<string, unknown>) => void;
+let reporter: Reporter | null = null;
+/** Forward every error-level log to an error tracker (set once at server boot). Pass null to detach. */
+export const setErrorReporter = (fn: Reporter | null) => {
+  reporter = fn;
+};
+
 /** Structured JSON logger. Never log tokens, emails or message text. */
 export const logger = {
   debug: (msg: string, fields?: Record<string, unknown>) => write('debug', msg, fields),
   info: (msg: string, fields?: Record<string, unknown>) => write('info', msg, fields),
   warn: (msg: string, fields?: Record<string, unknown>, err?: unknown) => write('warn', msg, fields, err),
-  error: (msg: string, err?: unknown, fields?: Record<string, unknown>) => write('error', msg, fields, err),
+  error: (msg: string, err?: unknown, fields?: Record<string, unknown>) => {
+    write('error', msg, fields, err);
+    try {
+      reporter?.(msg, err, fields);
+    } catch {
+      // Reporting must never break the request being logged.
+    }
+  },
 };

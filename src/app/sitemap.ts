@@ -11,6 +11,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
     { url: `${base}/`, changeFrequency: 'daily', priority: 1 },
     { url: `${base}/search`, changeFrequency: 'weekly', priority: 0.5 },
+    { url: `${base}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${base}/terms`, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${base}/copyright`, changeFrequency: 'yearly', priority: 0.2 },
   ];
   try {
     const { data } = await db().from('tracks').select('artist').eq('status', 'ready').limit(5000);

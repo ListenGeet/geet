@@ -18,6 +18,18 @@ const clerkHost = (key = '') => {
   }
 };
 
+/** Sentry DSN -> the ingest origin (for connect-src) and its CSP report endpoint. Null when unset or invalid. */
+const sentryParts = (dsn = '') => {
+  try {
+    const u = new URL(dsn);
+    const project = u.pathname.replace(/^\/+|\/+$/g, '');
+    if (!u.username || !project) return null;
+    return { origin: u.origin, reportUri: `${u.origin}/api/${project}/security/?sentry_key=${u.username}` };
+  } catch {
+    return null;
+  }
+};
+
 /** Content-Security-Policy for the app. Pure, so it can be tested. */
 export function buildCsp(env = process.env, { dev = false } = {}) {
   const supabase = safeOrigin(env.NEXT_PUBLIC_SUPABASE_URL);
@@ -31,6 +43,7 @@ export function buildCsp(env = process.env, { dev = false } = {}) {
     'https://*.clerk.com',
     clerk ? `https://${clerk}` : '',
   ];
+  const sentry = sentryParts(env.NEXT_PUBLIC_SENTRY_DSN);
   const media = [supabase, b2, cdn];
   const list = (...parts) => parts.flat().filter(Boolean).join(' ');
 
@@ -48,7 +61,15 @@ export function buildCsp(env = process.env, { dev = false } = {}) {
     'img-src': ["'self'", 'blob:', 'data:', 'https://img.clerk.com', ...media],
     'media-src': ["'self'", 'blob:', ...media],
     'font-src': ["'self'", 'data:'],
-    'connect-src': ["'self'", ...clerkOrigins, 'https://clerk-telemetry.com', supabase, supabaseWs, ...media],
+    'connect-src': [
+      "'self'",
+      ...clerkOrigins,
+      'https://clerk-telemetry.com',
+      supabase,
+      supabaseWs,
+      ...media,
+      sentry?.origin ?? '',
+    ],
     'frame-src': ["'self'", 'https://challenges.cloudflare.com', ...clerkOrigins],
     'worker-src': ["'self'", 'blob:'],
     'manifest-src': ["'self'"],
@@ -56,13 +77,22 @@ export function buildCsp(env = process.env, { dev = false } = {}) {
     'base-uri': ["'self'"],
     'form-action': ["'self'"],
     'frame-ancestors': ["'self'"],
+    ...(sentry ? { 'report-uri': [sentry.reportUri] } : {}),
   };
   return Object.entries(directives)
     .map(([k, v]) => `${k} ${list(v)}`)
     .join('; ');
 }
 
+// Staging and Vercel previews must never be indexed.
+const indexable = process.env.APP_ENV !== 'staging' && (process.env.VERCEL_ENV ?? 'production') === 'production';
+
 const nextConfig = {
+  // Inlined at build time so the browser bundle knows the release (commit) and environment for error reports.
+  env: {
+    NEXT_PUBLIC_RELEASE: process.env.VERCEL_GIT_COMMIT_SHA ?? '',
+    NEXT_PUBLIC_APP_ENV: process.env.APP_ENV || process.env.VERCEL_ENV || '',
+  },
   serverExternalPackages: ['ffmpeg-static', 'music-metadata'],
   outputFileTracingIncludes: {
     '/api/upload/complete': ['./node_modules/ffmpeg-static/ffmpeg'],
@@ -86,6 +116,7 @@ const nextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+          ...(indexable ? [] : [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]),
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
           { key: cspHeader, value: buildCsp(process.env, { dev: process.env.NODE_ENV !== 'production' }) },
@@ -101,4 +132,17 @@ const nextConfig = {
     ];
   },
 };
-export default nextConfig;
+// Source-map upload only runs when a Sentry auth token is present (Vercel env); local and CI builds are untouched.
+let config = nextConfig;
+if (process.env.SENTRY_AUTH_TOKEN) {
+  const { withSentryConfig } = await import('@sentry/nextjs');
+  config = withSentryConfig(nextConfig, {
+    org: process.env.SENTRY_ORG,
+    project: process.env.SENTRY_PROJECT,
+    authToken: process.env.SENTRY_AUTH_TOKEN,
+    silent: !process.env.CI,
+    telemetry: false,
+    widenClientFileUpload: true,
+  });
+}
+export default config;

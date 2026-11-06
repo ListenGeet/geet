@@ -33,6 +33,10 @@ const base = z.object({
   FIREBASE_PROJECT_ID: optional,
   CDN_ORIGIN: optional, // e.g. https://cdn.listengeet.com (added to the CSP media origins)
   CSP_ENFORCE: optional, // "1" switches the CSP from Report-Only to enforcing
+  GRIEVANCE_OFFICER_NAME: optional, // shown on /copyright (IT Rules 2021)
+  GRIEVANCE_OFFICER_ADDRESS: optional,
+  NEXT_PUBLIC_SENTRY_DSN: optional, // errors are not reported when empty
+  APP_ENV: optional, // "staging" on the staging deploy; labels Sentry events and hides the site from search engines
   LYRICS_LRCLIB: optional,
   FFMPEG_PATH: optional,
 });
