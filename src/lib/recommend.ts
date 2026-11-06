@@ -8,6 +8,7 @@
 import { db } from './supabase-admin';
 import { TRACK_COLS, type Track } from './types';
 import { primaryArtist } from './artist';
+import { logger } from './logger';
 
 export type Rec = Track & { reason?: string };
 type Row = { track_id: string; score: number; reason: string };
@@ -239,13 +240,13 @@ export async function homeRecs(uid: string): Promise<HomeRecs> {
   const [madeForYou, dailyMix] = await Promise.all([
     recommendForUser(uid, { limit: 24, mode: 'discover' }),
     ensureDailyMix(uid).catch((e) => {
-      console.error('[daily-mix]', e.message);
+      logger.error('daily mix failed', e);
       return null;
     }),
   ]);
   const shown = [...madeForYou.map((t) => t.id), ...(dailyMix?.tracks.map((t) => t.id) ?? [])];
   const because = await becauseYouPlayed(uid, shown).catch((e) => {
-    console.error('[because]', e.message);
+    logger.error('because-you-played failed', e);
     return [] as Because[];
   });
   return { madeForYou, because, dailyMix };

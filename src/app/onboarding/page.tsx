@@ -6,6 +6,7 @@ import { useApp, useToast } from '@/lib/app';
 import { api } from '@/lib/format';
 import { useArtists } from '@/lib/hooks';
 import { Cover, Spinner } from '@/components/ui';
+import { errMsg } from '@/lib/errors';
 
 const LANGUAGES = [
   'Punjabi',
@@ -63,8 +64,8 @@ export default function Onboarding() {
       });
       await refreshMe();
       router.replace('/');
-    } catch (e: any) {
-      toast(e.message || 'Couldn’t save that. Try again.', 'error');
+    } catch (e: unknown) {
+      toast(errMsg(e, 'Couldn’t save that. Try again.'), 'error');
       setBusy(false);
     }
   }

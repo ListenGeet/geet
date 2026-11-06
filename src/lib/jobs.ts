@@ -16,6 +16,8 @@ import { db } from './supabase-admin';
 import { getStorage } from './storage';
 import { processAudio } from './media';
 import { looksSynced } from './lyrics';
+import { logger } from './logger';
+import { errMsg } from './errors';
 
 export type UploadJob = {
   id: string;
@@ -113,23 +115,19 @@ async function runOne(job: UploadJob): Promise<void> {
       .update({ status: 'done', locked_until: null, last_error: null, updated_at: new Date().toISOString() })
       .eq('id', job.id);
     await st.remove([incoming]).catch(() => {});
-  } catch (e: any) {
-    console.error(
-      '[jobs] attempt',
-      job.attempts,
-      'of',
-      job.max_attempts,
-      'for track',
-      job.track_id,
-      e?.message,
-    );
+  } catch (e: unknown) {
+    logger.error('upload job attempt failed', e, {
+      attempt: job.attempts,
+      maxAttempts: job.max_attempts,
+      trackId: job.track_id,
+    });
     const final = job.attempts >= job.max_attempts;
     await db()
       .from('upload_jobs')
       .update({
         status: final ? 'failed' : 'queued',
         locked_until: null,
-        last_error: String(e?.message ?? e).slice(0, 500),
+        last_error: errMsg(e, String(e)).slice(0, 500),
         run_after: new Date(Date.now() + backoffMs(job.attempts)).toISOString(),
         updated_at: new Date().toISOString(),
       })

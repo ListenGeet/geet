@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { handle, HttpError, requireUser, ensureProfile } from '@/lib/api';
 import { rateLimit, policies } from '@/lib/ratelimit';
 import { homeRecs } from '@/lib/recommend';
+import { logger } from '@/lib/logger';
+import { errMsg } from '@/lib/errors';
 
 export const maxDuration = 30;
 
@@ -12,9 +14,9 @@ export const GET = handle(async () => {
   await ensureProfile(uid); // the scoring reads the onboarding language and artists from the profile
   try {
     return NextResponse.json(await homeRecs(uid), { headers: { 'Cache-Control': 'private, no-store' } });
-  } catch (e: any) {
-    if (/recommend_for_user|similar_tracks|play_history|kind|does not exist|schema cache/i.test(e.message)) {
-      console.error('[recommendations]', e.message);
+  } catch (e: unknown) {
+    if (/recommend_for_user|similar_tracks|play_history|kind|does not exist|schema cache/i.test(errMsg(e))) {
+      logger.error('recommendations not set up', e);
       throw new HttpError(
         503,
         'Recommendations are not set up on the server yet. Run supabase/migrations/003_recommendations.sql, then try again.',

@@ -8,6 +8,7 @@ import { JamChannel, expectedPositionMs, serverOffsetMs } from '@/lib/realtime';
 import { TRACK_COLS, type Jam, type Profile, type Track } from '@/lib/types';
 import { Cover, Empty, Spinner } from '@/components/ui';
 import { TrackPicker } from '@/components/TrackPicker';
+import { errMsg } from '@/lib/errors';
 
 type QRow = { id: string; position: number; track: Track };
 
@@ -125,8 +126,8 @@ export default function JamPage({ params }: { params: Promise<{ id: string }> })
   const act = async (p: Parameters<JamChannel['push']>[0]) => {
     try {
       apply(await ch.current!.push(p));
-    } catch (e: any) {
-      toast(e.message, 'error');
+    } catch (e: unknown) {
+      toast(errMsg(e), 'error');
     }
   };
   const togglePlay = () =>

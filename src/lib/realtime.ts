@@ -165,8 +165,8 @@ export class JamChannel {
     try {
       const j = await this.inflight;
       job.waiters.forEach((w) => w.ok(j));
-    } catch (e: any) {
-      job.waiters.forEach((w) => w.fail(e));
+    } catch (e: unknown) {
+      job.waiters.forEach((w) => w.fail(e instanceof Error ? e : new Error(String(e))));
     } finally {
       this.inflight = null;
     }

@@ -35,8 +35,11 @@ function b64url(s: Buffer | string) {
   return buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/** Mint a Supabase-compatible JWT (HS256) so mobile clients can use Supabase RLS/realtime. */
-export function signSupabaseJwt(sub: string, expiresSec = 3600) {
+/** Lifetime of a minted mobile token. Clients re-mint with a fresh Firebase ID token; there is no refresh token. */
+export const MOBILE_TOKEN_TTL_S = 30 * 60;
+
+/** Mint a Supabase-compatible JWT (HS256) so mobile clients can use Supabase RLS/realtime. Plan: move to Supabase asymmetric signing keys. */
+export function signSupabaseJwt(sub: string, expiresSec = MOBILE_TOKEN_TTL_S) {
   const secret = process.env.SUPABASE_JWT_SECRET;
   if (!secret) throw new Error('SUPABASE_JWT_SECRET is not configured');
   const now = Math.floor(Date.now() / 1000);

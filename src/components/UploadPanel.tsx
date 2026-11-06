@@ -9,6 +9,7 @@ import { api } from '@/lib/format';
 import { TRACK_COLS, type Track } from '@/lib/types';
 import { TrackList } from './TrackList';
 import { Empty, Spinner } from './ui';
+import { errMsg } from '@/lib/errors';
 
 type Job = { id: string; name: string; state: 'uploading' | 'processing' | 'done' | 'error'; msg?: string };
 
@@ -102,8 +103,8 @@ export default function UploadPanel() {
             (e: any) => patch(id, { state: 'error', msg: e.message }),
           ),
         );
-      } catch (e: any) {
-        patch(id, { state: 'error', msg: e.message });
+      } catch (e: unknown) {
+        patch(id, { state: 'error', msg: errMsg(e) });
       }
     }
     await Promise.allSettled(waits);

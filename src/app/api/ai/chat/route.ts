@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import OpenAI from 'openai';
 import { z } from 'zod';
+import { logger } from '@/lib/logger';
+import { errStatus } from '@/lib/errors';
 import { handle, HttpError, requireUser, ensureProfile, bump } from '@/lib/api';
 import { rateLimit, policies } from '@/lib/ratelimit';
 import { db } from '@/lib/supabase-admin';
@@ -375,7 +377,7 @@ export const POST = handle(async (req) => {
   ];
 
   async function complete() {
-    let lastErr: any;
+    let lastErr: unknown;
     for (const model of models) {
       try {
         return await client.chat.completions.create({
@@ -386,18 +388,18 @@ export const POST = handle(async (req) => {
           temperature: 0.3,
           max_tokens: 1200,
         });
-      } catch (e: any) {
+      } catch (e: unknown) {
         lastErr = e;
-        if (e?.status === 429 || e?.status === 402)
+        if (errStatus(e) === 429 || errStatus(e) === 402)
           throw new HttpError(
             429,
             'The AI service has run out of free credits or is rate-limited right now. Search and playlists still work; try the assistant again later.',
           );
-        if (e?.status === 401 || e?.status === 403) break; // bad key: another model will not help
+        if (errStatus(e) === 401 || errStatus(e) === 403) break; // bad key: another model will not help
         // anything else (unknown model, unsupported tools, timeout, 5xx): try the next model
       }
     }
-    console.error('[ai]', lastErr?.status, lastErr?.message);
+    logger.error('ai request failed', lastErr, { status: errStatus(lastErr) });
     throw new HttpError(502, "The assistant couldn't answer just now. Try again in a minute.");
   }
 
@@ -457,7 +459,7 @@ export const POST = handle(async (req) => {
       try {
         result = await runTool(uid, call.function.name, args, out);
       } catch (e) {
-        console.error('[ai tool]', call.function.name, e);
+        logger.error('ai tool failed', e, { tool: call.function.name });
         result = { error: 'tool failed' };
       }
       convo.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(result).slice(0, 6000) });

@@ -6,3 +6,7 @@
 - **Remove** (admin page) deletes the track's audio files from storage and hides it from playlists.
 - Repeat infringers: maintainers decide case by case and may remove their account in Clerk (no automatic strike system exists yet).
 - Keep complainant contact details only as long as needed; do not put them in the repository.
+
+## Takedown latency (signed URLs)
+
+Playback uses signed storage URLs that stay valid for about 2 hours, and `/api/stream/[id]` caches the signed URL for 1 hour. After **Remove** deletes the audio objects, a listener who already holds a signed URL can keep streaming until it expires or the object is gone from the CDN. This is accepted: deleting the object is what ends playback for new requests (this instance stops serving it immediately; other warm instances within 30 s). If a rights holder asks for confirmation, tell them removal is complete within 2 hours.

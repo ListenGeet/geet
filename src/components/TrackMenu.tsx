@@ -24,6 +24,7 @@ import { api } from '@/lib/format';
 import { invalidate, useQuery } from '@/lib/query';
 import type { Friendship, Playlist, Profile, Track } from '@/lib/types';
 import { Modal, useConfirm } from './ui';
+import { errMsg } from '@/lib/errors';
 
 export default function TrackMenu({
   track,
@@ -77,8 +78,8 @@ export default function TrackMenu({
         await saveOffline(track, cfg);
         toast('Saved for offline listening', 'ok');
       }
-    } catch (e: any) {
-      toast(e.message, 'error');
+    } catch (e: unknown) {
+      toast(errMsg(e), 'error');
     }
   }
   async function remove() {
@@ -96,8 +97,8 @@ export default function TrackMenu({
       toast('Track removed', 'ok');
       dropCatalogCaches();
       onChanged?.();
-    } catch (e: any) {
-      toast(e.message, 'error');
+    } catch (e: unknown) {
+      toast(errMsg(e), 'error');
     }
   }
 
@@ -403,8 +404,8 @@ function Edit({ track, onClose, onSaved }: { track: Track; onClose: () => void; 
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ body: lyrics }),
         });
-      } catch (e: any) {
-        return toast(e.message, 'error');
+      } catch (e: unknown) {
+        return toast(errMsg(e), 'error');
       }
     }
     toast('Saved', 'ok');

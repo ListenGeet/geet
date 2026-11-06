@@ -16,7 +16,7 @@ const Body = z.object({
 export const POST = handle(async (req) => {
   const uid = await requireUser();
   await rateLimit(policies.uploadInit, uid);
-  await ensureProfile(uid); // promotes the account to admin first if its email is in ADMIN_EMAILS
+  await ensureProfile(uid, { sync: true }); // promotes the account to admin first if its email is in ADMIN_EMAILS
   await requireAdmin(); // only admins upload songs; everyone else browses, plays and saves
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) throw new HttpError(400, 'Tick the terms box and choose an audio file.');

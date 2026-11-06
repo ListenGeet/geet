@@ -16,6 +16,7 @@ import {
 } from '@/lib/realtime';
 import { TRACK_COLS, type Track } from '@/lib/types';
 import { Modal } from './ui';
+import { errMsg } from '@/lib/errors';
 
 type Controller = { friendId: string; deviceName: string; send(c: RemoteCmd): void; close(): void };
 type RemoteCtx = {
@@ -100,8 +101,8 @@ export function RemoteProvider({ children }: { children: React.ReactNode }) {
       hosted.current?.close();
       hosted.current = await acceptInvite(sb, invite, runCmd);
       toast('Connected. Your friend can now play music on this device.', 'ok');
-    } catch (e: any) {
-      toast(e.message, 'error');
+    } catch (e: unknown) {
+      toast(errMsg(e), 'error');
     }
     setInvite(null);
   }
@@ -118,8 +119,8 @@ export function RemoteProvider({ children }: { children: React.ReactNode }) {
       const s = await inviteDevice(sb, friendId, deviceId, me?.display_name ?? 'A friend', uid, setStatus);
       setController({ friendId, deviceName: `${friendName}’s ${deviceName}`, send: s.send, close: s.close });
       toast(`Connected to ${friendName}’s device`, 'ok');
-    } catch (e: any) {
-      toast(e.message || 'Could not connect.', 'error');
+    } catch (e: unknown) {
+      toast(errMsg(e, 'Could not connect.'), 'error');
     }
     setConnecting(false);
   }

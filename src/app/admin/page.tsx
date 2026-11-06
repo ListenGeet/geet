@@ -6,6 +6,7 @@ import { useLoad } from '@/lib/hooks';
 import { api, fmtBytes, timeAgo } from '@/lib/format';
 import type { Promo, Track } from '@/lib/types';
 import { Empty, PageTitle, Spinner, useConfirm } from '@/components/ui';
+import { errMsg } from '@/lib/errors';
 
 type Report = {
   id: string;
@@ -79,8 +80,8 @@ export default function Admin() {
       toast('Track removed', 'ok');
       reports.reload();
       usage.reload();
-    } catch (e: any) {
-      toast(e.message, 'error');
+    } catch (e: unknown) {
+      toast(errMsg(e), 'error');
     }
   };
   const dismiss = async (r: Report) => {
@@ -114,8 +115,8 @@ export default function Admin() {
         r.aiSkipped ? 'info' : 'ok',
       );
       langs.reload();
-    } catch (e: any) {
-      toast(e.message, 'error');
+    } catch (e: unknown) {
+      toast(errMsg(e), 'error');
     } finally {
       setDetecting(false);
     }

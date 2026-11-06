@@ -9,6 +9,7 @@ import { TRACK_COLS, type Track } from '@/lib/types';
 import { TrackList } from '@/components/TrackList';
 import { Empty, PageTitle } from '@/components/ui';
 import { SignInButton } from '@clerk/nextjs';
+import { errMsg } from '@/lib/errors';
 
 type Msg = {
   role: 'user' | 'assistant';
@@ -64,8 +65,8 @@ export default function Assistant() {
           p.openPlayer();
         }
       }
-    } catch (e: any) {
-      toast(e.message, 'error');
+    } catch (e: unknown) {
+      toast(errMsg(e), 'error');
       setMsgs(next);
     }
     setBusy(false);

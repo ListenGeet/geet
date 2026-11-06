@@ -6,6 +6,7 @@ import { isSaved, offlineUrl } from './offline';
 import { useApp, useToast } from './app';
 import { similarTo } from './recs';
 import { invalidate } from './query';
+import { errMsg } from './errors';
 
 export type Repeat = 'off' | 'all' | 'one';
 export type EqState = { preset: string; low: number; mid: number; high: number };
@@ -272,11 +273,11 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       resumeAt.current = null;
       preloadNext();
       maybeExtend();
-    } catch (e: any) {
+    } catch (e: unknown) {
       setLoading(false);
       setPlaying(false);
-      if (/limit/i.test(e.message)) setLimitMsg(e.message);
-      toast(e.message || 'Could not play that track.', 'error');
+      if (/limit/i.test(errMsg(e))) setLimitMsg(errMsg(e));
+      toast(errMsg(e, 'Could not play that track.'), 'error');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

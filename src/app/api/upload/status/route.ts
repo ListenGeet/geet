@@ -1,5 +1,6 @@
 import { NextResponse, after } from 'next/server';
 import { z } from 'zod';
+import { logger } from '@/lib/logger';
 import { handle, requireAdmin } from '@/lib/api';
 import { db } from '@/lib/supabase-admin';
 import { drainJobs, hasRunnableJob } from '@/lib/jobs';
@@ -45,7 +46,9 @@ export const GET = handle(async (req) => {
   if (out.some((o) => o.status === 'processing')) {
     after(async () => {
       if (await hasRunnableJob())
-        await drainJobs({ maxJobs: 1 }).catch((e) => console.error('[upload/status] worker', e));
+        await drainJobs({ maxJobs: 1 }).catch((e) =>
+          logger.error('upload worker failed', e, { where: 'upload/status' }),
+        );
     });
   }
   return NextResponse.json({ uploads: out }, { headers: { 'Cache-Control': 'private, no-store' } });

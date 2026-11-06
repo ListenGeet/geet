@@ -16,6 +16,7 @@
  */
 import OpenAI from 'openai';
 import { z } from 'zod';
+import { errMsg, errStatus } from './errors';
 import { db } from './supabase-admin';
 
 /** Same names the onboarding screen offers (minus "Other"), so a match is a plain string comparison. */
@@ -135,7 +136,7 @@ export function aiClassifier(): Classifier | null {
   ];
   return async (batch) => {
     const { system, user } = buildPrompt(batch);
-    let lastErr: any;
+    let lastErr: unknown;
     for (const model of models) {
       try {
         const res = await client.chat.completions.create({
@@ -148,13 +149,13 @@ export function aiClassifier(): Classifier | null {
           ],
         });
         return parseAnswer(res.choices[0]?.message?.content ?? '', batch.length);
-      } catch (e: any) {
+      } catch (e: unknown) {
         lastErr = e;
-        if (e?.status === 429 || e?.status === 402 || e?.status === 401 || e?.status === 403) break; // quota or bad key: another model will not help
+        if ([429, 402, 401, 403].includes(errStatus(e) ?? 0)) break; // quota or bad key: another model will not help
       }
     }
     throw new Error(
-      `AI language lookup failed (${lastErr?.status ?? 'error'}): ${lastErr?.message ?? 'unknown'}`,
+      `AI language lookup failed (${errStatus(lastErr) ?? 'error'}): ${errMsg(lastErr, 'unknown')}`,
     );
   };
 }
@@ -308,8 +309,8 @@ export async function tagLanguages(
         answers = await classify(
           batch.map((b) => ({ artist: b.artist, titles: b.rows.map((r) => r.title) })),
         );
-      } catch (e: any) {
-        res.aiSkipped = e.message;
+      } catch (e: unknown) {
+        res.aiSkipped = errMsg(e);
         break;
       }
       const s4: [string, string][] = [];

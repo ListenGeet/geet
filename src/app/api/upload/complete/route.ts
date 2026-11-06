@@ -1,5 +1,6 @@
 import { NextResponse, after } from 'next/server';
 import { z } from 'zod';
+import { logger } from '@/lib/logger';
 import { handle, HttpError, requireAdmin } from '@/lib/api';
 import { db } from '@/lib/supabase-admin';
 import { enqueueUpload, drainJobs } from '@/lib/jobs';
@@ -20,6 +21,10 @@ export const POST = handle(async (req) => {
   if (t.status === 'ready') return NextResponse.json({ trackId, status: 'ready' });
   if (t.status !== 'processing') throw new HttpError(409, 'This upload was already processed.');
   await enqueueUpload(trackId, uid);
-  after(() => drainJobs({ maxJobs: 1 }).catch((e) => console.error('[upload/complete] worker', e)));
+  after(() =>
+    drainJobs({ maxJobs: 1 }).catch((e) =>
+      logger.error('upload worker failed', e, { where: 'upload/complete' }),
+    ),
+  );
   return NextResponse.json({ trackId, status: 'queued' }, { status: 202 });
 });

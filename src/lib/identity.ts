@@ -1,5 +1,6 @@
 import { db } from './supabase-admin';
 import { adminEmails } from './env';
+import { logger } from './logger';
 
 export type Provider = 'clerk' | 'firebase';
 
@@ -107,7 +108,7 @@ export async function resolveUser(
     try {
       await db().rpc('transfer_profile', { old_id: linkedProfileId, new_id: newId });
     } catch (e) {
-      console.error('[identity] transfer failed', e);
+      logger.error('identity transfer failed', e);
     }
     try {
       await db()
