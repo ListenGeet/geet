@@ -54,7 +54,7 @@ export default function JamPage({ params }: { params: Promise<{ id: string }> })
       await player.syncTo(t, expectedPositionMs(j, offset.current) / 1000, j.is_playing);
     },
     [sb, track, player],
-  ); // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   useEffect(() => {
     if (!ready || !uid) return;

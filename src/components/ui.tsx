@@ -36,7 +36,7 @@ export function Cover({
         className={`object-cover ring-1 ring-inset ring-white/10 ${className}`}
       />
     );
-  // eslint-disable-next-line @next/next/no-img-element
+
   return (
     <img
       src={src}
@@ -360,7 +360,7 @@ export function Avatar({
       </span>
     );
   }
-  // eslint-disable-next-line @next/next/no-img-element
+
   return (
     <img
       src={src}
