@@ -1,0 +1,53 @@
+{
+  "name": "geet",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "check": "node scripts/check-setup.mjs",
+    "seed": "node scripts/bulk-import.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs",
+    "test": "tsx --tsconfig tsconfig.json --test tests/*.test.ts",
+    "test:sql": "bash tests/run-sql-tests.sh"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.717.0",
+    "@aws-sdk/s3-request-presigner": "3.717.0",
+    "@clerk/nextjs": "6.9.6",
+    "@clerk/themes": "2.2.4",
+    "@supabase/supabase-js": "2.47.10",
+    "ffmpeg-static": "5.2.0",
+    "jose": "5.9.6",
+    "lucide-react": "0.469.0",
+    "music-metadata": "7.14.0",
+    "next": "^15.5.28",
+    "openai": "4.77.0",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.5",
+    "@types/react": "19.0.2",
+    "@types/react-dom": "19.0.2",
+    "autoprefixer": "10.4.20",
+    "postcss": "8.4.49",
+    "tailwindcss": "3.4.17",
+    "tsx": "^4.23.15",
+    "typescript": "5.7.2"
+  },
+  "browserslist": [
+    "chrome >= 93",
+    "edge >= 93",
+    "firefox >= 92",
+    "safari >= 15.4",
+    "ios_saf >= 15.4"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}
