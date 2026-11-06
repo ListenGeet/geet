@@ -34,7 +34,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const player = usePlayer();
   const { sb, uid } = useApp();
   const [pending, setPending] = useState(0);
-  const items = [...MAIN.filter((item) => signedIn || item.guest), ...(isAdmin ? [{ href: '/admin', label: 'Admin', icon: ShieldCheck }] : [])];
+  const items = [...MAIN, ...(isAdmin ? [{ href: '/admin', label: 'Admin', icon: ShieldCheck }] : [])];
   const mobileItems = MAIN.filter((item) => MOBILE.includes(item.href));
   const active = (h: string) => (h === '/' ? path === '/' : path.startsWith(h));
 
