@@ -6,39 +6,50 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "tsc --noEmit",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "check": "node scripts/check-setup.mjs",
     "seed": "node scripts/bulk-import.mjs",
     "backup": "node scripts/backup.mjs",
     "restore": "node scripts/restore.mjs",
     "test": "tsx --tsconfig tsconfig.json --test tests/*.test.ts",
-    "test:sql": "bash tests/run-sql-tests.sh"
+    "test:sql": "bash tests/run-sql-tests.sh",
+    "prepare": "husky"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "3.717.0",
-    "@aws-sdk/s3-request-presigner": "3.717.0",
-    "@clerk/nextjs": "6.9.6",
-    "@clerk/themes": "2.2.4",
-    "@supabase/supabase-js": "2.47.10",
+    "@aws-sdk/client-s3": "3.1163.0",
+    "@aws-sdk/s3-request-presigner": "3.1163.0",
+    "@clerk/nextjs": "6.39.8",
+    "@clerk/themes": "2.4.57",
+    "@supabase/supabase-js": "2.119.0",
     "ffmpeg-static": "5.2.0",
-    "jose": "5.9.6",
+    "jose": "6.2.15",
     "lucide-react": "0.469.0",
-    "music-metadata": "7.14.0",
-    "next": "^15.5.28",
-    "openai": "4.77.0",
-    "react": "19.0.0",
-    "react-dom": "19.0.0",
-    "zod": "3.24.1"
+    "music-metadata": "12.3.5",
+    "next": "15.5.29",
+    "openai": "7.53.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "22.10.5",
-    "@types/react": "19.0.2",
-    "@types/react-dom": "19.0.2",
+    "@eslint/js": "9.39.5",
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
     "autoprefixer": "10.4.20",
-    "postcss": "8.4.49",
+    "eslint": "9.39.5",
+    "eslint-config-next": "15.5.29",
+    "husky": "9.1.7",
+    "lint-staged": "17.6.0",
+    "postcss": "8.5.32",
+    "prettier": "3.9.10",
     "tailwindcss": "3.4.17",
-    "tsx": "^4.23.15",
-    "typescript": "5.7.2"
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.72.1"
   },
   "browserslist": [
     "chrome >= 93",
@@ -48,6 +59,15 @@
     "ios_saf >= 15.4"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,mjs,js,json,md,css}": "prettier --write",
+    "*.{ts,tsx}": "eslint"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "8.5.32"
+    }
   }
 }

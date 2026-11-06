@@ -196,6 +196,7 @@ export const POST = handle(async (req) => {
     }
     convo.push(msg);
     for (const call of msg.tool_calls) {
+      if (call.type !== 'function') continue; // only function tools are declared
       let args: any = {};
       try { args = JSON.parse(call.function.arguments || '{}'); } catch {}
       let result: unknown;
