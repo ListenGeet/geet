@@ -31,6 +31,8 @@ const base = z.object({
   // Mobile sign-in (only when the Android app is live).
   SUPABASE_JWT_SECRET: optional,
   FIREBASE_PROJECT_ID: optional,
+  CDN_ORIGIN: optional, // e.g. https://cdn.listengeet.com (added to the CSP media origins)
+  CSP_ENFORCE: optional, // "1" switches the CSP from Report-Only to enforcing
   LYRICS_LRCLIB: optional,
   FFMPEG_PATH: optional,
 });
