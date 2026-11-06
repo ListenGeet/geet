@@ -4,6 +4,8 @@ import { dark } from '@clerk/themes';
 import { Inter, Noto_Sans_Devanagari, Noto_Sans_Gurmukhi } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
+import { cookies } from 'next/headers';
+import { SIDEBAR_COOKIE, sidebarCollapsedFrom } from '@/lib/nav';
 import './globals.css';
 import Providers from '@/components/Providers';
 import Shell from '@/components/Shell';
@@ -60,7 +62,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+  const [locale, messages, jar] = await Promise.all([getLocale(), getMessages(), cookies()]);
   return (
     <ClerkProvider
       appearance={{
@@ -90,7 +92,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <body>
           <NextIntlClientProvider locale={locale} messages={messages}>
             <Providers>
-              <Shell>{children}</Shell>
+              <Shell initialCollapsed={sidebarCollapsedFrom(jar.get(SIDEBAR_COOKIE)?.value)}>{children}</Shell>
             </Providers>
           </NextIntlClientProvider>
         </body>

@@ -3,22 +3,16 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useApp, useToast } from '@/lib/app';
-import { invalidate, useQuery } from '@/lib/query';
-import type { Playlist } from '@/lib/types';
+import { invalidate } from '@/lib/query';
+import { usePlaylists } from '@/features/library/usePlaylists';
 import { Cover, Empty, Spinner } from './ui';
 
 /** Your playlists plus a box to create one. */
 export default function PlaylistsPanel() {
-  const { sb, uid, ready } = useApp();
+  const { sb, uid } = useApp();
   const toast = useToast();
   const [name, setName] = useState('');
-  const res = useQuery(
-    uid ? `playlists:${uid}` : null,
-    async () =>
-      ((await sb.from('playlists').select('*').eq('owner', uid!).order('created_at', { ascending: false }))
-        .data as Playlist[]) ?? [],
-    { staleMs: 5 * 60_000, enabled: ready },
-  );
+  const res = usePlaylists();
   async function create() {
     if (!name.trim()) return;
     const { error } = await sb.from('playlists').insert({ owner: uid, name: name.trim() });
