@@ -11,7 +11,7 @@ const load = async () =>
 
 const env = {
   NEXT_PUBLIC_SUPABASE_URL: 'https://abc.supabase.co',
-  B2_ENDPOINT: 'https://s3.us-west-004.backblazeb2.com',
+  B2_ENDPOINT: 's3.us-west-004.backblazeb2.com',
   CDN_ORIGIN: 'https://cdn.listengeet.com',
   // base64("clerk.listengeet.com$")
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: 'pk_live_' + Buffer.from('clerk.listengeet.com$').toString('base64'),
@@ -22,7 +22,7 @@ test('CSP allows exactly the origins the app needs', async () => {
   const csp = buildCsp(env);
   assert.match(csp, /connect-src[^;]*https:\/\/abc\.supabase\.co[^;]*wss:\/\/abc\.supabase\.co/);
   assert.match(csp, /media-src[^;]*https:\/\/cdn\.listengeet\.com/);
-  assert.match(csp, /media-src[^;]*https:\/\/\*\.s3\.us-west-004\.backblazeb2\.com/);
+  assert.match(csp, /media-src[^;]*https:\/\/s3\.us-west-004\.backblazeb2\.com/);
   assert.match(csp, /script-src[^;]*https:\/\/clerk\.listengeet\.com/);
   assert.match(csp, /img-src[^;]*blob: data:/);
   assert.match(csp, /object-src 'none'/);

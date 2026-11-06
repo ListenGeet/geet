@@ -22,8 +22,8 @@ const clerkHost = (key = '') => {
 export function buildCsp(env = process.env, { dev = false } = {}) {
   const supabase = safeOrigin(env.NEXT_PUBLIC_SUPABASE_URL);
   const supabaseWs = supabase.replace(/^https:/, 'wss:');
-  const b2 = safeOrigin(env.B2_ENDPOINT);
-  const b2Wild = b2 ? `https://*.${new URL(b2).host}` : '';
+  // B2_ENDPOINT is a bare host (e.g. s3.us-west-004.backblazeb2.com); signed URLs are path-style on that host.
+  const b2 = safeOrigin(`https://${(env.B2_ENDPOINT ?? '').replace(/^https?:\/\//, '')}`);
   const cdn = safeOrigin(env.CDN_ORIGIN);
   const clerk = clerkHost(env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
   const clerkOrigins = [
@@ -31,7 +31,7 @@ export function buildCsp(env = process.env, { dev = false } = {}) {
     'https://*.clerk.com',
     clerk ? `https://${clerk}` : '',
   ];
-  const media = [supabase, b2, b2Wild, cdn];
+  const media = [supabase, b2, cdn];
   const list = (...parts) => parts.flat().filter(Boolean).join(' ');
 
   const directives = {

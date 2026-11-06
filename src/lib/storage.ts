@@ -2,7 +2,13 @@
  * The ONLY module that knows where audio lives. Switch with STORAGE_PROVIDER=supabase|b2.
  * To add a provider: implement `Storage` below and return it from `getStorage()`.
  */
-import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectsCommand } from '@aws-sdk/client-s3';
+import {
+  S3Client,
+  PutObjectCommand,
+  GetObjectCommand,
+  DeleteObjectsCommand,
+  HeadBucketCommand,
+} from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { db } from './supabase-admin';
 import { storageProvider } from './env';
@@ -18,6 +24,8 @@ export interface Storage {
   get(key: string): Promise<Buffer>;
   remove(keys: string[]): Promise<void>;
   signedRead(key: string, expiresSec: number): Promise<string>;
+  /** Cheap reachability check for the health endpoint. Throws when the bucket cannot be reached. */
+  ping(): Promise<void>;
 }
 
 const bucket = () => process.env.STORAGE_BUCKET || 'audio';
@@ -47,6 +55,10 @@ const supabaseStorage: Storage = {
     const { data, error } = await db().storage.from(bucket()).createSignedUrl(key, expiresSec);
     if (error || !data) throw new Error(`Storage: ${error?.message ?? 'could not sign'}`);
     return data.signedUrl;
+  },
+  async ping() {
+    const { error } = await db().storage.from(bucket()).list('', { limit: 1 });
+    if (error) throw new Error(`Storage: ${error.message}`);
   },
 };
 
@@ -96,6 +108,9 @@ const b2Storage: Storage = {
     return getSignedUrl(b2Client(), new GetObjectCommand({ Bucket: b2Bucket(), Key: key }), {
       expiresIn: expiresSec,
     });
+  },
+  async ping() {
+    await b2Client().send(new HeadBucketCommand({ Bucket: b2Bucket() }));
   },
 };
 
