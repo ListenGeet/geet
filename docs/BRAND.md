@@ -27,7 +27,7 @@ Contrast: mist on ink and ink on gold both pass WCAG AA for normal text. dim on 
 
 ## Logo and icons
 
-- Wordmark: `public/brand/` (raster; a vector master is still outstanding).
+- Wordmark: `public/brand/geet-wordmark-white.png` is the only one shipped; the other variants live in `design/brand/` (not deployed). Raster only; a vector master is still outstanding.
 - Mark: the waveform in `public/favicon.svg` (seven rounded bars on a yellow-to-orange gradient). Note that the gradient (`#ffdc00` to `#ff7800`) is brighter than the in-app gold; the in-app sidebar mark uses solid gold. Decide whether to keep both or align the icon to gold.
 - App icons: `public/icons/` (192, 512, maskable 512, Apple touch 180).
 - Shortcut icons: `public/icons/shortcut-*-96.png`, gold on ink; the originals were supplied in the generated asset bundle.

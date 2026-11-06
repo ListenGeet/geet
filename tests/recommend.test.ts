@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { playOutcome, istDay } from '../src/lib/recommend';
+import { playOutcome, istDay } from '../src/server/recommend';
 
 const o = (l: number, d: number, r: 'ended' | 'switch' | 'hide') => playOutcome(l, d, r);
 

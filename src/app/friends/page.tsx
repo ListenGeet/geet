@@ -83,11 +83,12 @@ export default function Friends() {
     .map((f) => (f.requester === uid ? f.addressee : f.requester));
   const key = friendIds.join(',');
   useEffect(() => {
-    if (!friendIds.length) return;
-    return watchOnline(sb, friendIds, setOnline);
-  }, [key, sb]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!key) return;
+    return watchOnline(sb, key.split(','), setOnline);
+  }, [key, sb]);
   useEffect(() => {
     if (!uid) return;
+    const ids = key ? key.split(',') : [];
     const ch = sb
       .channel(`friendlist-live:${uid}`)
       .on(
@@ -105,18 +106,18 @@ export default function Friends() {
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, ({ new: row }) => {
         const sender = (row as { sender?: string }).sender;
         if (sender === uid) invalidate(`chat:${uid}:`);
-        if (sender === uid || friendIds.includes(sender ?? '')) invalidate(`friendlist:${uid}`);
-        if (sender && friendIds.includes(sender)) invalidate(`chat:${uid}:${sender}`);
+        if (sender === uid || ids.includes(sender ?? '')) invalidate(`friendlist:${uid}`);
+        if (sender && ids.includes(sender)) invalidate(`chat:${uid}:${sender}`);
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'devices' }, ({ new: row }) => {
         const owner = (row as { user_id?: string }).user_id;
-        if (friendIds.includes(owner ?? '')) invalidate(`friendlist:${uid}`);
+        if (ids.includes(owner ?? '')) invalidate(`friendlist:${uid}`);
       })
       .subscribe();
     return () => {
       sb.removeChannel(ch);
     };
-  }, [sb, uid, key]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sb, uid, key]);
 
   async function search() {
     const term = q.trim().replace(/[%,()@]/g, '');

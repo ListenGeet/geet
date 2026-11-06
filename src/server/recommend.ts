@@ -5,10 +5,10 @@
  * This file calls those functions, turns the ids into songs, and builds the Daily Mix playlist.
  * Every caller must already have checked who the user is: the service role bypasses RLS.
  */
-import { db } from './supabase-admin';
-import { TRACK_COLS, type Track } from './types';
-import { primaryArtist } from './artist';
-import { logger } from './logger';
+import { db } from '@/lib/supabase-admin';
+import { TRACK_COLS, type Track } from '@/lib/types';
+import { primaryArtist } from '@/lib/artist';
+import { logger } from '@/lib/logger';
 
 export type Rec = Track & { reason?: string };
 type Row = { track_id: string; score: number; reason: string };

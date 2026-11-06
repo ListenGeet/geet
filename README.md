@@ -11,7 +11,7 @@ Requires Node 20+ (22 recommended).
 ```bash
 npm install                 # versions are pinned in package.json; commit the generated package-lock.json
 cp .env.example .env.local  # or use the .env.local shipped in this zip (development keys)
-# 1) Supabase Dashboard > SQL Editor > run supabase/migrations/001_schema.sql once, then 002_features.sql, then 003_recommendations.sql, then 004_scale.sql (each once; 002, 003 and 004 are safe to re-run)
+# 1) Supabase Dashboard > SQL Editor > run every file in supabase/migrations/ in numeric order (001 to 007), each once (002 onwards are safe to re-run). Or: supabase link && supabase db push
 # 2) Supabase Dashboard > Storage > create a PRIVATE bucket named "audio"
 # 3) Clerk Dashboard > Supabase integration: activate it and copy the Clerk domain
 # 4) Supabase Dashboard > Authentication > Sign In / Providers > Third-Party Auth > Clerk: add that Clerk domain
@@ -61,8 +61,8 @@ Make yourself an admin: put your email in `ADMIN_EMAILS` (comma-separated, **at 
 - `src/lib/storage.ts`: the only module that knows where audio lives.
 - `src/lib/realtime.ts` + `/dev/realtime`: jams, remote play, presence in one commented module with a two-device test page.
 - `supabase/migrations/001_schema.sql`: 16 tables, RLS, friends-only messaging policy, realtime publication.
-- `supabase/migrations/004_scale.sql` + `src/lib/{ratelimit,cache,media-cache,jobs}.ts`: rate limiting, caching, egress accounting, upload job queue, jam revisions. Design and limits: `docs/ARCHITECTURE.md`.
-- `supabase/migrations/003_recommendations.sql` + `src/lib/recommend.ts`: scoring for Made for you, Daily Mix, Because you played and Similar songs / autoplay.
+- `supabase/migrations/004_scale.sql` + `src/lib/{ratelimit,cache,jobs}.ts` + `src/server/mediaCache.ts`: rate limiting, caching, egress accounting, upload job queue, jam revisions. Design and limits: `docs/ARCHITECTURE.md`.
+- `supabase/migrations/003_recommendations.sql` + `src/server/recommend.ts`: scoring for Made for you, Daily Mix, Because you played and Similar songs / autoplay.
 - `scripts/`: `check` (setup check), `seed` (bulk import), `backup`, `restore`.
 
 ## 5. Add a new storage provider
@@ -97,10 +97,10 @@ node scripts/bulk-import.mjs ./music --uploader <Clerk user id of an admin>   # 
 
 ## 9. Recommendations
 
-Scoring runs in Postgres (`recommend_for_user`, `similar_tracks`; service-role only). `src/lib/recommend.ts` turns the returned ids into tracks and builds the Daily Mix playlist. The Daily Mix is refreshed lazily on the first Home visit of each India-local day.
+Scoring runs in Postgres (`recommend_for_user`, `similar_tracks`; service-role only). `src/server/recommend.ts` turns the returned ids into tracks and builds the Daily Mix playlist. The Daily Mix is refreshed lazily on the first Home visit of each India-local day.
 
 Signals include recent plays (completed / partial / skipped, with a 21-day half-life), favourites, playlist adds, onboarding language and artists, co-listening patterns, accepted friends' listening, time of day (IST), popularity and newness. `/api/recommendations/feedback` records play outcomes. The reason label favours specific signals (artist, similar listeners, friends, album, time) before broad language and popularity.
 
 Song language is detected daily by the keep-alive job: title script, stored lyrics, known artist, then AI classification per artist. Admins can override language on `/admin`. Romanised titles are not guessed from title text alone; they remain unknown until other evidence is available.
 
-Apply migrations 001 to 004 in order (004 must be applied BEFORE deploying this version: the stream, upload and cron routes call its functions). Run `npm test` and `npm run test:sql`. Run `npm run lint` and `npm run build` before deployment. The SQL ranking checks described in the recovery conversation were run against a temporary local Postgres database; `npm run test:sql` now runs those checks plus the 004 checks against a throwaway local Postgres.
+Apply migrations 001 to 007 in order (004 must be applied BEFORE deploying this version: the stream, upload and cron routes call its functions). Run `npm test` and `npm run test:sql`. Run `npm run lint` and `npm run build` before deployment. The SQL ranking checks described in the recovery conversation were run against a temporary local Postgres database; `npm run test:sql` now runs those checks plus the 004 checks against a throwaway local Postgres.

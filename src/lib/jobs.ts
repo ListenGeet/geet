@@ -14,7 +14,7 @@
  */
 import { db } from './supabase-admin';
 import { getStorage } from './storage';
-import { processAudio } from './media';
+import { processAudio } from '@/server/transcode';
 import { looksSynced } from './lyrics';
 import { logger } from './logger';
 import { errMsg } from './errors';

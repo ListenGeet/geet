@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { handle, HttpError, requireUser } from '@/lib/api';
 import { db } from '@/lib/supabase-admin';
-import { playOutcome } from '@/lib/recommend';
+import { playOutcome } from '@/server/recommend';
 
 const Body = z.object({
   id: z.string().uuid(), // the play_history row created when the song started

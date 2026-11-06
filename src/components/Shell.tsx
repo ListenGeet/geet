@@ -185,10 +185,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   }, [sb, uid, ready, signedIn, online]);
 
   // Browser tab shows what is playing.
+  const nowTitle = player.current ? `${player.current.title} · ${player.current.artist}` : null;
+  const nowPlaying = player.playing;
   useEffect(() => {
-    const t = player.current;
-    document.title = t ? `${player.playing ? '▶ ' : ''}${t.title} · ${t.artist}` : 'Geet';
-  }, [player.current?.id, player.playing]); // eslint-disable-line react-hooks/exhaustive-deps
+    document.title = nowTitle ? `${nowPlaying ? '▶ ' : ''}${nowTitle}` : 'Geet';
+  }, [nowTitle, nowPlaying]);
 
   // "/" jumps to search (like most music apps), unless you are typing somewhere.
   useEffect(() => {

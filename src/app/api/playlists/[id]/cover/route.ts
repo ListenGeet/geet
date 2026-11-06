@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { handle, HttpError, requireUser } from '@/lib/api';
 import { db } from '@/lib/supabase-admin';
 import { getStorage } from '@/lib/storage';
-import { thumbnail } from '@/lib/media';
+import { thumbnail } from '@/server/transcode';
 
 export const runtime = 'nodejs';
 

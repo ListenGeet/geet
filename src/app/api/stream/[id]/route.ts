@@ -4,7 +4,7 @@ import { handle, HttpError, bump } from '@/lib/api';
 import { db } from '@/lib/supabase-admin';
 import { limits } from '@/lib/env';
 import { rateLimit, policies, clientIp } from '@/lib/ratelimit';
-import { loadTrackAudio, signedAudioUrl, recordEgress } from '@/lib/media-cache';
+import { loadTrackAudio, signedAudioUrl, recordEgress } from '@/server/mediaCache';
 
 /**
  * Returns a signed URL. The server decides which file:

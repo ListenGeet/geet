@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import ffmpegStatic from 'ffmpeg-static';
 import { parseBuffer } from 'music-metadata';
-import { limits } from './env';
+import { limits } from '@/lib/env';
 
 const ffmpegBin = () => process.env.FFMPEG_PATH || (ffmpegStatic as unknown as string) || 'ffmpeg';
 

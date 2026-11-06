@@ -73,13 +73,12 @@ export function RemoteProvider({ children }: { children: React.ReactNode }) {
   }, [signedIn, uid, me, sb]);
 
   // Broadcast what this device is playing back to a controller.
+  const nowId = player.current?.id ?? null;
+  const nowTitle = player.current ? `${player.current.title} · ${player.current.artist}` : 'Nothing playing';
+  const nowPlaying = player.playing;
   useEffect(() => {
-    hosted.current?.status({
-      trackId: player.current?.id ?? null,
-      title: player.current ? `${player.current.title} · ${player.current.artist}` : 'Nothing playing',
-      playing: player.playing,
-    });
-  }, [player.current?.id, player.playing]); // eslint-disable-line react-hooks/exhaustive-deps
+    hosted.current?.status({ trackId: nowId, title: nowTitle, playing: nowPlaying });
+  }, [nowId, nowTitle, nowPlaying]);
 
   async function runCmd(c: RemoteCmd) {
     const p = pRef.current;

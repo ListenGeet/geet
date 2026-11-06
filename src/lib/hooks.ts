@@ -145,12 +145,14 @@ const head = <T>(
 /** Newest songs for a screen. Home and Search share one cached request. */
 export function useNewest(enabled: boolean, limit = CATALOG_PAGE) {
   const r = useQuery<Track[]>('cat:newest', newestTracks, { ...CATALOG, enabled });
-  return useMemo(() => head(r, limit), [r.data, r.error, r.loading, r.reload, limit]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { data, error, loading, reload } = r;
+  return useMemo(() => head({ data, error, loading, reload }, limit), [data, error, loading, reload, limit]);
 }
 /** Most played songs for a screen. Home and Search share one cached request. */
 export function usePopular(enabled: boolean, limit = CATALOG_PAGE) {
   const r = useQuery<Track[]>('cat:popular', fetchPopular, { ...CATALOG, enabled });
-  return useMemo(() => head(r, limit), [r.data, r.error, r.loading, r.reload, limit]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { data, error, loading, reload } = r;
+  return useMemo(() => head({ data, error, loading, reload }, limit), [data, error, loading, reload, limit]);
 }
 /** Every artist, from the cached index (one query for the whole app). */
 export function useArtists(enabled = true) {

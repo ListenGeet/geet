@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { handle, HttpError, requireUser, ensureProfile } from '@/lib/api';
 import { rateLimit, policies } from '@/lib/ratelimit';
-import { homeRecs } from '@/lib/recommend';
+import { homeRecs } from '@/server/recommend';
 import { logger } from '@/lib/logger';
 import { errMsg } from '@/lib/errors';
 

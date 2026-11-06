@@ -4,7 +4,7 @@ import { handle, HttpError, requireAdmin } from '@/lib/api';
 import { db } from '@/lib/supabase-admin';
 import { getStorage } from '@/lib/storage';
 import { canonicalLanguage } from '@/lib/language';
-import { forgetTrack } from '@/lib/media-cache';
+import { forgetTrack } from '@/server/mediaCache';
 import { logger } from '@/lib/logger';
 
 /** Takedown: deletes files from storage, hides the track everywhere, removes it from playlists, resolves its reports. */

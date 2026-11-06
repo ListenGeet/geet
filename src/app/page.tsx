@@ -7,7 +7,7 @@ import { useApp } from '@/lib/app';
 import { useNewest, usePopular, useArtists, type ArtistInfo } from '@/lib/hooks';
 import { useQuery } from '@/lib/query';
 import { historyRows, recentTracks } from '@/lib/library';
-import { homeRecs, reasonLabel } from '@/lib/recs';
+import { homeRecs, reasonLabel } from '@/features/home/recsCache';
 import { usePlayer } from '@/lib/player';
 import { Bars, Cover, Empty, Shelf } from '@/components/ui';
 import type { HomeRecs, Promo, Rec, Track } from '@/lib/types';

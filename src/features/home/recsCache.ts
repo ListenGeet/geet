@@ -1,7 +1,7 @@
 'use client';
 /** Client side of recommendations: fetch + short cache (so moving around the app does not re-score), and the reason labels. */
-import { api } from './format';
-import type { HomeRecs, Rec } from './types';
+import { api } from '@/lib/format';
+import type { HomeRecs, Rec } from '@/lib/types';
 
 const KEY = 'lg_cache_recs';
 const TTL = 5 * 60_000;

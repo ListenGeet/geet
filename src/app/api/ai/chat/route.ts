@@ -8,7 +8,7 @@ import { rateLimit, policies } from '@/lib/ratelimit';
 import { db } from '@/lib/supabase-admin';
 import { limits } from '@/lib/env';
 import { TRACK_COLS } from '@/lib/types';
-import { recommendForUser } from '@/lib/recommend';
+import { recommendForUser } from '@/server/recommend';
 
 export const maxDuration = 60;
 // This model is known to work with the project's NVIDIA key. It is always tried first, then AI_MODEL / AI_MODEL_FALLBACK.

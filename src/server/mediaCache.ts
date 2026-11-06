@@ -2,9 +2,9 @@
  * Shared caches for the audio hot path. Everything here is keyed by FILE, not by person, so it is safe to share.
  * Who may hear which file (guest preview vs full, daily quota) is decided BEFORE these are consulted.
  */
-import { TtlCache } from './cache';
-import { db } from './supabase-admin';
-import { getStorage } from './storage';
+import { TtlCache } from '@/lib/cache';
+import { db } from '@/lib/supabase-admin';
+import { getStorage } from '@/lib/storage';
 
 export type FileRow = { kind: 'full' | 'preview'; path: string; bytes: number };
 export type TrackAudio = { id: string; status: string; files: FileRow[] };

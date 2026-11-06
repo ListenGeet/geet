@@ -7,7 +7,7 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import type { Profile } from './types';
 import { api } from './format';
 import { syncOffline, type OfflineConfig } from './offline';
-import { forgetRecs } from './recs';
+import { forgetRecs } from '@/features/home/recsCache';
 import { clearPrivateQueries } from './query';
 
 export type Config = OfflineConfig & {

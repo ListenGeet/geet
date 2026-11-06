@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { handle } from '@/lib/api';
 import { rateLimit, policies, clientIp } from '@/lib/ratelimit';
-import { coverPathFor, signedCoverUrl } from '@/lib/media-cache';
+import { coverPathFor, signedCoverUrl } from '@/server/mediaCache';
 
 /**
  * Redirects to a signed cover URL. Public and CDN-cacheable: covers are the same for everyone, and a CDN hit costs

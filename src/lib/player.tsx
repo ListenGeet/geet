@@ -4,7 +4,7 @@ import type { Track } from './types';
 import { api } from './format';
 import { isSaved, offlineUrl } from './offline';
 import { useApp, useToast } from './app';
-import { similarTo } from './recs';
+import { similarTo } from '@/features/home/recsCache';
 import { invalidate } from './query';
 import { errMsg } from './errors';
 
