@@ -30,7 +30,7 @@ Auth/DB replacement is larger; export with `npm run backup` first.
 Uploads are queued jobs (`upload_jobs`). The open Upload page restarts a stalled job on its own, and a daily cron (`/api/jobs/run`) sweeps the rest. A job is retried 3 times (30 s, 60 s apart) before the song is marked failed.
 
 1. Admin page > Storage shows the queue: processing, waiting, failed.
-2. Run the sweeper now: open `https://<your domain>/api/jobs/run?key=<CRON_SECRET>`.
+2. Run the sweeper now: `curl -H "Authorization: Bearer $CRON_SECRET" https://<your domain>/api/jobs/run` (header only; the secret is no longer accepted in the URL).
 3. Still failing? Supabase > SQL: `select track_id, attempts, last_error from upload_jobs where status = 'failed';`. The error says why (usually an unreadable file or a full bucket). Fix it, then re-upload the song.
 
 ## "Too many requests" (429) for listeners
