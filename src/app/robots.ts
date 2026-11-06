@@ -14,6 +14,7 @@ export default function robots(): MetadataRoute.Robots {
           '/p/',
           '/admin',
           '/library',
+          '/settings',
           '/playlists',
           '/friends',
           '/chat',
