@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { SignInButton, SignUpButton, UserButton } from '@clerk/nextjs';
-import { Home, Search, Library, Users, Inbox, Sparkles, WifiOff, ShieldCheck } from 'lucide-react';
+import { Home, Search, Library, Users, Inbox, Sparkles, WifiOff, ShieldCheck, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useApp } from '@/lib/app';
 import { usePlayer } from '@/lib/player';
 import PlayerBar from './PlayerBar';
@@ -24,12 +24,24 @@ function Wordmark({ className = '' }: { className?: string }) {
   return <Image src="/brand/geet-wordmark-white.png" alt="" width={272} height={89} sizes="272px" priority className={className} />;
 }
 
+function NavItem({ item, active, signedIn, pending, mobile = false, collapsed = false }: { item: { href: string; label: string; icon: React.ElementType; guest?: boolean }; active: boolean; signedIn: boolean; pending: number; mobile?: boolean; collapsed?: boolean }) {
+  const Icon = item.icon;
+  const className = mobile
+    ? `flex flex-col items-center justify-center gap-0.5 min-h-12 text-[11px] font-semibold ${active ? 'text-mist' : 'text-dim'}`
+    : `relative flex items-center ${collapsed ? 'justify-center' : 'gap-3'} rounded-lg px-3 min-h-12 text-[15px] font-bold transition-colors ${active ? 'text-mist' : 'text-dim hover:text-mist'}`;
+  const content = <><span className={mobile ? 'relative grid place-items-center h-7 w-12' : undefined}><Icon size={24} strokeWidth={active ? 2.6 : 1.8} />{mobile && item.href === '/friends' && pending > 0 && <span className="absolute top-0 right-1.5 grid place-items-center min-w-4 h-4 px-1 rounded-full bg-accent text-ink text-[10px] font-bold ring-2 ring-ink" aria-label={`${pending} friend requests`}>{pending}</span>}</span>{!mobile && item.href === '/friends' && pending > 0 && <span className={`${collapsed ? 'absolute -right-1 -top-1 min-w-4 h-4 text-[10px]' : 'ml-auto min-w-5 h-5 text-xs'} grid place-items-center px-1.5 rounded-full bg-accent text-ink font-bold`} aria-label={`${pending} friend requests`}>{pending}</span>}{(!collapsed || mobile) && item.label}</>;
+  const label = signedIn || item.guest ? item.label : `Sign in to open ${item.label}`;
+  if (signedIn || item.guest) return <Link href={item.href} aria-current={active ? 'page' : undefined} aria-label={collapsed ? label : undefined} title={collapsed ? label : undefined} className={className}>{content}</Link>;
+  return <SignInButton mode="modal"><button type="button" className={className} aria-label={label} title={collapsed ? label : undefined}>{content}</button></SignInButton>;
+}
+
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { signedIn, me, ready, isAdmin } = useApp();
   const router = useRouter();
   const [online, setOnline] = useState(true);
   const [playerBarHidden, setPlayerBarHidden] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const main = useRef<HTMLElement>(null);
   const player = usePlayer();
   const { sb, uid } = useApp();
@@ -37,6 +49,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const items = [...MAIN, ...(isAdmin ? [{ href: '/admin', label: 'Admin', icon: ShieldCheck }] : [])];
   const mobileItems = MAIN.filter((item) => MOBILE.includes(item.href));
   const active = (h: string) => (h === '/' ? path === '/' : path.startsWith(h));
+
+  useEffect(() => { try { setSidebarCollapsed(localStorage.getItem('geet-sidebar-collapsed') === 'true'); } catch {} }, []);
+  useEffect(() => { try { localStorage.setItem('geet-sidebar-collapsed', String(sidebarCollapsed)); } catch {} }, [sidebarCollapsed]);
 
   useEffect(() => { main.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }, [path]);
 
@@ -78,19 +93,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   if (path.startsWith('/onboarding')) return <main className="min-h-dvh px-4 py-8 md:py-14 max-w-3xl mx-auto">{children}</main>;
 
   return (
-    <div className="min-h-dvh md:pl-64">
+    <div className={`min-h-dvh transition-[padding] duration-200 ${sidebarCollapsed ? 'md:pl-[88px]' : 'md:pl-64'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] btn btn-primary">Skip to content</a>
       {/* Sidebar (desktop) */}
-      <aside className="hidden md:flex fixed inset-y-0 left-0 w-64 flex-col bg-ink px-3 pt-5 pb-28">
-        <Link href="/" className="px-3 mb-8 rounded-lg" aria-label="Geet home"><Wordmark className="w-[136px] h-auto" /></Link>
+      <aside className={`hidden md:flex fixed inset-y-0 left-0 z-40 flex-col bg-ink px-3 pt-5 pb-5 transition-[width] duration-200 ${sidebarCollapsed ? 'w-[88px]' : 'w-64'}`}>
+        <Link href="/" className={`mb-8 rounded-lg ${sidebarCollapsed ? 'mx-auto h-10 w-10 overflow-hidden' : 'px-3'}`} aria-label="Geet home" title={sidebarCollapsed ? 'Geet home' : undefined}><Wordmark className={sidebarCollapsed ? 'h-10 w-auto max-w-none' : 'w-[136px] h-auto'} /></Link>
         <nav className="flex flex-col" aria-label="Main">
           {GROUPS.map((g, gi) => (
             <div key={gi} className={`flex flex-col gap-0.5 ${gi > 0 ? 'mt-2 pt-2 border-t border-white/[.08]' : ''}`}>
-              {items.filter((i) => g.includes(i.href)).sort((a, b) => g.indexOf(a.href) - g.indexOf(b.href)).map(({ href, label, icon: I }) => (
-                <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined} className={`relative flex items-center gap-3 rounded-lg px-3 min-h-12 text-[15px] font-bold transition-colors ${active(href) ? 'text-mist' : 'text-dim hover:text-mist'}`}>
-                                    <I size={24} strokeWidth={active(href) ? 2.6 : 1.8} />{label}
-                  {href === '/friends' && pending > 0 && <span className="ml-auto grid place-items-center min-w-5 h-5 px-1.5 rounded-full bg-accent text-ink text-xs font-bold" aria-label={`${pending} friend requests`}>{pending}</span>}
-                </Link>
+              {items.filter((i) => g.includes(i.href)).sort((a, b) => g.indexOf(a.href) - g.indexOf(b.href)).map((item) => (
+                <NavItem key={item.href} item={item} active={active(item.href)} signedIn={signedIn} pending={pending} collapsed={sidebarCollapsed} />
               ))}
             </div>
           ))}
@@ -100,6 +112,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </div>
           )}
         </nav>
+        <button type="button" onClick={() => setSidebarCollapsed((value) => !value)} className={`mt-auto flex min-h-12 items-center rounded-lg text-[15px] font-bold text-dim transition-colors hover:text-mist ${sidebarCollapsed ? 'justify-center px-3' : 'gap-3 px-3'}`} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+          {sidebarCollapsed ? <PanelLeftOpen size={21} /> : <PanelLeftClose size={21} />}
+          {!sidebarCollapsed && 'Collapse sidebar'}
+        </button>
       </aside>
 
       {/* Top bar */}
@@ -132,11 +148,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
       {/* Bottom nav (mobile) */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-gradient-to-t from-black via-black/95 to-black/80 grid grid-cols-5 items-center h-[calc(64px+var(--safe-b))] pb-[var(--safe-b)]" aria-label="Primary">
-        {mobileItems.map(({ href, label, icon: I }) => (
-          <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined} className={`flex flex-col items-center justify-center gap-0.5 min-h-12 text-[11px] font-semibold ${active(href) ? 'text-mist' : 'text-dim'}`}>
-            <span className={`relative grid place-items-center h-7 w-12`}><I size={24} strokeWidth={active(href) ? 2.6 : 1.8} />{href === '/friends' && pending > 0 && <span className="absolute top-0 right-1.5 grid place-items-center min-w-4 h-4 px-1 rounded-full bg-accent text-ink text-[10px] font-bold ring-2 ring-ink" aria-label={`${pending} friend requests`}>{pending}</span>}</span>{label}
-          </Link>
-        ))}
+        {mobileItems.map((item) => <NavItem key={item.href} item={item} active={active(item.href)} signedIn={signedIn} pending={pending} mobile />)}
       </nav>
       <SignInPrompt />
     </div>
