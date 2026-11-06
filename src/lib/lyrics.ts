@@ -32,10 +32,15 @@ export function parseLyrics(body: string): { lines: LyricLine[]; synced: boolean
 
 /** Index of the line being sung at `position` seconds (-1 before the first line). */
 export function activeLine(lines: LyricLine[], position: number): number {
-  let lo = 0, hi = lines.length - 1, ans = -1;
+  let lo = 0,
+    hi = lines.length - 1,
+    ans = -1;
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;
-    if ((lines[mid].t ?? Infinity) <= position + 0.2) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+    if ((lines[mid].t ?? Infinity) <= position + 0.2) {
+      ans = mid;
+      lo = mid + 1;
+    } else hi = mid - 1;
   }
   return ans;
 }

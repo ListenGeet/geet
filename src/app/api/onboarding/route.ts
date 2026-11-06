@@ -22,7 +22,10 @@ export const POST = handle(async (req) => {
   const { data, error } = await db().from('profiles').update(patch).eq('id', uid).select('*').single();
   if (error) {
     console.error('[onboarding]', error.message);
-    throw new HttpError(503, 'Setup is not finished on the server yet. Run supabase/migrations/002_features.sql, then try again.');
+    throw new HttpError(
+      503,
+      'Setup is not finished on the server yet. Run supabase/migrations/002_features.sql, then try again.',
+    );
   }
   return NextResponse.json(data);
 });

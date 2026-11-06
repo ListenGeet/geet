@@ -21,7 +21,11 @@ export const DELETE = handle<{ id: string }>(async (_req, ctx) => {
   await db().from('playlist_tracks').delete().eq('track_id', id);
   await db().from('jam_queue').delete().eq('track_id', id);
   await db().from('tracks').update({ status: 'removed', cover_path: null }).eq('id', id);
-  await db().from('reports').update({ status: 'resolved', handled_by: admin }).eq('track_id', id).eq('status', 'open');
+  await db()
+    .from('reports')
+    .update({ status: 'resolved', handled_by: admin })
+    .eq('track_id', id)
+    .eq('status', 'open');
   forgetTrack(id); // this instance stops serving it immediately; other warm instances within 30 s
   console.info(`[audit] admin ${admin} removed track ${id}`);
   return NextResponse.json({ ok: true });
@@ -31,12 +35,19 @@ export const DELETE = handle<{ id: string }>(async (_req, ctx) => {
 export const PATCH = handle<{ id: string }>(async (req, ctx) => {
   const admin = await requireAdmin();
   const { id } = await ctx.params;
-  const body = z.object({ language: z.string().max(40).nullable(), wholeArtist: z.boolean().optional() }).parse(await req.json().catch(() => ({})));
+  const body = z
+    .object({ language: z.string().max(40).nullable(), wholeArtist: z.boolean().optional() })
+    .parse(await req.json().catch(() => ({})));
   const lang = body.language === null ? null : canonicalLanguage(body.language);
-  if (body.language !== null && !lang) throw new HttpError(400, 'Pick one of the languages Geet knows (for example Punjabi, Hindi or English).');
+  if (body.language !== null && !lang)
+    throw new HttpError(400, 'Pick one of the languages Geet knows (for example Punjabi, Hindi or English).');
   const { data: t } = await db().from('tracks').select('id,artist').eq('id', id).maybeSingle();
   if (!t) throw new HttpError(404, 'Track not found.');
-  const patch = { language: lang, language_source: lang ? 'manual' : null, language_checked_at: lang ? new Date().toISOString() : null };
+  const patch = {
+    language: lang,
+    language_source: lang ? 'manual' : null,
+    language_checked_at: lang ? new Date().toISOString() : null,
+  };
   const q = db().from('tracks').update(patch);
   const { data, error } = await (body.wholeArtist ? q.eq('artist', t.artist) : q.eq('id', id)).select('id');
   if (error) throw new Error(error.message);

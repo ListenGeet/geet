@@ -25,26 +25,26 @@ Make yourself an admin: put your email in `ADMIN_EMAILS` (comma-separated, **at 
 
 ## 2. Environment variables
 
-| Variable | What it does |
-| --- | --- |
-| `NEXT_PUBLIC_APP_URL` | Public base URL (never hardcoded). `http://localhost:3000` in dev, `https://listengeet.com` in prod. |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk keys. Development keys until the domain is verified. Read automatically by the Clerk SDK. |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser Supabase client (RLS applies). |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only, bypasses RLS. Never expose to the browser. |
-| `STORAGE_PROVIDER` | `supabase` (prototype) or `b2` (after the gate). |
-| `STORAGE_BUCKET` | Supabase bucket name (default `audio`). |
-| `B2_KEY_ID`, `B2_APPLICATION_KEY`, `B2_ENDPOINT` | Backblaze S3 credentials/endpoint. |
-| `B2_BUCKET` | Backblaze bucket **name** (not the 24-char bucket ID). |
-| `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` | OpenAI-compatible provider (NVIDIA by default). Swap provider = change these three. |
-| `AI_MODEL_FALLBACK` | Tried when the primary model is rejected as unsupported. |
-| `AI_DAILY_REQUESTS` | Assistant requests per user per day (default 30). |
-| `DAILY_FULL_PLAYS`, `DAILY_UPLOADS` | Per-user daily limits (reset at midnight IST). |
-| `OFFLINE_MAX_SONGS`, `OFFLINE_EXPIRY_DAYS` | Offline defaults: 30 songs, 30 days without connecting. |
-| `MAX_UPLOAD_MB` | Upload size cap. |
-| `ADMIN_EMAILS` | Emails promoted to admin on first sign-in. |
-| `CRON_SECRET` | Shared secret for `/api/cron/keepalive` (Vercel cron + GitHub Action). |
-| `FFMPEG_PATH` | Optional: use a system ffmpeg instead of `ffmpeg-static`. |
-| `LYRICS_LRCLIB` | `1` = also look up lyrics on LRCLIB when a song has none stored (cached in the database). `0` = only lyrics embedded in the file or typed by an admin. |
+| Variable                                                    | What it does                                                                                                                                           |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_APP_URL`                                       | Public base URL (never hardcoded). `http://localhost:3000` in dev, `https://listengeet.com` in prod.                                                   |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`     | Clerk keys. Development keys until the domain is verified. Read automatically by the Clerk SDK.                                                        |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser Supabase client (RLS applies).                                                                                                                 |
+| `SUPABASE_SERVICE_ROLE_KEY`                                 | Server-only, bypasses RLS. Never expose to the browser.                                                                                                |
+| `STORAGE_PROVIDER`                                          | `supabase` (prototype) or `b2` (after the gate).                                                                                                       |
+| `STORAGE_BUCKET`                                            | Supabase bucket name (default `audio`).                                                                                                                |
+| `B2_KEY_ID`, `B2_APPLICATION_KEY`, `B2_ENDPOINT`            | Backblaze S3 credentials/endpoint.                                                                                                                     |
+| `B2_BUCKET`                                                 | Backblaze bucket **name** (not the 24-char bucket ID).                                                                                                 |
+| `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`                     | OpenAI-compatible provider (NVIDIA by default). Swap provider = change these three.                                                                    |
+| `AI_MODEL_FALLBACK`                                         | Tried when the primary model is rejected as unsupported.                                                                                               |
+| `AI_DAILY_REQUESTS`                                         | Assistant requests per user per day (default 30).                                                                                                      |
+| `DAILY_FULL_PLAYS`, `DAILY_UPLOADS`                         | Per-user daily limits (reset at midnight IST).                                                                                                         |
+| `OFFLINE_MAX_SONGS`, `OFFLINE_EXPIRY_DAYS`                  | Offline defaults: 30 songs, 30 days without connecting.                                                                                                |
+| `MAX_UPLOAD_MB`                                             | Upload size cap.                                                                                                                                       |
+| `ADMIN_EMAILS`                                              | Emails promoted to admin on first sign-in.                                                                                                             |
+| `CRON_SECRET`                                               | Shared secret for `/api/cron/keepalive` (Vercel cron + GitHub Action).                                                                                 |
+| `FFMPEG_PATH`                                               | Optional: use a system ffmpeg instead of `ffmpeg-static`.                                                                                              |
+| `LYRICS_LRCLIB`                                             | `1` = also look up lyrics on LRCLIB when a song has none stored (cached in the database). `0` = only lyrics embedded in the file or typed by an admin. |
 
 ## 3. Deploy (Vercel Hobby)
 
@@ -72,7 +72,7 @@ return it from `getStorage()`, and add the new value to `STORAGE_PROVIDER`. Noth
 
 ## 6. Add a new song source
 
-The app plays only files uploaded by users/admins. A new *source of files you have rights to* (e.g. a label's delivery folder)
+The app plays only files uploaded by users/admins. A new _source of files you have rights to_ (e.g. a label's delivery folder)
 goes through `scripts/bulk-import.mjs` or the upload API, which run the same pipeline (~128 kbps AAC, 40 s preview, tags, cover).
 There is intentionally no code that scrapes or pulls third-party streams.
 

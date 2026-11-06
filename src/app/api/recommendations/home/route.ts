@@ -15,7 +15,10 @@ export const GET = handle(async () => {
   } catch (e: any) {
     if (/recommend_for_user|similar_tracks|play_history|kind|does not exist|schema cache/i.test(e.message)) {
       console.error('[recommendations]', e.message);
-      throw new HttpError(503, 'Recommendations are not set up on the server yet. Run supabase/migrations/003_recommendations.sql, then try again.');
+      throw new HttpError(
+        503,
+        'Recommendations are not set up on the server yet. Run supabase/migrations/003_recommendations.sql, then try again.',
+      );
     }
     throw e;
   }

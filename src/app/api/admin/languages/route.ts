@@ -10,8 +10,14 @@ export const GET = handle(async () => {
   await requireAdmin();
   const { data, error } = await db().from('tracks').select('language').eq('status', 'ready').limit(5000);
   if (error) throw new Error(error.message);
-  const by: Record<string, number> = {}; let tagged = 0;
-  for (const r of (data ?? []) as { language: string | null }[]) { if (r.language) { tagged++; by[r.language] = (by[r.language] ?? 0) + 1; } }
+  const by: Record<string, number> = {};
+  let tagged = 0;
+  for (const r of (data ?? []) as { language: string | null }[]) {
+    if (r.language) {
+      tagged++;
+      by[r.language] = (by[r.language] ?? 0) + 1;
+    }
+  }
   return NextResponse.json({ total: data?.length ?? 0, tagged, by });
 });
 

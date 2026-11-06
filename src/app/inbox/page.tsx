@@ -78,7 +78,7 @@ export default function Inbox() {
         .order('created_at', { ascending: false })
         .limit(50);
 
-      const rows = ((data ?? []) as any[]) as Row[];
+      const rows = (data ?? []) as any[] as Row[];
       const senderIds = [...new Set(rows.map((r) => r.sender))];
       const { data: profiles } = senderIds.length
         ? await sb.from('profiles').select('*').in('id', senderIds)
@@ -102,14 +102,25 @@ export default function Inbox() {
         () => res.reload(),
       )
       .subscribe();
-    return () => { sb.removeChannel(channel); };
+    return () => {
+      sb.removeChannel(channel);
+    };
   }, [sb, uid, ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const markSeen = (id: string) =>
-    sb.from('suggestions').update({ seen: true }).eq('id', id).then(() => res.reload());
+    sb
+      .from('suggestions')
+      .update({ seen: true })
+      .eq('id', id)
+      .then(() => res.reload());
 
   const markAllSeen = () =>
-    sb.from('suggestions').update({ seen: true }).eq('recipient', uid!).eq('seen', false).then(() => res.reload());
+    sb
+      .from('suggestions')
+      .update({ seen: true })
+      .eq('recipient', uid!)
+      .eq('seen', false)
+      .then(() => res.reload());
 
   const play = (row: Row) => {
     if (!row.track) return;
@@ -131,13 +142,19 @@ export default function Inbox() {
         <Empty
           title="Nothing here yet"
           hint="When a friend sends you a song, it shows up here."
-          action={<Link className="btn btn-primary" href="/friends">Find friends</Link>}
+          action={
+            <Link className="btn btn-primary" href="/friends">
+              Find friends
+            </Link>
+          }
         />
       ) : (
         <>
           {unread > 0 && (
             <div className="flex justify-end mb-2">
-              <button className="btn btn-ghost" onClick={markAllSeen}>Mark all as read</button>
+              <button className="btn btn-ghost" onClick={markAllSeen}>
+                Mark all as read
+              </button>
             </div>
           )}
           <ul className="space-y-1">

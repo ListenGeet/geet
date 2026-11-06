@@ -15,18 +15,38 @@ export const runtime = 'nodejs';
 export const GET = handle(async (req) => {
   const uid = await requireAdmin();
   await rateLimit(policies.uploadStatus, uid);
-  const ids = z.array(z.string().uuid()).min(1).max(25).parse((req.nextUrl.searchParams.get('ids') ?? '').split(',').filter(Boolean));
+  const ids = z
+    .array(z.string().uuid())
+    .min(1)
+    .max(25)
+    .parse((req.nextUrl.searchParams.get('ids') ?? '').split(',').filter(Boolean));
   const [{ data: tracks }, { data: jobs }] = await Promise.all([
     db().from('tracks').select('id,status').in('id', ids).eq('uploader', uid),
-    db().from('upload_jobs').select('track_id,status,attempts,max_attempts,last_error,run_after').in('track_id', ids).eq('uploader', uid),
+    db()
+      .from('upload_jobs')
+      .select('track_id,status,attempts,max_attempts,last_error,run_after')
+      .in('track_id', ids)
+      .eq('uploader', uid),
   ]);
   const jobBy = new Map((jobs ?? []).map((j) => [j.track_id as string, j]));
   const out = (tracks ?? []).map((t) => {
     const j = jobBy.get(t.id as string);
-    return { trackId: t.id, status: t.status as string, attempts: j?.attempts ?? 0, retrying: j?.status === 'queued' && (j?.attempts ?? 0) > 0, error: t.status === 'failed' ? 'We couldn’t read that audio file. Try another format such as MP3, M4A or WAV.' : null };
+    return {
+      trackId: t.id,
+      status: t.status as string,
+      attempts: j?.attempts ?? 0,
+      retrying: j?.status === 'queued' && (j?.attempts ?? 0) > 0,
+      error:
+        t.status === 'failed'
+          ? 'We couldn’t read that audio file. Try another format such as MP3, M4A or WAV.'
+          : null,
+    };
   });
   if (out.some((o) => o.status === 'processing')) {
-    after(async () => { if (await hasRunnableJob()) await drainJobs({ maxJobs: 1 }).catch((e) => console.error('[upload/status] worker', e)); });
+    after(async () => {
+      if (await hasRunnableJob())
+        await drainJobs({ maxJobs: 1 }).catch((e) => console.error('[upload/status] worker', e));
+    });
   }
   return NextResponse.json({ uploads: out }, { headers: { 'Cache-Control': 'private, no-store' } });
 });

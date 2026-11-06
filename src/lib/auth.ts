@@ -13,14 +13,16 @@ export async function getCurrentGeetUserId(): Promise<string | null> {
     const claims = await verifyFirebaseIdToken(token);
     if (!claims) return null;
     return resolveUser('firebase', claims.sub, claims.email ?? null, claims.email_verified === true, {
-      displayName: claims.name ?? null, avatarUrl: claims.picture ?? null,
+      displayName: claims.name ?? null,
+      avatarUrl: claims.picture ?? null,
     });
   }
   const { userId } = await auth();
   if (!userId) return null;
   const u = await currentUser().catch(() => null);
   const email = u?.primaryEmailAddress?.emailAddress ?? null;
-  const verified = u?.primaryEmailAddress?.verification?.status === 'verified' ||
+  const verified =
+    u?.primaryEmailAddress?.verification?.status === 'verified' ||
     (u?.emailAddresses ?? []).some((e) => e.emailAddress === email && e.verification?.status === 'verified');
   return resolveUser('clerk', userId, email, !!verified, {
     displayName: [u?.firstName, u?.lastName].filter(Boolean).join(' ') || u?.username || null,
@@ -39,10 +41,16 @@ export function signSupabaseJwt(sub: string, expiresSec = 3600) {
   if (!secret) throw new Error('SUPABASE_JWT_SECRET is not configured');
   const now = Math.floor(Date.now() / 1000);
   const header = b64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
-  const payload = b64url(JSON.stringify({
-    aud: 'authenticated', exp: now + expiresSec, iat: now, iss: 'supabase',
-    role: 'authenticated', sub,
-  }));
+  const payload = b64url(
+    JSON.stringify({
+      aud: 'authenticated',
+      exp: now + expiresSec,
+      iat: now,
+      iss: 'supabase',
+      role: 'authenticated',
+      sub,
+    }),
+  );
   const sig = b64url(createHmac('sha256', secret).update(`${header}.${payload}`).digest());
   return `${header}.${payload}.${sig}`;
 }

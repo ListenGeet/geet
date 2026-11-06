@@ -12,7 +12,9 @@ export class TtlCache<T> {
   private m = new Map<string, Entry<T>>();
   private inflight = new Map<string, Promise<T>>();
   constructor(private opts: { max?: number; ttlMs: number; staleMs?: number; now?: () => number }) {}
-  private now() { return (this.opts.now ?? Date.now)(); }
+  private now() {
+    return (this.opts.now ?? Date.now)();
+  }
 
   peek(key: string): T | undefined {
     const e = this.m.get(key);
@@ -27,23 +29,41 @@ export class TtlCache<T> {
     while (this.m.size > max) this.m.delete(this.m.keys().next().value as string);
   }
 
-  delete(key: string) { this.m.delete(key); this.inflight.delete(key); }
-  clear() { this.m.clear(); this.inflight.clear(); }
-  get size() { return this.m.size; }
+  delete(key: string) {
+    this.m.delete(key);
+    this.inflight.delete(key);
+  }
+  clear() {
+    this.m.clear();
+    this.inflight.clear();
+  }
+  get size() {
+    return this.m.size;
+  }
 
   /** Fresh hit: return it. Stale hit: return it now and refresh in the background. Miss: load once, shared by all waiters. */
   async get(key: string, load: () => Promise<T>, ttlMs?: number): Promise<T> {
     const t = this.now();
     const e = this.m.get(key);
     if (e && e.fresh > t) return e.v;
-    if (e && e.stale > t) { void this.refresh(key, load, ttlMs).catch(() => {}); return e.v; }
+    if (e && e.stale > t) {
+      void this.refresh(key, load, ttlMs).catch(() => {});
+      return e.v;
+    }
     return this.refresh(key, load, ttlMs);
   }
 
   private refresh(key: string, load: () => Promise<T>, ttlMs?: number): Promise<T> {
     const running = this.inflight.get(key);
     if (running) return running;
-    const p = load().then((v) => { this.set(key, v, ttlMs); return v; }).finally(() => { if (this.inflight.get(key) === p) this.inflight.delete(key); });
+    const p = load()
+      .then((v) => {
+        this.set(key, v, ttlMs);
+        return v;
+      })
+      .finally(() => {
+        if (this.inflight.get(key) === p) this.inflight.delete(key);
+      });
     this.inflight.set(key, p);
     return p;
   }

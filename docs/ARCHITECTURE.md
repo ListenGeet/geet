@@ -16,16 +16,16 @@ browser ──audio bytes──▶ storage / CDN   (audio never passes through V
 
 ## What each layer protects
 
-| Concern | Mechanism | Files |
-| --- | --- | --- |
-| Abuse and floods | Two-layer fixed-window limiter. Memory layer rejects hot clients without touching the database; Postgres layer holds across instances. Fails open. Guests are limited per IP. | `lib/ratelimit.ts`, `rate_hit()` |
-| Daily fairness | Per-user daily quotas (plays, uploads, AI), unchanged. Burst checks run first so a flood cannot burn the daily quota. | `bump_usage()` |
-| Database reads | `TtlCache` with in-flight de-duplication, 30 s for track/file rows, 5 min (+1 h stale) for cover paths. | `lib/cache.ts`, `lib/media-cache.ts` |
-| Storage egress | Stable signed URLs (browser cache hits), covers signed for 3 days and cached on the CDN, estimated egress per day and kind. | `lib/media-cache.ts`, `egress_daily` |
-| Function time and lost work | Uploads only enqueue (HTTP 202). Workers claim jobs with `FOR UPDATE SKIP LOCKED` and a lease; crashed workers are recovered; 3 attempts with backoff. | `lib/jobs.ts`, `upload_jobs` |
-| Realtime messages | Jam writes are serialised and at least 250 ms apart (rapid taps merge into one update and one broadcast). Position is never broadcast continuously. | `lib/realtime.ts` |
-| Realtime correctness | Each jam row has a server `rev`. Clients drop stale or out-of-order broadcasts, resync after reconnects and when a tab becomes visible, and re-measure the clock offset (best of 4 samples) every 5 minutes. | `lib/realtime.ts`, migration 004 |
-| Realtime connections | Live presence for the first 30 friends; the rest come from device heartbeats polled every 60 s. | `watchOnline()` |
+| Concern                     | Mechanism                                                                                                                                                                                                    | Files                                |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| Abuse and floods            | Two-layer fixed-window limiter. Memory layer rejects hot clients without touching the database; Postgres layer holds across instances. Fails open. Guests are limited per IP.                                | `lib/ratelimit.ts`, `rate_hit()`     |
+| Daily fairness              | Per-user daily quotas (plays, uploads, AI), unchanged. Burst checks run first so a flood cannot burn the daily quota.                                                                                        | `bump_usage()`                       |
+| Database reads              | `TtlCache` with in-flight de-duplication, 30 s for track/file rows, 5 min (+1 h stale) for cover paths.                                                                                                      | `lib/cache.ts`, `lib/media-cache.ts` |
+| Storage egress              | Stable signed URLs (browser cache hits), covers signed for 3 days and cached on the CDN, estimated egress per day and kind.                                                                                  | `lib/media-cache.ts`, `egress_daily` |
+| Function time and lost work | Uploads only enqueue (HTTP 202). Workers claim jobs with `FOR UPDATE SKIP LOCKED` and a lease; crashed workers are recovered; 3 attempts with backoff.                                                       | `lib/jobs.ts`, `upload_jobs`         |
+| Realtime messages           | Jam writes are serialised and at least 250 ms apart (rapid taps merge into one update and one broadcast). Position is never broadcast continuously.                                                          | `lib/realtime.ts`                    |
+| Realtime correctness        | Each jam row has a server `rev`. Clients drop stale or out-of-order broadcasts, resync after reconnects and when a tab becomes visible, and re-measure the clock offset (best of 4 samples) every 5 minutes. | `lib/realtime.ts`, migration 004     |
+| Realtime connections        | Live presence for the first 30 friends; the rest come from device heartbeats polled every 60 s.                                                                                                              | `watchOnline()`                      |
 
 ## Upload pipeline
 
@@ -43,15 +43,15 @@ Job states: `queued → running → done | failed`. A worker that dies leaves `l
 
 `src/lib/query.ts` is a small client-side query store. Every list a screen shows goes through it.
 
-| Mechanism | Effect |
-| --- | --- |
-| One cache per tab | Home, Search and Library share data. `cat:newest`, `cat:popular`, `cat:artists`, `cat:promos` are each loaded once and reused across screens. |
-| Stale-while-revalidate | Cached data paints at once; a background refresh runs only when older than the key's `staleMs` (2 min catalog, 5 min artists and playlists, 1 min history). |
-| In-flight de-duplication | Any number of components asking for one key send one request. |
-| Persisted catalog data | Non-personal keys are mirrored to localStorage, so a reload or app launch paints from the device first. Personal keys are never persisted. |
-| Targeted invalidation | Writes call `invalidate('favs:')`, `invalidate('playlists:')` and so on. History is only marked stale while a song plays (no refetch). |
-| Optimistic edits | Search history is updated locally: one upsert instead of four queries per saved search. |
-| Safety | Personal keys carry the user id. `clearQueries()` runs on sign-out. Data read offline is stored already-stale. |
+| Mechanism                | Effect                                                                                                                                                      |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One cache per tab        | Home, Search and Library share data. `cat:newest`, `cat:popular`, `cat:artists`, `cat:promos` are each loaded once and reused across screens.               |
+| Stale-while-revalidate   | Cached data paints at once; a background refresh runs only when older than the key's `staleMs` (2 min catalog, 5 min artists and playlists, 1 min history). |
+| In-flight de-duplication | Any number of components asking for one key send one request.                                                                                               |
+| Persisted catalog data   | Non-personal keys are mirrored to localStorage, so a reload or app launch paints from the device first. Personal keys are never persisted.                  |
+| Targeted invalidation    | Writes call `invalidate('favs:')`, `invalidate('playlists:')` and so on. History is only marked stale while a song plays (no refetch).                      |
+| Optimistic edits         | Search history is updated locally: one upsert instead of four queries per saved search.                                                                     |
+| Safety                   | Personal keys carry the user id. `clearQueries()` runs on sign-out. Data read offline is stored already-stale.                                              |
 
 Other load removed from the UI: the 8-page offline warm-up runs at most twice a day, when idle, one page at a time, never on Data Saver; `/api/me` is reused for 10 minutes; offline reconciliation runs at most every 10 minutes; the message-notification and friend-badge realtime channels no longer re-subscribe on every navigation; "similar songs" are cached per track for 10 minutes; static images and icons are cacheable for a week.
 

@@ -27,8 +27,13 @@ export const GET = handle<{ id: string }>(async (req, ctx) => {
   const count = req.nextUrl.searchParams.get('count') === '1';
   if (userId && count) {
     if (!(await bump(userId, 'full_plays', limits.dailyFullPlays)))
-      throw new HttpError(429, `You've reached today's limit of ${limits.dailyFullPlays} full plays. It resets at midnight IST.`);
-    after(() => { void Promise.resolve(db().rpc('inc_plays', { t: id })).catch(() => {}); });
+      throw new HttpError(
+        429,
+        `You've reached today's limit of ${limits.dailyFullPlays} full plays. It resets at midnight IST.`,
+      );
+    after(() => {
+      void Promise.resolve(db().rpc('inc_plays', { t: id })).catch(() => {});
+    });
   }
   const f = t.files.find((x) => x.kind === kind);
   if (!f) throw new HttpError(404, 'Audio file is missing for this track.');

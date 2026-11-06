@@ -7,7 +7,13 @@ import Providers from '@/components/Providers';
 import Shell from '@/components/Shell';
 
 const body = Inter({ subsets: ['latin'], variable: '--font-body' });
-const SUPABASE_ORIGIN = (() => { try { return process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : ''; } catch { return ''; } })();
+const SUPABASE_ORIGIN = (() => {
+  try {
+    return process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : '';
+  } catch {
+    return '';
+  }
+})();
 
 export const metadata: Metadata = {
   title: { default: 'Geet', template: '%s · Geet' },
@@ -40,21 +46,44 @@ export const metadata: Metadata = {
     images: ['/og/geet-default.jpg'],
   },
 };
-export const viewport: Viewport = { themeColor: '#0C0910', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+export const viewport: Viewport = {
+  themeColor: '#0C0910',
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <ClerkProvider appearance={{ baseTheme: dark, variables: { colorPrimary: '#E8B04A', colorTextOnPrimaryBackground: '#0C0910', colorBackground: '#15101C', colorInputBackground: '#1F1829', colorText: '#F2EDE6', colorTextSecondary: '#9D93A8', borderRadius: '0.75rem', fontFamily: 'var(--font-body), system-ui, sans-serif' } }}>
+    <ClerkProvider
+      appearance={{
+        baseTheme: dark,
+        variables: {
+          colorPrimary: '#E8B04A',
+          colorTextOnPrimaryBackground: '#0C0910',
+          colorBackground: '#15101C',
+          colorInputBackground: '#1F1829',
+          colorText: '#F2EDE6',
+          colorTextSecondary: '#9D93A8',
+          borderRadius: '0.75rem',
+          fontFamily: 'var(--font-body), system-ui, sans-serif',
+        },
+      }}
+    >
       <html lang="en" className={`${body.variable}`}>
         <head>
-          {SUPABASE_ORIGIN && <>
-            {/* One connection pool for cover images (no CORS) and one for REST calls (CORS), opened before the JS asks for them. */}
-            <link rel="preconnect" href={SUPABASE_ORIGIN} />
-            <link rel="preconnect" href={SUPABASE_ORIGIN} crossOrigin="anonymous" />
-          </>}
+          {SUPABASE_ORIGIN && (
+            <>
+              {/* One connection pool for cover images (no CORS) and one for REST calls (CORS), opened before the JS asks for them. */}
+              <link rel="preconnect" href={SUPABASE_ORIGIN} />
+              <link rel="preconnect" href={SUPABASE_ORIGIN} crossOrigin="anonymous" />
+            </>
+          )}
         </head>
         <body>
-          <Providers><Shell>{children}</Shell></Providers>
+          <Providers>
+            <Shell>{children}</Shell>
+          </Providers>
         </body>
       </html>
     </ClerkProvider>

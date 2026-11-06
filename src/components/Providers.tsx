@@ -7,6 +7,16 @@ import { ConfirmProvider } from './ui';
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <AppProvider><ToastProvider><ConfirmProvider><FavProvider><PlayerProvider><RemoteProvider>{children}</RemoteProvider></PlayerProvider></FavProvider></ConfirmProvider></ToastProvider></AppProvider>
+    <AppProvider>
+      <ToastProvider>
+        <ConfirmProvider>
+          <FavProvider>
+            <PlayerProvider>
+              <RemoteProvider>{children}</RemoteProvider>
+            </PlayerProvider>
+          </FavProvider>
+        </ConfirmProvider>
+      </ToastProvider>
+    </AppProvider>
   );
 }

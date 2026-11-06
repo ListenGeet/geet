@@ -56,7 +56,9 @@ const b2Client = () => {
     const endpoint = process.env.B2_ENDPOINT!;
     const region = endpoint.split('.')[1] || 'us-east-005';
     s3 = new S3Client({
-      endpoint: `https://${endpoint}`, region, forcePathStyle: true,
+      endpoint: `https://${endpoint}`,
+      region,
+      forcePathStyle: true,
       credentials: { accessKeyId: process.env.B2_KEY_ID!, secretAccessKey: process.env.B2_APPLICATION_KEY! },
     });
   }
@@ -67,11 +69,17 @@ const b2Bucket = () => process.env.B2_BUCKET!; // must be the bucket NAME, not t
 const b2Storage: Storage = {
   name: 'b2',
   async signedUpload(key, contentType) {
-    const url = await getSignedUrl(b2Client(), new PutObjectCommand({ Bucket: b2Bucket(), Key: key, ContentType: contentType }), { expiresIn: 900 });
+    const url = await getSignedUrl(
+      b2Client(),
+      new PutObjectCommand({ Bucket: b2Bucket(), Key: key, ContentType: contentType }),
+      { expiresIn: 900 },
+    );
     return { provider: 'b2', url, headers: { 'Content-Type': contentType } };
   },
   async put(key, body, contentType) {
-    await b2Client().send(new PutObjectCommand({ Bucket: b2Bucket(), Key: key, Body: body, ContentType: contentType }));
+    await b2Client().send(
+      new PutObjectCommand({ Bucket: b2Bucket(), Key: key, Body: body, ContentType: contentType }),
+    );
   },
   async get(key) {
     const res = await b2Client().send(new GetObjectCommand({ Bucket: b2Bucket(), Key: key }));
@@ -80,10 +88,14 @@ const b2Storage: Storage = {
   },
   async remove(keys) {
     if (!keys.length) return;
-    await b2Client().send(new DeleteObjectsCommand({ Bucket: b2Bucket(), Delete: { Objects: keys.map((Key) => ({ Key })) } }));
+    await b2Client().send(
+      new DeleteObjectsCommand({ Bucket: b2Bucket(), Delete: { Objects: keys.map((Key) => ({ Key })) } }),
+    );
   },
   async signedRead(key, expiresSec) {
-    return getSignedUrl(b2Client(), new GetObjectCommand({ Bucket: b2Bucket(), Key: key }), { expiresIn: expiresSec });
+    return getSignedUrl(b2Client(), new GetObjectCommand({ Bucket: b2Bucket(), Key: key }), {
+      expiresIn: expiresSec,
+    });
   },
 };
 

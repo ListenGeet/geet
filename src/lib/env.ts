@@ -1,4 +1,7 @@
-const int = (v: string | undefined, d: number) => { const n = parseInt(v ?? '', 10); return Number.isFinite(n) && n > 0 ? n : d; };
+const int = (v: string | undefined, d: number) => {
+  const n = parseInt(v ?? '', 10);
+  return Number.isFinite(n) && n > 0 ? n : d;
+};
 
 export const limits = {
   dailyFullPlays: int(process.env.DAILY_FULL_PLAYS, 100),
@@ -12,4 +15,8 @@ export const limits = {
 
 export const appUrl = () => process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 export const storageProvider = () => (process.env.STORAGE_PROVIDER === 'b2' ? 'b2' : 'supabase');
-export const adminEmails = () => (process.env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+export const adminEmails = () =>
+  (process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
