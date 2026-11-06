@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { SignInButton, SignUpButton, UserButton } from '@clerk/nextjs';
-import { Home, Search, Library, Users, Inbox, Sparkles, WifiOff, ShieldCheck, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Home, Search, Library, Users, Inbox, Sparkles, WifiOff, ShieldCheck, ChevronLeft, Menu, X } from 'lucide-react';
 import { useApp } from '@/lib/app';
 import { usePlayer } from '@/lib/player';
 import PlayerBar from './PlayerBar';
@@ -42,6 +42,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [online, setOnline] = useState(true);
   const [playerBarHidden, setPlayerBarHidden] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const main = useRef<HTMLElement>(null);
   const player = usePlayer();
   const { sb, uid } = useApp();
@@ -52,6 +53,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { try { setSidebarCollapsed(localStorage.getItem('geet-sidebar-collapsed') === 'true'); } catch {} }, []);
   useEffect(() => { try { localStorage.setItem('geet-sidebar-collapsed', String(sidebarCollapsed)); } catch {} }, [sidebarCollapsed]);
+  useEffect(() => { setMobileSidebarOpen(false); }, [path]);
 
   useEffect(() => { main.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }, [path]);
 
@@ -93,11 +95,15 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   if (path.startsWith('/onboarding')) return <main className="min-h-dvh px-4 py-8 md:py-14 max-w-3xl mx-auto">{children}</main>;
 
   return (
-    <div className={`min-h-dvh transition-[padding] duration-200 ${sidebarCollapsed ? 'md:pl-[88px]' : 'md:pl-64'}`}>
+    <div className={`min-h-dvh transition-[padding] duration-300 ease-in-out ${sidebarCollapsed ? 'md:pl-[68px]' : 'md:pl-[260px]'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] btn btn-primary">Skip to content</a>
-      {/* Sidebar (desktop) */}
-      <aside className={`hidden md:flex fixed inset-y-0 left-0 z-40 flex-col bg-ink px-3 pt-5 pb-5 transition-[width] duration-200 ${sidebarCollapsed ? 'w-[88px]' : 'w-64'}`}>
-        <Link href="/" className={`mb-8 rounded-lg ${sidebarCollapsed ? 'mx-auto h-10 w-10 overflow-hidden' : 'px-3'}`} aria-label="Geet home" title={sidebarCollapsed ? 'Geet home' : undefined}><Wordmark className={sidebarCollapsed ? 'h-10 w-auto max-w-none' : 'w-[136px] h-auto'} /></Link>
+      <div className={`fixed inset-0 z-40 bg-black/55 transition-opacity duration-300 md:hidden ${mobileSidebarOpen ? 'opacity-100' : 'pointer-events-none opacity-0'}`} aria-hidden="true" onClick={() => setMobileSidebarOpen(false)} />
+      {/* Desktop collapses to a mini rail; mobile uses the same sidebar as an off-canvas drawer. */}
+      <aside id="geet-sidebar" className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-ink px-3 pt-5 pb-5 shadow-2xl transition-[width,transform] duration-300 ease-in-out ${sidebarCollapsed ? 'md:w-[68px]' : 'md:w-[260px]'} w-[260px] ${mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0`} aria-label="Sidebar">
+        <div className={`mb-8 flex items-center ${sidebarCollapsed ? 'justify-center' : 'justify-between'}`}>
+          <Link href="/" className={`rounded-lg ${sidebarCollapsed ? 'h-10 w-10 overflow-hidden' : 'px-3'}`} aria-label="Geet home" title={sidebarCollapsed ? 'Geet home' : undefined}><Wordmark className={sidebarCollapsed ? 'h-10 w-auto max-w-none' : 'w-[136px] h-auto'} /></Link>
+          <button type="button" className="grid size-11 place-items-center rounded-lg text-dim hover:text-mist md:hidden" onClick={() => setMobileSidebarOpen(false)} aria-label="Close navigation"><X size={21} /></button>
+        </div>
         <nav className="flex flex-col" aria-label="Main">
           {GROUPS.map((g, gi) => (
             <div key={gi} className={`flex flex-col gap-0.5 ${gi > 0 ? 'mt-2 pt-2 border-t border-white/[.08]' : ''}`}>
@@ -112,15 +118,21 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </div>
           )}
         </nav>
-        <button type="button" onClick={() => setSidebarCollapsed((value) => !value)} className={`mt-auto flex min-h-12 items-center rounded-lg text-[15px] font-bold text-dim transition-colors hover:text-mist ${sidebarCollapsed ? 'justify-center px-3' : 'gap-3 px-3'}`} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
-          {sidebarCollapsed ? <PanelLeftOpen size={21} /> : <PanelLeftClose size={21} />}
+        <button type="button" onClick={() => setSidebarCollapsed((value) => !value)} className={`mt-auto hidden min-h-12 items-center rounded-lg text-[15px] font-bold text-dim transition-colors hover:text-mist md:flex ${sidebarCollapsed ? 'justify-center px-3' : 'gap-3 px-3'}`} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!sidebarCollapsed} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+          <ChevronLeft size={21} className={`transition-transform duration-300 ${sidebarCollapsed ? 'rotate-180' : ''}`} />
           {!sidebarCollapsed && 'Collapse sidebar'}
         </button>
+        <div className={`mt-2 border-t border-white/[.08] pt-3 ${sidebarCollapsed ? 'flex justify-center' : 'px-3'}`}>
+          {signedIn ? <div className={`flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'}`} title={sidebarCollapsed ? (me?.display_name || 'Account') : undefined}><UserButton /><span className="min-w-0 truncate text-sm font-semibold text-mist">{!sidebarCollapsed && (me?.display_name || 'Your account')}</span></div> : <SignInButton mode="modal"><button type="button" className={`flex min-h-11 items-center rounded-lg text-sm font-bold text-dim hover:text-mist ${sidebarCollapsed ? 'justify-center px-3' : 'gap-3 px-3'}`} aria-label="Sign in" title={sidebarCollapsed ? 'Sign in' : undefined}><Users size={20} />{!sidebarCollapsed && 'Sign in'}</button></SignInButton>}
+        </div>
       </aside>
 
       {/* Top bar */}
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 md:px-8 h-14 bg-[#121212]/90 backdrop-blur-md">
-        <Link href="/" className="md:hidden rounded-lg" aria-label="Geet home"><Wordmark className="w-[112px] h-auto" /></Link>
+        <div className="flex items-center gap-2 md:hidden">
+          <button type="button" className="grid size-11 place-items-center rounded-lg text-mist hover:bg-white/[.06]" onClick={() => setMobileSidebarOpen(true)} aria-label="Open navigation" aria-expanded={mobileSidebarOpen} aria-controls="geet-sidebar"><Menu size={23} /></button>
+          <Link href="/" className="rounded-lg" aria-label="Geet home"><Wordmark className="w-[112px] h-auto" /></Link>
+        </div>
         <div className="hidden md:block" />
         <div className="flex items-center justify-end gap-2 min-w-[76px]">
           {ready && !signedIn && (<><SignInButton mode="modal"><button className="btn btn-ghost">Sign in</button></SignInButton><SignUpButton mode="modal"><button className="btn btn-primary">Sign up free</button></SignUpButton></>)}
