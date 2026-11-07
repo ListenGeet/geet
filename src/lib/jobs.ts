@@ -59,6 +59,12 @@ export async function hasRunnableJob(): Promise<boolean> {
   return (count ?? 0) > 0;
 }
 
+export async function runHousekeeping(): Promise<Record<string, number>> {
+  const { data, error } = await db().rpc('geet_housekeeping');
+  if (error) throw new Error(error.message);
+  return (data as Record<string, number> | null) ?? {};
+}
+
 async function runOne(job: UploadJob): Promise<void> {
   const { data: t } = await db()
     .from('tracks')
