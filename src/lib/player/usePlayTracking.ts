@@ -26,31 +26,28 @@ export function usePlayTracking({
   const config = useRef({ signedIn, uid, sb });
   config.current = { signedIn, uid, sb };
 
-  const record = useCallback(
-    (track: Track) => {
-      const { signedIn: isSignedIn, uid: userId, sb: client } = config.current;
-      if (!userId || !isSignedIn) return;
-      const last = lastLogged.current;
-      if (last && last.id === track.id && Date.now() - last.at < 30_000) return;
-      lastLogged.current = { id: track.id, at: Date.now() };
-      const play: CurrentPlay = { id: null, listened: 0, last: null, sent: -99, pending: null };
-      current.current = play;
-      client
-        .from('play_history')
-        .insert({ user_id: userId, track_id: track.id })
-        .select('id')
-        .single()
-        .then(
-          (result) => {
-            play.id = (result.data?.id as string | undefined) ?? null;
-            invalidate('history:', { refetch: false });
-            if (play.id && play.pending) play.pending(play.id);
-          },
-          () => {},
-        );
-    },
-    [],
-  );
+  const record = useCallback((track: Track) => {
+    const { signedIn: isSignedIn, uid: userId, sb: client } = config.current;
+    if (!userId || !isSignedIn) return;
+    const last = lastLogged.current;
+    if (last && last.id === track.id && Date.now() - last.at < 30_000) return;
+    lastLogged.current = { id: track.id, at: Date.now() };
+    const play: CurrentPlay = { id: null, listened: 0, last: null, sent: -99, pending: null };
+    current.current = play;
+    client
+      .from('play_history')
+      .insert({ user_id: userId, track_id: track.id })
+      .select('id')
+      .single()
+      .then(
+        (result) => {
+          play.id = (result.data?.id as string | undefined) ?? null;
+          invalidate('history:', { refetch: false });
+          if (play.id && play.pending) play.pending(play.id);
+        },
+        () => {},
+      );
+  }, []);
 
   const progress = useCallback((position: number) => {
     const play = current.current;

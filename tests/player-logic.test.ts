@@ -18,18 +18,9 @@ test('queue next and repeat', () => {
 
 test('shuffle skips played tracks and restarts only with repeat all', () => {
   const random = () => 0;
-  assert.equal(
-    pickNextIndex(4, 0, { shuffle: true, repeat: 'off', played: new Set([0, 1, 3]), random }),
-    2,
-  );
-  assert.equal(
-    pickNextIndex(3, 2, { shuffle: true, repeat: 'off', played: new Set([0, 1, 2]), random }),
-    -1,
-  );
-  assert.equal(
-    pickNextIndex(3, 2, { shuffle: true, repeat: 'all', played: new Set([0, 1, 2]), random }),
-    0,
-  );
+  assert.equal(pickNextIndex(4, 0, { shuffle: true, repeat: 'off', played: new Set([0, 1, 3]), random }), 2);
+  assert.equal(pickNextIndex(3, 2, { shuffle: true, repeat: 'off', played: new Set([0, 1, 2]), random }), -1);
+  assert.equal(pickNextIndex(3, 2, { shuffle: true, repeat: 'all', played: new Set([0, 1, 2]), random }), 0);
 });
 
 test('previous uses history and stays put without history', () => {

@@ -368,12 +368,15 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const i = history.current.pop()!;
     go(i, false);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const seek = useCallback((s: number) => {
-    const a = audio.current!;
-    s = clampGuestPreview(s);
-    a.currentTime = s;
-    setPosition(s);
-  }, [clampGuestPreview]);
+  const seek = useCallback(
+    (s: number) => {
+      const a = audio.current!;
+      s = clampGuestPreview(s);
+      a.currentTime = s;
+      setPosition(s);
+    },
+    [clampGuestPreview],
+  );
   const addToQueue = useCallback(
     (t: Track) => {
       setQueue((q) => (q.length ? [...q, t] : q));
