@@ -22,6 +22,10 @@ export default function SearchPage() {
     const t = setTimeout(() => setDebounced(q.trim()), 250);
     return () => clearTimeout(t);
   }, [q]);
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search).get('q');
+    if (query) setQ(query.slice(0, 80));
+  }, []);
 
   // Search history lives in the database (table search_history), newest first. It is cached and edited locally,
   // so saving, forgetting or clearing a search costs one write and no re-read.
