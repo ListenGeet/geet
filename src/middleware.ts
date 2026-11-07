@@ -22,7 +22,7 @@ const withClerk = clerkMiddleware(async (auth, req) => {
 
 // Keep public pages diagnosable if a deployment is missing its Clerk key. Production env validation
 // still fails the build; this fallback prevents an opaque MIDDLEWARE_INVOCATION_FAILED response.
-export default process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+export default process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY
   ? withClerk
   : (req: NextRequest) =>
       isProtected(req)
