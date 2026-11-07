@@ -7,7 +7,17 @@ import { Search, WifiOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/lib/app';
 import { usePlayer } from '@/lib/player';
-import { BOTTOM_NAV, SETTINGS_ITEM, isActive, saveSidebar, visibleGroups } from '@/lib/nav';
+import {
+  BOTTOM_NAV,
+  SETTINGS_ITEM,
+  SIDEBAR_DEFAULT_WIDTH,
+  SIDEBAR_MAX_WIDTH,
+  SIDEBAR_MIN_WIDTH,
+  isActive,
+  saveSidebar,
+  saveSidebarWidth,
+  visibleGroups,
+} from '@/lib/nav';
 import { useLibraryTab } from '@/features/library/useLibraryTab';
 import PlayerBar from './PlayerBar';
 import SignInPrompt from './SignInPrompt';
@@ -23,10 +33,12 @@ import Wordmark from './layout/Wordmark';
 export default function Shell({
   children,
   initialCollapsed = false,
+  initialSidebarWidth = SIDEBAR_DEFAULT_WIDTH,
 }: {
   children: React.ReactNode;
   /** From the cookie, read on the server, so the sidebar is the right width on first paint. */
   initialCollapsed?: boolean;
+  initialSidebarWidth?: number;
 }) {
   const t = useTranslations();
   const path = usePathname();
@@ -36,6 +48,7 @@ export default function Shell({
   const [playerBarHidden, setPlayerBarHidden] = useState(false);
   const [headerQuery, setHeaderQuery] = useState('');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(initialCollapsed);
+  const [sidebarWidth, setSidebarWidth] = useState(initialSidebarWidth);
   const main = useRef<HTMLElement>(null);
   const player = usePlayer();
   const libraryTab = useLibraryTab();
@@ -45,6 +58,11 @@ export default function Shell({
     const next = !sidebarCollapsed;
     setSidebarCollapsed(next);
     saveSidebar(next);
+  };
+  const resizeSidebar = (width: number, persist = false) => {
+    const bounded = Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, Math.round(width)));
+    setSidebarWidth(bounded);
+    if (persist) saveSidebarWidth(bounded);
   };
 
   useEffect(() => {
@@ -105,7 +123,8 @@ export default function Shell({
 
   return (
     <div
-      className={`min-h-dvh transition-[padding] duration-300 ease-in-out ${sidebarCollapsed ? 'md:pl-[68px]' : 'md:pl-[260px]'}`}
+      className="min-h-dvh transition-[padding] duration-200 ease-in-out md:pl-[var(--sidebar-width)]"
+      style={{ '--sidebar-width': `${sidebarCollapsed ? 68 : sidebarWidth}px` } as React.CSSProperties}
     >
       <a
         href="#main"
@@ -115,6 +134,7 @@ export default function Shell({
       </a>
       <DesktopSidebar
         collapsed={sidebarCollapsed}
+        width={sidebarWidth}
         groups={groups}
         path={path}
         online={online}
@@ -124,6 +144,8 @@ export default function Shell({
         settingsItem={SETTINGS_ITEM}
         isActive={isActive}
         onToggle={toggleSidebar}
+        onResize={(width) => resizeSidebar(width)}
+        onResizeEnd={(width) => resizeSidebar(width, true)}
       />
 
       {/* Top bar */}

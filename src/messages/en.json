@@ -27,6 +27,7 @@
     "main": "Main",
     "primary": "Primary",
     "sidebar": "Sidebar",
+    "resizeSidebar": "Resize sidebar width",
     "geetHome": "Geet home",
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar",

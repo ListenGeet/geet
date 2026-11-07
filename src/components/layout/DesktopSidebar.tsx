@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { SignInButton, UserButton } from '@clerk/nextjs';
 import { Menu, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH } from '@/lib/nav';
 import type { NavDef } from '@/lib/nav';
 import NavItem from './NavItem';
 import SidebarLibrary from './SidebarLibrary';
@@ -11,6 +13,7 @@ import Wordmark from './Wordmark';
 
 export default function DesktopSidebar({
   collapsed,
+  width,
   groups,
   path,
   online,
@@ -20,8 +23,11 @@ export default function DesktopSidebar({
   settingsItem,
   isActive,
   onToggle,
+  onResize,
+  onResizeEnd,
 }: {
   collapsed: boolean;
+  width: number;
   groups: NavDef[][];
   path: string;
   online: boolean;
@@ -31,12 +37,23 @@ export default function DesktopSidebar({
   settingsItem: NavDef;
   isActive: (path: string, href: string) => boolean;
   onToggle: () => void;
+  onResize: (width: number) => void;
+  onResizeEnd: (width: number) => void;
 }) {
   const t = useTranslations();
+  const [resizing, setResizing] = useState(false);
+
+  const resizeByKeyboard = (delta: number) => {
+    const next = Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, width + delta));
+    onResize(next);
+    onResizeEnd(next);
+  };
+
   return (
     <aside
       id="geet-sidebar"
-      className={`fixed inset-y-0 left-0 z-50 hidden flex-col bg-ink px-3 pt-5 pb-5 shadow-2xl transition-[width] duration-300 ease-in-out md:flex ${collapsed ? 'md:w-[68px]' : 'md:w-[260px]'}`}
+      className={`fixed inset-y-0 left-0 z-50 hidden flex-col bg-ink px-3 pt-5 pb-5 md:flex ${resizing ? '' : 'transition-[width] duration-200 ease-in-out'}`}
+      style={{ width: collapsed ? 68 : width }}
       aria-label={t('nav.sidebar')}
     >
       <div
@@ -63,6 +80,54 @@ export default function DesktopSidebar({
           </button>
         )}
       </div>
+      {!collapsed && (
+        <div
+          role="separator"
+          tabIndex={0}
+          aria-label={t('nav.resizeSidebar')}
+          aria-orientation="vertical"
+          aria-valuemin={SIDEBAR_MIN_WIDTH}
+          aria-valuemax={SIDEBAR_MAX_WIDTH}
+          aria-valuenow={width}
+          aria-valuetext={`${width}px`}
+          className="group absolute inset-y-0 right-0 z-[60] flex w-2 translate-x-1/2 cursor-col-resize touch-none justify-center outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          onPointerDown={(event) => {
+            if (event.button !== 0) return;
+            event.preventDefault();
+            setResizing(true);
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={(event) => {
+            if (event.buttons === 1) onResize(event.clientX);
+          }}
+          onPointerUp={(event) => {
+            onResizeEnd(event.clientX);
+            setResizing(false);
+            event.currentTarget.releasePointerCapture(event.pointerId);
+          }}
+          onPointerCancel={() => {
+            onResizeEnd(width);
+            setResizing(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowLeft') {
+              event.preventDefault();
+              resizeByKeyboard(-16);
+            } else if (event.key === 'ArrowRight') {
+              event.preventDefault();
+              resizeByKeyboard(16);
+            } else if (event.key === 'Home') {
+              event.preventDefault();
+              resizeByKeyboard(SIDEBAR_MIN_WIDTH - width);
+            } else if (event.key === 'End') {
+              event.preventDefault();
+              resizeByKeyboard(SIDEBAR_MAX_WIDTH - width);
+            }
+          }}
+        >
+          <span className="w-px bg-transparent transition-colors group-hover:bg-white/25 group-focus-visible:bg-accent" />
+        </div>
+      )}
       <nav className="flex min-h-0 flex-col overflow-y-auto" aria-label={t('nav.main')}>
         {groups.map((group, groupIndex) => (
           <div

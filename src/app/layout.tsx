@@ -5,7 +5,7 @@ import { Inter, Noto_Sans_Devanagari, Noto_Sans_Gurmukhi } from 'next/font/googl
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
 import { cookies } from 'next/headers';
-import { SIDEBAR_COOKIE, sidebarCollapsedFrom } from '@/lib/nav';
+import { SIDEBAR_COOKIE, SIDEBAR_WIDTH_COOKIE, sidebarCollapsedFrom, sidebarWidthFrom } from '@/lib/nav';
 import './globals.css';
 import Providers from '@/components/Providers';
 import Shell from '@/components/Shell';
@@ -102,7 +102,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <body>
           <NextIntlClientProvider locale={locale} messages={messages}>
             <Providers>
-              <Shell initialCollapsed={sidebarCollapsedFrom(jar.get(SIDEBAR_COOKIE)?.value)}>
+              <Shell
+                initialCollapsed={sidebarCollapsedFrom(jar.get(SIDEBAR_COOKIE)?.value)}
+                initialSidebarWidth={sidebarWidthFrom(jar.get(SIDEBAR_WIDTH_COOKIE)?.value)}
+              >
                 {children}
               </Shell>
             </Providers>

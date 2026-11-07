@@ -4,8 +4,12 @@ import {
   BOTTOM_NAV,
   NAV_GROUPS,
   SETTINGS_ITEM,
+  SIDEBAR_DEFAULT_WIDTH,
+  SIDEBAR_MAX_WIDTH,
+  SIDEBAR_MIN_WIDTH,
   isActive,
   sidebarCollapsedFrom,
+  sidebarWidthFrom,
   visibleGroups,
 } from '../src/lib/nav';
 import { LIBRARY_TABS, parseTab } from '../src/features/library/useLibraryTab';
@@ -54,6 +58,14 @@ test('sidebar cookie: only "collapsed" collapses', () => {
   assert.equal(sidebarCollapsedFrom('expanded'), false);
   assert.equal(sidebarCollapsedFrom(undefined), false);
   assert.equal(sidebarCollapsedFrom('garbage'), false);
+});
+
+test('sidebar width cookie defaults safely and clamps to the adjustable range', () => {
+  assert.equal(sidebarWidthFrom(undefined), SIDEBAR_DEFAULT_WIDTH);
+  assert.equal(sidebarWidthFrom('bad'), SIDEBAR_DEFAULT_WIDTH);
+  assert.equal(sidebarWidthFrom(String(SIDEBAR_MIN_WIDTH - 1)), SIDEBAR_MIN_WIDTH);
+  assert.equal(sidebarWidthFrom(String(SIDEBAR_MAX_WIDTH + 1)), SIDEBAR_MAX_WIDTH);
+  assert.equal(sidebarWidthFrom('320'), 320);
 });
 
 test('library tab from the URL hash', () => {
