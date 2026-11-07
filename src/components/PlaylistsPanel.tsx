@@ -5,6 +5,7 @@ import { Plus } from 'lucide-react';
 import { useApp, useToast } from '@/lib/app';
 import { invalidate } from '@/lib/query';
 import { usePlaylists } from '@/features/library/usePlaylists';
+import { createPlaylist } from '@/features/library/api';
 import { Cover, Empty, Spinner } from './ui';
 
 /** Your playlists plus a box to create one. */
@@ -15,7 +16,7 @@ export default function PlaylistsPanel() {
   const res = usePlaylists();
   async function create() {
     if (!name.trim()) return;
-    const { error } = await sb.from('playlists').insert({ owner: uid, name: name.trim() });
+    const { error } = await createPlaylist(sb, uid, name.trim());
     if (error) return toast(error.message, 'error');
     setName('');
     invalidate('playlists:');

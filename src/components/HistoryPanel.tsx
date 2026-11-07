@@ -3,6 +3,7 @@ import { Trash2 } from 'lucide-react';
 import { useApp, useToast } from '@/lib/app';
 import { invalidate, setQueryData, useQuery } from '@/lib/query';
 import { clockTime, dayLabel, historyRows } from '@/lib/library';
+import { clearHistory } from '@/features/library/api';
 import { TrackRow } from './TrackList';
 import { Empty, Spinner, useConfirm } from './ui';
 
@@ -26,7 +27,7 @@ export default function HistoryPanel() {
       }))
     )
       return;
-    const { error } = await sb.from('play_history').delete().eq('user_id', uid!);
+    const { error } = await clearHistory(sb, uid!);
     if (error) return toast('Couldn’t clear your history.', 'error');
     try {
       localStorage.removeItem('lg_cache_hist');
