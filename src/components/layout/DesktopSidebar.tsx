@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { SignInButton, UserButton } from '@clerk/nextjs';
-import { ChevronLeft, Users } from 'lucide-react';
+import { Menu, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { NavDef } from '@/lib/nav';
 import NavItem from './NavItem';
@@ -39,7 +39,9 @@ export default function DesktopSidebar({
       className={`fixed inset-y-0 left-0 z-50 hidden flex-col bg-ink px-3 pt-5 pb-5 shadow-2xl transition-[width] duration-300 ease-in-out md:flex ${collapsed ? 'md:w-[68px]' : 'md:w-[260px]'}`}
       aria-label={t('nav.sidebar')}
     >
-      <div className={`mb-8 flex items-center ${collapsed ? 'justify-center' : 'justify-between'}`}>
+      <div
+        className={`mb-8 flex min-h-11 items-center ${collapsed ? 'justify-center' : 'justify-between gap-2'}`}
+      >
         <Link
           href="/"
           className={`rounded-lg ${collapsed ? 'h-10 w-10 overflow-hidden' : 'px-3'}`}
@@ -48,6 +50,18 @@ export default function DesktopSidebar({
         >
           <Wordmark className={collapsed ? 'h-10 w-auto max-w-none' : 'w-[136px] h-auto'} />
         </Link>
+        {!collapsed && (
+          <button
+            type="button"
+            onClick={onToggle}
+            className="grid size-11 shrink-0 place-items-center rounded-lg text-dim transition-colors hover:bg-white/[.06] hover:text-mist"
+            aria-label={t('nav.collapse')}
+            aria-expanded="true"
+            title={t('nav.collapse')}
+          >
+            <Menu size={21} aria-hidden="true" />
+          </button>
+        )}
       </div>
       <nav className="flex min-h-0 flex-col overflow-y-auto" aria-label={t('nav.main')}>
         {groups.map((group, groupIndex) => (
@@ -79,21 +93,18 @@ export default function DesktopSidebar({
           signedIn={signedIn}
           collapsed={collapsed}
         />
-        <button
-          type="button"
-          onClick={onToggle}
-          className={`flex min-h-12 items-center rounded-lg text-[15px] font-bold text-dim transition-colors hover:text-mist ${collapsed ? 'justify-center px-3' : 'gap-3 px-3'}`}
-          aria-label={collapsed ? t('nav.expand') : t('nav.collapse')}
-          aria-expanded={!collapsed}
-          title={collapsed ? t('nav.expand') : t('nav.collapse')}
-        >
-          <ChevronLeft
-            size={21}
-            aria-hidden="true"
-            className={`transition-transform duration-300 ${collapsed ? 'rotate-180' : ''}`}
-          />
-          {!collapsed && t('nav.collapse')}
-        </button>
+        {collapsed && (
+          <button
+            type="button"
+            onClick={onToggle}
+            className="grid min-h-12 place-items-center rounded-lg text-dim transition-colors hover:bg-white/[.06] hover:text-mist"
+            aria-label={t('nav.expand')}
+            aria-expanded="false"
+            title={t('nav.expand')}
+          >
+            <Menu size={21} aria-hidden="true" />
+          </button>
+        )}
       </div>
       <div className={`mt-2 border-t border-white/[.08] pt-3 ${collapsed ? 'flex justify-center' : 'px-3'}`}>
         {signedIn ? (
