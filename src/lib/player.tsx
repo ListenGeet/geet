@@ -9,6 +9,7 @@ import { errMsg } from './errors';
 import { AudioEngine } from './player/AudioEngine';
 import { createEqGraph, setEqGains, type EqGraph } from './player/eqGraph';
 import { usePlayTracking } from './player/usePlayTracking';
+import { useMediaSession } from './player/useMediaSession';
 
 export type Repeat = 'off' | 'all' | 'one';
 export type EqState = { preset: string; low: number; mid: number; high: number };
@@ -474,57 +475,23 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const setEndedHandler = useCallback((fn: (() => void) | null) => {
     endedHandler.current = fn;
   }, []);
+  const getAudio = useCallback(() => audio.current, []);
   const getPosition = useCallback(() => audio.current?.currentTime ?? 0, []);
   const pause = useCallback(() => audio.current?.pause(), []);
   const resume = useCallback(() => {
     audio.current?.play().catch(() => {});
   }, []);
 
-  // ───────── Media Session (lock screen controls)
-  useEffect(() => {
-    if (!('mediaSession' in navigator) || !current) return;
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: current.title,
-      artist: current.artist,
-      album: current.album,
-      artwork: current.cover_path
-        ? [{ src: `${location.origin}/api/cover/${current.id}`, sizes: '400x400', type: 'image/jpeg' }]
-        : [],
-    });
-  }, [current]);
-  useEffect(() => {
-    if (!('mediaSession' in navigator)) return;
-    const ms = navigator.mediaSession;
-    const set = (a: MediaSessionAction, h: MediaSessionActionHandler | null) => {
-      try {
-        ms.setActionHandler(a, h);
-      } catch {}
-    };
-    set('play', () => {
-      audio.current?.play();
-    });
-    set('pause', () => audio.current?.pause());
-    set('previoustrack', prev);
-    set('nexttrack', next);
-    set('seekto', (d) => {
-      if (d.seekTime != null) seek(d.seekTime);
-    });
-    set('seekbackward', () => seek(Math.max(0, (audio.current?.currentTime ?? 0) - 10)));
-    set('seekforward', () => seek((audio.current?.currentTime ?? 0) + 10));
-  }, [prev, next, seek]);
-  useEffect(() => {
-    if (!('mediaSession' in navigator)) return;
-    navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
-    if (duration && Number.isFinite(duration)) {
-      try {
-        navigator.mediaSession.setPositionState({
-          duration,
-          position: Math.min(position, duration),
-          playbackRate: 1,
-        });
-      } catch {}
-    }
-  }, [playing, duration, Math.floor(position / 5)]); // eslint-disable-line react-hooks/exhaustive-deps
+  useMediaSession({
+    current,
+    playing,
+    duration,
+    position,
+    getAudio,
+    previous: prev,
+    next,
+    seek,
+  });
 
   useEffect(() => {
     if (ready && signedIn) setSignInPrompt(false);
