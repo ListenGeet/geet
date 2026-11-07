@@ -12,6 +12,7 @@
   "nav": {
     "home": "होम",
     "search": "खोजें",
+    "searchPlaceholder": "गाने, कलाकार या एल्बम खोजें",
     "library": "लाइब्रेरी",
     "friends": "दोस्त",
     "inbox": "इनबॉक्स",

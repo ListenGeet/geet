@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Music2, ChevronLeft, ChevronRight, Play, Pause } from 'lucide-react';
-import { Cover, coverHue } from './ui/Cover';
+import { coverHue } from './ui/Cover';
 import { Modal } from './ui/Modal';
 export { Cover, coverHue } from './ui/Cover';
 export { Modal } from './ui/Modal';

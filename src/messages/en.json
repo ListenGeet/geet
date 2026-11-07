@@ -12,6 +12,7 @@
   "nav": {
     "home": "Home",
     "search": "Search",
+    "searchPlaceholder": "Songs, artists or albums",
     "library": "Library",
     "friends": "Friends",
     "inbox": "Inbox",

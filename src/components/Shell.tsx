@@ -3,15 +3,15 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { SignInButton, SignUpButton, UserButton } from '@clerk/nextjs';
-import { WifiOff } from 'lucide-react';
+import { Search, WifiOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/lib/app';
 import { usePlayer } from '@/lib/player';
-import { LEGAL_LINKS } from '@/lib/legal';
 import { BOTTOM_NAV, SETTINGS_ITEM, isActive, saveSidebar, visibleGroups } from '@/lib/nav';
 import { useLibraryTab } from '@/features/library/useLibraryTab';
 import PlayerBar from './PlayerBar';
 import SignInPrompt from './SignInPrompt';
+import Footer from './Footer';
 import MoreSheet from './layout/MoreSheet';
 import { useNavBadges } from './layout/useNavBadges';
 import { useGlobalShortcuts } from './layout/useGlobalShortcuts';
@@ -34,6 +34,7 @@ export default function Shell({
   const router = useRouter();
   const [online, setOnline] = useState(true);
   const [playerBarHidden, setPlayerBarHidden] = useState(false);
+  const [headerQuery, setHeaderQuery] = useState('');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(initialCollapsed);
   const main = useRef<HTMLElement>(null);
   const player = usePlayer();
@@ -126,11 +127,40 @@ export default function Shell({
       />
 
       {/* Top bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 md:px-8 h-14 bg-[#121212]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-white/[.06] bg-[#121212]/95 px-4 backdrop-blur-md md:px-8">
         <Link href="/" className="rounded-lg md:hidden" aria-label={t('nav.geetHome')}>
           <Wordmark className="w-[112px] h-auto" />
         </Link>
-        <div className="hidden md:block" />
+        {!path.startsWith('/search') && (
+          <form
+            role="search"
+            aria-label={t('nav.search')}
+            className="hidden h-11 w-full max-w-md items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 transition-colors focus-within:border-white/25 focus-within:bg-white/[.07] md:flex"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const query = headerQuery.trim();
+              router.push(query ? `/search?q=${encodeURIComponent(query)}` : '/search');
+            }}
+          >
+            <Search size={18} className="shrink-0 text-dim" aria-hidden="true" />
+            <input
+              type="search"
+              enterKeyHint="search"
+              value={headerQuery}
+              onChange={(event) => setHeaderQuery(event.target.value)}
+              placeholder={t('nav.searchPlaceholder')}
+              aria-label={t('nav.searchPlaceholder')}
+              className="min-w-0 flex-1 bg-transparent py-2 text-sm text-mist outline-none placeholder:text-dim"
+            />
+            <button
+              type="submit"
+              aria-label={t('nav.search')}
+              className="grid size-9 shrink-0 place-items-center rounded-full text-dim transition-colors hover:bg-white/10 hover:text-mist focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <Search size={17} aria-hidden="true" />
+            </button>
+          </form>
+        )}
         <div className="flex items-center justify-end gap-2">
           {ready && !signedIn && (
             <>
@@ -185,13 +215,7 @@ export default function Shell({
         className={`w-full animate-fade px-4 md:px-10 pt-8 md:pt-10 ${barVisible ? 'pb-24 md:pb-40' : 'pb-5 md:pb-5'} outline-none`}
       >
         {children}
-        <footer className="mt-12 flex flex-wrap gap-x-5 gap-y-1 text-xs text-dim">
-          {LEGAL_LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="underline-offset-2 hover:text-mist hover:underline">
-              {l.label}
-            </Link>
-          ))}
-        </footer>
+        <Footer />
       </main>
 
       <PlayerBar
