@@ -1,10 +1,9 @@
 'use client';
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { SignInButton, SignUpButton, UserButton } from '@clerk/nextjs';
-import { ChevronLeft, Users, WifiOff } from 'lucide-react';
+import { WifiOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/lib/app';
 import { usePlayer } from '@/lib/player';
@@ -13,26 +12,13 @@ import { BOTTOM_NAV, SETTINGS_ITEM, isActive, saveSidebar, visibleGroups } from 
 import { useLibraryTab } from '@/features/library/useLibraryTab';
 import PlayerBar from './PlayerBar';
 import SignInPrompt from './SignInPrompt';
-import NavItem from './layout/NavItem';
 import MoreSheet from './layout/MoreSheet';
-import SidebarLibrary from './layout/SidebarLibrary';
 import { useNavBadges } from './layout/useNavBadges';
 import { useGlobalShortcuts } from './layout/useGlobalShortcuts';
 import ShortcutsDialog from './layout/ShortcutsDialog';
-
-function Wordmark({ className = '' }: { className?: string }) {
-  return (
-    <Image
-      src="/brand/geet-wordmark-white.png"
-      alt=""
-      width={272}
-      height={89}
-      sizes="272px"
-      priority
-      className={className}
-    />
-  );
-}
+import DesktopSidebar from './layout/DesktopSidebar';
+import BottomNav from './layout/BottomNav';
+import Wordmark from './layout/Wordmark';
 
 export default function Shell({
   children,
@@ -126,104 +112,18 @@ export default function Shell({
       >
         {t('common.skipToContent')}
       </a>
-      {/* Desktop only. Phones use the bottom bar plus the More sheet. */}
-      <aside
-        id="geet-sidebar"
-        className={`fixed inset-y-0 left-0 z-50 hidden flex-col bg-ink px-3 pt-5 pb-5 shadow-2xl transition-[width] duration-300 ease-in-out md:flex ${sidebarCollapsed ? 'md:w-[68px]' : 'md:w-[260px]'}`}
-        aria-label={t('nav.sidebar')}
-      >
-        <div className={`mb-8 flex items-center ${sidebarCollapsed ? 'justify-center' : 'justify-between'}`}>
-          <Link
-            href="/"
-            className={`rounded-lg ${sidebarCollapsed ? 'h-10 w-10 overflow-hidden' : 'px-3'}`}
-            aria-label={t('nav.geetHome')}
-            title={sidebarCollapsed ? t('nav.geetHome') : undefined}
-          >
-            <Wordmark className={sidebarCollapsed ? 'h-10 w-auto max-w-none' : 'w-[136px] h-auto'} />
-          </Link>
-        </div>
-        <nav className="flex min-h-0 flex-col overflow-y-auto" aria-label={t('nav.main')}>
-          {groups.map((g, gi) => (
-            <div
-              key={gi}
-              className={`flex flex-col gap-0.5 ${gi > 0 ? 'mt-2 pt-2 border-t border-white/[.08]' : ''}`}
-            >
-              {g.map((item) =>
-                item.key === 'library' && !sidebarCollapsed ? (
-                  <SidebarLibrary
-                    key={item.href}
-                    item={item}
-                    path={path}
-                    online={online}
-                    signedIn={signedIn}
-                  />
-                ) : (
-                  <NavItem
-                    key={item.href}
-                    item={item}
-                    active={isActive(path, item.href)}
-                    signedIn={signedIn}
-                    badge={item.key === 'friends' ? badges.friends : 0}
-                    collapsed={sidebarCollapsed}
-                  />
-                ),
-              )}
-            </div>
-          ))}
-        </nav>
-        <div className="mt-auto flex flex-col gap-0.5">
-          <NavItem
-            item={SETTINGS_ITEM}
-            active={isActive(path, SETTINGS_ITEM.href)}
-            signedIn={signedIn}
-            collapsed={sidebarCollapsed}
-          />
-          <button
-            type="button"
-            onClick={toggleSidebar}
-            className={`flex min-h-12 items-center rounded-lg text-[15px] font-bold text-dim transition-colors hover:text-mist ${sidebarCollapsed ? 'justify-center px-3' : 'gap-3 px-3'}`}
-            aria-label={sidebarCollapsed ? t('nav.expand') : t('nav.collapse')}
-            aria-expanded={!sidebarCollapsed}
-            title={sidebarCollapsed ? t('nav.expand') : t('nav.collapse')}
-          >
-            <ChevronLeft
-              size={21}
-              aria-hidden="true"
-              className={`transition-transform duration-300 ${sidebarCollapsed ? 'rotate-180' : ''}`}
-            />
-            {!sidebarCollapsed && t('nav.collapse')}
-          </button>
-        </div>
-        <div
-          className={`mt-2 border-t border-white/[.08] pt-3 ${sidebarCollapsed ? 'flex justify-center' : 'px-3'}`}
-        >
-          {signedIn ? (
-            <div
-              className={`flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'}`}
-              title={sidebarCollapsed ? me?.display_name || t('nav.yourAccount') : undefined}
-            >
-              <UserButton />
-              {!sidebarCollapsed && (
-                <span className="min-w-0 truncate py-1 text-sm font-semibold leading-snug text-mist">
-                  {me?.display_name || t('nav.yourAccount')}
-                </span>
-              )}
-            </div>
-          ) : (
-            <SignInButton mode="modal">
-              <button
-                type="button"
-                className={`flex min-h-11 items-center rounded-lg text-sm font-bold text-dim hover:text-mist ${sidebarCollapsed ? 'justify-center px-3' : 'gap-3 px-3'}`}
-                aria-label={t('common.signIn')}
-                title={sidebarCollapsed ? t('common.signIn') : undefined}
-              >
-                <Users size={20} aria-hidden="true" />
-                {!sidebarCollapsed && t('common.signIn')}
-              </button>
-            </SignInButton>
-          )}
-        </div>
-      </aside>
+      <DesktopSidebar
+        collapsed={sidebarCollapsed}
+        groups={groups}
+        path={path}
+        online={online}
+        signedIn={signedIn}
+        displayName={me?.display_name}
+        friendsBadge={badges.friends}
+        settingsItem={SETTINGS_ITEM}
+        isActive={isActive}
+        onToggle={toggleSidebar}
+      />
 
       {/* Top bar */}
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 md:px-8 h-14 bg-[#121212]/90 backdrop-blur-md">
@@ -302,22 +202,13 @@ export default function Shell({
         }}
       />
 
-      {/* Bottom nav (phones). The only primary nav on a phone; the rest is in the More sheet. */}
-      <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-gradient-to-t from-black via-black/95 to-black/80 grid grid-cols-5 items-center h-[calc(64px+var(--safe-b))] pb-[var(--safe-b)]"
-        aria-label={t('nav.primary')}
-      >
-        {BOTTOM_NAV.map((item) => (
-          <NavItem
-            key={item.href}
-            item={item}
-            active={isActive(path, item.href)}
-            signedIn={signedIn}
-            badge={item.key === 'friends' ? badges.friends : 0}
-            mobile
-          />
-        ))}
-      </nav>
+      <BottomNav
+        items={BOTTOM_NAV}
+        path={path}
+        signedIn={signedIn}
+        friendsBadge={badges.friends}
+        isActive={isActive}
+      />
       <SignInPrompt />
       <ShortcutsDialog />
     </div>
