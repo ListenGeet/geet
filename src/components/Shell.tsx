@@ -7,11 +7,11 @@ import { WifiOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useApp } from '@/lib/app';
 import { usePlayer } from '@/lib/player';
-import { LEGAL_LINKS } from '@/lib/legal';
 import { BOTTOM_NAV, SETTINGS_ITEM, isActive, saveSidebar, visibleGroups } from '@/lib/nav';
 import { useLibraryTab } from '@/features/library/useLibraryTab';
 import PlayerBar from './PlayerBar';
 import SignInPrompt from './SignInPrompt';
+import Footer from './Footer';
 import MoreSheet from './layout/MoreSheet';
 import { useNavBadges } from './layout/useNavBadges';
 import { useGlobalShortcuts } from './layout/useGlobalShortcuts';
@@ -185,13 +185,7 @@ export default function Shell({
         className={`animate-fade px-4 md:px-10 pt-8 md:pt-10 ${barVisible ? 'pb-24 md:pb-40' : 'pb-5 md:pb-5'} max-w-5xl outline-none`}
       >
         {children}
-        <footer className="mt-12 flex flex-wrap gap-x-5 gap-y-1 text-xs text-dim">
-          {LEGAL_LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="underline-offset-2 hover:text-mist hover:underline">
-              {l.label}
-            </Link>
-          ))}
-        </footer>
+        <Footer />
       </main>
 
       <PlayerBar
