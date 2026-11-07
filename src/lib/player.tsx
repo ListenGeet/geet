@@ -5,10 +5,10 @@ import { api } from './format';
 import { isSaved, offlineUrl } from './offline';
 import { useApp, useToast } from './app';
 import { similarTo } from '@/features/home/recsCache';
-import { invalidate } from './query';
 import { errMsg } from './errors';
 import { AudioEngine } from './player/AudioEngine';
 import { createEqGraph, setEqGains, type EqGraph } from './player/eqGraph';
+import { usePlayTracking } from './player/usePlayTracking';
 
 export type Repeat = 'off' | 'all' | 'one';
 export type EqState = { preset: string; low: number; mid: number; high: number };
@@ -84,15 +84,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const wa = useRef<EqGraph | null>(null);
   const noCors = useRef(false);
   const resumeAt = useRef<number | null>(null); // set when a previous session was restored but no audio is loaded yet
-  const lastLogged = useRef<{ id: string; at: number } | null>(null);
-  /** The play being listened to right now, for skip / completion tracking. */
-  const cur = useRef<{
-    id: string | null;
-    listened: number;
-    last: number | null;
-    sent: number;
-    pending: ((id: string) => void) | null;
-  } | null>(null);
   const extending = useRef(false);
   const autoplayRef = useRef(true);
 
@@ -119,6 +110,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   S.current = { queue, index, shuffle, repeat, signedIn, uid };
   const eqRef = useRef(eq);
   eqRef.current = eq;
+  const tracking = usePlayTracking({ signedIn, uid, sb });
   /** Guests get a 40 s preview, except for songs saved on this device. */
   const limited = () => !S.current.signedIn && !isSaved(S.current.queue[S.current.index]?.id ?? '');
 
@@ -129,16 +121,11 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const onTime = () => {
       const a = audio.current!;
       setPosition(a.currentTime);
-      const c = cur.current; // listened time: normal progress only, so seeking does not count
-      if (c) {
-        if (c.last !== null && a.currentTime > c.last && a.currentTime - c.last < 2)
-          c.listened += a.currentTime - c.last;
-        c.last = a.currentTime;
-      }
+      tracking.progress(a.currentTime);
       if (limited() && a.currentTime >= 39.6) endGuestPreview();
     };
     const onEnd = () => {
-      finishPlay('ended');
+      tracking.finish('ended');
       if (limited()) return endGuestPreview();
       if (endedHandler.current) return endedHandler.current();
       advance(true);
@@ -156,7 +143,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         a.currentTime = t;
         a.play().catch(() => {});
       } else {
-        cur.current = null;
         setLoading(false);
         setPlaying(false);
         toast('That track couldn’t be played. Skipping may help.', 'error');
@@ -176,6 +162,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     audio.current = engine.audio;
     pre.current = engine.preload;
     return () => engine.destroy();
+    // The engine is intentionally registered once for the provider lifetime.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -209,7 +196,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const a = audio.current!;
     setLoading(true);
     setLimitMsg(null);
-    finishPlay('switch'); // the previous song stops here: completed, partial or skipped
+    tracking.finish('switch'); // the previous song stops here: completed, partial or skipped
     try {
       const cached = urls.current.get(t.id);
       let url: string;
@@ -232,7 +219,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       if (wa.current && wa.current.ctx.state !== 'running') await wa.current.ctx.resume().catch(() => {});
       if (autoplay) {
         await a.play();
-        recordPlay(t);
+        tracking.record(t);
       }
       resumeAt.current = null;
       preloadNext();
@@ -245,59 +232,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  /** Listening history (signed-in users, saved to the database). The same song twice within 30 s counts once. */
-  function recordPlay(t: Track) {
-    const u = S.current.uid;
-    if (!u || !S.current.signedIn) return;
-    const last = lastLogged.current;
-    if (last && last.id === t.id && Date.now() - last.at < 30_000) return;
-    lastLogged.current = { id: t.id, at: Date.now() };
-    const c = {
-      id: null as string | null,
-      listened: 0,
-      last: null as number | null,
-      sent: -99,
-      pending: null as ((id: string) => void) | null,
-    };
-    cur.current = c;
-    sb.from('play_history')
-      .insert({ user_id: u, track_id: t.id })
-      .select('id')
-      .single()
-      .then(
-        (r) => {
-          c.id = (r.data?.id as string | undefined) ?? null;
-          invalidate('history:', { refetch: false });
-          if (c.id && c.pending) c.pending(c.id);
-        },
-        () => {},
-      );
-  }
-
-  /**
-   * Tell the server how the current play ended, so it can tell a completed song from a skip (see /api/recommendations/feedback).
-   * 'ended' = played to the end, 'switch' = moved to another song, 'hide' = page hidden (progress only, never a skip).
-   */
-  function finishPlay(reason: 'ended' | 'switch' | 'hide') {
-    const c = cur.current;
-    if (!c) return;
-    const listened = Math.round(c.listened);
-    if (reason === 'hide') {
-      if (!c.id || listened - c.sent < 5) return;
-      c.sent = listened;
-    } else cur.current = null;
-    const send = (id: string) => {
-      fetch('/api/recommendations/feedback', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, listened_s: listened, reason }),
-        keepalive: true,
-      }).catch(() => {});
-    };
-    if (c.id) send(c.id);
-    else c.pending = send; // the row id may still be on its way
-  }
 
   /** Auto-queue: add songs that fit the current one when the queue is about to run out. Returns true if songs were added. */
   async function extendQueue(): Promise<boolean> {
@@ -670,12 +604,12 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const onHide = () => {
       if (document.visibilityState === 'hidden') {
         save();
-        finishPlay('hide');
+        tracking.finish('hide');
       }
     };
     const onPageHide = () => {
       save();
-      finishPlay('hide');
+      tracking.finish('hide');
     };
     document.addEventListener('visibilitychange', onHide);
     window.addEventListener('pagehide', onPageHide);
@@ -684,6 +618,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('pagehide', onPageHide);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const value: PlayerApi = useMemo(
