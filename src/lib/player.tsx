@@ -7,6 +7,7 @@ import { useApp, useToast } from './app';
 import { similarTo } from '@/features/home/recsCache';
 import { invalidate } from './query';
 import { errMsg } from './errors';
+import { AudioEngine } from './player/AudioEngine';
 
 export type Repeat = 'off' | 'all' | 'one';
 export type EqState = { preset: string; low: number; mid: number; high: number };
@@ -129,15 +130,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   // ───────── audio setup
   useEffect(() => {
-    const a = new Audio();
-    a.preload = 'auto';
-    a.crossOrigin = 'anonymous';
-    audio.current = a;
-    const p = new Audio();
-    p.preload = 'auto';
-    p.crossOrigin = 'anonymous';
-    pre.current = p;
     const onTime = () => {
+      const a = audio.current!;
       setPosition(a.currentTime);
       const c = cur.current; // listened time: normal progress only, so seeking does not count
       if (c) {
@@ -147,7 +141,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       }
       if (limited() && a.currentTime >= 39.6) endGuestPreview();
     };
-    const onMeta = () => setDuration(a.duration || 0);
     const onEnd = () => {
       finishPlay('ended');
       if (limited()) return endGuestPreview();
@@ -155,6 +148,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       advance(true);
     };
     const onErr = () => {
+      const a = audio.current!;
       // Retry once without CORS: playback keeps working, the EQ is just unavailable.
       if (a.crossOrigin && !noCors.current && a.src && !a.src.startsWith(location.origin)) {
         noCors.current = true;
@@ -172,20 +166,20 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         toast('That track couldn’t be played. Skipping may help.', 'error');
       }
     };
-    a.addEventListener('timeupdate', onTime);
-    a.addEventListener('loadedmetadata', onMeta);
-    a.addEventListener('ended', onEnd);
-    a.addEventListener('error', onErr);
-    a.addEventListener('play', () => setPlaying(true));
-    a.addEventListener('pause', () => setPlaying(false));
-    a.addEventListener('waiting', () => setLoading(true));
-    a.addEventListener('playing', () => setLoading(false));
-    a.addEventListener('canplay', () => setLoading(false));
-    return () => {
-      a.pause();
-      a.src = '';
-      p.src = '';
-    };
+    const engine = new AudioEngine({
+      onTime,
+      onMetadata: () => setDuration(engine.audio.duration || 0),
+      onEnded: onEnd,
+      onError: onErr,
+      onPlay: () => setPlaying(true),
+      onPause: () => setPlaying(false),
+      onWaiting: () => setLoading(true),
+      onPlaying: () => setLoading(false),
+      onCanPlay: () => setLoading(false),
+    });
+    audio.current = engine.audio;
+    pre.current = engine.preload;
+    return () => engine.destroy();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
