@@ -20,3 +20,13 @@ export function sendSuggestion(
 ) {
   return sb.from('suggestions').insert({ sender, recipient, track_id: trackId, note });
 }
+
+export async function areAcceptedFriends(sb: SupabaseClient, first: string, second: string) {
+  const { data } = await sb
+    .from('friendships')
+    .select('id')
+    .eq('status', 'accepted')
+    .or(`and(requester.eq.${first},addressee.eq.${second}),and(requester.eq.${second},addressee.eq.${first})`)
+    .limit(1);
+  return !!data?.length;
+}

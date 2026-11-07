@@ -14,7 +14,9 @@ import {
   type RemoteCmd,
   type RemoteStatus,
 } from '@/lib/realtime';
-import { TRACK_COLS, type Track } from '@/lib/types';
+import { areAcceptedFriends } from '@/features/social/api';
+import { readyTracksById } from '@/features/player/api';
+import type { Track } from '@/lib/types';
 import { Modal } from './ui';
 import { errMsg } from '@/lib/errors';
 
@@ -55,15 +57,7 @@ export function RemoteProvider({ children }: { children: React.ReactNode }) {
     const stopPresence = announcePresence(sb, uid, d);
     const stopInvites = listenForInvites(sb, uid, d, async (inv) => {
       // Only accepted friends may invite (checked against the database, not the message).
-      const { data } = await sb
-        .from('friendships')
-        .select('id')
-        .eq('status', 'accepted')
-        .or(
-          `and(requester.eq.${inv.from},addressee.eq.${uid}),and(requester.eq.${uid},addressee.eq.${inv.from})`,
-        )
-        .limit(1);
-      if (data?.length) setInvite(inv);
+      if (await areAcceptedFriends(sb, inv.from, uid)) setInvite(inv);
     });
     return () => {
       stopPresence();
@@ -83,8 +77,7 @@ export function RemoteProvider({ children }: { children: React.ReactNode }) {
   async function runCmd(c: RemoteCmd) {
     const p = pRef.current;
     if (c.action === 'play') {
-      const { data } = await sb.from('tracks').select(TRACK_COLS).in('id', c.ids).eq('status', 'ready');
-      const byId = new Map((data as Track[] | null)?.map((t) => [t.id, t]));
+      const byId = new Map((await readyTracksById(sb, c.ids)).map((t) => [t.id, t]));
       const list = c.ids.map((i) => byId.get(i)).filter(Boolean) as Track[];
       if (list.length) p.play(list, Math.min(c.index, list.length - 1));
     } else if (c.action === 'pause') p.pause();
