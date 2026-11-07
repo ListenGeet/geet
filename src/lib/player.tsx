@@ -8,6 +8,7 @@ import { similarTo } from '@/features/home/recsCache';
 import { invalidate } from './query';
 import { errMsg } from './errors';
 import { AudioEngine } from './player/AudioEngine';
+import { createEqGraph, setEqGains, type EqGraph } from './player/eqGraph';
 
 export type Repeat = 'off' | 'all' | 'one';
 export type EqState = { preset: string; low: number; mid: number; high: number };
@@ -80,12 +81,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const played = useRef(new Set<number>());
   const history = useRef<number[]>([]);
   const endedHandler = useRef<(() => void) | null>(null);
-  const wa = useRef<{
-    ctx: AudioContext;
-    low: BiquadFilterNode;
-    mid: BiquadFilterNode;
-    high: BiquadFilterNode;
-  } | null>(null);
+  const wa = useRef<EqGraph | null>(null);
   const noCors = useRef(false);
   const resumeAt = useRef<number | null>(null); // set when a previous session was restored but no audio is loaded yet
   const lastLogged = useRef<{ id: string; at: number } | null>(null);
@@ -191,38 +187,12 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   function ensureGraph() {
     if (wa.current || noCors.current || !audio.current) return;
-    try {
-      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-      // Phones can suspend the audio graph when the screen locks; wake it again so music keeps playing.
-      ctx.onstatechange = () => {
-        if (ctx.state !== 'running' && audio.current && !audio.current.paused) ctx.resume().catch(() => {});
-      };
-      const src = ctx.createMediaElementSource(audio.current);
-      const low = ctx.createBiquadFilter();
-      low.type = 'lowshelf';
-      low.frequency.value = 150;
-      const mid = ctx.createBiquadFilter();
-      mid.type = 'peaking';
-      mid.frequency.value = 1000;
-      mid.Q.value = 0.9;
-      const high = ctx.createBiquadFilter();
-      high.type = 'highshelf';
-      high.frequency.value = 6000;
-      src.connect(low);
-      low.connect(mid);
-      mid.connect(high);
-      high.connect(ctx.destination);
-      wa.current = { ctx, low, mid, high };
-    } catch {
-      setEqAvailable(false);
-    }
+    wa.current = createEqGraph(audio.current, () => setEqAvailable(false));
   }
   useEffect(() => {
     const g = wa.current;
     if (!g) return;
-    g.low.gain.value = eq.low;
-    g.mid.gain.value = eq.mid;
-    g.high.gain.value = eq.high;
+    setEqGains(g, eq);
   }, [eq, playing]);
 
   // ───────── resolve + start a track
