@@ -10,6 +10,7 @@ import { AudioEngine } from './player/AudioEngine';
 import { createEqGraph, setEqGains, type EqGraph } from './player/eqGraph';
 import { usePlayTracking } from './player/usePlayTracking';
 import { useMediaSession } from './player/useMediaSession';
+import { useGuestPreview } from './player/useGuestPreview';
 
 export type Repeat = 'off' | 'all' | 'one';
 export type EqState = { preset: string; low: number; mid: number; high: number };
@@ -112,10 +113,9 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const eqRef = useRef(eq);
   eqRef.current = eq;
   const tracking = usePlayTracking({ signedIn, uid, sb });
-  /** Guests get a 40 s preview, except for songs saved on this device. */
-  const limited = () => !S.current.signedIn && !isSaved(S.current.queue[S.current.index]?.id ?? '');
-
   const current = index >= 0 ? (queue[index] ?? null) : null;
+  const guestPreview = useGuestPreview({ signedIn, trackId: current?.id ?? null });
+  const { limited: isGuestPreview, clamp: clampGuestPreview } = guestPreview;
 
   // ───────── audio setup
   useEffect(() => {
@@ -123,11 +123,11 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       const a = audio.current!;
       setPosition(a.currentTime);
       tracking.progress(a.currentTime);
-      if (limited() && a.currentTime >= 39.6) endGuestPreview();
+      if (isGuestPreview() && a.currentTime >= 39.6) endGuestPreview();
     };
     const onEnd = () => {
       tracking.finish('ended');
-      if (limited()) return endGuestPreview();
+      if (isGuestPreview()) return endGuestPreview();
       if (endedHandler.current) return endedHandler.current();
       advance(true);
     };
@@ -370,10 +370,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const seek = useCallback((s: number) => {
     const a = audio.current!;
-    if (limited()) s = Math.min(s, 39);
+    s = clampGuestPreview(s);
     a.currentTime = s;
     setPosition(s);
-  }, []);
+  }, [clampGuestPreview]);
   const addToQueue = useCallback(
     (t: Track) => {
       setQueue((q) => (q.length ? [...q, t] : q));
