@@ -22,9 +22,12 @@ import { useRemote } from './Remote';
 import { isSaved, removeOffline, saveOffline } from '@/lib/offline';
 import { api } from '@/lib/format';
 import { invalidate, useQuery } from '@/lib/query';
-import type { Friendship, Playlist, Profile, Track } from '@/lib/types';
+import type { Profile, Track } from '@/lib/types';
 import { Modal, useConfirm } from './ui';
 import { errMsg } from '@/lib/errors';
+import { addTrackToPlaylist, createPlaylist, listPlaylists } from '@/features/library/api';
+import { acceptedFriends, sendSuggestion } from '@/features/social/api';
+import { reportTrack } from '@/features/moderation/api';
 
 export default function TrackMenu({
   track,
@@ -35,7 +38,7 @@ export default function TrackMenu({
   onChanged?: () => void;
   extra?: React.ReactNode;
 }) {
-  const { signedIn, uid, me, cfg, sb } = useApp();
+  const { signedIn, uid, me, cfg } = useApp();
   const player = usePlayer();
   const remote = useRemote();
   const toast = useToast();
@@ -209,32 +212,18 @@ function AddToPlaylist({ track, onClose }: { track: Track; onClose: () => void }
   const toast = useToast();
   const [name, setName] = useState('');
   // Same cached list the Library shows, so opening this dialog on every song costs one request per few minutes, not one per tap.
-  const { data: lists } = useQuery(
-    uid ? `playlists:${uid}` : null,
-    async () =>
-      ((await sb.from('playlists').select('*').eq('owner', uid!).order('created_at', { ascending: false }))
-        .data as Playlist[]) ?? [],
-    { staleMs: 5 * 60_000 },
-  );
+  const { data: lists } = useQuery(uid ? `playlists:${uid}` : null, () => listPlaylists(sb, uid!), {
+    staleMs: 5 * 60_000,
+  });
   async function add(id: string) {
-    const { count } = await sb
-      .from('playlist_tracks')
-      .select('track_id', { count: 'exact', head: true })
-      .eq('playlist_id', id);
-    const { error } = await sb
-      .from('playlist_tracks')
-      .upsert({ playlist_id: id, track_id: track.id, position: count ?? 0 });
+    const { error } = await addTrackToPlaylist(sb, id, track.id);
     if (error) return toast(error.message, 'error');
     toast('Added to playlist', 'ok');
     onClose();
   }
   async function create() {
     if (!name.trim()) return;
-    const { data, error } = await sb
-      .from('playlists')
-      .insert({ owner: uid, name: name.trim() })
-      .select('*')
-      .single();
+    const { data, error } = await createPlaylist(sb, uid, name.trim());
     if (error || !data) return toast(error?.message ?? 'Could not create playlist', 'error');
     invalidate('playlists:');
     add(data.id);
@@ -279,23 +268,11 @@ function SendToFriend({ track, onClose }: { track: Track; onClose: () => void })
   const { sb, uid } = useApp();
   const toast = useToast();
   const [note, setNote] = useState('');
-  const { data: friends } = useQuery(
-    uid ? `friends:${uid}` : null,
-    async () => {
-      const { data } = await sb.from('friendships').select('*').eq('status', 'accepted');
-      const ids = ((data as Friendship[]) ?? []).map((f) =>
-        f.requester === uid ? f.addressee : f.requester,
-      );
-      if (!ids.length) return [] as Profile[];
-      const { data: ps } = await sb.from('profiles').select('*').in('id', ids);
-      return (ps as Profile[]) ?? [];
-    },
-    { staleMs: 2 * 60_000 },
-  );
+  const { data: friends } = useQuery(uid ? `friends:${uid}` : null, () => acceptedFriends(sb, uid!), {
+    staleMs: 2 * 60_000,
+  });
   async function send(f: Profile) {
-    const { error } = await sb
-      .from('suggestions')
-      .insert({ sender: uid, recipient: f.id, track_id: track.id, note: note.trim() });
+    const { error } = await sendSuggestion(sb, uid, f.id, track.id, note.trim());
     if (error) return toast('Could not send. You can only send to accepted friends.', 'error');
     toast(`Sent to ${f.display_name}`, 'ok');
     onClose();
@@ -338,11 +315,12 @@ function Report({ track, onClose }: { track: Track; onClose: () => void }) {
   const [reason, setReason] = useState('Copyright: I own the rights to this track');
   const [details, setDetails] = useState('');
   async function submit() {
-    const { error } = await sb.from('reports').insert({
-      track_id: track.id,
-      reporter: uid,
-      reason: details.trim() ? `${reason} — ${details.trim()}` : reason,
-    });
+    const { error } = await reportTrack(
+      sb,
+      track.id,
+      uid,
+      details.trim() ? `${reason} — ${details.trim()}` : reason,
+    );
     if (error) return toast('Could not send the report. Try again.', 'error');
     toast('Report sent. An admin will review it.', 'ok');
     onClose();
