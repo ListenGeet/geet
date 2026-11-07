@@ -7,7 +7,8 @@ export type EqGraph = {
 
 export function createEqGraph(audio: HTMLAudioElement, onUnavailable: () => void): EqGraph | null {
   try {
-    const AudioContextCtor = window.AudioContext ||
+    const AudioContextCtor =
+      window.AudioContext ||
       (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextCtor) return null;
     const ctx = new AudioContextCtor();

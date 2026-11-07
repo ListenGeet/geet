@@ -14,9 +14,17 @@ export const trackAudio = new TtlCache<TrackAudio | null>({ ttlMs: 30_000, stale
 
 export function loadTrackAudio(id: string) {
   return trackAudio.get(id, async () => {
-    const { data } = await db().from('tracks').select('id,status,track_files(kind,path,bytes)').eq('id', id).maybeSingle();
+    const { data } = await db()
+      .from('tracks')
+      .select('id,status,track_files(kind,path,bytes)')
+      .eq('id', id)
+      .maybeSingle();
     if (!data) return null;
-    return { id: data.id as string, status: data.status as string, files: ((data as any).track_files ?? []) as FileRow[] };
+    return {
+      id: data.id as string,
+      status: data.status as string,
+      files: ((data as any).track_files ?? []) as FileRow[],
+    };
   });
 }
 
@@ -27,12 +35,14 @@ const SIGN_TTL_S = 60 * 60 * 2;
  * and repeated requests for the same song return the SAME URL.
  */
 const urls = new TtlCache<string>({ ttlMs: (SIGN_TTL_S / 2) * 1000, max: 2000 });
-export const signedAudioUrl = (path: string) => urls.get(path, () => getStorage().signedRead(path, SIGN_TTL_S));
+export const signedAudioUrl = (path: string) =>
+  urls.get(path, () => getStorage().signedRead(path, SIGN_TTL_S));
 
 /** Covers: signed for 3 days so a CDN may hold the redirect for a day without ever pointing at an expired URL. */
 const COVER_SIGN_S = 60 * 60 * 24 * 3;
 const coverUrls = new TtlCache<string>({ ttlMs: 60 * 60 * 24 * 1000, max: 2000 });
-export const signedCoverUrl = (path: string) => coverUrls.get(path, () => getStorage().signedRead(path, COVER_SIGN_S));
+export const signedCoverUrl = (path: string) =>
+  coverUrls.get(path, () => getStorage().signedRead(path, COVER_SIGN_S));
 const coverPaths = new TtlCache<string | null>({ ttlMs: 5 * 60_000, staleMs: 60 * 60_000, max: 2000 });
 export const coverPathFor = (table: 'tracks' | 'playlists', id: string) =>
   coverPaths.get(`${table}:${id}`, async () => {
@@ -41,7 +51,9 @@ export const coverPathFor = (table: 'tracks' | 'playlists', id: string) =>
   });
 
 /** Call after a takedown or replacement so THIS instance stops serving the old file. */
-export function forgetTrack(id: string) { trackAudio.delete(id); }
+export function forgetTrack(id: string) {
+  trackAudio.delete(id);
+}
 
 /** Fire-and-forget egress estimate (bytes of the file we just authorised). Never blocks or fails a request. */
 export function recordEgress(kind: 'full' | 'preview' | 'cover' | 'offline', bytes: number) {
