@@ -36,3 +36,11 @@ Follows `GEET-PRODUCTION-BLUEPRINT.md`, Section 13. Section 14 had no answers of
 - **Lighthouse accessibility**: **100** on `/`, `/search`, `/settings`, `/privacy`, `/terms`, in both mobile and desktop modes (Lighthouse 12, headless Chrome, production build). Exit check (≥ 95) met. axe-core also reports 0 violations with the More sheet and the `?` dialog open, and in a real browser the sheet traps focus (25 Tabs stay inside), Esc closes it, `?` opens the help and `/` goes to search. **Limits**: dummy keys and no reachable database, so these are signed-out pages with empty catalogue states; `/sign-in` renders nothing without a real Clerk key and has no score; signed-in screens (Library, Friends, Inbox, Assistant, Settings sections for members) and screen-reader behaviour were not tested. Re-run against staging with real keys.
 - **Skipped / deferred**: Settings for audio quality (Data Saver 64 / Normal / High; needs the 64 kbps variant, week 6), crossfade and equalizer defaults (after the player engine split, week 4); translating the rest of the app (14 of 62 component files use `useTranslations`: nav, More, settings, shortcuts, library tabs; the other screens still have English strings, to be moved feature by feature in weeks 4 and 5); real-device checks.
 - **Measured, not fixed**: First Load JS is 297–327 kB per signed-in route (188 kB shared) against the blueprint budget of 170 kB gzip. I did not profile what is in it yet; the player split (week 4) and lazy loading (section 6.3) are where it gets addressed, with the bundle analyzer.
+
+## Week 4: UI primitive split
+
+- Extracted `Cover` and `coverHue` to `src/components/ui/Cover.tsx`.
+- Extracted the focus-trapped, swipe-to-close `Modal` to `src/components/ui/Modal.tsx`.
+- Kept the existing `@/components/ui` barrel exports unchanged, so current callers retain the same API.
+- **Verified**: `npm run typecheck` and all 75 unit tests pass.
+- **Next**: split the player engine into a tested audio engine and keep the React provider focused on state wiring.
