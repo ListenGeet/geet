@@ -1,30 +1,21 @@
 'use client';
 import { useEffect, useRef, useState, type RefObject, type TouchEvent } from 'react';
 import Link from 'next/link';
-import {
-  Play,
-  Pause,
-  SkipBack,
-  SkipForward,
-  ChevronDown,
-  X,
-  MonitorSmartphone,
-  Moon,
-  MicVocal,
-} from 'lucide-react';
+import { ChevronDown, MicVocal, Moon } from 'lucide-react';
 import { usePlayer } from '@/lib/player';
-import { fmtTime } from '@/lib/format';
 import { Cover, coverHue } from './ui';
 import { useRemote } from './Remote';
 import FavButton from './FavButton';
 import TrackMenu from './TrackMenu';
 import { FullLyrics, LyricsPreview } from './Lyrics';
-import { Controls, MiniSeek, SeekBar, VolumeControl } from './PlayerControls';
+import { Controls, SeekBar, VolumeControl } from './PlayerControls';
 import { Queue } from './PlayerQueue';
 import { SleepTimer } from './SleepTimer';
 import type { PlayerState } from './player-types';
+import MiniPlayer from './MiniPlayer';
 
-type RemoteState = ReturnType<typeof useRemote>;
+const ICON_BTN =
+  'grid place-items-center size-11 rounded-full text-dim hover:text-mist hover:bg-white/10 active:scale-95 transition shrink-0';
 
 /* ---------- Hooks ---------- */
 
@@ -167,106 +158,6 @@ function usePullToClose(open: boolean, onClose: () => void) {
   return { offset, pulling, handlers };
 }
 
-/* ---------- Shared bits ---------- */
-
-const ICON_BTN =
-  'grid place-items-center size-11 rounded-full text-dim hover:text-mist hover:bg-white/10 active:scale-95 transition shrink-0';
-
-/* ---------- Mini bar ---------- */
-
-function RemoteStrip({ remote }: { remote: RemoteState }) {
-  const c = remote.controller;
-  if (!c) return null;
-  const playing = !!remote.status?.playing;
-  return (
-    <div className="mx-auto max-w-3xl md:max-w-none mb-1.5 rounded-xl bg-plum2 border border-mint/20 pl-3.5 pr-1 py-1 text-sm flex items-center gap-1 shadow-lift">
-      <MonitorSmartphone size={16} className="text-mint shrink-0" />
-      <span className="truncate flex-1 ml-1.5">
-        <span className="text-dim">Playing on </span>
-        {c.deviceName}
-        {remote.status ? <span className="text-dim"> · {remote.status.title}</span> : null}
-      </span>
-      <button className={ICON_BTN} aria-label="Previous on remote" onClick={() => c.send({ action: 'prev' })}>
-        <SkipBack size={16} />
-      </button>
-      <button
-        className={ICON_BTN}
-        aria-label={playing ? 'Pause remote' : 'Resume remote'}
-        onClick={() => c.send({ action: playing ? 'pause' : 'resume' })}
-      >
-        {playing ? <Pause size={16} /> : <Play size={16} />}
-      </button>
-      <button className={ICON_BTN} aria-label="Next on remote" onClick={() => c.send({ action: 'next' })}>
-        <SkipForward size={16} />
-      </button>
-      <button className={ICON_BTN} aria-label="Disconnect from remote" onClick={remote.disconnect}>
-        <X size={16} />
-      </button>
-    </div>
-  );
-}
-
-function MiniBar({
-  p,
-  t,
-  onHide,
-}: {
-  p: PlayerState;
-  t: NonNullable<PlayerState['current']>;
-  onHide?: () => void;
-}) {
-  const startY = useRef<number | null>(null);
-  const subtitle = p.previewOnly ? 'Preview · sign in for the full song' : t.artist;
-
-  return (
-    <div
-      onTouchStart={(e) => {
-        startY.current = e.touches[0].clientY;
-      }}
-      onTouchEnd={(e) => {
-        if (startY.current !== null && startY.current - e.changedTouches[0].clientY > 40) p.openPlayer();
-        startY.current = null;
-      }}
-      className="mx-auto max-w-3xl md:max-w-none md:mx-0 rounded-xl md:rounded-none bg-plum2/95 md:bg-black/95 backdrop-blur-xl md:border-t border-white/10 shadow-[0_8px_24px_-8px_rgba(0,0,0,.8)] md:shadow-none overflow-hidden"
-    >
-      <MiniSeek p={p} />
-      <div className="flex items-center gap-1.5 sm:gap-2 py-2 pl-2.5 pr-1.5 md:px-6">
-        <button
-          className="flex items-center gap-3 min-w-0 flex-1 text-left rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-mint"
-          onClick={p.openPlayer}
-          aria-haspopup="dialog"
-        >
-          <span className="sr-only">Open player: </span>
-          <Cover id={t.id} has={!!t.cover_path} size={48} />
-          <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold">{t.title}</span>
-            <span className="block truncate text-xs text-dim">{subtitle}</span>
-          </span>
-        </button>
-
-        <FavButton trackId={t.id} size={18} className="hidden sm:grid" />
-        <Controls p={p} />
-
-        <span className="hidden md:block text-xs tabular-nums text-dim w-24 text-right">
-          {fmtTime(p.position)} / {fmtTime(p.duration)}
-        </span>
-        <VolumeControl p={p} className="hidden md:flex w-36 lg:w-44" />
-
-        {onHide && (
-          <button
-            onClick={onHide}
-            aria-label="Close player bar"
-            title="Close player bar"
-            className={ICON_BTN}
-          >
-            <X size={18} />
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
 /* ---------- Main ---------- */
 export default function PlayerBar({
   miniHidden = false,
@@ -303,8 +194,7 @@ export default function PlayerBar({
       {/* Mini bar */}
       {!miniHidden && (
         <div className="fixed inset-x-0 bottom-[calc(64px+var(--safe-b))] md:bottom-0 md:left-64 z-40 px-2 md:px-0">
-          <RemoteStrip remote={remote} />
-          {t && <MiniBar p={p} t={t} onHide={onHide} />}
+          {t && <MiniPlayer p={p} track={t} remote={remote} onHide={onHide} />}
         </div>
       )}
 
