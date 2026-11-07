@@ -182,7 +182,7 @@ export default function Shell({
             '--chat-height-md': barVisible ? 'calc(100dvh - 11rem)' : 'calc(100dvh - 7rem)',
           } as React.CSSProperties
         }
-        className={`animate-fade px-4 md:px-10 pt-8 md:pt-10 ${barVisible ? 'pb-24 md:pb-40' : 'pb-5 md:pb-5'} max-w-5xl outline-none`}
+        className={`w-full animate-fade px-4 md:px-10 pt-8 md:pt-10 ${barVisible ? 'pb-24 md:pb-40' : 'pb-5 md:pb-5'} outline-none`}
       >
         {children}
         <Footer />
