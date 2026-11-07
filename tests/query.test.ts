@@ -1,13 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clearPrivateQueries, clearQueries, fetchQuery, invalidate, peekQuery, pruneQueries, setQueryData } from '../src/lib/query';
+import {
+  clearPrivateQueries,
+  clearQueries,
+  fetchQuery,
+  invalidate,
+  peekQuery,
+  pruneQueries,
+  setQueryData,
+} from '../src/lib/query';
 
 const tick = () => new Promise((r) => setTimeout(r, 5));
 
 test('concurrent callers share one request', async () => {
   clearQueries();
   let calls = 0;
-  const load = async () => { calls++; await tick(); return 'x'; };
+  const load = async () => {
+    calls++;
+    await tick();
+    return 'x';
+  };
   const out = await Promise.all([fetchQuery('k1', load), fetchQuery('k1', load), fetchQuery('k1', load)]);
   assert.deepEqual(out, ['x', 'x', 'x']);
   assert.equal(calls, 1);
@@ -29,7 +41,11 @@ test('a fresh entry is served without a request; stale or forced entries reload'
 
 test('failures are not cached and do not poison later calls', async () => {
   clearQueries();
-  await assert.rejects(fetchQuery('k3', async () => { throw new Error('boom'); }));
+  await assert.rejects(
+    fetchQuery('k3', async () => {
+      throw new Error('boom');
+    }),
+  );
   assert.equal(peekQuery('k3'), undefined);
   assert.equal(await fetchQuery('k3', async () => 'ok'), 'ok');
 });
@@ -43,7 +59,8 @@ test('setQueryData updates optimistically and a later fresh read sees it', async
 
 test('invalidate by prefix only touches matching keys', async () => {
   clearQueries();
-  let a = 0, b = 0;
+  let a = 0,
+    b = 0;
   await fetchQuery('favs:u1', async () => ++a, { staleMs: 60_000 });
   await fetchQuery('cat:newest', async () => ++b, { staleMs: 60_000 });
   invalidate('favs:', { refetch: false });

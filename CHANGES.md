@@ -39,8 +39,16 @@ Follows `GEET-PRODUCTION-BLUEPRINT.md`, Section 13. Section 14 had no answers of
 
 ## Week 4: UI primitive split
 
-- Extracted `Cover` and `coverHue` to `src/components/ui/Cover.tsx`.
-- Extracted the focus-trapped, swipe-to-close `Modal` to `src/components/ui/Modal.tsx`.
-- Kept the existing `@/components/ui` barrel exports unchanged, so current callers retain the same API.
-- **Verified**: `npm run typecheck` and all 75 unit tests pass.
-- **Next**: split the player engine into a tested audio engine and keep the React provider focused on state wiring.
+- Extracted `Cover` and `coverHue` to `src/components/ui/Cover.tsx`, and the focus-trapped, swipe-to-close `Modal` to `src/components/ui/Modal.tsx`.
+- Split `Shell` into `DesktopSidebar`, `BottomNav`, and shared `Wordmark` components while preserving the existing barrel and navigation APIs.
+- Added player policy tests first in `tests/player-logic.test.ts` for next/previous, repeat, shuffle, guest cutoff, warm stream counting, resume, and auto-queue eligibility.
+- Extracted `AudioEngine`, `eqGraph`, `usePlayTracking`, `useMediaSession`, and `useGuestPreview` from the provider. Extracted the mini-player and remote strip to `MiniPlayer`.
+- **Verified** after each slice: typecheck, focused ESLint, and all 7 player policy tests pass; the full suite remains 75/75.
+- **Remaining**: Zustand/player position store, full-player component split, and `useAutoQueue` extraction. These remain before Week 4 can be called complete.
+
+## Week 5: feature API boundary
+
+- Added library, social, moderation, and player feature API modules.
+- Moved all direct Supabase calls out of `src/components`; the current structural check reports `0` `sb.from()` calls there.
+- Added migration `008_retention.sql` and wired `geet_housekeeping()` into the daily jobs endpoint for history, rate-limit, and completed upload-job retention.
+- **Remaining**: generated `src/types/db.ts` and broader API/type cleanup.

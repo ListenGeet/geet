@@ -30,17 +30,28 @@ export async function serverOffsetMs(sb: SupabaseClient, samples = 4): Promise<n
 }
 
 /** Where everyone should be right now: stored position + time elapsed since the server stamped the row. */
-export function expectedPositionMs(jam: Pick<Jam, 'is_playing' | 'position_ms' | 'updated_at'>, offsetMs: number): number {
+export function expectedPositionMs(
+  jam: Pick<Jam, 'is_playing' | 'position_ms' | 'updated_at'>,
+  offsetMs: number,
+): number {
   if (!jam.is_playing) return jam.position_ms;
   return jam.position_ms + Math.max(0, Date.now() + offsetMs - Date.parse(jam.updated_at));
 }
 
 // ───────── Jams
 export type JamPatch = Partial<Pick<Jam, 'track_id' | 'is_playing' | 'position_ms' | 'ended'>>;
-export type JamHandlers = { onState(j: Jam): void; onQueue(): void; onPeople(userIds: string[]): void; onConnection?(up: boolean): void };
+export type JamHandlers = {
+  onState(j: Jam): void;
+  onQueue(): void;
+  onPeople(userIds: string[]): void;
+  onConnection?(up: boolean): void;
+};
 
 /** Newer than what we have? Rows carry a server-side revision (`rev`); broadcasts can arrive late or out of order. */
-export const isNewerJam = (have: Pick<Jam, 'rev' | 'updated_at'> | null, next: Pick<Jam, 'rev' | 'updated_at'>): boolean => {
+export const isNewerJam = (
+  have: Pick<Jam, 'rev' | 'updated_at'> | null,
+  next: Pick<Jam, 'rev' | 'updated_at'>,
+): boolean => {
   if (!have) return true;
   if (typeof next.rev === 'number' && typeof have.rev === 'number') return next.rev > have.rev;
   return Date.parse(next.updated_at) > Date.parse(have.updated_at);
@@ -58,16 +69,25 @@ export class JamChannel {
   private inflight: Promise<Jam> | null = null;
   private pending: { patch: JamPatch; waiters: { ok(j: Jam): void; fail(e: Error): void }[] } | null = null;
   private lastPushAt = 0;
-  private onVisible = () => { if (document.visibilityState === 'visible') void this.resync(); };
+  private onVisible = () => {
+    if (document.visibilityState === 'visible') void this.resync();
+  };
 
-  constructor(private sb: SupabaseClient, public jamId: string, private uid: string, private h: JamHandlers) {
+  constructor(
+    private sb: SupabaseClient,
+    public jamId: string,
+    private uid: string,
+    private h: JamHandlers,
+  ) {
     this.ch = sb.channel(`jam:${jamId}`, { config: { broadcast: { self: false }, presence: { key: uid } } });
   }
 
   /** Accept a row only if it is newer than the one we hold. Returns whether it was applied. */
   private accept(j: Jam): boolean {
     if (!isNewerJam(this.current, j)) return false;
-    this.current = j; this.h.onState(j); return true;
+    this.current = j;
+    this.h.onState(j);
+    return true;
   }
 
   join(): Promise<void> {
@@ -84,10 +104,16 @@ export class JamChannel {
             // The client library re-joins on its own after a drop; anything broadcast meanwhile is lost, so re-read the row.
             if (this.everSubscribed) void this.resync();
             this.everSubscribed = true;
-            if (!settled) { settled = true; resolve(); }
+            if (!settled) {
+              settled = true;
+              resolve();
+            }
           } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
             this.h.onConnection?.(false);
-            if (!settled && status !== 'CLOSED') { settled = true; reject(new Error('Realtime connection failed')); }
+            if (!settled && status !== 'CLOSED') {
+              settled = true;
+              reject(new Error('Realtime connection failed'));
+            }
           }
         });
       if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this.onVisible);
@@ -95,10 +121,15 @@ export class JamChannel {
   }
 
   /** Tell the channel about the row we loaded ourselves, so an older broadcast that arrives later is ignored. */
-  seed(j: Jam) { if (isNewerJam(this.current, j)) this.current = j; }
+  seed(j: Jam) {
+    if (isNewerJam(this.current, j)) this.current = j;
+  }
 
   /** Re-read the row (source of truth) and apply it if newer. Called after reconnects and when the tab becomes visible again. */
-  async resync(): Promise<void> { const j = await this.fetch(); if (j) this.accept(j); }
+  async resync(): Promise<void> {
+    const j = await this.fetch();
+    if (j) this.accept(j);
+  }
 
   /**
    * Write the new state to the row (server stamps updated_at and rev), then tell the others to re-read it.
@@ -117,20 +148,37 @@ export class JamChannel {
   }
 
   private async flush() {
-    if (this.inflight) { try { await this.inflight; } catch { /* the previous caller already got its error */ } }
+    if (this.inflight) {
+      try {
+        await this.inflight;
+      } catch {
+        /* the previous caller already got its error */
+      }
+    }
     const wait = this.lastPushAt + MIN_PUSH_GAP_MS - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    const job = this.pending; this.pending = null;
+    const job = this.pending;
+    this.pending = null;
     if (!job) return;
     this.lastPushAt = Date.now();
     this.inflight = this.write(job.patch);
-    try { const j = await this.inflight; job.waiters.forEach((w) => w.ok(j)); }
-    catch (e: any) { job.waiters.forEach((w) => w.fail(e)); }
-    finally { this.inflight = null; }
+    try {
+      const j = await this.inflight;
+      job.waiters.forEach((w) => w.ok(j));
+    } catch (e: unknown) {
+      job.waiters.forEach((w) => w.fail(e instanceof Error ? e : new Error(String(e))));
+    } finally {
+      this.inflight = null;
+    }
   }
 
   private async write(patch: JamPatch): Promise<Jam> {
-    const { data, error } = await this.sb.from('jams').update(patch).eq('id', this.jamId).select('*').single();
+    const { data, error } = await this.sb
+      .from('jams')
+      .update(patch)
+      .eq('id', this.jamId)
+      .select('*')
+      .single();
     if (error || !data) throw new Error(error?.message ?? 'Could not update jam');
     const j = data as Jam;
     this.current = isNewerJam(this.current, j) ? j : this.current;
@@ -138,8 +186,13 @@ export class JamChannel {
     return j;
   }
 
-  async queueChanged() { await this.ch.send({ type: 'broadcast', event: 'queue', payload: {} }); }
-  async fetch(): Promise<Jam | null> { const { data } = await this.sb.from('jams').select('*').eq('id', this.jamId).maybeSingle(); return (data as Jam) ?? null; }
+  async queueChanged() {
+    await this.ch.send({ type: 'broadcast', event: 'queue', payload: {} });
+  }
+  async fetch(): Promise<Jam | null> {
+    const { data } = await this.sb.from('jams').select('*').eq('id', this.jamId).maybeSingle();
+    return (data as Jam) ?? null;
+  }
   leave() {
     if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', this.onVisible);
     this.sb.removeChannel(this.ch);
@@ -152,15 +205,36 @@ export type DeviceInfo = { deviceId: string; name: string };
 export function localDevice(uid: string): DeviceInfo {
   const storageKey = `lg_device_id:${uid}`;
   let id = localStorage.getItem(storageKey);
-  if (!id) { id = crypto.randomUUID(); localStorage.setItem(storageKey, id); }
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem(storageKey, id);
+  }
   const ua = navigator.userAgent;
-  const kind = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android phone' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows PC' : 'Browser';
-  const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : /Firefox\//.test(ua) ? 'Firefox' : '';
+  const kind = /iPhone|iPad/.test(ua)
+    ? 'iPhone/iPad'
+    : /Android/.test(ua)
+      ? 'Android phone'
+      : /Mac/.test(ua)
+        ? 'Mac'
+        : /Windows/.test(ua)
+          ? 'Windows PC'
+          : 'Browser';
+  const browser = /Edg\//.test(ua)
+    ? 'Edge'
+    : /Chrome\//.test(ua)
+      ? 'Chrome'
+      : /Safari\//.test(ua)
+        ? 'Safari'
+        : /Firefox\//.test(ua)
+          ? 'Firefox'
+          : '';
   return { deviceId: id, name: `${kind}${browser ? ' · ' + browser : ''}` };
 }
 
 export async function registerDevice(sb: SupabaseClient, uid: string, d: DeviceInfo) {
-  await sb.from('devices').upsert({ id: d.deviceId, user_id: uid, name: d.name, last_seen: new Date().toISOString() });
+  await sb
+    .from('devices')
+    .upsert({ id: d.deviceId, user_id: uid, name: d.name, last_seen: new Date().toISOString() });
 }
 
 /** A device with no heartbeat for this long counts as offline when we only have the database to go by. */
@@ -172,13 +246,22 @@ export const MAX_LIVE_PRESENCE = 30;
 /** Announce this device as online. Returns a cleanup function. */
 export function announcePresence(sb: SupabaseClient, uid: string, d: DeviceInfo): () => void {
   const ch = sb.channel(`presence:${uid}`, { config: { presence: { key: d.deviceId } } });
-  ch.subscribe((s) => { if (s === 'SUBSCRIBED') ch.track({ ...d, at: Date.now() }); });
+  ch.subscribe((s) => {
+    if (s === 'SUBSCRIBED') ch.track({ ...d, at: Date.now() });
+  });
   const beat = setInterval(() => registerDevice(sb, uid, d).catch(() => {}), HEARTBEAT_MS);
-  return () => { clearInterval(beat); sb.removeChannel(ch); };
+  return () => {
+    clearInterval(beat);
+    sb.removeChannel(ch);
+  };
 }
 
 /** Which of these device rows have a recent heartbeat? */
-export function recentDeviceIds(rows: { id: string; last_seen: string }[], now: number, staleMs = DEVICE_STALE_MS): Set<string> {
+export function recentDeviceIds(
+  rows: { id: string; last_seen: string }[],
+  now: number,
+  staleMs = DEVICE_STALE_MS,
+): Set<string> {
   return new Set(rows.filter((r) => now - Date.parse(r.last_seen) < staleMs).map((r) => r.id));
 }
 
@@ -188,25 +271,47 @@ export function recentDeviceIds(rows: { id: string; last_seen: string }[], now: 
  * are read from device heartbeats (`devices.last_seen`) on a 60 s poll, so one person with 500 friends opens 30
  * channels, not 500. Heartbeat-only status can lag by up to 5 minutes.
  */
-export function watchOnline(sb: SupabaseClient, friendIds: string[], cb: (online: Set<string>) => void): () => void {
-  const live = friendIds.slice(0, MAX_LIVE_PRESENCE), polled = friendIds.slice(MAX_LIVE_PRESENCE);
+export function watchOnline(
+  sb: SupabaseClient,
+  friendIds: string[],
+  cb: (online: Set<string>) => void,
+): () => void {
+  const live = friendIds.slice(0, MAX_LIVE_PRESENCE),
+    polled = friendIds.slice(MAX_LIVE_PRESENCE);
   const sets = new Map<string, Set<string>>();
   let polledOnline = new Set<string>();
   const emit = () => cb(new Set([...sets.values()].flatMap((s) => [...s]).concat([...polledOnline])));
   const chans = live.map((fid) => {
-    const ch = sb.channel(`presence:${fid}`, { config: { presence: { key: `watch-${crypto.randomUUID()}` } } });
-    ch.on('presence', { event: 'sync' }, () => { sets.set(fid, new Set(Object.values(ch.presenceState()).flatMap((arr: any) => arr.map((p: any) => p.deviceId).filter(Boolean)))); emit(); }).subscribe();
+    const ch = sb.channel(`presence:${fid}`, {
+      config: { presence: { key: `watch-${crypto.randomUUID()}` } },
+    });
+    ch.on('presence', { event: 'sync' }, () => {
+      sets.set(
+        fid,
+        new Set(
+          Object.values(ch.presenceState()).flatMap((arr: any) =>
+            arr.map((p: any) => p.deviceId).filter(Boolean),
+          ),
+        ),
+      );
+      emit();
+    }).subscribe();
     return ch;
   });
   let timer: ReturnType<typeof setInterval> | undefined;
   if (polled.length) {
     const poll = async () => {
       const { data } = await sb.from('devices').select('id,last_seen').in('user_id', polled);
-      polledOnline = recentDeviceIds((data ?? []) as { id: string; last_seen: string }[], Date.now()); emit();
+      polledOnline = recentDeviceIds((data ?? []) as { id: string; last_seen: string }[], Date.now());
+      emit();
     };
-    void poll(); timer = setInterval(poll, 60_000);
+    void poll();
+    timer = setInterval(poll, 60_000);
   }
-  return () => { if (timer) clearInterval(timer); chans.forEach((c) => sb.removeChannel(c)); };
+  return () => {
+    if (timer) clearInterval(timer);
+    chans.forEach((c) => sb.removeChannel(c));
+  };
 }
 
 // ───────── Remote play
@@ -217,38 +322,92 @@ export type RemoteCmd =
 export type RemoteStatus = { trackId: string | null; title: string; playing: boolean };
 export type Invite = { sessionId: string; from: string; fromName: string; deviceId: string };
 
-export function listenForInvites(sb: SupabaseClient, uid: string, d: DeviceInfo, onInvite: (i: Invite) => void): () => void {
+export function listenForInvites(
+  sb: SupabaseClient,
+  uid: string,
+  d: DeviceInfo,
+  onInvite: (i: Invite) => void,
+): () => void {
   const ch = sb.channel(`invite:${uid}`);
-  ch.on('broadcast', { event: 'invite' }, (m) => { const i = m.payload as Invite; if (i.deviceId === d.deviceId) onInvite(i); }).subscribe();
+  ch.on('broadcast', { event: 'invite' }, (m) => {
+    const i = m.payload as Invite;
+    if (i.deviceId === d.deviceId) onInvite(i);
+  }).subscribe();
   return () => sb.removeChannel(ch);
 }
 
 /** Controller side: invite a friend's device and wait (60 s) for them to accept. */
-export async function inviteDevice(sb: SupabaseClient, friendId: string, deviceId: string, fromName: string, myId: string, onStatus: (s: RemoteStatus) => void): Promise<{ send(c: RemoteCmd): void; close(): void }> {
+export async function inviteDevice(
+  sb: SupabaseClient,
+  friendId: string,
+  deviceId: string,
+  fromName: string,
+  myId: string,
+  onStatus: (s: RemoteStatus) => void,
+): Promise<{ send(c: RemoteCmd): void; close(): void }> {
   const sessionId = crypto.randomUUID();
   const session = sb.channel(`remote:${sessionId}`, { config: { broadcast: { self: false } } });
   const accepted = new Promise<void>((resolve, reject) => {
     const t = setTimeout(() => reject(new Error('They didn’t accept in time.')), 60_000);
-    session.on('broadcast', { event: 'accepted' }, () => { clearTimeout(t); resolve(); });
-    session.on('broadcast', { event: 'declined' }, () => { clearTimeout(t); reject(new Error('They declined.')); });
+    session.on('broadcast', { event: 'accepted' }, () => {
+      clearTimeout(t);
+      resolve();
+    });
+    session.on('broadcast', { event: 'declined' }, () => {
+      clearTimeout(t);
+      reject(new Error('They declined.'));
+    });
     session.on('broadcast', { event: 'status' }, (m) => onStatus(m.payload as RemoteStatus));
   });
-  await new Promise<void>((res, rej) => session.subscribe((s) => { if (s === 'SUBSCRIBED') res(); if (s === 'CHANNEL_ERROR') rej(new Error('Realtime connection failed')); }));
+  await new Promise<void>((res, rej) =>
+    session.subscribe((s) => {
+      if (s === 'SUBSCRIBED') res();
+      if (s === 'CHANNEL_ERROR') rej(new Error('Realtime connection failed'));
+    }),
+  );
   const inv = sb.channel(`invite:${friendId}`);
   await new Promise<void>((res) => inv.subscribe((s) => s === 'SUBSCRIBED' && res()));
-  await inv.send({ type: 'broadcast', event: 'invite', payload: { sessionId, from: myId, fromName, deviceId } satisfies Invite });
+  await inv.send({
+    type: 'broadcast',
+    event: 'invite',
+    payload: { sessionId, from: myId, fromName, deviceId } satisfies Invite,
+  });
   sb.removeChannel(inv);
-  try { await accepted; } catch (e) { sb.removeChannel(session); throw e; }
-  return { send: (c) => { session.send({ type: 'broadcast', event: 'cmd', payload: c }); }, close: () => sb.removeChannel(session) };
+  try {
+    await accepted;
+  } catch (e) {
+    sb.removeChannel(session);
+    throw e;
+  }
+  return {
+    send: (c) => {
+      session.send({ type: 'broadcast', event: 'cmd', payload: c });
+    },
+    close: () => sb.removeChannel(session),
+  };
 }
 
 /** Target side: join the session after the user taps Accept. */
-export async function acceptInvite(sb: SupabaseClient, inv: Invite, onCmd: (c: RemoteCmd) => void): Promise<{ status(s: RemoteStatus): void; close(): void }> {
+export async function acceptInvite(
+  sb: SupabaseClient,
+  inv: Invite,
+  onCmd: (c: RemoteCmd) => void,
+): Promise<{ status(s: RemoteStatus): void; close(): void }> {
   const session = sb.channel(`remote:${inv.sessionId}`, { config: { broadcast: { self: false } } });
   session.on('broadcast', { event: 'cmd' }, (m) => onCmd(m.payload as RemoteCmd));
-  await new Promise<void>((res, rej) => session.subscribe((s) => { if (s === 'SUBSCRIBED') res(); if (s === 'CHANNEL_ERROR') rej(new Error('Realtime connection failed')); }));
+  await new Promise<void>((res, rej) =>
+    session.subscribe((s) => {
+      if (s === 'SUBSCRIBED') res();
+      if (s === 'CHANNEL_ERROR') rej(new Error('Realtime connection failed'));
+    }),
+  );
   await session.send({ type: 'broadcast', event: 'accepted', payload: {} });
-  return { status: (s) => { session.send({ type: 'broadcast', event: 'status', payload: s }); }, close: () => sb.removeChannel(session) };
+  return {
+    status: (s) => {
+      session.send({ type: 'broadcast', event: 'status', payload: s });
+    },
+    close: () => sb.removeChannel(session),
+  };
 }
 export async function declineInvite(sb: SupabaseClient, inv: Invite) {
   const session = sb.channel(`remote:${inv.sessionId}`);

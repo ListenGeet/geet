@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { handle } from '@/lib/api';
 import { rateLimit, policies, clientIp } from '@/lib/ratelimit';
-import { coverPathFor, signedCoverUrl } from '@/lib/media-cache';
+import { coverPathFor, signedCoverUrl } from '@/server/mediaCache';
 
 /**
  * Redirects to a signed cover URL. Public and CDN-cacheable: covers are the same for everyone, and a CDN hit costs
@@ -13,6 +13,13 @@ export const GET = handle<{ id: string }>(async (req, ctx) => {
   const { id } = await ctx.params;
   const playlist = req.nextUrl.searchParams.get('type') === 'playlist';
   const path = await coverPathFor(playlist ? 'playlists' : 'tracks', id);
-  if (!path) return new NextResponse(null, { status: 404, headers: { 'Cache-Control': 'public, max-age=60, s-maxage=60' } });
-  return NextResponse.redirect(await signedCoverUrl(path), { status: 302, headers: { 'Cache-Control': CACHE } });
+  if (!path)
+    return new NextResponse(null, {
+      status: 404,
+      headers: { 'Cache-Control': 'public, max-age=60, s-maxage=60' },
+    });
+  return NextResponse.redirect(await signedCoverUrl(path), {
+    status: 302,
+    headers: { 'Cache-Control': CACHE },
+  });
 });

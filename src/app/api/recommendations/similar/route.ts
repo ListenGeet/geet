@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { z } from 'zod';
 import { handle } from '@/lib/api';
-import { similarTo } from '@/lib/recommend';
+import { similarTo } from '@/server/recommend';
 
 const Body = z.object({
   track: z.string().uuid(),

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { handle, requireAdmin } from '@/lib/api';
 import { db } from '@/lib/supabase-admin';
 import { tagLanguages } from '@/lib/language';
+import { logger } from '@/lib/logger';
 
 export const maxDuration = 60;
 
@@ -10,8 +11,14 @@ export const GET = handle(async () => {
   await requireAdmin();
   const { data, error } = await db().from('tracks').select('language').eq('status', 'ready').limit(5000);
   if (error) throw new Error(error.message);
-  const by: Record<string, number> = {}; let tagged = 0;
-  for (const r of (data ?? []) as { language: string | null }[]) { if (r.language) { tagged++; by[r.language] = (by[r.language] ?? 0) + 1; } }
+  const by: Record<string, number> = {};
+  let tagged = 0;
+  for (const r of (data ?? []) as { language: string | null }[]) {
+    if (r.language) {
+      tagged++;
+      by[r.language] = (by[r.language] ?? 0) + 1;
+    }
+  }
   return NextResponse.json({ total: data?.length ?? 0, tagged, by });
 });
 
@@ -19,6 +26,6 @@ export const GET = handle(async () => {
 export const POST = handle(async () => {
   const admin = await requireAdmin();
   const result = await tagLanguages({ maxArtists: 60, budgetMs: 50_000 });
-  console.info(`[audit] admin ${admin} ran language detection`, JSON.stringify(result));
+  logger.info('audit', { action: 'language_detection', admin, result });
   return NextResponse.json(result);
 });

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { logger } from '@/lib/logger';
 import { handle, HttpError, requireUser, ensureProfile } from '@/lib/api';
 import { db } from '@/lib/supabase-admin';
 
@@ -21,8 +22,11 @@ export const POST = handle(async (req) => {
     : { onboarded: true, language: language || null, favorite_artists: [...new Set(artists)] };
   const { data, error } = await db().from('profiles').update(patch).eq('id', uid).select('*').single();
   if (error) {
-    console.error('[onboarding]', error.message);
-    throw new HttpError(503, 'Setup is not finished on the server yet. Run supabase/migrations/002_features.sql, then try again.');
+    logger.error('onboarding save failed', new Error(error.message));
+    throw new HttpError(
+      503,
+      'Setup is not finished on the server yet. Run supabase/migrations/002_features.sql, then try again.',
+    );
   }
   return NextResponse.json(data);
 });
