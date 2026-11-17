@@ -1,0 +1,660 @@
+'use client';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type { Track } from './types';
+import { api } from './format';
+import { isSaved, offlineUrl } from './offline';
+import { useApp, useToast } from './app';
+import { similarTo } from '@/features/home/recsCache';
+import { errMsg } from './errors';
+import { AudioEngine } from './player/AudioEngine';
+import { createEqGraph, setEqGains, type EqGraph } from './player/eqGraph';
+import { usePlayTracking } from './player/usePlayTracking';
+import { useMediaSession } from './player/useMediaSession';
+import { useGuestPreview } from './player/useGuestPreview';
+
+export type Repeat = 'off' | 'all' | 'one';
+export type EqState = { preset: string; low: number; mid: number; high: number };
+export const EQ_PRESETS: Record<string, Omit<EqState, 'preset'>> = {
+  Flat: { low: 0, mid: 0, high: 0 },
+  'Bass boost': { low: 8, mid: -1, high: 0 },
+  Vocal: { low: -2, mid: 5, high: 2 },
+  Bright: { low: -1, mid: 0, high: 7 },
+  'Late night': { low: 3, mid: -2, high: -3 },
+};
+
+type PlayerApi = {
+  queue: Track[];
+  index: number;
+  current: Track | null;
+  playing: boolean;
+  position: number;
+  duration: number;
+  shuffle: boolean;
+  repeat: Repeat;
+  volume: number;
+  eq: EqState;
+  eqAvailable: boolean;
+  loading: boolean;
+  previewOnly: boolean;
+  limitMsg: string | null;
+  play(tracks: Track[], start?: number): void;
+  toggle(): void;
+  next(): void;
+  prev(): void;
+  seek(s: number): void;
+  addToQueue(t: Track): void;
+  playNext(t: Track): void;
+  removeFromQueue(i: number): void;
+  jumpTo(i: number): void;
+  toggleShuffle(): void;
+  cycleRepeat(): void;
+  setVolume(volume: number): void;
+  setEq(e: Partial<EqState>): void;
+  signInPrompt: boolean;
+  closePrompt(): void;
+  /** Auto-queue: when the queue runs out, similar songs are added (signed-in people only). `autoFrom` is where those songs start in the queue. */
+  autoplay: boolean;
+  setAutoplay(on: boolean): void;
+  autoFrom: number | null;
+  /** The full-screen "Now playing" window (banner + controls). Opened when a song is clicked. */
+  fullOpen: boolean;
+  openPlayer(): void;
+  closePlayer(): void;
+  /** Used by jams: load one track at a position and set playing state; and take over the "ended" event. */
+  syncTo(t: Track, startSec: number, playing: boolean): Promise<void>;
+  setEndedHandler(fn: (() => void) | null): void;
+  getPosition(): number;
+  pause(): void;
+  resume(): void;
+};
+const Ctx = createContext<PlayerApi | null>(null);
+export const usePlayer = () => {
+  const c = useContext(Ctx);
+  if (!c) throw new Error('PlayerProvider missing');
+  return c;
+};
+
+export function PlayerProvider({ children }: { children: React.ReactNode }) {
+  const { signedIn, ready, sb, uid } = useApp();
+  const toast = useToast();
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const pre = useRef<HTMLAudioElement | null>(null);
+  const urls = useRef(new Map<string, { url: string; exp: number }>());
+  const played = useRef(new Set<number>());
+  const history = useRef<number[]>([]);
+  const endedHandler = useRef<(() => void) | null>(null);
+  const wa = useRef<EqGraph | null>(null);
+  const noCors = useRef(false);
+  const resumeAt = useRef<number | null>(null); // set when a previous session was restored but no audio is loaded yet
+  const extending = useRef(false);
+  const autoplayRef = useRef(true);
+
+  const [queue, setQueue] = useState<Track[]>([]);
+  const [index, setIndex] = useState(-1);
+  const [playing, setPlaying] = useState(false);
+  const [position, setPosition] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [shuffle, setShuffle] = useState(false);
+  const [repeat, setRepeat] = useState<Repeat>('off');
+  const [volume, setVolumeState] = useState(1);
+  const [eq, setEqState] = useState<EqState>({ preset: 'Flat', ...EQ_PRESETS.Flat });
+  const [eqAvailable, setEqAvailable] = useState(true);
+  const [limitMsg, setLimitMsg] = useState<string | null>(null);
+  const [signInPrompt, setSignInPrompt] = useState(false);
+  const [previewOnly, setPreviewOnly] = useState(false);
+  const [fullOpen, setFullOpen] = useState(false);
+  const [autoplay, setAutoplayState] = useState(true);
+  const [autoFrom, setAutoFrom] = useState<number | null>(null);
+
+  // Refs mirror state so event handlers never see stale values.
+  const S = useRef({ queue, index, shuffle, repeat, signedIn, uid });
+  S.current = { queue, index, shuffle, repeat, signedIn, uid };
+  const eqRef = useRef(eq);
+  eqRef.current = eq;
+  const tracking = usePlayTracking({ signedIn, uid, sb });
+  const current = index >= 0 ? (queue[index] ?? null) : null;
+  const guestPreview = useGuestPreview({ signedIn, trackId: current?.id ?? null });
+  const { limited: isGuestPreview, clamp: clampGuestPreview } = guestPreview;
+
+  // ───────── audio setup
+  useEffect(() => {
+    const onTime = () => {
+      const a = audio.current!;
+      setPosition(a.currentTime);
+      tracking.progress(a.currentTime);
+      if (isGuestPreview() && a.currentTime >= 39.6) endGuestPreview();
+    };
+    const onEnd = () => {
+      tracking.finish('ended');
+      if (isGuestPreview()) return endGuestPreview();
+      if (endedHandler.current) return endedHandler.current();
+      advance(true);
+    };
+    const onErr = () => {
+      const a = audio.current!;
+      // Retry once without CORS: playback keeps working, the EQ is just unavailable.
+      if (a.crossOrigin && !noCors.current && a.src && !a.src.startsWith(location.origin)) {
+        noCors.current = true;
+        setEqAvailable(false);
+        const t = a.currentTime;
+        a.removeAttribute('crossorigin');
+        a.crossOrigin = null;
+        a.load();
+        a.currentTime = t;
+        a.play().catch(() => {});
+      } else {
+        setLoading(false);
+        setPlaying(false);
+        toast('That track couldn’t be played. Skipping may help.', 'error');
+      }
+    };
+    const engine = new AudioEngine({
+      onTime,
+      onMetadata: () => setDuration(engine.audio.duration || 0),
+      onEnded: onEnd,
+      onError: onErr,
+      onPlay: () => setPlaying(true),
+      onPause: () => setPlaying(false),
+      onWaiting: () => setLoading(true),
+      onPlaying: () => setLoading(false),
+      onCanPlay: () => setLoading(false),
+    });
+    audio.current = engine.audio;
+    pre.current = engine.preload;
+    return () => engine.destroy();
+    // The engine is intentionally registered once for the provider lifetime.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function endGuestPreview() {
+    const a = audio.current!;
+    a.pause();
+    setSignInPrompt(true);
+  }
+
+  function ensureGraph() {
+    if (wa.current || noCors.current || !audio.current) return;
+    wa.current = createEqGraph(audio.current, () => setEqAvailable(false));
+  }
+  useEffect(() => {
+    const g = wa.current;
+    if (!g) return;
+    setEqGains(g, eq);
+  }, [eq, playing]);
+
+  // ───────── resolve + start a track
+  async function resolve(t: Track, count: boolean): Promise<string> {
+    if (isSaved(t.id)) return offlineUrl(t.id);
+    const hit = urls.current.get(t.id);
+    if (hit && hit.exp > Date.now() && !count) return hit.url;
+    const r = await api<{ url: string; kind: string }>(`/api/stream/${t.id}${count ? '?count=1' : ''}`);
+    urls.current.set(t.id, { url: r.url, exp: Date.now() + 100 * 60_000 });
+    return r.url;
+  }
+
+  const startTrack = useCallback(async (t: Track, startSec = 0, autoplay = true) => {
+    const a = audio.current!;
+    setLoading(true);
+    setLimitMsg(null);
+    tracking.finish('switch'); // the previous song stops here: completed, partial or skipped
+    try {
+      const cached = urls.current.get(t.id);
+      let url: string;
+      if (cached && cached.exp > Date.now() && !isSaved(t.id)) {
+        url = cached.url; // preloaded: count the play in the background, keep the warm URL
+        if (S.current.signedIn)
+          api(`/api/stream/${t.id}?count=1`).catch((e) => {
+            a.pause();
+            setLimitMsg(e.message);
+            toast(e.message, 'error');
+          });
+      } else url = await resolve(t, true);
+      setPreviewOnly(!S.current.signedIn && !isSaved(t.id));
+      a.src = url;
+      setPosition(startSec);
+      setDuration(t.duration_s || 0);
+      if (startSec > 0) a.currentTime = startSec;
+      // The equalizer graph is only built once someone touches the EQ: plain <audio> is the most reliable way to keep playing in the background.
+      if (eqRef.current.low || eqRef.current.mid || eqRef.current.high) ensureGraph();
+      if (wa.current && wa.current.ctx.state !== 'running') await wa.current.ctx.resume().catch(() => {});
+      if (autoplay) {
+        await a.play();
+        tracking.record(t);
+      }
+      resumeAt.current = null;
+      preloadNext();
+      maybeExtend();
+    } catch (e: unknown) {
+      setLoading(false);
+      setPlaying(false);
+      if (/limit/i.test(errMsg(e))) setLimitMsg(errMsg(e));
+      toast(errMsg(e, 'Could not play that track.'), 'error');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** Auto-queue: add songs that fit the current one when the queue is about to run out. Returns true if songs were added. */
+  async function extendQueue(): Promise<boolean> {
+    const { queue, index, signedIn } = S.current;
+    if (!signedIn || !autoplayRef.current || endedHandler.current || extending.current) return false;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return false;
+    const seed = queue[index];
+    if (!seed) return false;
+    extending.current = true;
+    let stale = false;
+    try {
+      const more = await similarTo(
+        seed.id,
+        queue.map((t) => t.id),
+        10,
+      );
+      if (S.current.queue[S.current.index]?.id !== seed.id) {
+        stale = true;
+        return false;
+      } // moved on while the request was in flight
+      if (!more.length) return false;
+      const start = S.current.queue.length;
+      const q = [...S.current.queue, ...more.map(({ reason: _r, ...t }) => t as Track)];
+      S.current.queue = q;
+      setQueue(q);
+      setAutoFrom((f) => f ?? start);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      extending.current = false;
+      if (stale) maybeExtend();
+    }
+  }
+  function maybeExtend() {
+    if (peekNext() < 0)
+      extendQueue().then((added) => {
+        if (added) preloadNext();
+      });
+  }
+
+  function peekNext(): number {
+    const { queue, index, shuffle, repeat } = S.current;
+    if (!queue.length) return -1;
+    if (shuffle) {
+      const left = queue.map((_, i) => i).filter((i) => !played.current.has(i) && i !== index);
+      return left.length ? left[Math.floor(Math.random() * left.length)] : repeat === 'all' ? 0 : -1;
+    }
+    if (index + 1 < queue.length) return index + 1;
+    return repeat === 'all' ? 0 : -1;
+  }
+  const nextPick = useRef(-1);
+  function preloadNext() {
+    const n = peekNext();
+    nextPick.current = n;
+    const t = S.current.queue[n];
+    if (!t || !pre.current) return;
+    resolve(t, false)
+      .then((u) => {
+        if (pre.current && !isSaved(t.id)) {
+          pre.current.src = u;
+          pre.current.load();
+        }
+      })
+      .catch(() => {});
+  }
+
+  function go(i: number, pushHistory = true) {
+    const { index: cur } = S.current;
+    if (pushHistory && cur >= 0) history.current.push(cur);
+    played.current.add(i);
+    setIndex(i);
+    S.current.index = i;
+    startTrack(S.current.queue[i]);
+  }
+  function advance(auto: boolean) {
+    const { repeat, index } = S.current;
+    if (auto && repeat === 'one') {
+      audio.current!.currentTime = 0;
+      audio.current!.play();
+      return;
+    }
+    const n = nextPick.current >= 0 && auto ? nextPick.current : peekNext();
+    if (n < 0) {
+      extendQueue().then((added) => {
+        const m = added ? peekNext() : -1;
+        if (m >= 0) go(m);
+        else setPlaying(false);
+      });
+      return;
+    }
+    if (n === 0 && index === S.current.queue.length - 1) played.current.clear();
+    go(n);
+  }
+
+  // ───────── public API
+  const play = useCallback(
+    (tracks: Track[], start = 0) => {
+      if (!tracks.length) return;
+      played.current = new Set([start]);
+      history.current = [];
+      S.current.queue = tracks;
+      S.current.index = start;
+      setQueue(tracks);
+      setIndex(start);
+      setSignInPrompt(false);
+      setAutoFrom(null);
+      startTrack(tracks[start]);
+    },
+    [startTrack],
+  );
+  const toggle = useCallback(() => {
+    const a = audio.current!;
+    if (!a.src) {
+      // restored from the last session: load the song now, from where it stopped
+      const { queue, index } = S.current;
+      const t = queue[index];
+      if (t) startTrack(t, resumeAt.current ?? 0);
+      return;
+    }
+    if (a.paused) {
+      wa.current?.ctx.resume().catch(() => {});
+      a.play().catch(() => {});
+    } else a.pause();
+  }, [startTrack]);
+  const next = useCallback(() => advance(false), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const prev = useCallback(() => {
+    const a = audio.current!;
+    if (a.currentTime > 3 || !history.current.length) {
+      a.currentTime = 0;
+      return;
+    }
+    const i = history.current.pop()!;
+    go(i, false);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const seek = useCallback(
+    (s: number) => {
+      const a = audio.current!;
+      s = clampGuestPreview(s);
+      a.currentTime = s;
+      setPosition(s);
+    },
+    [clampGuestPreview],
+  );
+  const addToQueue = useCallback(
+    (t: Track) => {
+      setQueue((q) => (q.length ? [...q, t] : q));
+      if (!S.current.queue.length) play([t]);
+      else toast('Added to queue', 'ok');
+    },
+    [play, toast],
+  );
+  const playNext = useCallback(
+    (t: Track) => {
+      const { queue, index } = S.current;
+      if (!queue.length) return play([t]);
+      const q = [...queue];
+      q.splice(index + 1, 0, t);
+      S.current.queue = q;
+      setQueue(q);
+      setAutoFrom((f) => (f !== null && index + 1 <= f ? f + 1 : f));
+      toast('Playing next', 'ok');
+      preloadNext();
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [play, toast],
+  );
+  const removeFromQueue = useCallback((i: number) => {
+    const { queue, index } = S.current;
+    if (i === index) return;
+    const q = queue.filter((_, k) => k !== i);
+    const ni = i < index ? index - 1 : index;
+    S.current.queue = q;
+    S.current.index = ni;
+    setQueue(q);
+    setIndex(ni);
+    setAutoFrom((f) => (f !== null && i < f ? f - 1 : f));
+  }, []);
+  const openPlayer = useCallback(() => setFullOpen(true), []);
+  const closePlayer = useCallback(() => setFullOpen(false), []);
+  const jumpTo = useCallback((i: number) => go(i), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const toggleShuffle = useCallback(() => {
+    setShuffle((s) => {
+      played.current = new Set(S.current.index >= 0 ? [S.current.index] : []);
+      return !s;
+    });
+    setTimeout(preloadNext, 0);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const cycleRepeat = useCallback(
+    () => setRepeat((r) => (r === 'off' ? 'all' : r === 'all' ? 'one' : 'off')),
+    [],
+  );
+  const setVolume = useCallback((value: number) => {
+    const next = Math.max(0, Math.min(1, value));
+    if (audio.current) audio.current.volume = next;
+    setVolumeState(next);
+  }, []);
+  const setEq = useCallback((e: Partial<EqState>) => {
+    ensureGraph();
+    wa.current?.ctx.resume().catch(() => {}); // called from a tap, so the browser allows the audio graph to start
+    setEqState((s) => {
+      if (e.preset && EQ_PRESETS[e.preset]) return { preset: e.preset, ...EQ_PRESETS[e.preset] };
+      return { ...s, ...e, preset: 'Custom' };
+    });
+  }, []);
+
+  const setAutoplay = useCallback((on: boolean) => {
+    autoplayRef.current = on;
+    setAutoplayState(on);
+    try {
+      localStorage.setItem('lg_autoplay', on ? '1' : '0');
+    } catch {}
+    if (on) maybeExtend();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('lg_autoplay') === '0') {
+        autoplayRef.current = false;
+        setAutoplayState(false);
+      }
+    } catch {}
+  }, []);
+
+  const syncTo = useCallback(
+    async (t: Track, startSec: number, shouldPlay: boolean) => {
+      const a = audio.current!;
+      const same = S.current.queue[S.current.index]?.id === t.id && a.src;
+      if (!same) {
+        S.current.queue = [t];
+        S.current.index = 0;
+        setQueue([t]);
+        setIndex(0);
+        setAutoFrom(null);
+        await startTrack(t, startSec, shouldPlay);
+        return;
+      }
+      if (Math.abs(a.currentTime - startSec) > 1.2) a.currentTime = startSec;
+      if (shouldPlay && a.paused) a.play().catch(() => {});
+      else if (!shouldPlay && !a.paused) a.pause();
+    },
+    [startTrack],
+  );
+  const setEndedHandler = useCallback((fn: (() => void) | null) => {
+    endedHandler.current = fn;
+  }, []);
+  const getAudio = useCallback(() => audio.current, []);
+  const getPosition = useCallback(() => audio.current?.currentTime ?? 0, []);
+  const pause = useCallback(() => audio.current?.pause(), []);
+  const resume = useCallback(() => {
+    audio.current?.play().catch(() => {});
+  }, []);
+
+  useMediaSession({
+    current,
+    playing,
+    duration,
+    position,
+    getAudio,
+    previous: prev,
+    next,
+    seek,
+  });
+
+  useEffect(() => {
+    if (ready && signedIn) setSignInPrompt(false);
+  }, [ready, signedIn]);
+  useEffect(() => {
+    if (index < 0) setFullOpen(false);
+  }, [index]);
+
+  // ───────── Keep playing in the background + remember what was playing
+  useEffect(() => {
+    const wake = () => {
+      const g = wa.current;
+      if (g && g.ctx.state !== 'running') g.ctx.resume().catch(() => {});
+    };
+    const onVis = () => {
+      if (document.visibilityState === 'visible') wake();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pageshow', wake);
+    window.addEventListener('focus', wake);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('pageshow', wake);
+      window.removeEventListener('focus', wake);
+    };
+  }, []);
+  useEffect(() => {
+    // Restore the last queue (paused). Pressing play continues the song from where it stopped, even after the browser was closed.
+    try {
+      const raw = localStorage.getItem('lg_player');
+      if (!raw) return;
+      const s = JSON.parse(raw) as {
+        queue: Track[];
+        index: number;
+        position: number;
+        shuffle?: boolean;
+        repeat?: Repeat;
+        volume?: number;
+      };
+      if (!Array.isArray(s.queue) || !s.queue.length || !(s.index >= 0 && s.index < s.queue.length)) return;
+      S.current.queue = s.queue;
+      S.current.index = s.index;
+      setQueue(s.queue);
+      setIndex(s.index);
+      setPosition(s.position || 0);
+      setDuration(s.queue[s.index].duration_s || 0);
+      resumeAt.current = s.position || 0;
+      if (s.repeat) setRepeat(s.repeat);
+      if (typeof s.shuffle === 'boolean') setShuffle(s.shuffle);
+      if (typeof s.volume === 'number') {
+        setVolumeState(s.volume);
+        if (audio.current) audio.current.volume = s.volume;
+      }
+    } catch {}
+  }, []);
+  useEffect(() => {
+    const save = () => {
+      const { queue, index, shuffle, repeat } = S.current;
+      const a = audio.current;
+      if (!queue.length || index < 0) return;
+      const position = a && a.src ? a.currentTime : (resumeAt.current ?? 0);
+      try {
+        localStorage.setItem(
+          'lg_player',
+          JSON.stringify({
+            queue: queue.slice(0, 200),
+            index,
+            position,
+            shuffle,
+            repeat,
+            volume: a?.volume ?? 1,
+          }),
+        );
+      } catch {}
+    };
+    const timer = setInterval(save, 5000);
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') {
+        save();
+        tracking.finish('hide');
+      }
+    };
+    const onPageHide = () => {
+      save();
+      tracking.finish('hide');
+    };
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', onPageHide);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const value: PlayerApi = useMemo(
+    () => ({
+      queue,
+      index,
+      current,
+      playing,
+      position,
+      duration,
+      shuffle,
+      repeat,
+      volume,
+      eq,
+      eqAvailable,
+      loading,
+      previewOnly,
+      limitMsg,
+      play,
+      toggle,
+      next,
+      prev,
+      seek,
+      addToQueue,
+      playNext,
+      removeFromQueue,
+      jumpTo,
+      toggleShuffle,
+      cycleRepeat,
+      setVolume,
+      setEq,
+      autoplay,
+      setAutoplay,
+      autoFrom,
+      signInPrompt,
+      closePrompt: () => setSignInPrompt(false),
+      syncTo,
+      setEndedHandler,
+      getPosition,
+      pause,
+      resume,
+      fullOpen,
+      openPlayer,
+      closePlayer,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      queue,
+      index,
+      current,
+      playing,
+      position,
+      duration,
+      shuffle,
+      repeat,
+      volume,
+      eq,
+      eqAvailable,
+      loading,
+      previewOnly,
+      limitMsg,
+      signInPrompt,
+      fullOpen,
+      autoplay,
+      autoFrom,
+    ],
+  );
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}

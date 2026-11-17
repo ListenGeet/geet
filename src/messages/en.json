@@ -1,0 +1,95 @@
+{
+  "common": {
+    "skipToContent": "Skip to content",
+    "signIn": "Sign in",
+    "signUpFree": "Sign up free",
+    "signOut": "Sign out",
+    "close": "Close",
+    "language": "Language",
+    "openDownloads": "Open downloads",
+    "offlineBanner": "You’re offline. Saved songs, favourites and history still work."
+  },
+  "nav": {
+    "home": "Home",
+    "search": "Search",
+    "searchPlaceholder": "Songs, artists or albums",
+    "library": "Library",
+    "friends": "Friends",
+    "inbox": "Inbox",
+    "assistant": "Assistant",
+    "admin": "Admin",
+    "downloads": "Downloads",
+    "playlists": "Playlists",
+    "favourites": "Favourites",
+    "history": "History",
+    "settings": "Settings",
+    "more": "More",
+    "main": "Main",
+    "primary": "Primary",
+    "sidebar": "Sidebar",
+    "resizeSidebar": "Resize sidebar width",
+    "geetHome": "Geet home",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "signInToOpen": "Sign in to open {name}",
+    "friendRequests": "{count, plural, one {# friend request} other {# friend requests}}",
+    "unreadSongs": "{count, plural, one {# unread song} other {# unread songs}}",
+    "yourAccount": "Your account",
+    "yourLibrary": "Your library",
+    "showLibrary": "Show library sections",
+    "hideLibrary": "Hide library sections",
+    "noPlaylists": "No playlists yet",
+    "offlineBadge": "Offline"
+  },
+  "more": {
+    "title": "More",
+    "description": "Inbox, downloads, settings and language.",
+    "account": "Account",
+    "legal": "Legal"
+  },
+  "settings": {
+    "title": "Settings",
+    "sub": "Language, playback, downloads and account.",
+    "language": {
+      "title": "Language",
+      "help": "Menus and buttons change. Song titles and lyrics stay as they are."
+    },
+    "playback": {
+      "title": "Playback",
+      "autoplay": "Autoplay",
+      "autoplayHelp": "When your queue ends, keep playing similar songs."
+    },
+    "offline": {
+      "title": "Downloads on this device",
+      "saved": "{count, plural, one {# saved song} other {# saved songs}}",
+      "used": "About {size} used",
+      "manage": "Manage downloads",
+      "removeAll": "Remove all downloads",
+      "removeTitle": "Remove all downloads?",
+      "removeBody": "Saved songs are deleted from this device. You can save them again any time you’re online.",
+      "removeConfirm": "Remove all"
+    },
+    "account": {
+      "title": "Account",
+      "signedOut": "Sign in to manage your account.",
+      "signOutAll": "Sign out of all devices",
+      "signOutAllHelp": "Ends every session, including this one.",
+      "signOutAllFailed": "Couldn’t sign out of every device. Try again.",
+      "delete": "Delete my account",
+      "deleteHelp": "Email us from your account address and we delete your data. A self-service button is coming."
+    },
+    "shortcuts": { "title": "Keyboard shortcuts" }
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "playPause": "Play or pause",
+    "seek": "Back or forward 5 seconds",
+    "trackChange": "Previous or next song",
+    "mute": "Mute or unmute",
+    "search": "Go to search",
+    "help": "Show this list",
+    "volume": "Volume (full-screen player)",
+    "lyrics": "Lyrics (full-screen player)",
+    "space": "Space"
+  }
+}
