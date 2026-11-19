@@ -33,7 +33,7 @@ export function TrackRow({
   };
   return (
     <li
-      className={`group flex items-center gap-1 sm:gap-2 pr-0.5 pl-2 min-h-14 rounded-lg cv-auto transition-colors ${active ? 'bg-white/[.1]' : 'hover:bg-white/[.07]'}`}
+      className={`group flex items-center gap-1 sm:gap-2 pr-0.5 pl-2 min-h-14 rounded-lg transition-colors ${active ? 'bg-white/[.1]' : 'hover:bg-white/[.07]'}`}
     >
       <button onClick={open} className="flex items-center gap-3 min-w-0 flex-1 min-h-14 text-left">
         <span className="sr-only">Play </span>
