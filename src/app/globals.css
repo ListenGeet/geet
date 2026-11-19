@@ -186,12 +186,6 @@ input[type='range']:disabled {
 .animate-pulse {
   animation: none !important;
 }
-/* Rows below the fold skip layout/paint work */
-.cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: 56px;
-}
-
 /* Gurmukhi and Devanagari carry marks above and below the line: give them room so tight headings and truncated labels don't clip them. */
 html:lang(pa) body,
 html:lang(hi) body {
