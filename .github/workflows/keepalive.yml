@@ -1,6 +1,9 @@
 name: keepalive
 
-# Daily ping so the free Supabase project never pauses. Vercel cron does the same; this is the second line.
+# Daily ping so the free Supabase projects never pause (they pause after 1 week of inactivity).
+# Vercel cron does the same; this is the second line. Covers both production and dev.
+# Secrets per GitHub Environment (production, dev): APP_URL (the API base, e.g. https://api.listengeet.com), CRON_SECRET.
+# Repo variable RUN_SCHEDULED=true must exist in the real repo only, so forks do nothing.
 on:
   schedule:
     - cron: '23 4 * * *'
@@ -10,8 +13,14 @@ permissions: {}
 
 jobs:
   ping:
+    if: ${{ vars.RUN_SCHEDULED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [production, dev]
+    environment: ${{ matrix.env }}
     steps:
       - name: Keep-alive endpoint
         env:

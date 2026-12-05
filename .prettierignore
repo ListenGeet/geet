@@ -1,6 +1,13 @@
-.next
 node_modules
+node_modules.npm-install-partial-*
+.next
+coverage
 package-lock.json
-public
-supabase/migrations
-*.sql
+docs
+phases
+_spec
+emails
+web/public
+.github
+.agents
+api/src/lib/email/templates.generated.ts

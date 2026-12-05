@@ -1,77 +1,42 @@
 {
   "name": "geet",
-  "version": "1.0.0",
   "private": true,
+  "version": "0.0.0",
+  "description": "Free music with friends.",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "web",
+    "api",
+    "worker",
+    "packages/shared"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "prebuild": "tsx --tsconfig tsconfig.json scripts/validate-env.ts",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "node scripts/check-setup.mjs",
-    "seed": "node scripts/bulk-import.mjs",
+    "test": "npm run test --workspaces --if-present",
+    "test:sql": "node scripts/test-sql.mjs",
+    "test:supabase": "node scripts/test-supabase.mjs",
+    "lyrics:backfill": "node scripts/backfill-synced-lyrics.mjs",
+    "build": "npm run build --workspaces --if-present",
+    "storage:migrate": "node scripts/storage-migrate.mjs",
+    "seed:tones": "node scripts/seed-tones.mjs",
     "backup": "node scripts/backup.mjs",
-    "restore": "node scripts/restore.mjs",
-    "test": "tsx --tsconfig tsconfig.json --test tests/*.test.ts",
-    "test:sql": "bash tests/run-sql-tests.sh",
-    "prepare": "husky"
-  },
-  "dependencies": {
-    "@aws-sdk/client-s3": "3.1163.0",
-    "@aws-sdk/s3-request-presigner": "3.1163.0",
-    "@clerk/nextjs": "6.39.8",
-    "@clerk/themes": "2.4.57",
-    "@radix-ui/react-dialog": "1.3.1",
-    "@sentry/nextjs": "11.9.0",
-    "@supabase/supabase-js": "2.119.0",
-    "ffmpeg-static": "5.2.0",
-    "jose": "6.2.15",
-    "lucide-react": "0.469.0",
-    "music-metadata": "12.3.5",
-    "next": "15.5.29",
-    "next-intl": "4.14.9",
-    "openai": "7.53.0",
-    "react": "19.2.9",
-    "react-dom": "19.2.9",
-    "zod": "4.6.7"
+    "backup:restore": "node scripts/restore-backup.mjs",
+    "licenses": "node scripts/third-party-licenses.mjs",
+    "licenses:check": "node scripts/third-party-licenses.mjs --check"
   },
   "devDependencies": {
-    "@eslint/js": "9.39.5",
-    "@types/node": "22.20.5",
-    "@types/react": "19.3.0",
-    "@types/react-dom": "19.3.0",
-    "autoprefixer": "10.4.20",
-    "eslint": "9.39.5",
-    "eslint-config-next": "15.5.29",
-    "husky": "9.1.7",
-    "lint-staged": "17.6.0",
-    "postcss": "8.5.32",
-    "prettier": "3.9.10",
-    "tailwindcss": "3.4.17",
-    "tsx": "4.23.15",
-    "typescript": "5.9.3",
-    "typescript-eslint": "8.72.1"
-  },
-  "browserslist": [
-    "chrome >= 93",
-    "edge >= 93",
-    "firefox >= 92",
-    "safari >= 15.4",
-    "ios_saf >= 15.4"
-  ],
-  "engines": {
-    "node": ">=22"
-  },
-  "lint-staged": {
-    "*.{ts,tsx,mjs,js,json,md,css}": "prettier --write",
-    "*.{ts,tsx}": "eslint"
-  },
-  "overrides": {
-    "next": {
-      "postcss": "8.5.32"
-    }
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.10.1",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.40.0",
+    "vitest": "^5.1.1"
   }
 }
