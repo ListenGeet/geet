@@ -16,6 +16,7 @@
     "@geet/shared": "*",
     "@phosphor-icons/react": "^2.1.10",
     "@supabase/supabase-js": "^2.119.2",
+    "@vercel/analytics": "^2.0.1",
     "music-metadata": "12.3.5",
     "next": "^16.4.6",
     "qrcode.react": "^4.2.0",
