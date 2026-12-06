@@ -2,6 +2,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { MeProvider } from '@/components/auth/MeProvider';
 import { OnboardingGuard } from '@/components/auth/OnboardingGuard';
 import { RegisterServiceWorker } from '@/components/RegisterServiceWorker';
@@ -74,6 +75,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </ClerkProvider>
         <RegisterServiceWorker />
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
