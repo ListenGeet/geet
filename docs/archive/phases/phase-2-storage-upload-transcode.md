@@ -17,7 +17,7 @@ Doc 14 (all) · doc 12 (storage, env) · doc 15 (Uploads, Worker, Catalogue `pla
 - [ ] Minimal admin-only upload page (`/upload`) with progress and status polling (full design arrives in Phase 3/4; keep it plain but correct).
 - [ ] Prevent duplicate song files: reserve a SHA-256 source digest atomically before issuing a signed upload URL; reject an existing/in-flight duplicate with 409 and verify the digest again in the worker.
 - [ ] Seed script: 12 generated-tone songs (ffmpeg `sine`), no real music in the repo.
-- [ ] `docs/storage-migration.md` and `npm run storage:migrate`.
+- [ ] Document storage migration and verify `npm run storage:migrate`.
 
 ## Do not build yet
 Player, catalogue screens, playlists, reports.
