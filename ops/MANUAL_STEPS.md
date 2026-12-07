@@ -4,7 +4,7 @@ No remote settings, production resources, DNS, secrets, or cloud data were chang
 
 ## Current branch and private-document handoff
 
-W0 draft PR #21 targets `main`; W1 draft PR #22 targets `feature/w0-recon`. The current W2 branch is stacked on `feature/w1-retire-dev`. Do not merge either PR as part of this work.
+W0 draft PR #21 targets `main`; W1 draft PR #22 targets `feature/w0-recon`; W2 draft PR #23 targets `feature/w1-retire-dev`. Later workstreams continue as stacked draft PRs. Do not merge any PR as part of this work.
 
 Private documents are staged locally under `ops/internal-repo/docs/`. The parent repository ignores `ops/internal-repo/` so those contents cannot be added to the public `geet` PR. After creating the private repository, seed it from this checkout:
 
@@ -34,7 +34,7 @@ The `--check` command succeeded against the current status checkout. Review its 
 
 ## Local validation
 
-The full required gate passed for W0 and W1, including SQL tests against a temporary loopback-only PostgreSQL cluster. That temporary database was stopped and removed.
+The full required gate passed for W0 through W3, including SQL tests against temporary loopback-only PostgreSQL clusters. Those temporary databases were stopped and removed.
 
 For future SQL tests, use a local-only Supabase/PostgreSQL instance (never a remote project), set `PGHOST`, `PGPORT`, `PGUSER`, and `PGPASSWORD` in the current PowerShell session to that local instance, then run:
 
@@ -54,7 +54,7 @@ npm test
 npm run test:sql
 ```
 
-Do not open a PR unless every required check passes. If continuing the requested stack, complete W0 on `feature/w0-recon`, then rebase/stack W1 and subsequent branches in order; do not carry the existing dirty worktree across branch changes without first reviewing and preserving it.
+Do not open a PR unless every required check passes. Base each workstream branch on the prior workstream branch, preserve any unrelated worktree changes, and never merge the draft PRs.
 
 ## Deferred manual configuration (only after the corresponding code PRs)
 
@@ -67,5 +67,14 @@ Do not open a PR unless every required check passes. If continuing the requested
   gitleaks dir . --redact --report-format json --report-path "$env:TEMP\geet-gitleaks-working-tree.json" --exit-code 0
   ```
 
-- Apply `ops/github/` configuration only after those non-executing files are created and reviewed. No GitHub settings were changed.
+- W3's GitHub settings script and payloads are prepared but were not run. After W4 provides the `all-checks` job and the owner reviews the payloads, preview the script and then explicitly apply it:
+
+  ```powershell
+  Set-Location C:\Users\DEV\Downloads\Geet\geet-consolidation
+  pwsh -NoProfile -File .\ops\github\apply-settings.ps1
+  pwsh -NoProfile -File .\ops\github\apply-settings.ps1 -Apply
+  ```
+
+  The apply command prompts for confirmation and calls GitHub's API. Fill `.github/CODEOWNERS` with the owner-selected verified username or team before requiring code-owner approval. Add `ops/github/dependabot-gradle.yml` to `.github/dependabot.yml` after W14 creates `apps/android`. The current Dependabot config already covers npm and GitHub Actions.
+
 - Never run a backfill or bulk transcode against real data without a reviewed dry-run count/storage estimate, rights review, and explicit owner-run procedure.
