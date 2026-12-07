@@ -115,8 +115,15 @@ export async function artistPage(key: string) {
       .maybeSingle();
     if (imageError) throw new Error(`artist image: ${imageError.message}`);
     return {
-      name: tracks[0]?.artist.split(',').map((part) => part.trim()).find((part) => part.normalize('NFKC').toLocaleLowerCase('en') === normalized) ?? normalized,
-      imageUrl: image ? `/api/artists/${encodeURIComponent(normalized)}/image?v=${image.version}` : null,
+      name:
+        tracks[0]?.artist
+          .split(',')
+          .map((part) => part.trim())
+          .find((part) => part.normalize('NFKC').toLocaleLowerCase('en') === normalized) ??
+        normalized,
+      imageUrl: image
+        ? `/api/artists/${encodeURIComponent(normalized)}/image?v=${image.version}`
+        : null,
       tracks: tracks.map(toTrackDto),
     };
   });
@@ -145,7 +152,10 @@ export async function popularArtistCards(languages: string[], limit = 12) {
       .from('tracks')
       .select('artist_keys,id,plays')
       .eq('status', 'ready')
-      .overlaps('artist_keys', artists.map((artist) => artist.artistKey))
+      .overlaps(
+        'artist_keys',
+        artists.map((artist) => artist.artistKey),
+      )
       .order('plays', { ascending: false })
       .limit(limit * 8);
     if (error) throw new Error(`popular artist covers: ${error.message}`);
@@ -156,14 +166,17 @@ export async function popularArtistCards(languages: string[], limit = 12) {
     const { data: images, error: imageError } = await db()
       .from('artist_images')
       .select('artist_key,version')
-      .in('artist_key', artists.map((artist) => artist.artistKey));
+      .in(
+        'artist_key',
+        artists.map((artist) => artist.artistKey),
+      );
     if (imageError) throw new Error(`popular artist images: ${imageError.message}`);
     const imageVersions = new Map((images ?? []).map((row) => [row.artist_key, row.version]));
     return artists.map((artist) => ({
       ...artist,
       coverUrl: imageVersions.has(artist.artistKey)
         ? `/api/artists/${encodeURIComponent(artist.artistKey)}/image?v=${imageVersions.get(artist.artistKey)}`
-        : covers.get(artist.artistKey) ?? '/illustrations/cover-fallback.svg',
+        : (covers.get(artist.artistKey) ?? '/illustrations/cover-fallback.svg'),
     }));
   });
 }
