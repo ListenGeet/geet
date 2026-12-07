@@ -1,0 +1,24 @@
+name: Support request
+description: Ask for help using or setting up Geet
+body:
+  - type: markdown
+    attributes:
+      value: "Never include passwords, tokens, private URLs, user data, or copyrighted audio."
+  - type: dropdown
+    id: area
+    attributes:
+      label: What do you need help with?
+      options:
+        - Installation or setup
+        - Playback
+        - Account
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Describe the issue
+      description: Include steps to reproduce and remove personal or private information.
+    validations:
+      required: true
