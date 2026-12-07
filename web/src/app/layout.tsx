@@ -1,4 +1,5 @@
 import { ClerkProvider } from '@clerk/nextjs';
+import { GoogleAnalytics } from '@next/third-parties/google';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Analytics } from '@vercel/analytics/next';
@@ -74,6 +75,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </ClerkProvider>
         <RegisterServiceWorker />
         <Analytics />
+        <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID || ''} />
       </body>
     </html>
   );
