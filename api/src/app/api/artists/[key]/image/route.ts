@@ -13,12 +13,20 @@ export async function GET(request: Request, { params }: Params) {
     if (blocked) return blocked;
     const { key: routeKey } = await params;
     const key = decodeURIComponent(routeKey).normalize('NFKC').trim().toLocaleLowerCase('en');
-    const { data, error } = await db().from('artist_images').select('image_path,version')
-      .eq('artist_key', key).maybeSingle();
+    const { data, error } = await db()
+      .from('artist_images')
+      .select('image_path,version')
+      .eq('artist_key', key)
+      .maybeSingle();
     if (error) throw new Error(`artist image: ${error.message}`);
-    if (!data || !data.image_path.startsWith('artists/')) return fail(request, 'not_found', 'No artist image.');
+    if (!data || !data.image_path.startsWith('artists/'))
+      return fail(request, 'not_found', 'No artist image.');
     return Response.redirect(await storage().signDownload(data.image_path, 604800), 302);
-  } catch (error) { return serverError(request, error); }
+  } catch (error) {
+    return serverError(request, error);
+  }
 }
 
-export function OPTIONS(request: Request) { return preflight(request); }
+export function OPTIONS(request: Request) {
+  return preflight(request);
+}
