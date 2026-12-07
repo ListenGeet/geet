@@ -9,13 +9,9 @@ import { RegisterServiceWorker } from '@/components/RegisterServiceWorker';
 import { AppShell } from '@/components/shell/AppShell';
 import { PlayerProvider } from '@/components/player/PlayerProvider';
 import { LocaleProvider } from '@/lib/locale';
-import { isDevSite } from '@/lib/site';
 import { inter, notoDevanagari, notoGurmukhi, outfit } from './fonts';
 import '../styles/globals.css';
 import '../styles/admin.css';
-
-const appUrl = process.env.NEXT_PUBLIC_APP_URL;
-const dev = isDevSite(appUrl);
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://listengeet.com'),
@@ -39,7 +35,7 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image', images: ['/og/geet-default.jpg'] },
   robots:
-    dev || process.env.VERCEL_ENV !== 'production'
+    process.env.VERCEL_ENV !== 'production'
       ? { index: false, follow: false }
       : { index: true, follow: true },
 };
@@ -56,7 +52,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={fonts}>
       <body>
-        {dev ? <div className="env-bar" role="presentation" data-testid="dev-bar" /> : null}
         <ClerkProvider
           telemetry={{ disabled: true }}
           signInUrl="/sign-in"

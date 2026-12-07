@@ -1,4 +1,4 @@
-import { isDevHost, normalizeUsername, usernameProblem } from '@geet/shared';
+import { isNonProductionHost, normalizeUsername, usernameProblem } from '@geet/shared';
 import { personFromWebhook, roleFor, type ClerkPerson } from '../clerk';
 import { sendTemplate } from '../email/send';
 import * as repo from '../repo';
@@ -76,7 +76,10 @@ async function onUserDeleted(data: Record<string, unknown>): Promise<Handled> {
 }
 
 async function onEmail(data: Record<string, unknown>, eventId: string): Promise<Handled> {
-  if (isDevHost(process.env.NEXT_PUBLIC_APP_URL) || process.env.LOG_WEBHOOK_PAYLOADS === '1') {
+  if (
+    isNonProductionHost(process.env.NEXT_PUBLIC_APP_URL) ||
+    process.env.LOG_WEBHOOK_PAYLOADS === '1'
+  ) {
     console.info(
       `[webhook] first-payload map for ${eventId}:\n${describePayload(data, '$.data').join('\n')}`,
     );

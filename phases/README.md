@@ -6,8 +6,8 @@ Geet is built in 8 phases. Each file here is a standalone brief: what to read, w
 1. Open a fresh Claude Code session in the repo (this whole package copied in at the repo root, or the docs kept in `docs/`).
 2. Do the **Your decisions and accounts** step of that phase first (they block the work).
 3. Paste the phase's prompt. Claude builds only that phase.
-4. It must pass the verify command, then you check the **Acceptance** list yourself on the dev site.
-5. Commit and merge to `dev`. Start the next phase in a new session.
+4. It must pass the verify command, then you check the **Acceptance** list yourself on a Vercel preview.
+5. Commit to a feature branch and merge after review. Start the next phase in a new session.
 
 **Verify command (every phase):**
 `npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:sql && npm run build`
@@ -16,7 +16,7 @@ Geet is built in 8 phases. Each file here is a standalone brief: what to read, w
 
 | Phase | Name | You can then | Docs |
 |---|---|---|---|
-| 0 | Foundation | See the empty Geet shell deployed on dev, CI green | 01, 03, 12, 16, 19 |
+| 0 | Foundation | See the empty Geet shell in a Vercel preview, CI green | 01, 03, 12, 16, 19 |
 | 1 | Data, sign-in, email basics | Sign up with Google or email code and get Geet's own emails | 05, 11, 13, 15, 20 |
 | 2 | Storage, upload, transcoding | Upload a song and see it become playable in under a minute | 12, 14, 15, 16 |
 | 3 | App shell, player, catalogue | Browse, search and play (guest preview and full) | 01–04, 06, 10 |

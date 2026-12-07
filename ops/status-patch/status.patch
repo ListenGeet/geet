@@ -1,0 +1,59 @@
+diff --git a/lib/config.ts b/lib/config.ts
+--- a/lib/config.ts
++++ b/lib/config.ts
+@@ -19,5 +19,4 @@
+ const DEFAULT_MONITORS = JSON.stringify([
+   { id: 'production-web', label: 'Geet Web', url: 'https://listengeet.com' },
+   { id: 'shared-api', label: 'Geet API', url: 'https://api.listengeet.com' },
+-  { id: 'development-web', label: 'Geet Development', url: 'https://dev.listengeet.com' },
+ ]);
+@@ -54,3 +53,3 @@
+-  if (!Array.isArray(raw) || raw.length !== 3) {
+-    throw new Error('UPTIMEROBOT_MONITORS_JSON must contain exactly three monitors');
++  if (!Array.isArray(raw) || raw.length === 0) {
++    throw new Error('UPTIMEROBOT_MONITORS_JSON must contain at least one monitor');
+   }
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,3 @@
+ <p align="center">
+-  <img src="https://raw.githubusercontent.com/ListenGeet/geet-dev/main/web/public/brand/geet-wordmark-black-on-white.png" alt="Geet" width="300" />
++  <img src="https://raw.githubusercontent.com/ListenGeet/geet/main/web/public/brand/geet-wordmark-black-on-white.png" alt="Geet" width="300" />
+ </p>
+@@ -18,5 +18,5 @@
+ </p>
+ 
+-This standalone Next.js (App Router, TypeScript) dashboard checks Geet's web app, shared API, and development site through the [UptimeRobot v3 API](https://uptimerobot.com/).
++This standalone Next.js (App Router, TypeScript) dashboard checks Geet's web app and shared API through the [UptimeRobot v3 API](https://uptimerobot.com/).
+ 
+ ## Monitored services
+@@ -27,3 +27,2 @@
+ | Geet API | [api.listengeet.com](https://api.listengeet.com) |
+-| Geet Development | [dev.listengeet.com](https://dev.listengeet.com) |
+ 
+diff --git a/app/layout.tsx b/app/layout.tsx
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -4,4 +4,4 @@
+ const siteUrl = 'https://status.listengeet.com';
+ const description =
+-  "Live availability for Geet's web app, shared API, and development site, updated through UptimeRobot.";
++  "Live availability for Geet's web app and shared API, updated through UptimeRobot.";
+ const socialImage = '/og/geet-default.jpg';
+diff --git a/.env.example b/.env.example
+--- a/.env.example
++++ b/.env.example
+@@ -8,2 +8,2 @@
+ UPTIMEROBOT_MONITOR_LIST_LIMIT=200
+-UPTIMEROBOT_MONITORS_JSON=[{"id":"production-web","label":"Geet Web","url":"https://listengeet.com"},{"id":"shared-api","label":"Geet API","url":"https://api.listengeet.com"},{"id":"development-web","label":"Geet Development","url":"https://dev.listengeet.com"}]
++UPTIMEROBOT_MONITORS_JSON=[{"id":"production-web","label":"Geet Web","url":"https://listengeet.com"},{"id":"shared-api","label":"Geet API","url":"https://api.listengeet.com"}]
+diff --git a/RELEASE_NOTES.md b/RELEASE_NOTES.md
+--- a/RELEASE_NOTES.md
++++ b/RELEASE_NOTES.md
+@@ -7,4 +7,4 @@
+ ### Highlights
+ 
+-- Monitors the Geet web app, shared API, and development site through the UptimeRobot v3 API.
++- Monitors the Geet web app and shared API through the UptimeRobot v3 API.
+ - Shows an overall health summary, per-service states, check time, and details when a check cannot be verified.

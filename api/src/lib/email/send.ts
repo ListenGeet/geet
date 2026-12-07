@@ -1,4 +1,4 @@
-import { isDevHost } from '@geet/shared';
+import { isNonProductionHost } from '@geet/shared';
 import * as repo from '../repo';
 import { render, type Sender, type TemplateName } from './render';
 import { sendViaResend, type OutgoingEmail } from './resend';
@@ -18,15 +18,16 @@ export interface Delivery {
 }
 
 /**
- * Dev can never email real people (docs/20 §1). The allowlist applies when EMAIL_DEV_ALLOWLIST is set or the
- * app runs on a dev host. Then only listed addresses get mail, with a [DEV] subject prefix; others are dropped.
+ * Preview and local runs can only email the allowlist. Others are dropped.
  */
 export function deliveryFor(to: string, env: Env = process.env): Delivery {
   const list = parseAllowlist(env.EMAIL_DEV_ALLOWLIST);
   const restricted =
-    list.length > 0 || env.EMAIL_DEV_ALLOWLIST !== undefined || isDevHost(env.NEXT_PUBLIC_APP_URL);
+    list.length > 0 ||
+    env.EMAIL_DEV_ALLOWLIST !== undefined ||
+    isNonProductionHost(env.NEXT_PUBLIC_APP_URL);
   if (!restricted) return { send: true, subjectPrefix: '' };
-  return { send: list.includes(to.trim().toLowerCase()), subjectPrefix: '[DEV] ' };
+  return { send: list.includes(to.trim().toLowerCase()), subjectPrefix: '[PREVIEW] ' };
 }
 
 const SENDER_ENV: Record<Sender, string> = {

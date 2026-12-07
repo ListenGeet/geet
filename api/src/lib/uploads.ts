@@ -114,7 +114,7 @@ export async function dispatchTranscode() {
       },
       body: JSON.stringify({
         event_type: 'transcode',
-        client_payload: { env: process.env.APP_ENV === 'production' ? 'production' : 'dev' },
+        client_payload: { env: process.env.APP_ENV === 'production' ? 'production' : 'preview' },
       }),
       signal: AbortSignal.timeout(10_000),
     });

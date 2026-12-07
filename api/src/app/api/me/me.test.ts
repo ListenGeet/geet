@@ -44,13 +44,13 @@ const profile = {
   welcome_sent_at: null,
   created_at: '2026-11-01T00:00:00Z',
 };
-const url = 'https://dev-api.listengeet.com/api/me';
+const url = 'https://api-preview.vercel.app/api/me';
 const call = (method: string, body?: unknown, path = url) =>
   new Request(path, {
     method,
     headers: {
       authorization: 'Bearer t',
-      origin: 'https://dev.listengeet.com',
+      origin: 'https://geet-preview.vercel.app',
       'content-type': 'application/json',
     },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -63,7 +63,7 @@ beforeEach(() => {
   repo.rateLimitHit.mockResolvedValue(true);
   repo.profileBySubject.mockResolvedValue(profile);
   repo.counts.mockResolvedValue({ favourites: 0, playlists: 0, friends: 0 });
-  process.env.CORS_ORIGINS = 'https://dev.listengeet.com';
+  process.env.CORS_ORIGINS = 'https://geet-preview.vercel.app';
 });
 
 describe('authorisation comes first', () => {
@@ -90,7 +90,7 @@ describe('GET /api/me', () => {
   it('returns the profile with counts and CORS headers', async () => {
     const res = await GET(call('GET'));
     expect(res.status).toBe(200);
-    expect(res.headers.get('access-control-allow-origin')).toBe('https://dev.listengeet.com');
+    expect(res.headers.get('access-control-allow-origin')).toBe('https://geet-preview.vercel.app');
     expect(await res.json()).toMatchObject({
       id: 'p1',
       username: 'hardeep',

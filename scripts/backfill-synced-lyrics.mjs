@@ -13,7 +13,7 @@ if (!supabaseUrl || !serviceRoleKey) {
 const db = createClient(supabaseUrl, serviceRoleKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
-const clientName = 'Geet/1.0 (https://github.com/manpinder-Singh/geet-dev)';
+const clientName = 'Geet/1.0 (https://github.com/ListenGeet/geet)';
 const pageSize = 500;
 const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
