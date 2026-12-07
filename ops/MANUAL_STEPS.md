@@ -2,17 +2,23 @@
 
 No remote settings, production resources, DNS, secrets, or cloud data were changed.
 
-## Review the existing checkout before branch operations
+## Current branch and private-document handoff
 
-The current `feature/w1-retire-dev` checkout is stacked on `feature/w0-recon` and still has uncommitted W1 edits. W0 draft PR #21 is open. Review the W1 diff before staging or committing:
+W0 draft PR #21 targets `main`; W1 draft PR #22 targets `feature/w0-recon`. The current W2 branch is stacked on `feature/w1-retire-dev`. Do not merge either PR as part of this work.
+
+Private documents are staged locally under `ops/internal-repo/docs/`. The parent repository ignores `ops/internal-repo/` so those contents cannot be added to the public `geet` PR. After creating the private repository, seed it from this checkout:
 
 ```powershell
-git -C C:\Users\DEV\Downloads\Geet\geet-consolidation status --short --branch
-git -C C:\Users\DEV\Downloads\Geet\geet-consolidation diff --stat
-git -C C:\Users\DEV\Downloads\Geet\geet-consolidation diff --cached --stat
+$internal = 'C:\Users\DEV\Downloads\Geet\geet-consolidation\ops\internal-repo'
+git -C $internal init
+git -C $internal add --all
+git -C $internal commit -m "docs: seed internal repository"
+git -C $internal branch -M main
+git -C $internal remote add origin <PRIVATE_INTERNAL_REPO_URL>
+git -C $internal push -u origin main
 ```
 
-The local `dev/main` ref exists. Its current tree differs from `geet/main` only by removal of Vercel Analytics files/entries; no cherry-pick is recommended based on that comparison.
+Replace `<PRIVATE_INTERNAL_REPO_URL>` with the URL of the private repository you create. Review its staged files before pushing; do not copy private documents back into `geet`.
 
 ## Apply the separate status-repository patch
 
@@ -26,9 +32,9 @@ git -C C:\Users\DEV\Downloads\Geet\status diff --check
 
 The `--check` command succeeded against the current status checkout. Review its diff before committing it there.
 
-## Resolve the current check blockers
+## Local validation
 
-The previously failing baseline issues were addressed narrowly: the six Prettier-reported files were formatted, and the service-worker test now expects the implementation's `geet-data-v2` cache. The full gate passed for W0 and W1, including SQL tests against a temporary loopback-only PostgreSQL cluster. That temporary database was stopped and removed.
+The full required gate passed for W0 and W1, including SQL tests against a temporary loopback-only PostgreSQL cluster. That temporary database was stopped and removed.
 
 For future SQL tests, use a local-only Supabase/PostgreSQL instance (never a remote project), set `PGHOST`, `PGPORT`, `PGUSER`, and `PGPASSWORD` in the current PowerShell session to that local instance, then run:
 
@@ -54,6 +60,12 @@ Do not open a PR unless every required check passes. If continuing the requested
 
 - After W6 is reviewed and merged, update the two Vercel project Root Directory settings in the Vercel dashboard to `apps/web` and `apps/api`. Preview-test both projects before considering production; do not change production settings as part of this handoff.
 - After W8's provider behavior is tested, configure the B2 bucket CORS policy for the exact production and preview origins in use. Required methods are `GET`, `HEAD`, and `PUT`; allow the needed request headers; expose `ETag`, `Content-Length`, `Content-Range`, and `Accept-Ranges`; use a 3600-second max age. Verify Range requests and browser playback before applying it to a live bucket.
-- Run Gitleaks in report-only/redacted mode once it is installed in an approved local environment. Review the report locally; do not commit a report containing secret material. Gitleaks was not installed in this session.
+- Gitleaks 8.30.1 was run in redacted, report-only mode for W2. It flagged 27 historical matches and 10 current-tree matches; validity is unverified. If you rerun it, keep reports outside the repository and review them locally:
+
+  ```powershell
+  gitleaks git . --redact --report-format json --report-path "$env:TEMP\geet-gitleaks-history.json" --exit-code 0
+  gitleaks dir . --redact --report-format json --report-path "$env:TEMP\geet-gitleaks-working-tree.json" --exit-code 0
+  ```
+
 - Apply `ops/github/` configuration only after those non-executing files are created and reviewed. No GitHub settings were changed.
 - Never run a backfill or bulk transcode against real data without a reviewed dry-run count/storage estimate, rights review, and explicit owner-run procedure.

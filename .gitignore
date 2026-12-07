@@ -15,3 +15,5 @@ next-env.d.ts
 backups/
 .DS_Store
 *.lnk
+# Local handoff staging for the private internal repository. Never commit these files here.
+ops/internal-repo/
