@@ -21,7 +21,7 @@ Rules: no `no-reply` address (replies are welcome and go to a human). Never send
 
 **Receiving mail:** Resend is for sending. Use **Cloudflare Email Routing** (free, you already use Cloudflare DNS) to forward `hello@`, `support@`, `security@`, `copyright@`, `marketing@` to your real inbox. Routing adds MX records on the root domain; Resend's return-path records live on a `send.` subdomain, so they do not clash.
 
-**Dev environment:** verify `dev.listengeet.com` as a second Resend domain and send from `security@dev.listengeet.com` etc. Dev emails carry a `[DEV]` subject prefix and are delivered **only** to addresses in `EMAIL_DEV_ALLOWLIST`; anything else is logged and dropped. The dev instance can never email real people.
+**Non-production:** previews use the production sender configuration only when explicitly configured and can deliver **only** to addresses in `EMAIL_DEV_ALLOWLIST`. Messages carry a `[PREVIEW]` subject prefix; other recipients are logged and dropped. Use local email mocks during development.
 
 ---
 
@@ -195,7 +195,7 @@ Send a test of every template to Gmail (web and app), Apple Mail, Outlook (deskt
 | `CLERK_WEBHOOK_SECRET` | Verify Clerk webhooks |
 | `EMAIL_FROM_SECURITY`, `EMAIL_FROM_HELLO`, `EMAIL_FROM_MARKETING`, `EMAIL_FROM_COPYRIGHT`, `EMAIL_FROM_ALERTS` | Full `Name <address>` values, for example `Geet Security <security@listengeet.com>` |
 | `EMAIL_REPLY_TO_SUPPORT` | `support@listengeet.com` |
-| `EMAIL_DEV_ALLOWLIST` | Dev only: comma-separated addresses allowed to receive mail |
+| `EMAIL_DEV_ALLOWLIST` | Non-production only: comma-separated addresses allowed to receive mail |
 | `MARKETING_DAILY_CAP` | Default 50 |
 | `MARKETING_POSTAL_ADDRESS` | Required before any marketing send; the composer refuses to send without it |
 | `UNSUBSCRIBE_SECRET` | Signs unsubscribe tokens |
@@ -205,7 +205,7 @@ Send a test of every template to Gmail (web and app), Apple Mail, Outlook (deskt
 `profiles.email_news`, `profiles.email_news_at`, `profiles.welcome_sent_at`; tables `sign_in_devices`, `email_jobs`, `email_log`, `email_suppressions`. `email_log` stores template, status, Resend message id and profile id, **never the address or body**, and is deleted after 90 days.
 
 ## 12. Build notes
-- Phase 1 (doc 17): Resend client, `verification-code` and `welcome` templates, Clerk webhook, idempotency, dev allowlist.
+- Phase 1 (doc 17): Resend client, `verification-code` and `welcome` templates, Clerk webhook, idempotency, preview allowlist.
 - Phase 5: sign-in alerts and the devices list.
 - Phase 6: marketing queue, unsubscribe page, admin Emails tab, Resend webhook, copyright acknowledgement.
 - Acceptance: a dev sign-up receives the code and the welcome from Geet's addresses; Clerk sends nothing (check Clerk's email log is empty); a second browser triggers one alert; unsubscribing from a marketing email stops the next send; a bounced test address is suppressed.

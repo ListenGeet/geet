@@ -9,7 +9,7 @@ export type StoredLyrics = {
 };
 
 const MAX_LYRICS_LENGTH = 30_000;
-const LRCLIB_CLIENT = 'Geet/1.0 (https://github.com/manpinder-Singh/geet-dev)';
+const LRCLIB_CLIENT = 'Geet/1.0 (https://github.com/ListenGeet/geet)';
 
 /** Prefer LRCLIB's timestamped LRC field when both lyric formats are available. */
 async function lookupLrclib(title: string, artist: string): Promise<string | null> {
@@ -61,7 +61,7 @@ async function lookupLyricsOvh(title: string, artist: string): Promise<string | 
   const response = await fetch(url, {
     headers: {
       Accept: 'application/json',
-      'User-Agent': 'Geet/1.0 (https://github.com/manpinder-Singh/geet-dev)',
+      'User-Agent': 'Geet/1.0 (https://github.com/ListenGeet/geet)',
     },
     signal: AbortSignal.timeout(4_000),
   });

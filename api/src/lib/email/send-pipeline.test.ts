@@ -33,11 +33,11 @@ beforeEach(() => {
 });
 
 describe('sendTemplate', () => {
-  it('sends an allowlisted address from security@ with a [DEV] subject, then logs without address or body', async () => {
+  it('sends an allowlisted address from security@ with a [PREVIEW] subject, then logs without address or body', async () => {
     expect(await sendTemplate(common, 'verification-code', vars)).toBe('sent');
     const sent = JSON.parse(fetchMock.mock.calls[0]?.[1].body);
     expect(sent.from).toBe('Geet Security <security@listengeet.com>');
-    expect(sent.subject).toBe('[DEV] 123456 is your Geet code');
+    expect(sent.subject).toBe('[PREVIEW] 123456 is your Geet code');
     expect(sent.reply_to).toBe('support@listengeet.com');
     expect(sent.html).toContain('123456');
     expect(sent.text).toContain('123456');

@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, callApi } from './api';
 
 beforeEach(() => {
-  process.env.NEXT_PUBLIC_API_URL = 'https://dev-api.listengeet.com/';
-  vi.stubGlobal('window', { location: { hostname: 'dev.listengeet.com' } });
+  process.env.NEXT_PUBLIC_API_URL = 'https://api-preview.vercel.app/';
+  vi.stubGlobal('window', { location: { hostname: 'geet-preview.vercel.app' } });
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -23,7 +23,7 @@ describe('callApi', () => {
       string,
       RequestInit & { headers: Record<string, string> },
     ];
-    expect(url).toBe('https://dev-api.listengeet.com/api/me/username');
+    expect(url).toBe('https://api-preview.vercel.app/api/me/username');
     expect(init.headers.Authorization).toBe('Bearer jwt');
     expect(init.headers['Content-Type']).toBe('application/json');
   });

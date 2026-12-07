@@ -92,24 +92,24 @@ describe('templates', () => {
 });
 
 describe('dev allowlist', () => {
-  it('sends to anyone in production (no allowlist, not a dev host)', () => {
+  it('sends to anyone in production (no allowlist, production host)', () => {
     expect(deliveryFor('a@b.co', { NEXT_PUBLIC_APP_URL: 'https://listengeet.com' })).toEqual({
       send: true,
       subjectPrefix: '',
     });
   });
-  it('drops addresses that are not on the list and prefixes the ones that are', () => {
+  it('drops addresses outside the allowlist and labels preview mail', () => {
     const env = {
       EMAIL_DEV_ALLOWLIST: 'Me@x.co, you@x.co',
       NEXT_PUBLIC_APP_URL: 'https://listengeet.com',
     };
-    expect(deliveryFor('me@x.co', env)).toEqual({ send: true, subjectPrefix: '[DEV] ' });
-    expect(deliveryFor('stranger@x.co', env)).toEqual({ send: false, subjectPrefix: '[DEV] ' });
+    expect(deliveryFor('me@x.co', env)).toEqual({ send: true, subjectPrefix: '[PREVIEW] ' });
+    expect(deliveryFor('stranger@x.co', env)).toEqual({ send: false, subjectPrefix: '[PREVIEW] ' });
   });
-  it('a dev host with no list sends to nobody', () => {
-    expect(deliveryFor('me@x.co', { NEXT_PUBLIC_APP_URL: 'https://dev.listengeet.com' }).send).toBe(
-      false,
-    );
+  it('a preview or local host with no list sends to nobody', () => {
+    expect(
+      deliveryFor('me@x.co', { NEXT_PUBLIC_APP_URL: 'https://geet-preview.vercel.app' }).send,
+    ).toBe(false);
     expect(deliveryFor('me@x.co', { NEXT_PUBLIC_APP_URL: 'http://localhost:3000' }).send).toBe(
       false,
     );

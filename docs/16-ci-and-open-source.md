@@ -25,7 +25,7 @@
 |---|---|---|---|
 | `ci.yml` | push to main/master, every PR | Postgres 16 service, install, typecheck, lint, format check, unit tests, SQL tests, build with **dummy** environment (`REQUIRE_ENV=1`), npm audit (fails on high or critical issues) | Added `permissions: contents: read`, a worker syntax check, and dummy values for the new variables (`NEXT_PUBLIC_API_URL`, `CORS_ORIGINS`, `WORKER_SECRET`, `UPLOAD_MODE`) |
 | `transcode.yml` | `repository_dispatch` (instant), every 15 min, manual | Drains the upload queue with ffmpeg (doc 14) | **New** |
-| `keepalive.yml` | daily | Pings the API's keepalive and health endpoints so free Supabase never pauses | Runs for **production and dev**; guarded for forks; uses GitHub Environments for secrets |
+| `keepalive.yml` | daily | Pings the production API's keepalive and health endpoints so Supabase never pauses | Runs for **production**; guarded for forks; uses GitHub Environments for secrets |
 | `backup.yml` | weekly, manual | Exports catalog and config | **Encrypted** with AES-256 before upload; guarded for forks |
 | `dependabot.yml` | weekly | npm and GitHub Actions updates, grouped minor and patch | Unchanged |
 
@@ -37,14 +37,14 @@ Scheduled runs are gated by `RUN_SCHEDULED=true`; repository dispatches and manu
 
 ## GitHub setup checklist
 1. Create the public repo. Settings → Actions → General: **Workflow permissions: Read repository contents** (not read/write). **Require approval for all outside collaborators** for workflow runs from forks.
-2. Settings → Environments: create **production** and **dev**. In each, add secrets:
+2. Settings → Environments: create **production** and **preview**. In each, add secrets:
    - production: `API_URL` (`https://api.listengeet.com`), `WORKER_SECRET`, `CRON_SECRET`, `APP_URL` (same as `API_URL`), `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BACKUP_PASSPHRASE`.
-   - dev: `API_URL` (`https://dev-api.listengeet.com`), `WORKER_SECRET`, `CRON_SECRET`, `APP_URL`.
+   - preview: `API_URL` (the selected Vercel preview API URL), `WORKER_SECRET`, `CRON_SECRET`, `APP_URL`.
 3. Settings → Secrets and variables → Actions → Variables: `RUN_SCHEDULED = true`.
 4. Create a **fine-grained personal access token** limited to this repository with **Contents: Read and write** (needed for `repository_dispatch`). Put it in the **API's** Vercel env as `GH_DISPATCH_TOKEN`, with `GH_REPO=owner/name`. Never in the repo.
 5. Settings → Code security: enable **Dependabot alerts**, **secret scanning**, and **push protection** (free on public repos). Enable **private vulnerability reporting**.
 6. Branch protection on `main`: require CI to pass, require a pull request, no force pushes.
-7. Vercel: connect the repo to two projects (web, api). Set production branch `main`; assign the `dev` branch to the dev domains. **Turn off** "Automatically expose system environment variables" if unneeded, and never put production secrets into Preview environment variables that fork PRs could reach (Vercel does not build fork PRs with secrets by default; keep it that way).
+7. Vercel: connect the repo to two projects (web, api). Set production branch `main`; use Vercel Preview deployments for non-production work. **Turn off** "Automatically expose system environment variables" if unneeded, and never put production secrets into Preview environment variables that fork PRs could reach (Vercel does not build fork PRs with secrets by default; keep it that way).
 
 ## Public-repo hygiene
 
@@ -66,11 +66,11 @@ Scheduled runs are gated by `RUN_SCHEDULED=true`; repository dispatches and manu
 
 ## Contributing basics (write these files)
 - `README.md`: what Geet is, screenshots, one-command local setup (`supabase start`, `.env.example` copy, `npm run dev`), architecture picture from doc 12, links to docs.
-- `CONTRIBUTING.md`: branch from `dev`, run `npm run typecheck && npm run lint && npm test && npm run test:sql` before a PR, keep migrations forward-only, never commit secrets.
+- `CONTRIBUTING.md`: branch as `feature/*` or `fix/*`, run `npm run typecheck && npm run lint && npm test && npm run test:sql` before a PR, keep migrations forward-only, never commit secrets.
 - `SECURITY.md`: report privately through GitHub, expected response time, scope.
 - Code of conduct (short).
 - Issue templates: bug, feature. PR template with the verify checklist.
 
 ## Local development
-- `supabase start` (Docker) gives local Postgres, Storage, Realtime. Clerk uses the **development** instance keys. Storage: local Supabase Storage by default. Worker can be run by hand: `API_URL=http://localhost:3001 WORKER_SECRET=dev node worker/transcode.mjs`.
+- `supabase start` (Docker) gives local Postgres, Storage, Realtime. Clerk uses the development instance keys. Storage: local Supabase Storage by default. Worker can be run by hand: `API_URL=http://localhost:3001 WORKER_SECRET=<local-worker-secret> node worker/transcode.mjs`.
 - Seed script creates 12 sample songs from generated tones so a fresh clone is playable without real music.

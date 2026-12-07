@@ -1,10 +1,10 @@
 # SEO implementation report
 
-Last verified: 2026-12-06. The same code changes were pushed to `listengeet/geet-dev` and `listengeet/geet`.
+Last verified: 2026-12-06. The same code changes were present in the predecessor development checkout and this repository.
 
 ## Implemented and verified
 
-- Preview deployments and `dev.listengeet.com` receive `X-Robots-Tag: noindex, nofollow`; non-production robots rules disallow all. The API sends `X-Robots-Tag: noindex` and disallows all in its robots file.
+- Preview deployments receive `X-Robots-Tag: noindex, nofollow`; non-production robots rules disallow all. The API sends `X-Robots-Tag: noindex` and disallows all in its robots file.
 - Production robots rules allow public pages, exclude API/private routes and query URLs, and point to `/sitemap.xml`. The root sitemap index and `/sitemap/{id}.xml` shard both return valid XML. The current catalogue contains 137 ready songs and 81 artist keys; private playlists are omitted.
 - Existing public routes (`/`, `/t/{id}`, `/artist/{key}`, terms, privacy and copyright) render server content. Song and artist pages have canonical metadata, bounded titles/descriptions, Open Graph/Twitter metadata, escaped JSON-LD, and visible plus structured breadcrumbs. Home has WebSite/SearchAction and Organization JSON-LD.
 - Search pages are `noindex, follow`. Account, chat, friends, jam, assistant, admin, upload, library, playlist and offline routes are excluded from indexing.
@@ -27,5 +27,5 @@ Last verified: 2026-12-06. The same code changes were pushed to `listengeet/geet
 
 ## Commits
 
-- Development: `146cd61` (`listengeet/geet-dev`, `main`)
+- Predecessor development checkout: `146cd61` (historical)
 - Production: `69a7985` (`listengeet/geet`, `main`)

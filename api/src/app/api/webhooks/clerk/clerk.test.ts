@@ -11,7 +11,7 @@ const payload = JSON.stringify({ type: 'user.created', data: { id: 'user_1' } })
 
 function signed(body = payload, id = 'msg_1', when = new Date()) {
   const signature = new Webhook(SECRET).sign(id, when, body);
-  return new Request('https://dev-api.listengeet.com/api/webhooks/clerk', {
+  return new Request('https://api-preview.vercel.app/api/webhooks/clerk', {
     method: 'POST',
     body,
     headers: {
