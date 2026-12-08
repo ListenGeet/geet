@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/Button';
 import { useMe } from '@/components/auth/MeProvider';
+import Link from 'next/link';
 
 type Created = {
   trackId: string;
@@ -39,6 +40,7 @@ export default function UploadPage() {
   const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
   const [album, setAlbum] = useState('');
+  const [rightsConfirmed, setRightsConfirmed] = useState(false);
   const [message, setMessage] = useState('Choose a song to upload.');
   const [busy, setBusy] = useState(false);
   const [readingTags, setReadingTags] = useState(false);
@@ -210,6 +212,10 @@ export default function UploadPage() {
       setMessage('Wait for song tags to finish loading.');
       return;
     }
+    if (!rightsConfirmed) {
+      setMessage('Confirm that you own this music or have permission to upload it.');
+      return;
+    }
     const batch = files.length ? files : file ? [file] : [];
     if (!batch.length) {
       setMessage('Choose an audio file first.');
@@ -274,6 +280,11 @@ export default function UploadPage() {
         Audio files up to 50 MB. Select one or more songs. Your uploads will be checked before they
         become playable.
       </p>
+      <p>
+        Only upload music you made or have permission to use. Songs reported for copyright may be
+        removed, and repeat violations can lose upload access.{' '}
+        <Link href="/copyright">Learn about copyright reports</Link>.
+      </p>
       <form className="upload-form" onSubmit={submit}>
         <label className="field">
           <span className="field-label">Audio file</span>
@@ -319,7 +330,17 @@ export default function UploadPage() {
             onChange={(event) => setAlbum(event.target.value)}
           />
         </label>
-        <Button type="submit" loading={busy} disabled={readingTags}>
+        <label className="field">
+          <input
+            required
+            type="checkbox"
+            checked={rightsConfirmed}
+            disabled={busy || readingTags}
+            onChange={(event) => setRightsConfirmed(event.target.checked)}
+          />{' '}
+          I own this music or have permission to upload it.
+        </label>
+        <Button type="submit" loading={busy} disabled={readingTags || !rightsConfirmed}>
           Upload song
         </Button>
       </form>
