@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { track as trackEvent } from '@vercel/analytics';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { UsersThree } from '@phosphor-icons/react';
@@ -44,6 +45,7 @@ export default function JamHubPage() {
         method: 'POST',
         body: { trackId: player.track?.id },
       });
+      trackEvent('jam_started');
       router.push(`/jam/${jam.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create jam');

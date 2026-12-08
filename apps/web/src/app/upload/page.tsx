@@ -3,6 +3,7 @@
 import { parseBlob } from 'music-metadata';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
+import { track as trackEvent } from '@vercel/analytics';
 import { Button } from '@/components/Button';
 import { useMe } from '@/components/auth/MeProvider';
 import Link from 'next/link';
@@ -187,6 +188,7 @@ export default function UploadPage() {
         `/api/uploads/${created.trackId}`,
       );
       if (result.status === 'ready') {
+        trackEvent('song_uploaded');
         setUploadedTrack({
           trackId: created.trackId,
           title: details.title,

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { track as trackEvent } from '@vercel/analytics';
 import { useMe } from '@/components/auth/MeProvider';
 import type { FriendItem } from '@geet/shared';
 
@@ -60,6 +61,7 @@ export function SuggestTrackSheet({
           note: note.trim() || undefined,
         },
       });
+      trackEvent('song_shared');
 
       window.dispatchEvent(new CustomEvent('geet:toast', { detail: 'Song suggested to friends.' }));
       onClose();
