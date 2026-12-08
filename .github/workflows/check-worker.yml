@@ -17,4 +17,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck --workspace=@geet/worker
-      - run: node --check worker/transcode.mjs
+      - run: node --check apps/worker/transcode.mjs

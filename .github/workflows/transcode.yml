@@ -67,4 +67,4 @@ jobs:
           BUDGET_SECONDS: '480'
         run: |
           test -n "$API_URL" && test -n "$WORKER_SECRET" || { echo "API_URL and WORKER_SECRET are required"; exit 1; }
-          node worker/transcode.mjs
+          node apps/worker/transcode.mjs

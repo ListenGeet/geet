@@ -8,10 +8,11 @@
     "node": ">=22.12"
   },
   "workspaces": [
-    "web",
-    "api",
-    "worker",
-    "packages/shared"
+    "apps/web",
+    "apps/api",
+    "apps/worker",
+    "packages/shared",
+    "packages/config"
   ],
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",

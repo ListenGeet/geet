@@ -1,4 +1,4 @@
-/** Colour tokens from docs/01. Yellow is the only accent. Mirrors web/src/styles/tokens.css. */
+/** Colour tokens from docs/01. Yellow is the only accent. Mirrors apps/web's shared CSS tokens. */
 export const colors = {
   bg: '#000000',
   surface: '#181818',

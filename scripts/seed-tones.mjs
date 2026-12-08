@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 
-process.loadEnvFile(join(process.cwd(), 'api/.env.local'));
+process.loadEnvFile(join(process.cwd(), 'apps/api/.env.local'));
 if (process.env.STORAGE_PROVIDER === 'b2')
   throw new Error('Run the tone seed with STORAGE_PROVIDER=supabase.');
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

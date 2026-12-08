@@ -1,0 +1,10 @@
+{
+  "name": "@geet/config",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./design-tokens.css": "./design-tokens.css",
+    "./tailwind.preset": "./tailwind.preset.cjs"
+  }
+}

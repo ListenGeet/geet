@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 
-process.loadEnvFile(resolve(process.cwd(), 'api/.env.local'));
+process.loadEnvFile(resolve(process.cwd(), 'apps/api/.env.local'));
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !key) throw new Error('Supabase test environment is missing required variable names.');

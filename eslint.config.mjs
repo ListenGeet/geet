@@ -1,26 +1,10 @@
-import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
-import globals from 'globals';
+import { sharedEslintConfig } from './packages/config/eslint.base.mjs';
 
 export default tseslint.config(
+  ...sharedEslintConfig,
   {
-    ignores: [
-      '**/.next/**',
-      '**/.next-audit/**',
-      '**/node_modules/**',
-      '**/coverage/**',
-      'web/public/**',
-      'next-env.d.ts',
-    ],
-  },
-  js.configs.recommended,
-  ...tseslint.configs.recommended,
-  {
-    languageOptions: { globals: { ...globals.node, ...globals.browser } },
-    rules: { '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }] },
-  },
-  {
-    files: ['web/src/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}'],
+    files: ['apps/web/src/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -35,7 +19,7 @@ export default tseslint.config(
               message: 'Browser code may import only the browser-safe @geet/shared entry point.',
             },
             {
-              group: ['../api/**', '../../api/**', '../worker/**', '../../worker/**'],
+              group: ['**/api/**', '**/worker/**'],
               message: 'Apps must not import another app directly.',
             },
           ],
@@ -44,7 +28,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['api/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}'],
+    files: ['apps/api/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -55,7 +39,7 @@ export default tseslint.config(
           ],
           patterns: [
             {
-              group: ['../web/**', '../../web/**', '../worker/**', '../../worker/**'],
+              group: ['**/web/**', '**/worker/**'],
               message: 'Apps must not import another app directly.',
             },
           ],
@@ -64,7 +48,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['worker/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}'],
+    files: ['apps/worker/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -75,7 +59,7 @@ export default tseslint.config(
           ],
           patterns: [
             {
-              group: ['../api/**', '../../api/**', '../web/**', '../../web/**'],
+              group: ['**/api/**', '**/web/**'],
               message: 'Worker must not import API or web implementation code.',
             },
           ],

@@ -6,7 +6,7 @@ Build in phases. Each phase ends green: `npm run typecheck && npm run lint && np
 
 ## Phase 0: Foundation
 
-- Monorepo with npm workspaces (`web`, `api`, `worker`, `packages/shared`), `.nvmrc`, TypeScript strict, ESLint, Prettier, Vitest.
+- Monorepo with npm workspaces (`apps/web`, `apps/api`, `apps/worker`, `packages/shared`, `packages/config`), `.nvmrc`, TypeScript strict, ESLint, Prettier, Vitest.
 - Copy `assets/` into `web/public/` (keep `sw.js`, `manifest.webmanifest`, `offline.html`, icons, brand, `.well-known`), then overwrite the illustrations and `offline.html` with `assets-recolored/`. Do not copy any `.lnk`.
 - Copy `.github/` to the repo root.
 - Env validation module with `REQUIRE_ENV`.

@@ -3,10 +3,11 @@
 ## Repository layout (monorepo)
 ```
 /
-├─ web/                 Next.js frontend  → Vercel project geet-web   (root dir: web)
-├─ api/                 Next.js API-only  → Vercel project geet-api   (root dir: api)
-├─ worker/              transcode.mjs     → run by GitHub Actions (no dependencies)
-├─ packages/shared/     types, key builders, constants used by web and api
+├─ apps/web/            Next.js frontend  → Vercel project geet-web   (root dir: apps/web)
+├─ apps/api/            Next.js API-only  → Vercel project geet-api   (root dir: apps/api)
+├─ apps/worker/         transcode.mjs     → run by GitHub Actions (no dependencies)
+├─ packages/shared/     browser-safe types, key builders, and constants
+├─ packages/config/     shared TypeScript, ESLint, design tokens, and Tailwind preset
 ├─ supabase/            migrations/ and tests/
 ├─ scripts/             backup, storage migration
 ├─ docs/                this spec, kept in the repo
@@ -72,5 +73,5 @@ Scheduled runs are gated by `RUN_SCHEDULED=true`; repository dispatches and manu
 - Issue templates: bug, feature. PR template with the verify checklist.
 
 ## Local development
-- `supabase start` (Docker) gives local Postgres, Storage, Realtime. Clerk uses the **development** instance keys. Storage: local Supabase Storage by default. Worker can be run by hand: `API_URL=http://localhost:3001 WORKER_SECRET=dev node worker/transcode.mjs`.
+├─ apps/worker/         transcode.mjs     → run by GitHub Actions (no dependencies)
 - Seed script creates 12 sample songs from generated tones so a fresh clone is playable without real music.

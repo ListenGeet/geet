@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="web/public/og/geet-default.jpg" alt="Geet — Music sounds better together" width="720" />
+  <img src="apps/web/public/og/geet-default.jpg" alt="Geet — Music sounds better together" width="720" />
 
   <h1>Geet</h1>
 
@@ -31,10 +31,11 @@ Archived phase briefs describe historical implementation scope. Current public d
 
 | Path                                           | Purpose                                             |
 | ---------------------------------------------- | --------------------------------------------------- |
-| [`web/`](web/)                                 | Next.js progressive web app                         |
-| [`api/`](api/)                                 | Next.js API service                                 |
-| [`worker/`](worker/)                           | Audio transcoding worker                            |
+| [`apps/web/`](apps/web/)                       | Next.js progressive web app                         |
+| [`apps/api/`](apps/api/)                       | Next.js API service                                 |
+| [`apps/worker/`](apps/worker/)                 | Audio transcoding worker                            |
 | [`packages/shared/`](packages/shared/)         | Shared types and server helpers                     |
+| [`packages/config/`](packages/config/)         | Shared TypeScript, ESLint, and design-token config  |
 | [`supabase/`](supabase/)                       | Database migrations and SQL tests                   |
 | [`docs/`](docs/)                               | Product, design, architecture and API documentation |
 | [`docs/archive/phases/`](docs/archive/phases/) | Archived build plan and phase notes                 |
@@ -46,17 +47,17 @@ Archived phase briefs describe historical implementation scope. Current public d
 ```sh
 nvm use
 npm ci
-cp .env.example web/.env.local
-cp .env.example api/.env.local
+cp .env.example apps/web/.env.local
+cp .env.example apps/api/.env.local
 ```
 
-Review [`.env.example`](.env.example) and the [hosting and environment guide](docs/12-architecture-hosting-dns.md) before starting the services. `web/.env.local` should contain only browser-safe `NEXT_PUBLIC_*` settings (including the Supabase anon key); keep service-role, Clerk, Resend, B2, cron, worker, and unsubscribe secrets in `api/.env.local`. Set `REQUIRE_ENV=1` to make missing required variables fail the build. The checked-in example contains placeholders, not working credentials.
+Review [`.env.example`](.env.example) and the [hosting and environment guide](docs/12-architecture-hosting-dns.md) before starting the services. `apps/web/.env.local` should contain only browser-safe `NEXT_PUBLIC_*` settings (including the Supabase anon key); keep service-role, Clerk, Resend, B2, cron, worker, and unsubscribe secrets in `apps/api/.env.local`. Set `REQUIRE_ENV=1` to make missing required variables fail the build. The checked-in example contains placeholders, not working credentials.
 
 In separate terminals:
 
 ```sh
-npm run dev -w web   # http://localhost:3000
-npm run dev -w api   # http://localhost:3001/api/health
+npm run dev --workspace=@geet/web   # http://localhost:3000
+npm run dev --workspace=@geet/api   # http://localhost:3001/api/health
 ```
 
 ## Development commands

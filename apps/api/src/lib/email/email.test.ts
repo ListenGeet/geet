@@ -6,7 +6,7 @@ import { sendViaResend, ResendError } from './resend';
 import { deliveryFor, fromFor, replyToFor, parseAllowlist } from './send';
 import { templates } from './templates.generated';
 
-const root = join(__dirname, '..', '..', '..', '..');
+const root = join(__dirname, '..', '..', '..', '..', '..');
 const normalized = (value: string) => value.replace(/\r\n/g, '\n');
 
 describe('templates', () => {

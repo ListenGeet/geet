@@ -3,7 +3,10 @@ import { resolve } from 'node:path';
 import { colors } from '@geet/shared';
 import { describe, expect, it } from 'vitest';
 
-const css = readFileSync(resolve(process.cwd(), 'src/styles/tokens.css'), 'utf8').toLowerCase();
+const css = readFileSync(
+  resolve(process.cwd(), '../../packages/config/design-tokens.css'),
+  'utf8',
+).toLowerCase();
 
 describe('design tokens', () => {
   it.each(Object.values(colors))('tokens.css has %s from doc 01', (hex) => {

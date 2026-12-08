@@ -7,7 +7,7 @@ docs
 phases
 _spec
 emails
-web/public
+apps/web/public
 .github
 .agents
-api/src/lib/email/templates.generated.ts
+apps/api/src/lib/email/templates.generated.ts

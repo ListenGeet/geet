@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 
-process.loadEnvFile(resolve(process.cwd(), 'api/.env.local'));
+process.loadEnvFile(resolve(process.cwd(), 'apps/api/.env.local'));
 const args = process.argv.slice(2);
 const value = (name) => {
   const index = args.indexOf(name);
