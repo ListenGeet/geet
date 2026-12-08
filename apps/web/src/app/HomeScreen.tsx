@@ -190,6 +190,24 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
           ) : null}
         </>
       )}
+      <section className="catalogue-section">
+        <header>
+          <h2>Make music? Be one of our first artists.</h2>
+        </header>
+        <ul>
+          <li>Free</li>
+          <li>No ads</li>
+          <li>You keep your rights</li>
+          <li>Credit on every song</li>
+        </ul>
+        <p>Uploads are opening soon.</p>
+        <a
+          className="btn btn-primary"
+          href="mailto:hello@listengeet.com?subject=Artist%20on%20ListenGeet"
+        >
+          Get in touch
+        </a>
+      </section>
     </main>
   );
 }
