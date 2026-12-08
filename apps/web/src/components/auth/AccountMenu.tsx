@@ -1,11 +1,12 @@
 'use client';
 
 import { useClerk } from '@clerk/nextjs';
+import { DotsThree } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useMe } from './MeProvider';
 
-/** Top-right account control: "Sign in" for guests, an avatar with a Sign out menu for everyone else. */
+/** Top-right account control with direct profile access and a separate account menu. */
 export function AccountMenu() {
   const { me, status } = useMe();
   const { signOut } = useClerk();
@@ -39,18 +40,21 @@ export function AccountMenu() {
     <div className="account" ref={box}>
       <button
         type="button"
-        className="avatar-btn"
+        className="account-menu-trigger btn-icon"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Account menu"
+        aria-label="Account options"
         onClick={() => setOpen((v) => !v)}
       >
+        <DotsThree size={20} aria-hidden="true" />
+      </button>
+      <Link className="avatar-btn" href="/profile" aria-label="Your profile">
         {me?.avatarUrl ? (
           <img src={me.avatarUrl} alt="" width={40} height={40} />
         ) : (
           <span>{name.trim().charAt(0).toUpperCase()}</span>
         )}
-      </button>
+      </Link>
       {open ? (
         <div className="menu" role="menu">
           <div className="menu-head">

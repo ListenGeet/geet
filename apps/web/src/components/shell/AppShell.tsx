@@ -7,8 +7,8 @@ import {
   Bell,
   ChatCircleDots,
   House,
+  Info,
   MagnifyingGlass,
-  UserCircle,
   UsersThree,
 } from '@phosphor-icons/react';
 import Link from 'next/link';
@@ -382,10 +382,10 @@ function DesktopHeader({
         )}
         <button
           className="btn-icon panel-toggle"
-          aria-label="Toggle right panel"
+          aria-label="Show information"
           onClick={togglePanel}
         >
-          <Icon icon={UserCircle} />
+          <Icon icon={Info} />
         </button>
       </header>
       {shortcutOpen ? (

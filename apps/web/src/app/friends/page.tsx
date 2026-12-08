@@ -7,23 +7,19 @@ import {
   UserPlus,
   ChatCircleText,
   DotsThree,
-  Play,
   UsersThree,
   MagnifyingGlass,
   Copy,
 } from '@phosphor-icons/react';
 import { useMe } from '@/components/auth/MeProvider';
-import { usePlayer } from '@/components/player/PlayerProvider';
 import { Icon } from '@/components/Icon';
 import { Equalizer } from '@/components/Equalizer';
 import { EmptyState } from '@/components/catalogue/CatalogueComponents';
 import { QRCode } from '@/components/social/QRCode';
-import { SuggestTrackSheet } from '@/components/social/SuggestTrackSheet';
 import type { FriendItem, FriendRequestItem } from '@geet/shared';
 
 export default function FriendsPage() {
   const { me, api, status } = useMe();
-  const player = usePlayer();
   const router = useRouter();
 
   const [activeTab, setActiveTab] = useState<'friends' | 'requests'>('friends');
@@ -34,12 +30,6 @@ export default function FriendsPage() {
 
   // Sheets state
   const [addFriendOpen, setAddFriendOpen] = useState(false);
-  const [selectedFriend, setSelectedFriend] = useState<FriendItem | null>(null);
-  const [suggestTrack, setSuggestTrack] = useState<{
-    id: string;
-    title: string;
-    artist: string;
-  } | null>(null);
 
   // Add friend state
   const [searchUsername, setSearchUsername] = useState('');
@@ -178,7 +168,6 @@ export default function FriendsPage() {
     if (!window.confirm(`Remove ${name}?`)) return;
     try {
       await api(`/api/friends/${friendId}`, { method: 'DELETE' });
-      setSelectedFriend(null);
       await loadData();
     } catch {
       // ignore
@@ -189,20 +178,7 @@ export default function FriendsPage() {
     if (!window.confirm(`Block ${name}? They won't be able to find or message you.`)) return;
     try {
       await api(`/api/blocks/${targetId}`, { method: 'POST' });
-      setSelectedFriend(null);
       await loadData();
-    } catch {
-      // ignore
-    }
-  };
-
-  const startJamWithSong = async (trackId?: string) => {
-    try {
-      const res = await api<{ id: string; code: string }>('/api/jams', {
-        method: 'POST',
-        body: { trackId },
-      });
-      router.push(`/jam/${res.id}`);
     } catch {
       // ignore
     }
@@ -240,14 +216,20 @@ export default function FriendsPage() {
           <h1>Your people</h1>
           <p>See what your friends are playing and share a song back.</p>
         </div>
-        <button
-          type="button"
-          className="btn btn-primary friends-add-button"
-          onClick={() => setAddFriendOpen(true)}
-        >
-          <Icon icon={UserPlus} size={19} />
-          <span>Add friend</span>
-        </button>
+        <div className="friends-intro-actions">
+          <Link className="btn btn-secondary friends-jam-link" href="/jam">
+            <Icon icon={UsersThree} size={18} />
+            <span>Start a jam</span>
+          </Link>
+          <button
+            type="button"
+            className="btn btn-primary friends-add-button"
+            onClick={() => setAddFriendOpen(true)}
+          >
+            <Icon icon={UserPlus} size={19} />
+            <span>Add friend</span>
+          </button>
+        </div>
       </header>
 
       <div className="friends-overview" aria-label="Friends summary" aria-live="polite">
@@ -307,7 +289,7 @@ export default function FriendsPage() {
                     key={f.id}
                     type="button"
                     className="listening-avatar-card"
-                    onClick={() => setSelectedFriend(f)}
+                    onClick={() => void openChatWithFriend(f.id)}
                   >
                     <div className="avatar-ring-yellow">
                       {f.avatarUrl ? (
@@ -399,7 +381,7 @@ export default function FriendsPage() {
                         <button
                           type="button"
                           className="friend-row-main"
-                          onClick={() => setSelectedFriend(f)}
+                          onClick={() => void openChatWithFriend(f.id)}
                         >
                           {f.avatarUrl ? (
                             <img
@@ -428,20 +410,40 @@ export default function FriendsPage() {
                         <div className="friend-row-actions">
                           <button
                             type="button"
-                            className="btn-icon"
+                            className="btn btn-secondary btn-xs friend-message-button"
                             aria-label={`Message ${name}`}
                             onClick={() => openChatWithFriend(f.id)}
                           >
                             <Icon icon={ChatCircleText} size={20} />
+                            <span>Message</span>
                           </button>
-                          <button
-                            type="button"
-                            className="btn-icon"
-                            aria-label={`More options for ${name}`}
-                            onClick={() => setSelectedFriend(f)}
-                          >
-                            <Icon icon={DotsThree} size={20} />
-                          </button>
+                          <details className="friend-options">
+                            <summary className="btn-icon" aria-label={`More options for ${name}`}>
+                              <Icon icon={DotsThree} size={20} />
+                            </summary>
+                            <div className="friend-options-menu" role="menu">
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={(event) => {
+                                  event.currentTarget.closest('details')?.removeAttribute('open');
+                                  void handleRemoveFriend(f.id, name);
+                                }}
+                              >
+                                Remove friend
+                              </button>
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={(event) => {
+                                  event.currentTarget.closest('details')?.removeAttribute('open');
+                                  void handleBlockUser(f.id, name);
+                                }}
+                              >
+                                Block
+                              </button>
+                            </div>
+                          </details>
                         </div>
                       </div>
                     );
@@ -547,132 +549,6 @@ export default function FriendsPage() {
             </div>
           )}
         </section>
-      )}
-
-      {/* Friend Detail Sheet */}
-      {selectedFriend && (
-        <div className="dialog-backdrop" onClick={() => setSelectedFriend(null)}>
-          <aside
-            className="friend-sheet"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Friend details"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="sheet-top-actions">
-              <button
-                type="button"
-                className="btn-icon"
-                aria-label="Close"
-                onClick={() => setSelectedFriend(null)}
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="friend-sheet-header">
-              {selectedFriend.avatarUrl ? (
-                <img
-                  src={selectedFriend.avatarUrl}
-                  alt=""
-                  className="avatar-96"
-                  width={96}
-                  height={96}
-                />
-              ) : (
-                <div className="avatar-fallback-96">
-                  {(selectedFriend.displayName ?? selectedFriend.username ?? 'F')[0]?.toUpperCase()}
-                </div>
-              )}
-              <h2>{selectedFriend.displayName ?? selectedFriend.username}</h2>
-              {selectedFriend.username && (
-                <p className="sheet-username">@{selectedFriend.username}</p>
-              )}
-            </div>
-
-            <div className="friend-sheet-buttons">
-              <button
-                type="button"
-                className="btn btn-primary btn-block"
-                onClick={() => {
-                  openChatWithFriend(selectedFriend.id);
-                  setSelectedFriend(null);
-                }}
-              >
-                Message
-              </button>
-
-              {selectedFriend.listening && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-block"
-                  onClick={() => {
-                    void player.playTrack({
-                      id: selectedFriend.listening!.trackId,
-                      title: selectedFriend.listening!.trackTitle,
-                      artist: selectedFriend.listening!.artist,
-                    });
-                    setSelectedFriend(null);
-                  }}
-                >
-                  <Icon icon={Play} size={18} />
-                  <span>Listen to this</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                className="btn btn-secondary btn-block"
-                onClick={() => {
-                  startJamWithSong();
-                  setSelectedFriend(null);
-                }}
-              >
-                <Icon icon={UsersThree} size={18} />
-                <span>Start a jam</span>
-              </button>
-
-              <div className="sheet-secondary-actions">
-                {player.track && (
-                  <button
-                    type="button"
-                    className="btn-text"
-                    onClick={() => {
-                      setSuggestTrack(player.track);
-                      setSelectedFriend(null);
-                    }}
-                  >
-                    Suggest a song
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="btn-text danger"
-                  onClick={() =>
-                    handleRemoveFriend(
-                      selectedFriend.id,
-                      selectedFriend.displayName ?? selectedFriend.username ?? 'this friend',
-                    )
-                  }
-                >
-                  Remove friend
-                </button>
-                <button
-                  type="button"
-                  className="btn-text danger"
-                  onClick={() =>
-                    handleBlockUser(
-                      selectedFriend.id,
-                      selectedFriend.displayName ?? selectedFriend.username ?? 'this user',
-                    )
-                  }
-                >
-                  Block
-                </button>
-              </div>
-            </div>
-          </aside>
-        </div>
       )}
 
       {/* Add Friend Sheet */}
@@ -833,15 +709,6 @@ export default function FriendsPage() {
             </div>
           </aside>
         </div>
-      )}
-
-      {/* Suggest Song Sheet */}
-      {suggestTrack && (
-        <SuggestTrackSheet
-          track={suggestTrack}
-          isOpen={true}
-          onClose={() => setSuggestTrack(null)}
-        />
       )}
     </main>
   );

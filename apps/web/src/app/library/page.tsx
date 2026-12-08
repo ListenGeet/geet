@@ -3,7 +3,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { DownloadSimple, Heart, ListBullets, Plus, SquaresFour } from '@phosphor-icons/react';
+import {
+  DownloadSimple,
+  Heart,
+  ListBullets,
+  Plus,
+  SquaresFour,
+  UsersThree,
+} from '@phosphor-icons/react';
 import { Icon } from '@/components/Icon';
 import { EmptyState, TrackRows } from '@/components/catalogue/CatalogueComponents';
 import { useMe } from '@/components/auth/MeProvider';
@@ -167,16 +174,22 @@ export default function LibraryPage() {
           <h1>Your Library</h1>
           <p>Everything you save, ready when you are.</p>
         </div>
-        {tab === 'Playlists' ? (
-          <button
-            className="btn btn-primary library-create-button"
-            disabled={busy}
-            onClick={() => void createPlaylist()}
-          >
-            <Icon icon={Plus} size={18} />
-            <span>Create playlist</span>
-          </button>
-        ) : null}
+        <div className="library-intro-actions">
+          <Link className="btn btn-secondary" href="/jam">
+            <Icon icon={UsersThree} size={18} />
+            <span>Start a jam</span>
+          </Link>
+          {tab === 'Playlists' ? (
+            <button
+              className="btn btn-primary library-create-button"
+              disabled={busy}
+              onClick={() => void createPlaylist()}
+            >
+              <Icon icon={Plus} size={18} />
+              <span>Create playlist</span>
+            </button>
+          ) : null}
+        </div>
       </header>
       <nav className="library-tabs" aria-label="Library sections">
         {TABS.map((item) => (

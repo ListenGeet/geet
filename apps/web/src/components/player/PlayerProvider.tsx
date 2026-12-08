@@ -485,6 +485,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         return;
       }
       void logPlay('completed');
+      if (source === 'Jam') {
+        setPlaying(false);
+        setLoading(false);
+        return;
+      }
       if (repeatRef.current === 'one') {
         audio.currentTime = 0;
         void audio.play().catch(() => setPlaying(false));

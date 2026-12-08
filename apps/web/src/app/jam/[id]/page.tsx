@@ -61,6 +61,7 @@ export default function JamRoomPage({ params }: { params: Promise<{ id: string }
   const realtimeChannelRef = useRef<RealtimeChannel | null>(null);
   const syncingTrackRef = useRef<string | null>(null);
   const recoveringJamQueueRef = useRef<string | null>(null);
+  const endedJamTrackRef = useRef<string | null>(null);
 
   const isHost = jam?.hostId === me?.id;
   const canControl = isHost || jam?.controls === 'everyone';
@@ -142,7 +143,7 @@ export default function JamRoomPage({ params }: { params: Promise<{ id: string }
         ? Promise.resolve(jam.currentTrack)
         : api<Track>(`/api/tracks/${trackId}`);
     void trackRequest
-      .then((track) => player.playTrack(track))
+      .then((track) => player.playTrack(track, [track], 'Jam'))
       .then(() => {
         if (syncingTrackRef.current !== trackId) return;
         syncingTrackRef.current = null;
@@ -166,6 +167,7 @@ export default function JamRoomPage({ params }: { params: Promise<{ id: string }
     const target =
       engine.computeTargetPositionMs(jam.positionMs, jam.isPlaying, jam.updatedAt) / 1000;
     player.seek(target);
+    if (endedJamTrackRef.current === `${jam.version}:${jam.trackId}`) return;
     if (player.isPlaying !== jam.isPlaying) void player.toggle();
   }, [clockCalibrated, jam, player.track?.id, player.isPlaying, player.seek, player.toggle]);
 
@@ -321,7 +323,7 @@ export default function JamRoomPage({ params }: { params: Promise<{ id: string }
     }
 
     syncingTrackRef.current = track.id;
-    void player.playTrack(track).finally(() => {
+    void player.playTrack(track, [track], 'Jam').finally(() => {
       if (syncingTrackRef.current === track.id) {
         syncingTrackRef.current = null;
         setJam((current) => (current ? { ...current } : current));
@@ -407,6 +409,32 @@ export default function JamRoomPage({ params }: { params: Promise<{ id: string }
     }
   };
 
+  useEffect(() => {
+    if (!isHost || !jam?.isPlaying || !jam.trackId || player.track?.id !== jam.trackId) return;
+    const audio = document.querySelector('audio');
+    if (!audio) return;
+    const endKey = `${jam.version}:${jam.trackId}`;
+    const onEnded = () => {
+      if (endedJamTrackRef.current === endKey) return;
+      endedJamTrackRef.current = endKey;
+      const positionMs = Math.round((audio.duration || player.duration) * 1000);
+      setJam((current) =>
+        current?.trackId === jam.trackId ? { ...current, isPlaying: false, positionMs } : current,
+      );
+      if (jam.queue.length) {
+        void handleSkipNext();
+        return;
+      }
+      void api<JamSnapshot>(`/api/jams/${jamId}/state`, {
+        method: 'POST',
+        body: { trackId: jam.trackId, positionMs, isPlaying: false, expectedVersion: jam.version },
+      })
+        .then(setJam)
+        .catch(() => void loadJam());
+    };
+    audio.addEventListener('ended', onEnded);
+    return () => audio.removeEventListener('ended', onEnded);
+  }, [api, handleSkipNext, isHost, jam, jamId, player.duration, player.track?.id]);
   const handleLeaveJam = async () => {
     try {
       await api(`/api/jams/${jamId}/leave`, { method: 'POST' });
@@ -447,12 +475,25 @@ export default function JamRoomPage({ params }: { params: Promise<{ id: string }
 
   // Add song to jam queue
   useEffect(() => {
-    if (!addSongSheetOpen || !searchSongQuery.trim()) return;
+    if (!addSongSheetOpen) return;
+    const query = searchSongQuery.trim();
+    if (!query) {
+      let active = true;
+      setSearchSongResults([]);
+      void api<{ items: Track[] }>('/api/tracks?sort=popular&limit=8')
+        .then((res) => {
+          if (active) setSearchSongResults(res.items ?? []);
+        })
+        .catch(() => {
+          if (active) setSearchSongResults([]);
+        });
+      return () => {
+        active = false;
+      };
+    }
     const timer = setTimeout(async () => {
       try {
-        const res = await api<{ songs: Track[] }>(
-          `/api/search?q=${encodeURIComponent(searchSongQuery)}`,
-        );
+        const res = await api<{ songs: Track[] }>(`/api/search?q=${encodeURIComponent(query)}`);
         setSearchSongResults(res.songs ?? []);
       } catch {
         setSearchSongResults([]);
@@ -1000,12 +1041,15 @@ export default function JamRoomPage({ params }: { params: Promise<{ id: string }
             <input
               type="text"
               className="field-input"
-              placeholder="Search songs"
+              placeholder="Search or pick a popular song"
               value={searchSongQuery}
               onChange={(e) => setSearchSongQuery(e.target.value)}
             />
 
             <div className="track-picker-content">
+              <p className="jam-suggestions-label">
+                {searchSongQuery.trim() ? 'Search results' : 'Popular songs to add'}
+              </p>
               {searchSongResults.map((t) => (
                 <div
                   key={t.id}
@@ -1019,6 +1063,13 @@ export default function JamRoomPage({ params }: { params: Promise<{ id: string }
                   </div>
                 </div>
               ))}
+              {searchSongResults.length === 0 ? (
+                <p className="empty-sub">
+                  {searchSongQuery.trim()
+                    ? 'No songs found. Try another search.'
+                    : 'No suggestions yet. Search for a song to add.'}
+                </p>
+              ) : null}
             </div>
           </aside>
         </div>

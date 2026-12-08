@@ -93,11 +93,13 @@
 /* Ask Geet: quiet editorial conversation with song rows, not a wall of chat bubbles. */
 .assistant-page {
   width: min(100%, 800px);
-  min-height: calc(100dvh - 160px);
+  height: calc(100dvh - 64px - 28px - 160px);
+  min-height: 0;
   margin: 0 auto;
   padding: 28px var(--gutter) 24px;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 .assistant-heading {
   display: flex;
@@ -117,8 +119,11 @@
 }
 .assistant-conversation {
   flex: 1;
+  min-height: 0;
   width: min(100%, 720px);
   margin: 24px auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .assistant-starters {
   display: grid;
@@ -480,7 +485,8 @@
 }
 @media (max-width: 520px) {
   .assistant-page {
-    min-height: calc(100dvh - 136px);
+    height: calc(100dvh - 56px - 20px - 136px);
+    min-height: 0;
     padding-top: 16px;
   }
   .assistant-proposal {
@@ -790,6 +796,14 @@ h2 {
 }
 .account {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.account-menu-trigger {
+  width: 32px;
+  height: 40px;
+  padding: 0;
 }
 .account-slot {
   display: block;
@@ -809,6 +823,7 @@ h2 {
   cursor: pointer;
   display: grid;
   place-items: center;
+  text-decoration: none;
 }
 .avatar-btn img {
   width: 100%;
@@ -2871,8 +2886,8 @@ h2 {
     grid-template-columns: 1fr 1.2fr 0.5fr;
   }
   .desktop-actions .volume-range,
-  .desktop-actions > button:nth-of-type(3),
-  .desktop-actions > button:nth-of-type(4) {
+  .desktop-actions .desktop-download-button,
+  .desktop-actions .desktop-volume-button {
     display: none;
   }
   .right-panel {
@@ -4245,6 +4260,18 @@ h2 {
 .friends-intro > div {
   min-width: 0;
 }
+.library-intro-actions,
+.friends-intro-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin-top: 40px;
+}
+.library-intro-actions > .btn,
+.friends-intro-actions > .btn {
+  margin-top: 0;
+}
 .library-eyebrow,
 .friends-eyebrow {
   display: block;
@@ -4781,6 +4808,57 @@ h2 {
   background: var(--raised);
   color: var(--accent);
 }
+.friend-message-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.friend-options {
+  position: relative;
+  flex: none;
+}
+.friend-options > summary {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  list-style: none;
+  cursor: pointer;
+}
+.friend-options > summary::-webkit-details-marker {
+  display: none;
+}
+.friend-options-menu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 4px);
+  right: 0;
+  display: grid;
+  min-width: 160px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-menu);
+  background: var(--raised);
+  box-shadow: var(--shadow-popover);
+}
+.friend-options-menu button {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-input);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.friend-options-menu button:hover {
+  background: var(--surface);
+}
+.friend-options-menu button:last-child {
+  color: var(--danger, #f87171);
+}
 .friend-search-empty {
   margin: 0;
   padding: 22px 4px;
@@ -4843,6 +4921,11 @@ h2 {
   .library-create-button,
   .friends-add-button {
     min-height: 44px;
+  }
+  .library-intro-actions,
+  .friends-intro-actions {
+    flex-wrap: wrap;
+    margin-top: 0;
   }
   .library-collections {
     grid-template-columns: 1fr;
@@ -6112,6 +6195,13 @@ h2 {
   max-height: min(34vh, 280px);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+.jam-suggestions-label {
+  margin: 0;
+  padding: 12px 22px 8px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
 }
 .suggest-friend-row,
 .friend-picker-row,

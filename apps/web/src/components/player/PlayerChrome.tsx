@@ -23,6 +23,7 @@ import {
 } from '@phosphor-icons/react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { Equalizer } from '@/components/Equalizer';
@@ -180,20 +181,6 @@ function Transport({ size = 'normal' }: { size?: 'normal' | 'large' }) {
   );
 }
 
-function DisabledAction({ children, label }: { children: React.ReactNode; label: string }) {
-  return (
-    <button
-      className="btn-icon"
-      type="button"
-      aria-label={label}
-      title={`${label} is coming later in Geet.`}
-      disabled
-    >
-      {children}
-    </button>
-  );
-}
-
 function SleepTimerButton({
   sleepMinutes,
   setSleepMinutes,
@@ -239,11 +226,32 @@ function SleepTimerButton({
 export function PlayerChrome() {
   const player = usePlayer();
   const { api, status, me } = useMe();
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [playlistOpen, setPlaylistOpen] = useState(false);
   const [playlists, setPlaylists] = useState<{ id: string; name: string; kind: string }[]>([]);
   const [actionMessage, setActionMessage] = useState('');
   const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
+  const [jamStarting, setJamStarting] = useState(false);
+
+  const startJam = async () => {
+    if (status !== 'ready') {
+      router.push('/jam');
+      return;
+    }
+    setJamStarting(true);
+    try {
+      const jam = await api<{ id: string }>('/api/jams', {
+        method: 'POST',
+        body: { trackId: player.track?.id },
+      });
+      router.push(`/jam/${jam.id}`);
+    } catch {
+      window.dispatchEvent(new CustomEvent('geet:toast', { detail: 'Could not start a jam.' }));
+    } finally {
+      setJamStarting(false);
+    }
+  };
 
   useEffect(() => {
     if (!player.fullOpen || !me?.keepScreenAwake || !('wakeLock' in navigator)) return;
@@ -429,11 +437,18 @@ export function PlayerChrome() {
           <button className="btn-icon" aria-label="Queue" onClick={() => player.showQueue(true)}>
             <Icon icon={Queue} />
           </button>
-          <DisabledAction label="Jam">
-            <Icon icon={UsersThree} />
-          </DisabledAction>
           <button
             className="btn-icon"
+            type="button"
+            aria-label="Start a jam"
+            title="Start a jam with this song"
+            disabled={jamStarting}
+            onClick={() => void startJam()}
+          >
+            <Icon icon={UsersThree} />
+          </button>
+          <button
+            className="btn-icon desktop-download-button"
             aria-label={
               readOffline().some((item) => item.id === track.id) ? 'Download saved' : 'Download'
             }
@@ -442,7 +457,7 @@ export function PlayerChrome() {
             <Icon icon={DownloadSimple} />
           </button>
           <button
-            className="btn-icon"
+            className="btn-icon desktop-volume-button"
             aria-label={player.muted ? 'Unmute' : 'Mute'}
             onClick={() => player.setVolume(player.muted ? 1 : 0)}
           >
