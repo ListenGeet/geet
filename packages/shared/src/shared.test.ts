@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apiEnv, assertEnv, corsHeaders, parseOrigins, validateEnv, webEnv } from './index';
+import { apiEnv, assertEnv, corsHeaders, parseOrigins, validateEnv, webEnv } from './server';
 
 const fullApiEnv = {
   NEXT_PUBLIC_APP_URL: 'https://a.example.com',
@@ -89,7 +89,7 @@ describe('cors', () => {
   });
 });
 
-import { apiSecurityHeaders, webCsp, webSecurityHeaders } from './index';
+import { apiSecurityHeaders, webCsp, webSecurityHeaders } from './server';
 
 describe('security headers', () => {
   const names = (h: { key: string }[]) => h.map((x) => x.key);

@@ -1,4 +1,4 @@
-import { corsHeaders, parseOrigins } from '@geet/shared';
+import { corsHeaders, parseOrigins } from '@geet/shared/server';
 
 /** Allowed origins come from CORS_ORIGINS only. Read per request so the value is never baked in. */
 export function allowedOrigins(): string[] {

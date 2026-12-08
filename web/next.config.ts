@@ -1,5 +1,5 @@
 import type { NextConfig } from 'next';
-import { assertEnv, webEnv, webSecurityHeaders } from '@geet/shared';
+import { assertEnv, webEnv, webSecurityHeaders } from '@geet/shared/server';
 
 // Fails the build when REQUIRE_ENV=1 and a required variable is missing (docs/12).
 assertEnv('web', webEnv, process.env);

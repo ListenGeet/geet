@@ -65,6 +65,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run licenses:check
+      - run: npm run check:public-env
       - run: npm run format:check
       - run: npm audit --audit-level=high
 

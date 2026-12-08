@@ -28,7 +28,8 @@
     "backup": "node scripts/backup.mjs",
     "backup:restore": "node scripts/restore-backup.mjs",
     "licenses": "node scripts/third-party-licenses.mjs",
-    "licenses:check": "node scripts/third-party-licenses.mjs --check"
+    "licenses:check": "node scripts/third-party-licenses.mjs --check",
+    "check:public-env": "node scripts/check-public-env.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
