@@ -34,6 +34,7 @@ jobs:
           const { execFileSync } = require('node:child_process');
           const fs = require('node:fs');
           const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+          const trackedFiles = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).trim().split('\n');
           const base = event.pull_request?.base?.sha ?? event.before;
           const head = event.pull_request?.head?.sha ?? event.after ?? process.env.GITHUB_SHA;
           const firstPush = !base || /^0+$/.test(base);
@@ -42,11 +43,12 @@ jobs:
             : execFileSync('git', ['diff', '--name-only', base, head], { encoding: 'utf8' }).trim().split('\n');
           const rootWide = files.some((file) => /^(package\.json|package-lock\.json|\.nvmrc|tsconfig\.base\.json|eslint\.config\.|\.github\/workflows\/)/.test(file) || file.startsWith('packages/shared/') || file.startsWith('packages/config/'));
           const has = (prefix) => files.some((file) => file.startsWith(prefix));
+          const hasAndroidWorkspace = trackedFiles.some((file) => file.startsWith('apps/android/'));
           const result = {
             web: rootWide || has('apps/web/'),
             api: rootWide || has('apps/api/'),
             worker: rootWide || has('apps/worker/'),
-            android: rootWide || has('apps/android/'),
+            android: hasAndroidWorkspace && (rootWide || has('apps/android/')),
             sql: has('supabase/') || has('apps/api/') || has('packages/shared/') || has('packages/config/'),
           };
           for (const [key, value] of Object.entries(result)) {
