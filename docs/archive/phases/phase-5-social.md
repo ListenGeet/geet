@@ -4,9 +4,11 @@
 **Ships:** two accounts can become friends, chat live, and hear the same song at the same moment in a jam.
 
 ## Read
+
 Doc 07 (all) · doc 05 (Notifications, Signed-in devices) · doc 13 (social tables, Realtime) · doc 15 (Social, Jams) · doc 20 sections 4 and 9 · doc 11 (notification texts)
 
 ## Build
+
 - [ ] Friends: requests, accept and decline, remove, block, public profile Add friend button live, username add, share link and QR, "Listening now" via `/api/presence` (throttled) and `friend_activity()`, privacy settings enforced.
 - [ ] Suggestions (picker, note, limits).
 - [ ] Notifications: bell sheet, unread dot, Web Push subscription (VAPID), per-type toggles in Settings, device registration.
@@ -17,9 +19,11 @@ Doc 07 (all) · doc 05 (Notifications, Signed-in devices) · doc 13 (social tabl
 - [ ] RLS tests for every social table (non-members cannot read jams or messages).
 
 ## Do not build yet
+
 Assistant, promos, reports, admin, marketing email.
 
 ## Acceptance
+
 - [ ] Two browsers (two accounts): friend request, accept, chat messages arrive live both ways, unread badge and Seen work.
 - [ ] Jam: both hear the same song; start, pause, seek and next propagate; measured drift stays under 300 ms over 5 minutes (log it); a late joiner snaps to the right position; host leaving transfers host.
 - [ ] A blocked user cannot find or message you.
@@ -28,8 +32,10 @@ Assistant, promos, reports, admin, marketing email.
 - [ ] Push notification arrives for a friend request with the app closed (Android Chrome).
 
 ## Your decisions and accounts
+
 - Generate VAPID keys; set `VAPID_*` env.
 - Decide whether guests' friend share link `/u/name` should show the avatar (default: yes, name and avatar only).
 
 ## Prompt
-> Read `README.md`, `phases/README.md`, `phases/phase-5-social.md` and the docs it lists. Phases 0 to 4 are done. Build Phase 5 only. Run the verify command, then run the two-browser chat test and the jam drift test and report the numbers. Reply briefly: what changed, verify result, anything blocked.
+
+> Read `README.md`, `docs/archive/phases/README.md`, `docs/archive/phases/phase-5-social.md` and the docs it lists. Phases 0 to 4 are done. Build Phase 5 only. Run the verify command, then run the two-browser chat test and the jam drift test and report the numbers. Reply briefly: what changed, verify result, anything blocked.

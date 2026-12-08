@@ -4,9 +4,11 @@
 **Ships:** an admin uploads a file and, in under a minute, a `ready` track exists with full audio, a 40 s preview, a cover, and a real waveform.
 
 ## Read
+
 Doc 14 (all) · doc 12 (storage, env) · doc 15 (Uploads, Worker, Catalogue `play` and `cover`) · doc 16 (workflows, GitHub setup) · doc 13 (tracks, track_files, upload_jobs)
 
 ## Build
+
 - [ ] `api/src/lib/storage.ts` with Supabase and B2 implementations behind one interface; signed upload and download; key builders in `packages/shared`; unit tests against a fake S3.
 - [ ] Upload endpoints (`POST /api/uploads`, `/complete`, `GET`, retry, delete own track), checks for `UPLOAD_MODE`, role, size, daily limit, rate limit.
 - [ ] Worker endpoints (`claim`, `heartbeat`, `complete`, `fail`) using `claim_upload_job`; constant-time secret check.
@@ -17,12 +19,14 @@ Doc 14 (all) · doc 12 (storage, env) · doc 15 (Uploads, Worker, Catalogue `pla
 - [ ] Minimal admin-only upload page (`/upload`) with progress and status polling (full design arrives in Phase 3/4; keep it plain but correct).
 - [ ] Prevent duplicate song files: reserve a SHA-256 source digest atomically before issuing a signed upload URL; reject an existing/in-flight duplicate with 409 and verify the digest again in the worker.
 - [ ] Seed script: 12 generated-tone songs (ffmpeg `sine`), no real music in the repo.
-- [ ] `docs/storage-migration.md` and `npm run storage:migrate`.
+- [ ] Storage migration procedure is maintained in the private operations repository; add `npm run storage:migrate`.
 
 ## Do not build yet
+
 Player, catalogue screens, playlists, reports.
 
 ## Acceptance
+
 - [ ] Upload a real MP3 on dev: status goes Uploading → Queued → Processing → Ready; **measure the time from upload finish to Ready and write the number in the README** (target under 60 s).
 - [ ] After Ready, show an upload-complete banner with the submitted title and artist plus the processed cover image or standard fallback.
 - [ ] Verify embedded title/artist/album tags prefill the upload form; missing tags fall back to a cleaned filename for title and manual entry for artist/album.
@@ -34,9 +38,11 @@ Player, catalogue screens, playlists, reports.
 - [ ] A fork of the repo does not run `transcode.yml` (no `RUN_SCHEDULED`).
 
 ## Your decisions and accounts
+
 - Create the required private B2 bucket(s), application keys limited to each bucket, and CORS rules from doc 14. Keep the B2 spending cap at $0.
 - GitHub: Environments `production` and `dev` with `API_URL`, `WORKER_SECRET`; variable `RUN_SCHEDULED=true`; a fine-grained token with only Actions write for `GH_DISPATCH_TOKEN` (doc 16 checklist).
 - `UPLOAD_MODE=admin`.
 
 ## Prompt
-> Read `README.md`, `phases/README.md`, `phases/phase-2-storage-upload-transcode.md` and the docs it lists. Phases 0 and 1 are done. Build Phase 2 only. Run the verify command, then run a real upload on dev and report the time to Ready. Reply briefly: what changed, verify result, anything blocked.
+
+> Read `README.md`, `docs/archive/phases/README.md`, `docs/archive/phases/phase-2-storage-upload-transcode.md` and the docs it lists. Phases 0 and 1 are done. Build Phase 2 only. Run the verify command, then run a real upload on dev and report the time to Ready. Reply briefly: what changed, verify result, anything blocked.

@@ -4,9 +4,11 @@
 **Ships:** a person can sign up with Google or an email code, pick a username, and receives emails from `security@` and `hello@`.
 
 ## Read
+
 Doc 13 (all) · doc 12 (Auth, env) · doc 15 (System, Me and profiles, Email and webhooks) · doc 05 (Sign in, Onboarding) · doc 11 · doc 20 sections 1, 2, 3, 9, 10
 
 ## Build
+
 - [ ] Migrations in `supabase/migrations/` for **every** table in doc 13 (including email tables and `sign_in_devices`), indexes, `pg_trgm`, functions, Realtime publication.
 - [ ] RLS on every table. SQL tests in `supabase/tests/` proving the rules listed in doc 13. `npm run test:sql` applies migrations to an empty Postgres and runs them (CI already provides the service).
 - [ ] `public.uid()` mapping Clerk `sub` through `identities`.
@@ -16,9 +18,11 @@ Doc 13 (all) · doc 12 (Auth, env) · doc 15 (System, Me and profiles, Email and
 - [ ] Delete-account path (`DELETE /api/me`, `user.deleted` webhook).
 
 ## Do not build yet
+
 Catalogue screens, storage, upload, jams, marketing emails, sign-in alerts (Phase 5).
 
 ## Acceptance
+
 - [ ] SQL tests pass, including: a user cannot read another user's favourites, playlists, history or messages; a stranger cannot insert a message; non-`ready` tracks are invisible to anon.
 - [ ] Sign up with Google and with an email code in a preview environment. The code email uses the configured non-production sender; **Clerk's email log is empty**.
 - [ ] The welcome email arrives once, from `hello@`, and not again on the next sign-in.
@@ -27,10 +31,12 @@ Catalogue screens, storage, upload, jams, marketing emails, sign-in alerts (Phas
 - [ ] A forged webhook without a valid signature is rejected with 401.
 
 ## Your decisions and accounts
+
 - Two Supabase projects (production and non-production); enable Clerk as a third-party auth provider in each.
 - Clerk development and production instances; enable Google; in the **dev** instance turn off "Delivered by Clerk" and add the webhook (doc 20 §3). **If the switch is locked on your plan, tell Claude Code and decide: keep Clerk's code emails, or upgrade.**
 - Resend: configure the production email domain and sender, create a sending-only API key, DMARC record, and Cloudflare Email Routing for the addresses.
 - Set `ADMIN_EMAILS` to your address.
 
 ## Prompt
-> Read `README.md`, `phases/README.md`, `phases/phase-1-data-auth-email.md` and the docs it lists. Phase 0 is done. Build Phase 1 only. Run the verify command and fix failures. Log the first Clerk email webhook payload in dev and map fields from it. Reply briefly: what changed, verify result, anything blocked.
+
+> Read `README.md`, `docs/archive/phases/README.md`, `docs/archive/phases/phase-1-data-auth-email.md` and the docs it lists. Phase 0 is done. Build Phase 1 only. Run the verify command and fix failures. Log the first Clerk email webhook payload in dev and map fields from it. Reply briefly: what changed, verify result, anything blocked.

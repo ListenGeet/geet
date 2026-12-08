@@ -4,9 +4,11 @@
 **Ships:** production on `listengeet.com` with monitoring of limits, backups that restore, and a public repository.
 
 ## Read
+
 Doc 18 (all) · doc 16 (hygiene, checklist, licence) · doc 12 (free-tier budget, kill-switches) · doc 20 sections 6 and 8 · doc 11 (SEO text)
 
 ## Build
+
 - [ ] Accessibility pass to doc 18 (focus, labels, live regions, keyboard, 200 % zoom, reduced motion); fix findings.
 - [ ] Performance budget checks (LCP, INP, CLS, JS size); lazy-load social, assistant, admin.
 - [ ] SEO: robots, sitemap, structured data, noindex on dev and private pages, `410` for removed tracks.
@@ -19,6 +21,7 @@ Doc 18 (all) · doc 16 (hygiene, checklist, licence) · doc 12 (free-tier budget
 - [ ] Runbooks in `docs/`: storage migration, restoring a backup, rotating secrets, removing a song urgently, what to do at 80 % of any free limit.
 
 ## Acceptance
+
 - [ ] Lighthouse mobile: Performance 85+, Accessibility 95+, Best Practices 95+, SEO 95+ on Home and a track page.
 - [ ] Screen-reader pass on sign-in, play, search, playlist add (VoiceOver and TalkBack).
 - [ ] Backup restored successfully; passphrase stored outside GitHub.
@@ -28,8 +31,10 @@ Doc 18 (all) · doc 16 (hygiene, checklist, licence) · doc 12 (free-tier budget
 - [ ] Email deliverability: SPF, DKIM, DMARC all pass for `security@`, `hello@`, `marketing@` (check headers in Gmail).
 
 ## Your decisions and accounts
+
 - When to go public; whether to switch `UPLOAD_MODE` and to what.
 - Whether Vercel stays on Hobby (non-commercial only) or you move to Pro.
 
 ## Prompt
-> Read `README.md`, `phases/README.md`, `phases/phase-7-hardening-launch.md` and the docs it lists. Phases 0 to 6 are done. Build Phase 7 only. Run the verify command, then the audits and the backup restore, and report the numbers. Do not change repo visibility. Reply briefly: what changed, verify result, anything blocked.
+
+> Read `README.md`, `docs/archive/phases/README.md`, `docs/archive/phases/phase-7-hardening-launch.md` and the docs it lists. Phases 0 to 6 are done. Build Phase 7 only. Run the verify command, then the audits and the backup restore, and report the numbers. Do not change repo visibility. Reply briefly: what changed, verify result, anything blocked.

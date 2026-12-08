@@ -16,7 +16,7 @@ A free, mobile-first music app built around sharing songs and listening with fri
 
 Geet is an independent music project for sharing songs with the people you care about. The product is designed for a Punjabi, Hindi and English catalogue, with a phone-first interface and an installable web app.
 
-All seven build phases are complete. Production verification and the remaining hosted or owner checks are tracked in [`docs/PROD_REPORT.md`](docs/PROD_REPORT.md) and [`GEET_OWNER_TASKS.md`](GEET_OWNER_TASKS.md). See [`docs/00-product-brief.md`](docs/00-product-brief.md) for product scope.
+The build phase is complete. Hosted verification and owner-only follow-up remain separate operational work. See [`docs/00-product-brief.md`](docs/00-product-brief.md) for product scope.
 
 ## Product direction
 
@@ -25,19 +25,19 @@ All seven build phases are complete. Production verification and the remaining h
 - **Keep music close:** an installable PWA designed for mobile, with offline listening in the product plan.
 - **Built for its catalogue:** Punjabi, Hindi and English are the initial focus.
 
-The phase briefs describe the implemented scope and outstanding launch checks.
+Archived phase briefs describe historical implementation scope. Current public documentation is listed below.
 
 ## Project structure
 
-| Path                                   | Purpose                                             |
-| -------------------------------------- | --------------------------------------------------- |
-| [`web/`](web/)                         | Next.js progressive web app                         |
-| [`api/`](api/)                         | Next.js API service                                 |
-| [`worker/`](worker/)                   | Audio transcoding worker                            |
-| [`packages/shared/`](packages/shared/) | Shared types and server helpers                     |
-| [`supabase/`](supabase/)               | Database migrations and SQL tests                   |
-| [`docs/`](docs/)                       | Product, design, architecture and API documentation |
-| [`phases/`](phases/)                   | Build plan and phase notes                          |
+| Path                                           | Purpose                                             |
+| ---------------------------------------------- | --------------------------------------------------- |
+| [`web/`](web/)                                 | Next.js progressive web app                         |
+| [`api/`](api/)                                 | Next.js API service                                 |
+| [`worker/`](worker/)                           | Audio transcoding worker                            |
+| [`packages/shared/`](packages/shared/)         | Shared types and server helpers                     |
+| [`supabase/`](supabase/)                       | Database migrations and SQL tests                   |
+| [`docs/`](docs/)                               | Product, design, architecture and API documentation |
+| [`docs/archive/phases/`](docs/archive/phases/) | Archived build plan and phase notes                 |
 
 ## Run locally
 
@@ -70,7 +70,7 @@ npm run test:sql
 npm run build
 ```
 
-SQL integration checks require a local PostgreSQL service. Build and acceptance status is tracked in [`phases/`](phases/).
+SQL integration checks require a local PostgreSQL service. Historical build and acceptance notes are in [`docs/archive/phases/`](docs/archive/phases/).
 
 ## Documentation
 
@@ -82,12 +82,7 @@ SQL integration checks require a local PostgreSQL service. Build and acceptance 
 - [CI and open-source setup](docs/16-ci-and-open-source.md)
 - [Build order](docs/17-build-order-for-claude-code.md)
 - [Accessibility, performance and SEO](docs/18-accessibility-performance-seo.md)
-- [Backup and restore runbook](docs/backup-restore.md)
-- [Production runbook](docs/RUNBOOK.md)
-- [Production verification report](docs/PROD_REPORT.md)
 - [Spec and implementation changes](docs/CHANGES.md)
-- [Secret rotation runbook](docs/secret-rotation.md)
-- [Urgent track removal runbook](docs/urgent-track-removal.md)
 - [Free-tier limit runbook](docs/free-tier-limits.md)
 - [Third-party license list](THIRD_PARTY_LICENSES.md)
 

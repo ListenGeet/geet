@@ -4,7 +4,7 @@ Thanks for taking the time to improve Geet. Issues and pull requests are welcome
 
 ## Before you start
 
-- Check the repository's open issues and the [phase plan](phases/) to avoid duplicating work.
+- Check the repository's open issues and the [archived phase notes](docs/archive/phases/) to avoid duplicating work.
 - For a substantial change, open an issue first so we can agree on the approach.
 - Do not submit songs, artwork, user data, credentials or other private information.
 - The code is AGPL-3.0-only. Geet's name, logos and other listed brand assets are reserved; see [TRADEMARKS.md](TRADEMARKS.md).
