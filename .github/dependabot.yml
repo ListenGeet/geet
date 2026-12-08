@@ -12,3 +12,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  # Android is introduced in W14; keep the planned Gradle update target ready.
+  - package-ecosystem: gradle
+    directory: /apps/android
+    schedule:
+      interval: weekly

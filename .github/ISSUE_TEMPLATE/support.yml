@@ -1,0 +1,33 @@
+name: Support request
+description: Ask for help using Geet.
+title: "[Support]: "
+labels: ["support"]
+body:
+  - type: markdown
+    attributes:
+      value: Use this form for product help. Do not include passwords, tokens, private audio, or personal information.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Account
+        - Playback
+        - Uploads
+        - Playlists
+        - Listening sessions
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you need help with?
+      description: Include steps to reproduce and what you expected to happen.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      placeholder: Browser/version and device model
