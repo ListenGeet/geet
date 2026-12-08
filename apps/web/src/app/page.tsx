@@ -3,9 +3,8 @@ import type { Metadata } from 'next';
 import { JsonLd } from '@/components/seo/JsonLd';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Geet - Listen to Music Free | listengeet.com' },
-  description:
-    'Free music with friends. Listen together, build playlists, and save songs for offline.',
+  title: { absolute: 'ListenGeet: Free, ad-free music' },
+  description: 'Listen to music with friends, jam together, share songs, and build your library.',
   alternates: { canonical: 'https://listengeet.com' },
 };
 

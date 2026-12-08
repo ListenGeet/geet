@@ -277,7 +277,7 @@ export function SearchScreen({
                 <section className="search-top">
                   <Image
                     src={data.top.coverUrl ?? '/illustrations/cover-fallback.svg'}
-                    alt=""
+                    alt={`${data.top.album || data.top.title} cover`}
                     width={96}
                     height={96}
                     unoptimized

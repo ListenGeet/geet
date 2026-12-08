@@ -19,9 +19,8 @@ const dev = isNonProductionSite(appUrl);
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://listengeet.com'),
-  title: { default: 'Geet - Listen to Music Free | listengeet.com', template: '%s | Geet' },
-  description:
-    'Free music with friends. Listen together, build playlists, and save songs for offline.',
+  title: { default: 'ListenGeet: Free, ad-free music', template: '%s | ListenGeet' },
+  description: 'Listen to music with friends, jam together, share songs, and build your library.',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [
@@ -32,12 +31,18 @@ export const metadata: Metadata = {
     apple: '/icons/apple-touch-icon.png',
   },
   openGraph: {
-    title: 'Geet',
-    description: 'Free music with friends.',
-    siteName: 'Geet',
+    title: 'ListenGeet: Free, ad-free music',
+    description: 'Listen to music with friends, jam together, share songs, and build your library.',
+    url: 'https://listengeet.com',
+    siteName: 'ListenGeet',
     images: [{ url: '/og/geet-default.jpg', width: 1200, height: 630 }],
   },
-  twitter: { card: 'summary_large_image', images: ['/og/geet-default.jpg'] },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'ListenGeet: Free, ad-free music',
+    description: 'Listen to music with friends, jam together, share songs, and build your library.',
+    images: ['/og/geet-default.jpg'],
+  },
   robots:
     dev || process.env.VERCEL_ENV !== 'production'
       ? { index: false, follow: false }

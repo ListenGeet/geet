@@ -109,7 +109,7 @@ function Cover({ track, size = 48 }: { track: Track; size?: number }) {
   return (
     <Image
       src={track.coverUrl ?? '/illustrations/cover-fallback.svg'}
-      alt=""
+      alt={`${track.album || track.title} cover`}
       width={size}
       height={size}
       className="player-cover"

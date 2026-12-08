@@ -148,7 +148,7 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
                     <span className="cover-card-image">
                       <Image
                         src={mix.tracks[0]?.coverUrl ?? '/illustrations/cover-fallback.svg'}
-                        alt=""
+                        alt={`${mix.tracks[0]?.album || mix.tracks[0]?.title || mix.name} cover`}
                         width={180}
                         height={180}
                         unoptimized

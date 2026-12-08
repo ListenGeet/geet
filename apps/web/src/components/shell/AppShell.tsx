@@ -478,7 +478,10 @@ function RightPanel({
         <div className="right-panel-content">
           {player.track ? (
             <>
-              <img src={player.track.coverUrl ?? '/illustrations/cover-fallback.svg'} alt="" />
+              <img
+                src={player.track.coverUrl ?? '/illustrations/cover-fallback.svg'}
+                alt={`${player.track.album || player.track.title} cover`}
+              />
               <h2>{player.track.title}</h2>
               <p>{player.track.artist}</p>
               <button className="btn-secondary" onClick={() => void player.showLyrics()}>
