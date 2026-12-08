@@ -253,7 +253,19 @@ function Footer() {
           <h2>Legal and open source</h2>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
-          <a href="https://github.com/listengeet/geet">Open source</a>
+          <a
+            href="https://www.instagram.com/listengeet.official"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Instagram
+          </a>
+          <a href="https://www.reddit.com/r/listengeet/" target="_blank" rel="noopener noreferrer">
+            Reddit
+          </a>
+          <a href="https://github.com/listengeet/geet" target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
           <Link href="/copyright">Licence</Link>
         </div>
       </div>
