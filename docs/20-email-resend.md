@@ -21,7 +21,7 @@ Rules: no `no-reply` address (replies are welcome and go to a human). Never send
 
 **Receiving mail:** Resend is for sending. Use **Cloudflare Email Routing** (free, you already use Cloudflare DNS) to forward `hello@`, `support@`, `security@`, `copyright@`, `marketing@` to your real inbox. Routing adds MX records on the root domain; Resend's return-path records live on a `send.` subdomain, so they do not clash.
 
-**Dev environment:** verify `dev.listengeet.com` as a second Resend domain and send from `security@dev.listengeet.com` etc. Dev emails carry a `[DEV]` subject prefix and are delivered **only** to addresses in `EMAIL_DEV_ALLOWLIST`; anything else is logged and dropped. The dev instance can never email real people.
+**Non-production:** local and preview environments use the configured allowlist; emails carry a `[DEV]` subject prefix and are delivered only to addresses in `EMAIL_DEV_ALLOWLIST`. Other recipients are logged and dropped.
 
 ---
 
@@ -46,7 +46,7 @@ Friend requests, messages and jam invites are **not** emailed: they use push not
 Do this first in the **development** Clerk instance and test sign-in before touching production.
 
 1. Clerk Dashboard → **Customization → Emails**. For each template Geet can trigger (the verification-code template is the one that matters, because sign-in uses Google plus email code), open it and **turn off "Delivered by Clerk"**. Per Clerk's docs, once delivery is off Clerk stops sending and you must send the email yourself from the webhook.
-2. Dashboard → **Webhooks** → add endpoint `https://api.listengeet.com/api/webhooks/clerk` (dev: `dev-api…`), subscribe to `user.created`, `user.deleted`, and the email event (named `emails.created` in Clerk's docs; confirm the exact name in the **Event Catalog** tab). Copy the signing secret to `CLERK_WEBHOOK_SECRET`.
+2. Dashboard → **Webhooks** → add endpoint `https://api.listengeet.com/api/webhooks/clerk` and subscribe to `user.created`, `user.deleted`, and the email event (named `emails.created` in Clerk's docs; confirm the exact name in the **Event Catalog** tab). Copy the signing secret to `CLERK_WEBHOOK_SECRET`.
 3. The API verifies the signature (Svix headers) before doing anything, returns `200` quickly, and sends through Resend. Webhooks can repeat, so each email uses an **idempotency key** (the Clerk event id).
 4. **Mapping:** the email event carries the recipient, a subject, Clerk's rendered `body`, and a nested `data` object with the template variables (for example the one-time code). Field names are not fully documented, so **log the first real payload in dev** and map from that. Render **Geet's own `verification-code` template** from `data`; do not forward Clerk's HTML.
 5. **Fail safe:** if a Clerk email arrives for a template Geet has no design for, send Clerk's own rendered `body` through Resend from `security@` so nobody is locked out, and log a warning to add a template.

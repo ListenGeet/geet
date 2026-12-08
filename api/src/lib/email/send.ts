@@ -1,4 +1,4 @@
-import { isDevHost } from '@geet/shared';
+import { isNonProductionHost } from '@geet/shared';
 import * as repo from '../repo';
 import { render, type Sender, type TemplateName } from './render';
 import { sendViaResend, type OutgoingEmail } from './resend';
@@ -24,7 +24,9 @@ export interface Delivery {
 export function deliveryFor(to: string, env: Env = process.env): Delivery {
   const list = parseAllowlist(env.EMAIL_DEV_ALLOWLIST);
   const restricted =
-    list.length > 0 || env.EMAIL_DEV_ALLOWLIST !== undefined || isDevHost(env.NEXT_PUBLIC_APP_URL);
+    list.length > 0 ||
+    env.EMAIL_DEV_ALLOWLIST !== undefined ||
+    isNonProductionHost(env.NEXT_PUBLIC_APP_URL);
   if (!restricted) return { send: true, subjectPrefix: '' };
   return { send: list.includes(to.trim().toLowerCase()), subjectPrefix: '[DEV] ' };
 }

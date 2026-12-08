@@ -39,7 +39,7 @@ Scheduled runs are gated by `RUN_SCHEDULED=true`; repository dispatches and manu
 1. Create the public repo. Settings → Actions → General: **Workflow permissions: Read repository contents** (not read/write). **Require approval for all outside collaborators** for workflow runs from forks.
 2. Settings → Environments: create **production** and **dev**. In each, add secrets:
    - production: `API_URL` (`https://api.listengeet.com`), `WORKER_SECRET`, `CRON_SECRET`, `APP_URL` (same as `API_URL`), `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BACKUP_PASSPHRASE`.
-   - dev: `API_URL` (`https://dev-api.listengeet.com`), `WORKER_SECRET`, `CRON_SECRET`, `APP_URL`.
+   - preview: `API_URL` for the preview API, `WORKER_SECRET`, `CRON_SECRET`, `APP_URL`.
 3. Settings → Secrets and variables → Actions → Variables: `RUN_SCHEDULED = true`.
 4. Create a **fine-grained personal access token** limited to this repository with **Contents: Read and write** (needed for `repository_dispatch`). Put it in the **API's** Vercel env as `GH_DISPATCH_TOKEN`, with `GH_REPO=owner/name`. Never in the repo.
 5. Settings → Code security: enable **Dependabot alerts**, **secret scanning**, and **push protection** (free on public repos). Enable **private vulnerability reporting**.

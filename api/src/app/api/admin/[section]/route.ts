@@ -229,8 +229,11 @@ export const GET = withUser(
       return ok(request, { items });
     }
     if (section === 'artists') {
-      const { data, error } = await db().from('artist_images')
-        .select('artist_key,image_path,version,updated_at').order('artist_key').limit(500);
+      const { data, error } = await db()
+        .from('artist_images')
+        .select('artist_key,image_path,version,updated_at')
+        .order('artist_key')
+        .limit(500);
       if (error) throw new Error(`admin artist images: ${error.message}`);
       return ok(request, { items: data ?? [] });
     }

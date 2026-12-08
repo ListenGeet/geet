@@ -72,6 +72,6 @@ Build in phases. Each phase ends green: `npm run typecheck && npm run lint && np
 
 ## Things to decide before Phase 2 (so work is not blocked)
 - Create the two Supabase projects, two B2 buckets (with CORS), Clerk dev and production instances, and the two Vercel projects. Gather the env values from doc 12.
-- Add `listengeet.com` and `dev.listengeet.com` in Resend, create sending-only API keys, set DNS (doc 20), and set up Cloudflare Email Routing for the addresses.
+- Configure the production email domain and sender, then validate non-production email behavior with local or preview configuration (doc 20).
 - Choose `UPLOAD_MODE` (recommended `admin` at first) and the licence.
 - Create the GitHub environments, variable, and token from doc 16.

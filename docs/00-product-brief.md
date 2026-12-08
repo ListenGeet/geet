@@ -37,7 +37,7 @@ Not a Spotify clone, not a global catalogue. It only plays songs uploaded to Gee
 | Repo | Monorepo: `web/`, `api/`, `worker/`, `packages/shared/`, `supabase/` |
 | Frontend | Next.js (App Router) on Vercel at `listengeet.com` |
 | Backend | Next.js API-only project on Vercel at `api.listengeet.com` |
-| Dev environment | `dev.listengeet.com` (web) and `dev-api.listengeet.com` (api), separate Supabase project, separate B2 bucket, Clerk development instance |
+| Non-production environment | Local Supabase for development, Vercel previews for app changes, and one non-production Supabase project; no staging environment |
 | DNS | Cloudflare |
 | Auth | Clerk |
 | Database | Supabase Postgres with RLS |

@@ -5,7 +5,7 @@ const pingDb = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/repo', () => ({ pingDb }));
 
 const req = (origin?: string, method = 'GET') =>
-  new Request('https://dev-api.listengeet.com/api/health', {
+  new Request('http://localhost:3001/api/health', {
     method,
     headers: origin ? { origin } : {},
   });
@@ -14,7 +14,7 @@ describe('GET /api/health', () => {
   const saved = process.env.CORS_ORIGINS;
   beforeEach(() => {
     pingDb.mockResolvedValue(true);
-    process.env.CORS_ORIGINS = 'https://dev.listengeet.com,http://localhost:3000';
+    process.env.CORS_ORIGINS = 'http://localhost:3000';
   });
   afterEach(() => {
     if (saved === undefined) delete process.env.CORS_ORIGINS;
@@ -41,8 +41,8 @@ describe('GET /api/health', () => {
   });
 
   it('adds CORS headers for an allowed origin', async () => {
-    const res = await GET(req('https://dev.listengeet.com'));
-    expect(res.headers.get('access-control-allow-origin')).toBe('https://dev.listengeet.com');
+    const res = await GET(req('http://localhost:3000'));
+    expect(res.headers.get('access-control-allow-origin')).toBe('http://localhost:3000');
     expect(res.headers.get('vary')).toBe('Origin');
   });
 
@@ -54,7 +54,7 @@ describe('GET /api/health', () => {
   it('adds no CORS headers when CORS_ORIGINS is unset', async () => {
     delete process.env.CORS_ORIGINS;
     expect(
-      (await GET(req('https://dev.listengeet.com'))).headers.get('access-control-allow-origin'),
+      (await GET(req('http://localhost:3000'))).headers.get('access-control-allow-origin'),
     ).toBeNull();
   });
 

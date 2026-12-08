@@ -20,16 +20,16 @@ Catalogue screens, storage, upload, jams, marketing emails, sign-in alerts (Phas
 
 ## Acceptance
 - [ ] SQL tests pass, including: a user cannot read another user's favourites, playlists, history or messages; a stranger cannot insert a message; non-`ready` tracks are invisible to anon.
-- [ ] Sign up with Google and with an email code on `dev.listengeet.com`. The code email comes from `security@dev.listengeet.com` in Geet's template; **Clerk's email log is empty**.
+- [ ] Sign up with Google and with an email code in a preview environment. The code email uses the configured non-production sender; **Clerk's email log is empty**.
 - [ ] The welcome email arrives once, from `hello@`, and not again on the next sign-in.
 - [ ] Onboarding saves username (unique), languages, artists, and the news toggle stays off unless chosen.
 - [ ] Sending to an address not in `EMAIL_DEV_ALLOWLIST` on dev is dropped and logged.
 - [ ] A forged webhook without a valid signature is rejected with 401.
 
 ## Your decisions and accounts
-- Two Supabase projects (prod, dev); enable Clerk as a third-party auth provider in each.
+- Two Supabase projects (production and non-production); enable Clerk as a third-party auth provider in each.
 - Clerk development and production instances; enable Google; in the **dev** instance turn off "Delivered by Clerk" and add the webhook (doc 20 §3). **If the switch is locked on your plan, tell Claude Code and decide: keep Clerk's code emails, or upgrade.**
-- Resend: add `dev.listengeet.com` (then `listengeet.com`), set DNS, create sending-only API keys, DMARC record, Cloudflare Email Routing for the addresses.
+- Resend: configure the production email domain and sender, create a sending-only API key, DMARC record, and Cloudflare Email Routing for the addresses.
 - Set `ADMIN_EMAILS` to your address.
 
 ## Prompt

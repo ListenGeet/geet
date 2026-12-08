@@ -2,13 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, callApi } from './api';
 
 beforeEach(() => {
-  process.env.NEXT_PUBLIC_API_URL = 'https://dev-api.listengeet.com/';
-  vi.stubGlobal('window', { location: { hostname: 'dev.listengeet.com' } });
+  process.env.NEXT_PUBLIC_API_URL = 'http://localhost:3001/';
+  vi.stubGlobal('window', { location: { hostname: 'localhost' } });
 });
 afterEach(() => vi.unstubAllGlobals());
 
 describe('callApi', () => {
-  it('sends the bearer token and JSON body to the API origin', async () => {
+  it('uses same-origin API calls in local development', async () => {
     const f = vi
       .fn()
       .mockResolvedValue(new Response(JSON.stringify({ username: 'hardeep' }), { status: 200 }));
@@ -23,7 +23,7 @@ describe('callApi', () => {
       string,
       RequestInit & { headers: Record<string, string> },
     ];
-    expect(url).toBe('https://dev-api.listengeet.com/api/me/username');
+    expect(url).toBe('/api/me/username');
     expect(init.headers.Authorization).toBe('Bearer jwt');
     expect(init.headers['Content-Type']).toBe('application/json');
   });

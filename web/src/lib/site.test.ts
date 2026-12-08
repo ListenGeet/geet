@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { isDevSite } from './site';
+import { isNonProductionSite } from './site';
 
-describe('isDevSite', () => {
-  it('is true for dev.listengeet.com', () =>
-    expect(isDevSite('https://dev.listengeet.com')).toBe(true));
+describe('isNonProductionSite', () => {
+  it('is true for local and preview deployments', () => {
+    expect(isNonProductionSite('http://localhost:3000')).toBe(true);
+    expect(isNonProductionSite('https://preview-geet.vercel.app')).toBe(true);
+  });
   it('is false for production and for nothing', () => {
-    expect(isDevSite('https://listengeet.com')).toBe(false);
-    expect(isDevSite(undefined)).toBe(false);
-    expect(isDevSite('not a url')).toBe(false);
+    expect(isNonProductionSite('https://listengeet.com')).toBe(false);
+    expect(isNonProductionSite(undefined)).toBe(false);
+    expect(isNonProductionSite('not a url')).toBe(false);
   });
 });

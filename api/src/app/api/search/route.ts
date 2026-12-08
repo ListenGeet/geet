@@ -24,21 +24,26 @@ export async function GET(request: Request) {
       { key: string; name: string; coverUrl: string; plays: number }
     >();
     for (const track of tracks) {
-      for (const credit of track.artist.split(',').map((part) => part.trim()).filter(Boolean)) {
+      for (const credit of track.artist
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean)) {
         const key = credit.normalize('NFKC').trim().toLocaleLowerCase('en');
         const previous = groups.get(key);
-        if (!previous)
-          groups.set(key, { key, name: credit, coverUrl: track.coverUrl, plays: 1 });
+        if (!previous) groups.set(key, { key, name: credit, coverUrl: track.coverUrl, plays: 1 });
         else previous.plays++;
       }
     }
     if (groups.size) {
-      const { data, error } = await db().from('artist_images')
-        .select('artist_key,version').in('artist_key', [...groups.keys()]);
+      const { data, error } = await db()
+        .from('artist_images')
+        .select('artist_key,version')
+        .in('artist_key', [...groups.keys()]);
       if (error) throw new Error(`search artist images: ${error.message}`);
       for (const image of data ?? []) {
         const artist = groups.get(image.artist_key);
-        if (artist) artist.coverUrl = `/api/artists/${encodeURIComponent(image.artist_key)}/image?v=${image.version}`;
+        if (artist)
+          artist.coverUrl = `/api/artists/${encodeURIComponent(image.artist_key)}/image?v=${image.version}`;
       }
     }
     const artists = [...groups.values()].slice(0, 20);

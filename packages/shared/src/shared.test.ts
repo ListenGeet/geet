@@ -74,14 +74,14 @@ describe('assertEnv', () => {
 });
 
 describe('cors', () => {
-  const allowed = parseOrigins('https://listengeet.com, https://dev.listengeet.com/');
+  const allowed = parseOrigins('https://listengeet.com, http://localhost:3000/');
   it('trims and strips trailing slashes', () => {
-    expect(allowed).toEqual(['https://listengeet.com', 'https://dev.listengeet.com']);
+    expect(allowed).toEqual(['https://listengeet.com', 'http://localhost:3000']);
   });
   it('allows a listed origin', () => {
-    expect(
-      corsHeaders('https://dev.listengeet.com', allowed)?.['Access-Control-Allow-Origin'],
-    ).toBe('https://dev.listengeet.com');
+    expect(corsHeaders('http://localhost:3000', allowed)?.['Access-Control-Allow-Origin']).toBe(
+      'http://localhost:3000',
+    );
   });
   it('blocks an unlisted or missing origin', () => {
     expect(corsHeaders('https://evil.example.com', allowed)).toBeNull();

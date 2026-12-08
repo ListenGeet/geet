@@ -107,9 +107,9 @@ describe('dev allowlist', () => {
     expect(deliveryFor('stranger@x.co', env)).toEqual({ send: false, subjectPrefix: '[DEV] ' });
   });
   it('a dev host with no list sends to nobody', () => {
-    expect(deliveryFor('me@x.co', { NEXT_PUBLIC_APP_URL: 'https://dev.listengeet.com' }).send).toBe(
-      false,
-    );
+    expect(
+      deliveryFor('me@x.co', { NEXT_PUBLIC_APP_URL: 'https://preview-geet.vercel.app' }).send,
+    ).toBe(false);
     expect(deliveryFor('me@x.co', { NEXT_PUBLIC_APP_URL: 'http://localhost:3000' }).send).toBe(
       false,
     );

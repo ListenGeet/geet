@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  isDevHost,
+  isNonProductionHost,
   isUuid,
   normalizeUsername,
   parseProfilePatch,
@@ -70,11 +70,10 @@ describe('helpers', () => {
     expect(isUuid('00000000-0000-0000-0000-0000000000a1')).toBe(true);
     expect(isUuid('nope')).toBe(false);
   });
-  it('recognises dev hosts', () => {
-    expect(isDevHost('https://dev.listengeet.com')).toBe(true);
-    expect(isDevHost('https://dev-api.listengeet.com')).toBe(true);
-    expect(isDevHost('http://localhost:3001')).toBe(true);
-    expect(isDevHost('https://listengeet.com')).toBe(false);
-    expect(isDevHost(undefined)).toBe(false);
+  it('recognises local and Vercel preview hosts', () => {
+    expect(isNonProductionHost('https://preview-geet.vercel.app')).toBe(true);
+    expect(isNonProductionHost('http://localhost:3001')).toBe(true);
+    expect(isNonProductionHost('https://listengeet.com')).toBe(false);
+    expect(isNonProductionHost(undefined)).toBe(false);
   });
 });

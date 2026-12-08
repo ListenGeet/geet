@@ -5,8 +5,8 @@
 ```
                      Cloudflare DNS (listengeet.com)
    listengeet.com ─────────────┐        api.listengeet.com ─────┐
-   dev.listengeet.com ─────┐   │        dev-api.listengeet.com ─┤
-                           ▼   ▼                                ▼
+   Vercel preview ─────────┘   │        preview API ────────────┤
+                               ▼                                ▼
                      Vercel: geet-web                     Vercel: geet-api
                      (Next.js, PWA, SW)                   (Next.js, API only)
                        │   │  Clerk (sign-in UI + JWT)         │
@@ -31,9 +31,9 @@ Key properties:
 | Environment | Web | API | Branch | Supabase | Bucket | Clerk |
 |---|---|---|---|---|---|---|
 | Production | `listengeet.com` (`www` redirects to apex) | `api.listengeet.com` | `main` | `geet-prod` | `geet-prod-audio` | Production instance |
-| Dev | `dev.listengeet.com` | `dev-api.listengeet.com` | `dev` | `geet-dev` | `geet-dev-audio` | Development instance |
+| Non-production | Vercel preview URL | Preview API URL | feature branch | one non-production Supabase project | configured storage provider | Preview instance |
 
-Free Supabase gives **2 active projects**, exactly prod and dev. The dev app shows a visible banner "DEV" (a 4 px `danger` bar at the very top) so nobody mistakes it for production, and sets `noindex`.
+Free Supabase gives **2 active projects**, exactly production and non-production. Local development uses Supabase through Docker; Vercel previews and one non-production Supabase project are used for hosted validation. Preview deployments set `noindex`.
 
 ### Cloudflare DNS records
 | Name | Type | Target | Proxy |
@@ -41,8 +41,6 @@ Free Supabase gives **2 active projects**, exactly prod and dev. The dev app sho
 | `@` | A / CNAME (flattened) | Vercel (as shown in the Vercel domain panel) | **DNS only** (grey cloud) |
 | `www` | CNAME | `cname.vercel-dns.com` (as Vercel shows) | DNS only |
 | `api` | CNAME | Vercel (as shown) | DNS only |
-| `dev` | CNAME | Vercel | DNS only |
-| `dev-api` | CNAME | Vercel | DNS only |
 | Clerk records (`clerk`, `accounts`, `clkmail`, `clk._domainkey`, `clk2._domainkey`) | CNAME | As Clerk's dashboard lists for the production instance | **DNS only** (required) |
 | `cdn` (optional, Stage 2 below) | CNAME | B2 S3 endpoint host | **Proxied** (orange) |
 | Resend records (SPF, DKIM, `send` return-path MX), `_dmarc`, root MX for Cloudflare Email Routing | TXT / CNAME / MX | As Resend and Cloudflare show; DMARC per doc 20 | **DNS only** |
@@ -50,7 +48,7 @@ Free Supabase gives **2 active projects**, exactly prod and dev. The dev app sho
 Reason for DNS only on Vercel records: Vercel terminates TLS and has its own CDN; proxying through Cloudflare adds a second layer with caching and SSL-mode pitfalls. Cloudflare is used here for DNS, and (optionally) for the free B2 egress path.
 
 ### CORS
-API allows only: `https://listengeet.com`, `https://dev.listengeet.com`, plus `http://localhost:3000` in development (list in env `CORS_ORIGINS`). Methods GET POST PATCH PUT DELETE OPTIONS; headers Authorization, Content-Type; no cookies are used so credentials mode is off. Preflight cached 1 day.
+API allows only the production origin and explicitly configured preview/local origins (list in env `CORS_ORIGINS`). Methods GET POST PATCH PUT DELETE OPTIONS; headers Authorization, Content-Type; no cookies are used so credentials mode is off. Preflight cached 1 day.
 
 ### Auth
 - Clerk handles sign-in on the web app. The web app obtains a **session token** and sends it as `Authorization: Bearer` to the API.
@@ -102,7 +100,7 @@ Rule: a missing required variable fails the **build** when `REQUIRE_ENV=1` and f
 | **Backblaze B2** | First 10 GB storage free; egress free up to 3× average stored data per month; unlimited free egress through partners such as Cloudflare; Class A, B, C API calls free | About 2,300 songs at ~4.3 MB each (full 128 kbps + preview + cover) | Egress above 3× costs $0.01/GB: use Stage 2 (Cloudflare) before traffic grows |
 | **Clerk Hobby** | 50,000 monthly retained users; email/password, social, magic links, email and SMS OTP; basic orgs; webhooks | Enough. Branding on Clerk components is not removable on free | No MFA, no custom session length |
 | **NVIDIA NIM (build.nvidia.com)** | Free API, reported about 40 requests/minute | Assistant limit: 30 msgs/user/day and 30 global RPM guard | Rate limits and model availability can change; fallback model configured |
-| **Resend Free** | 3,000 emails/month, **100/day**, 3 domains (use `listengeet.com` and `dev.listengeet.com`), 1 webhook endpoint, 30-day retention | Enough for codes, welcome, alerts and a small newsletter | The daily cap is shared with email-code sign-ins: make Google the primary sign-in. Marketing is capped (doc 20) |
+| **Resend Free** | 3,000 emails/month, **100/day**, 3 domains, 1 webhook endpoint, 30-day retention | Enough for codes, welcome, alerts and a small newsletter | The daily cap is shared with email-code sign-ins: make Google the primary sign-in. Marketing is capped (doc 20) |
 | **GitHub Actions** | Unlimited minutes for **public** repos on standard runners | Transcode, CI, backups, keepalive cost nothing | Scheduled workflows are delayed; disabled after 60 days of repo inactivity (a commit or a manual run re-enables) |
 | **Cloudflare** | Free DNS, free proxy and CDN | DNS and optional audio CDN | |
 

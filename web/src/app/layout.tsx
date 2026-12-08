@@ -9,13 +9,13 @@ import { RegisterServiceWorker } from '@/components/RegisterServiceWorker';
 import { AppShell } from '@/components/shell/AppShell';
 import { PlayerProvider } from '@/components/player/PlayerProvider';
 import { LocaleProvider } from '@/lib/locale';
-import { isDevSite } from '@/lib/site';
+import { isNonProductionSite } from '@/lib/site';
 import { inter, notoDevanagari, notoGurmukhi, outfit } from './fonts';
 import '../styles/globals.css';
 import '../styles/admin.css';
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL;
-const dev = isDevSite(appUrl);
+const dev = isNonProductionSite(appUrl);
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://listengeet.com'),

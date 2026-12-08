@@ -34,7 +34,7 @@ Player, catalogue screens, playlists, reports.
 - [ ] A fork of the repo does not run `transcode.yml` (no `RUN_SCHEDULED`).
 
 ## Your decisions and accounts
-- Create B2 buckets (`geet-dev-audio`, `geet-prod-audio`) as **private**, application keys limited to each bucket, CORS rules from doc 14. Keep the B2 spending cap at $0.
+- Create the required private B2 bucket(s), application keys limited to each bucket, and CORS rules from doc 14. Keep the B2 spending cap at $0.
 - GitHub: Environments `production` and `dev` with `API_URL`, `WORKER_SECRET`; variable `RUN_SCHEDULED=true`; a fine-grained token with only Actions write for `GH_DISPATCH_TOKEN` (doc 16 checklist).
 - `UPLOAD_MODE=admin`.
 

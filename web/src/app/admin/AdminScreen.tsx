@@ -252,18 +252,29 @@ export default function AdminPage() {
     setArtistSaving(true);
     setError('');
     try {
-      const grant = await api<{ imagePath: string; url: string; method: 'PUT'; headers: Record<string, string> }>(
-        '/api/admin/artists/image',
-        { method: 'POST', body: { artist: artistName, contentType: artistFile.type, size: artistFile.size } },
-      );
-      const response = await fetch(grant.url, { method: grant.method, headers: grant.headers, body: artistFile });
+      const grant = await api<{
+        imagePath: string;
+        url: string;
+        method: 'PUT';
+        headers: Record<string, string>;
+      }>('/api/admin/artists/image', {
+        method: 'POST',
+        body: { artist: artistName, contentType: artistFile.type, size: artistFile.size },
+      });
+      const response = await fetch(grant.url, {
+        method: grant.method,
+        headers: grant.headers,
+        body: artistFile,
+      });
       if (!response.ok) throw new Error('Artist image upload failed. Try again.');
       setArtistName('');
       setArtistFile(null);
       reload();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Artist image could not be uploaded.');
-    } finally { setArtistSaving(false); }
+    } finally {
+      setArtistSaving(false);
+    }
   }
 
   if (status === 'guest')
@@ -843,15 +854,47 @@ export default function AdminPage() {
       {tab === 'artists' && data ? (
         <section>
           <h1>Artist images</h1>
-          <p>Upload a JPG, PNG or WebP image, up to 2 MB. Credits are matched without regard to letter case.</p>
+          <p>
+            Upload a JPG, PNG or WebP image, up to 2 MB. Credits are matched without regard to
+            letter case.
+          </p>
           <form className="admin-promo-editor" onSubmit={(event) => void saveArtistImage(event)}>
-            <label>Artist name<input required maxLength={120} value={artistName} onChange={(event) => setArtistName(event.target.value)} /></label>
-            <label>Image · JPG, PNG or WebP, up to 2 MB<input required type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setArtistFile(event.target.files?.[0] ?? null)} /></label>
-            <button className="btn btn-primary" disabled={artistSaving || !artistFile}>{artistSaving ? 'Uploading…' : 'Upload image'}</button>
+            <label>
+              Artist name
+              <input
+                required
+                maxLength={120}
+                value={artistName}
+                onChange={(event) => setArtistName(event.target.value)}
+              />
+            </label>
+            <label>
+              Image · JPG, PNG or WebP, up to 2 MB
+              <input
+                required
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => setArtistFile(event.target.files?.[0] ?? null)}
+              />
+            </label>
+            <button className="btn btn-primary" disabled={artistSaving || !artistFile}>
+              {artistSaving ? 'Uploading…' : 'Upload image'}
+            </button>
           </form>
           <div className="admin-promo-list">
-            {((data.items ?? []) as { artist_key: string; version: number; updated_at: string }[]).map((item) => (
-              <article key={item.artist_key}><div><strong>{item.artist_key}</strong><small>Updated {new Date(item.updated_at).toLocaleDateString()} · version {item.version}</small></div><Link href={`/artist/${encodeURIComponent(item.artist_key)}`}>View artist</Link></article>
+            {(
+              (data.items ?? []) as { artist_key: string; version: number; updated_at: string }[]
+            ).map((item) => (
+              <article key={item.artist_key}>
+                <div>
+                  <strong>{item.artist_key}</strong>
+                  <small>
+                    Updated {new Date(item.updated_at).toLocaleDateString()} · version{' '}
+                    {item.version}
+                  </small>
+                </div>
+                <Link href={`/artist/${encodeURIComponent(item.artist_key)}`}>View artist</Link>
+              </article>
             ))}
           </div>
         </section>

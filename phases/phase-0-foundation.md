@@ -1,7 +1,7 @@
 # Phase 0 · Foundation
 
-**Goal:** an empty but real Geet: monorepo, design tokens, brand assets, CI green, both apps deployed to the dev domains.
-**Ships:** `dev.listengeet.com` shows a black page with the Geet logo and the equalizer; `dev-api.listengeet.com/api/health` answers.
+**Goal:** an empty but real Geet: monorepo, design tokens, brand assets, CI green, and both apps available through local and preview environments.
+**Ships:** a preview web deployment shows the Geet placeholder; the preview API health endpoint answers.
 
 ## Read
 `README.md` · doc 01 (all) · doc 03 (Buttons, Equalizer only) · doc 12 (domains, env table) · doc 16 (layout, root scripts, workflows) · doc 19 (asset contracts)
@@ -24,13 +24,13 @@ Database, Clerk, any screen beyond the placeholder, storage, email.
 
 ## Acceptance
 - [ ] CI is green on a pull request.
-- [ ] `dev.listengeet.com` loads the placeholder; Chrome offers Install; `/offline.html` shows when offline after one visit.
-- [ ] `dev-api.listengeet.com/api/health` returns ok from the dev domain; a request from a disallowed origin is blocked by CORS.
+- [ ] A Vercel preview loads the placeholder; Chrome offers Install; `/offline.html` shows when offline after one visit.
+- [ ] The preview API health endpoint returns ok; a request from a disallowed origin is blocked by CORS.
 - [ ] No secret anywhere in the repo (`git grep -i "secret\|sk_"` shows only variable names).
 
 ## Your decisions and accounts
 - Create the GitHub repo (public is fine now: nothing secret yet) and the two Vercel projects (`geet-web` root `web`, `geet-api` root `api`).
-- Add domains in Vercel and the Cloudflare DNS records (doc 12, **DNS only**). Assign the `dev` branch to `dev` and `dev-api`.
+- Configure production domains in Vercel and Cloudflare DNS (doc 12, **DNS only**); preview deployments use Vercel-provided URLs.
 - Choose the licence (recommended AGPL-3.0).
 
 ## Prompt

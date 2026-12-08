@@ -198,17 +198,12 @@ export function parseProfilePatch(body: unknown): Parsed<ProfilePatch> {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (v: string): boolean => UUID.test(v);
 
-/** Dev is recognised by host: dev.* or localhost. Used for the email allowlist and the DEV bar. */
-export function isDevHost(url: string | undefined): boolean {
+/** Recognises local and Vercel preview hosts for non-production safeguards. */
+export function isNonProductionHost(url: string | undefined): boolean {
   if (!url) return false;
   try {
     const host = new URL(url).hostname;
-    return (
-      host.startsWith('dev.') ||
-      host.startsWith('dev-') ||
-      host === 'localhost' ||
-      host === '127.0.0.1'
-    );
+    return host.endsWith('.vercel.app') || host === 'localhost' || host === '127.0.0.1';
   } catch {
     return false;
   }
