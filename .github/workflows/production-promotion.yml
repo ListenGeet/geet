@@ -1,0 +1,59 @@
+name: Production promotion
+
+on:
+  workflow_dispatch:
+    inputs:
+      web_preview_url:
+        description: Reviewed ready Vercel web preview URL
+        required: true
+        type: string
+      api_preview_url:
+        description: Reviewed ready Vercel API preview URL
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-promotion
+  cancel-in-progress: false
+
+jobs:
+  promote-web:
+    name: Promote web preview
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install Vercel CLI
+        run: npm install --global vercel@68.7.0
+      - name: Promote reviewed preview
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_WEB_PROJECT_ID }}
+          DEPLOYMENT_URL: ${{ inputs.web_preview_url }}
+        run: vercel promote "$DEPLOYMENT_URL" --yes
+
+  promote-api:
+    name: Promote API preview
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install Vercel CLI
+        run: npm install --global vercel@68.7.0
+      - name: Promote reviewed preview
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_API_PROJECT_ID }}
+          DEPLOYMENT_URL: ${{ inputs.api_preview_url }}
+        run: vercel promote "$DEPLOYMENT_URL" --yes

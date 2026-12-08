@@ -1,0 +1,21 @@
+name: Check web workspace
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck --workspace=@geet/web
+      - run: npm run lint --workspace=@geet/web
+      - run: npm test --workspace=@geet/web

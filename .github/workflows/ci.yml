@@ -1,22 +1,92 @@
 name: CI
 
-# Public repo: read-only token, no real secrets (dummy build env below). Fork PRs get no secrets by design.
 permissions:
   contents: read
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, feature/**, fix/**]
   pull_request:
+    branches: [main]
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  verify:
+  changes:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    outputs:
+      web: ${{ steps.filter.outputs.web }}
+      api: ${{ steps.filter.outputs.api }}
+      worker: ${{ steps.filter.outputs.worker }}
+      android: ${{ steps.filter.outputs.android }}
+      sql: ${{ steps.filter.outputs.sql }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - id: filter
+        name: Detect affected workspaces
+        shell: bash
+        run: |
+          node <<'NODE'
+          const { execFileSync } = require('node:child_process');
+          const fs = require('node:fs');
+          const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+          const base = event.pull_request?.base?.sha ?? event.before;
+          const head = event.pull_request?.head?.sha ?? event.after ?? process.env.GITHUB_SHA;
+          const firstPush = !base || /^0+$/.test(base);
+          const files = firstPush
+            ? execFileSync('git', ['ls-files'], { encoding: 'utf8' }).trim().split('\n')
+            : execFileSync('git', ['diff', '--name-only', base, head], { encoding: 'utf8' }).trim().split('\n');
+          const rootWide = files.some((file) => /^(package\.json|package-lock\.json|\.nvmrc|tsconfig\.base\.json|eslint\.config\.|\.github\/workflows\/)/.test(file) || file.startsWith('packages/shared/') || file.startsWith('packages/config/'));
+          const has = (prefix) => files.some((file) => file.startsWith(prefix));
+          const result = {
+            web: rootWide || has('web/'),
+            api: rootWide || has('api/'),
+            worker: rootWide || has('worker/'),
+            android: rootWide || has('apps/android/'),
+            sql: has('supabase/') || has('api/') || has('packages/shared/') || has('packages/config/'),
+          };
+          for (const [key, value] of Object.entries(result)) {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`);
+          }
+          NODE
+
+  common:
+    name: Common checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run licenses:check
+      - run: npm run format:check
+      - run: npm audit --audit-level=high
+
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    uses: ./.github/workflows/check-web.yml
+
+  api:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    uses: ./.github/workflows/check-api.yml
+
+  worker:
+    needs: changes
+    if: needs.changes.outputs.worker == 'true'
+    uses: ./.github/workflows/check-worker.yml
+
+  sql:
+    needs: changes
+    if: needs.changes.outputs.sql == 'true'
+    runs-on: ubuntu-latest
     services:
       postgres:
         image: postgres:16
@@ -33,50 +103,55 @@ jobs:
       PGUSER: postgres
       PGPASSWORD: postgres
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run licenses:check
-      - run: npm run typecheck
-      - name: Worker syntax check
-        run: node --check worker/transcode.mjs
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm test
       - run: npm run test:sql
-      - name: Build (dummy env)
-        run: npm run build
+
+  android:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Assemble, lint, and test Android
+        run: ./gradlew assembleDebug lint test
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+
+  all-checks:
+    name: all-checks
+    if: always()
+    needs: [changes, common, web, api, worker, sql, android, dependency-review]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report aggregate result
         env:
-          REQUIRE_ENV: '1'
-          NEXT_PUBLIC_APP_URL: https://ci.example.com
-          NEXT_PUBLIC_API_URL: https://api.ci.example.com
-          CORS_ORIGINS: https://ci.example.com
-          WORKER_SECRET: ci-worker-secret-0123456789
-          UPLOAD_MODE: admin
-          RESEND_API_KEY: re_ci_dummy_key
-          RESEND_WEBHOOK_SECRET: whsec_ci_dummy_0123456789
-          CLERK_WEBHOOK_SECRET: whsec_ci_dummy_0123456789
-          UNSUBSCRIBE_SECRET: ci-unsubscribe-secret-0123456789
-          EMAIL_FROM_SECURITY: Geet Security <security@ci.example.com>
-          EMAIL_FROM_HELLO: Geet <hello@ci.example.com>
-          EMAIL_FROM_MARKETING: Geet News <marketing@ci.example.com>
-          EMAIL_FROM_COPYRIGHT: Geet Copyright <copyright@ci.example.com>
-          EMAIL_FROM_ALERTS: Geet Alerts <alerts@ci.example.com>
-          EMAIL_REPLY_TO_SUPPORT: support@ci.example.com
-          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_Y2xlcmsuZXhhbXBsZS5jb20k
-          CLERK_SECRET_KEY: sk_test_ci_dummy
-          NEXT_PUBLIC_SUPABASE_URL: https://ci.supabase.example.com
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-anon-key
-          SUPABASE_SERVICE_ROLE_KEY: ci-service-role-key
-          CRON_SECRET: ci-cron-secret-0123456789
-          ADMIN_EMAILS: ci@example.com
-          STORAGE_PROVIDER: supabase
-          STORAGE_BUCKET: audio
-          AI_API_KEY: ci-ai-key
-          AI_BASE_URL: https://ai.example.com/v1
-          AI_MODEL: ci-model
-      - name: Dependency audit
-        run: npm audit --audit-level=high
+          RESULTS: ${{ needs.changes.result }},${{ needs.common.result }},${{ needs.web.result }},${{ needs.api.result }},${{ needs.worker.result }},${{ needs.sql.result }},${{ needs.android.result }},${{ needs.dependency-review.result }}
+        shell: bash
+        run: |
+          if [[ "$RESULTS" == *failure* || "$RESULTS" == *cancelled* ]]; then
+            echo "One or more required checks failed: $RESULTS"
+            exit 1
+          fi
+          echo "All applicable checks passed or were skipped by workspace path filter: $RESULTS"
