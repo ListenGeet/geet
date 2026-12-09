@@ -483,16 +483,8 @@ Generated from `package-lock.json`. Check each package license before changing o
 | @unrs/resolver-binding-win32-ia32-msvc               | 1.13.0        | MIT                              |
 | @unrs/resolver-binding-win32-x64-msvc                | 1.13.0        | MIT                              |
 | @vercel/analytics                                    | 2.0.1         | MIT                              |
-| @vitest/expect                                       | 3.2.7         | MIT                              |
-| @vitest/mocker                                       | 3.2.7         | MIT                              |
-| @vitest/mocker                                       | 5.1.1         | MIT                              |
-| @vitest/pretty-format                                | 3.2.7         | MIT                              |
-| @vitest/runner                                       | 3.2.7         | MIT                              |
-| @vitest/snapshot                                     | 3.2.7         | MIT                              |
-| @vitest/spy                                          | 3.2.7         | MIT                              |
-| @vitest/spy                                          | 3.2.7         | MIT                              |
-| @vitest/spy                                          | 5.1.1         | MIT                              |
-| @vitest/utils                                        | 3.2.7         | MIT                              |
+| @vitest/mocker                                       | 5.1.2         | MIT                              |
+| @vitest/spy                                          | 5.1.2         | MIT                              |
 | @wallet-standard/app                                 | 1.1.1         | Apache-2.0                       |
 | @wallet-standard/base                                | 1.1.1         | Apache-2.0                       |
 | @wallet-standard/core                                | 1.1.1         | Apache-2.0                       |
@@ -594,7 +586,6 @@ Generated from `package-lock.json`. Check each package license before changing o
 | buffer-from                                          | 1.1.2         | MIT                              |
 | bufferutil                                           | 4.2.0         | MIT                              |
 | bytes                                                | 3.1.2         | MIT                              |
-| cac                                                  | 6.7.14        | MIT                              |
 | cacheable                                            | 2.5.0         | MIT                              |
 | call-bind                                            | 1.0.9         | MIT                              |
 | call-bind-apply-helpers                              | 1.0.2         | MIT                              |
@@ -603,8 +594,6 @@ Generated from `package-lock.json`. Check each package license before changing o
 | camelcase                                            | 5.3.1         | MIT                              |
 | camelcase                                            | 6.3.0         | MIT                              |
 | caniuse-lite                                         | 1.0.30001826  | CC-BY-4.0                        |
-| chai                                                 | 5.3.3         | MIT                              |
-| chai                                                 | 5.3.3         | MIT                              |
 | chai                                                 | 6.3.0         | MIT                              |
 | chalk                                                | 2.4.2         | MIT                              |
 | chalk                                                | 2.4.2         | MIT                              |
@@ -613,7 +602,6 @@ Generated from `package-lock.json`. Check each package license before changing o
 | chalk                                                | 5.6.2         | MIT                              |
 | chalk                                                | 5.6.2         | MIT                              |
 | chalk                                                | 5.6.2         | MIT                              |
-| check-error                                          | 2.1.3         | MIT                              |
 | ci-info                                              | 3.9.0         | MIT                              |
 | cli-cursor                                           | 2.1.0         | MIT                              |
 | cli-spinners                                         | 2.9.2         | MIT                              |
@@ -674,7 +662,6 @@ Generated from `package-lock.json`. Check each package license before changing o
 | debug                                                | 4.4.3         | MIT                              |
 | decamelize                                           | 1.2.0         | MIT                              |
 | decimal.js                                           | 10.6.0        | MIT                              |
-| deep-eql                                             | 5.0.2         | MIT                              |
 | deep-is                                              | 0.1.4         | MIT                              |
 | defaults                                             | 1.0.4         | MIT                              |
 | define-data-property                                 | 1.1.4         | MIT                              |
@@ -710,7 +697,6 @@ Generated from `package-lock.json`. Check each package license before changing o
 | es-define-property                                   | 1.0.1         | MIT                              |
 | es-errors                                            | 1.3.0         | MIT                              |
 | es-iterator-helpers                                  | 1.4.0         | MIT                              |
-| es-module-lexer                                      | 1.7.0         | MIT                              |
 | es-module-lexer                                      | 2.3.2         | MIT                              |
 | es-object-atoms                                      | 1.1.2         | MIT                              |
 | es-set-tostringtag                                   | 2.1.0         | MIT                              |
@@ -935,7 +921,6 @@ Generated from `package-lock.json`. Check each package license before changing o
 | js-cookie                                            | 3.0.7         | MIT                              |
 | js-cookie                                            | 3.0.8         | MIT                              |
 | js-tokens                                            | 4.0.0         | MIT                              |
-| js-tokens                                            | 9.0.1         | MIT                              |
 | js-yaml                                              | 4.3.3         | MIT                              |
 | jsc-safe-url                                         | 0.2.4         | 0BSD                             |
 | jsdom                                                | 31.0.1        | MIT                              |
@@ -978,14 +963,11 @@ Generated from `package-lock.json`. Check each package license before changing o
 | lodash.throttle                                      | 4.1.1         | MIT                              |
 | log-symbols                                          | 2.2.0         | MIT                              |
 | loose-envify                                         | 1.4.0         | MIT                              |
-| loupe                                                | 3.2.1         | MIT                              |
 | lru-cache                                            | 10.4.3        | ISC                              |
 | lru-cache                                            | 11.5.3        | BlueOak-1.0.0                    |
 | lru-cache                                            | 5.1.1         | ISC                              |
 | lyrics-lib                                           | 2.0.0         | MIT                              |
 | lz-string                                            | 1.5.0         | MIT                              |
-| magic-string                                         | 0.30.21       | MIT                              |
-| magic-string                                         | 0.30.21       | MIT                              |
 | magic-string                                         | 1.4.5         | MIT                              |
 | math-intrinsics                                      | 1.1.0         | MIT                              |
 | mdn-data                                             | 2.0.14        | CC0-1.0                          |
@@ -1117,8 +1099,6 @@ Generated from `package-lock.json`. Check each package license before changing o
 | path-key                                             | 3.1.1         | MIT                              |
 | path-parse                                           | 1.0.7         | MIT                              |
 | path-type                                            | 4.0.0         | MIT                              |
-| pathe                                                | 2.0.3         | MIT                              |
-| pathval                                              | 2.0.1         | MIT                              |
 | phosphor-react-native                                | 3.0.6         | MIT                              |
 | picocolors                                           | 1.1.1         | ISC                              |
 | picomatch                                            | 2.3.2         | MIT                              |
@@ -1235,7 +1215,6 @@ Generated from `package-lock.json`. Check each package license before changing o
 | side-channel-list                                    | 1.0.1         | MIT                              |
 | side-channel-map                                     | 1.0.1         | MIT                              |
 | side-channel-weakmap                                 | 1.0.2         | MIT                              |
-| siginfo                                              | 2.0.0         | ISC                              |
 | signal-exit                                          | 3.0.7         | ISC                              |
 | simple-plist                                         | 1.3.1         | MIT                              |
 | sisteransi                                           | 1.0.5         | MIT                              |
@@ -1246,7 +1225,6 @@ Generated from `package-lock.json`. Check each package license before changing o
 | source-map-js                                        | 1.3.0         | BSD-3-Clause                     |
 | source-map-support                                   | 0.5.21        | MIT                              |
 | stable-hash                                          | 0.0.5         | MIT                              |
-| stackback                                            | 0.0.2         | MIT                              |
 | stackframe                                           | 1.3.4         | MIT                              |
 | stacktrace-parser                                    | 0.1.11        | MIT                              |
 | standard-navigation                                  | 0.0.5         | MIT                              |
@@ -1254,7 +1232,6 @@ Generated from `package-lock.json`. Check each package license before changing o
 | statuses                                             | 1.5.0         | MIT                              |
 | statuses                                             | 2.0.2         | MIT                              |
 | statuses                                             | 2.0.2         | MIT                              |
-| std-env                                              | 3.10.0        | MIT                              |
 | std-env                                              | 3.10.0        | MIT                              |
 | std-env                                              | 3.10.0        | MIT                              |
 | std-env                                              | 3.10.0        | MIT                              |
@@ -1277,7 +1254,6 @@ Generated from `package-lock.json`. Check each package license before changing o
 | strip-ansi                                           | 6.0.1         | MIT                              |
 | strip-bom                                            | 3.0.0         | MIT                              |
 | strip-json-comments                                  | 3.1.1         | MIT                              |
-| strip-literal                                        | 3.1.0         | MIT                              |
 | strtok3                                              | 10.8.0        | MIT                              |
 | structured-headers                                   | 0.4.1         | MIT                              |
 | styled-jsx                                           | 5.1.6         | MIT                              |
@@ -1297,14 +1273,9 @@ Generated from `package-lock.json`. Check each package license before changing o
 | text-encoding-utf-8                                  | 1.0.2         | See package metadata             |
 | third-party-capital                                  | 1.0.20        | ISC                              |
 | throat                                               | 5.0.0         | MIT                              |
-| tinybench                                            | 2.9.0         | MIT                              |
 | tinybench                                            | 6.2.4         | MIT                              |
-| tinyexec                                             | 0.3.2         | MIT                              |
 | tinyexec                                             | 1.3.1         | MIT                              |
 | tinyglobby                                           | 0.2.17        | MIT                              |
-| tinypool                                             | 1.1.1         | MIT                              |
-| tinyrainbow                                          | 2.0.0         | MIT                              |
-| tinyspy                                              | 4.0.6         | MIT                              |
 | tldts                                                | 7.5.4         | MIT                              |
 | tldts-core                                           | 7.5.4         | MIT                              |
 | toggle-selection                                     | 1.0.6         | MIT                              |
@@ -1356,11 +1327,8 @@ Generated from `package-lock.json`. Check each package license before changing o
 | vary                                                 | 1.1.2         | MIT                              |
 | viem                                                 | 2.58.10       | MIT                              |
 | vite                                                 | 7.3.8         | MIT                              |
-| vite                                                 | 7.3.8         | MIT                              |
 | vite                                                 | 8.4.2         | MIT                              |
-| vite-node                                            | 3.2.4         | MIT                              |
-| vitest                                               | 3.2.7         | MIT                              |
-| vitest                                               | 5.1.1         | MIT                              |
+| vitest                                               | 5.1.2         | MIT                              |
 | vlq                                                  | 1.0.1         | MIT                              |
 | w3c-xmlserializer                                    | 6.0.0         | MIT                              |
 | warn-once                                            | 0.1.1         | MIT                              |
@@ -1381,7 +1349,6 @@ Generated from `package-lock.json`. Check each package license before changing o
 | which-collection                                     | 1.0.2         | MIT                              |
 | which-module                                         | 2.0.1         | ISC                              |
 | which-typed-array                                    | 1.1.24        | MIT                              |
-| why-is-node-running                                  | 2.3.0         | MIT                              |
 | why-is-node-running                                  | 3.2.1         | MIT                              |
 | win-guid                                             | 0.2.1         | MIT                              |
 | word-wrap                                            | 1.2.5         | MIT                              |
