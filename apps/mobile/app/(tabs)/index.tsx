@@ -61,7 +61,15 @@ export default function Home() {
       <TopBar home />
       <OfflineBanner />
       <ScrollView
-        refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={refresh} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.surface} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={query.isRefetching}
+            onRefresh={refresh}
+            tintColor={colors.accent}
+            colors={[colors.accent]}
+            progressBackgroundColor={colors.surface}
+          />
+        }
         contentContainerStyle={{ paddingBottom: 24 }}
       >
         {status === 'guest' ? <GuestStrip /> : null}
@@ -71,7 +79,13 @@ export default function Home() {
           data={FILTERS}
           keyExtractor={(f) => f.value || 'all'}
           contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingVertical: 12, gap: 8 }}
-          renderItem={({ item }) => <Chip label={item.label ?? t('home.all')} selected={language === item.value} onPress={() => choose(item.value)} />}
+          renderItem={({ item }) => (
+            <Chip
+              label={item.label ?? t('home.all')}
+              selected={language === item.value}
+              onPress={() => choose(item.value)}
+            />
+          )}
         />
         {!ready || query.isLoading ? (
           <>
@@ -83,7 +97,12 @@ export default function Home() {
             </Section>
           </>
         ) : query.isError ? (
-          <EmptyState image="error" title={t('err.generic')} sentence={t("err.help")} action={<Button kind="secondary" label={t('action.retry')} onPress={refresh} />} />
+          <EmptyState
+            image="error"
+            title={t('err.generic')}
+            sentence={t('err.help')}
+            action={<Button kind="secondary" label={t('action.retry')} onPress={refresh} />}
+          />
         ) : !data || !data.newTracks.length ? (
           <EmptyState title={t('empty.nothing')} sentence={t('empty.songsSoon')} />
         ) : (
@@ -106,7 +125,15 @@ export default function Home() {
                   data={data.dailyMixes}
                   keyExtractor={(m) => m.id}
                   contentContainerStyle={{ paddingHorizontal: layout.gutter, gap: 12 }}
-                  renderItem={({ item }) => <MixCard name={item.name} tracks={item.tracks} onPress={() => item.tracks[0] && playTrack(item.tracks[0], item.tracks, item.name)} />}
+                  renderItem={({ item }) => (
+                    <MixCard
+                      name={item.name}
+                      tracks={item.tracks}
+                      onPress={() =>
+                        item.tracks[0] && playTrack(item.tracks[0], item.tracks, item.name)
+                      }
+                    />
+                  )}
                 />
               </Section>
             ) : null}
@@ -122,7 +149,14 @@ export default function Home() {
                 data={data.newTracks}
                 keyExtractor={(x) => x.id}
                 contentContainerStyle={{ paddingHorizontal: layout.gutter, gap: 12 }}
-                renderItem={({ item }) => <CoverCard title={item.title} subtitle={item.artist} coverUrl={item.coverUrl} onPress={() => playTrack(item, data.newTracks, t('home.new'))} />}
+                renderItem={({ item }) => (
+                  <CoverCard
+                    title={item.title}
+                    subtitle={item.artist}
+                    coverUrl={item.coverUrl}
+                    onPress={() => playTrack(item, data.newTracks, t('home.new'))}
+                  />
+                )}
               />
             </Section>
             {data.popular.length ? (
@@ -141,7 +175,14 @@ export default function Home() {
                 Free. No ads. You keep your rights. Credit on every song. Uploads are opening soon.
               </T>
               <View style={{ alignSelf: 'flex-start', marginTop: 4 }}>
-                <Button label="Get in touch" onPress={() => void Linking.openURL('mailto:hello@listengeet.com?subject=Artist%20on%20ListenGeet')} />
+                <Button
+                  label="Get in touch"
+                  onPress={() =>
+                    void Linking.openURL(
+                      'mailto:hello@listengeet.com?subject=Artist%20on%20ListenGeet',
+                    )
+                  }
+                />
               </View>
             </View>
           </>

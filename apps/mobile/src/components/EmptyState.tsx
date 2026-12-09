@@ -29,7 +29,12 @@ export function EmptyState({
   return (
     <View style={{ alignItems: 'center', paddingTop: 48, paddingHorizontal: 32, gap: 12 }}>
       {image ? (
-        <Image source={art[image]} accessibilityElementsHidden style={{ width: 240, height: 240 }} resizeMode="contain" />
+        <Image
+          source={art[image]}
+          accessibilityElementsHidden
+          style={{ width: 240, height: 240 }}
+          resizeMode="contain"
+        />
       ) : (
         <Equalizer size={48} />
       )}

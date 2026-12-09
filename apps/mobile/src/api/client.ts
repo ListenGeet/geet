@@ -33,7 +33,9 @@ export interface CallOptions {
 export type Api = <T>(path: string, options?: Omit<CallOptions, 'token'>) => Promise<T>;
 
 function isAbort(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && (err as { name?: string }).name === 'AbortError';
+  return (
+    typeof err === 'object' && err !== null && (err as { name?: string }).name === 'AbortError'
+  );
 }
 
 export async function callApi<T>(

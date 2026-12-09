@@ -2,7 +2,11 @@ import type { ComponentType } from 'react';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { colors } from '@/theme';
 
-type PhosphorIcon = ComponentType<{ size?: number; color?: string; weight?: 'regular' | 'fill' | 'bold' }>;
+type PhosphorIcon = ComponentType<{
+  size?: number;
+  color?: string;
+  weight?: 'regular' | 'fill' | 'bold';
+}>;
 
 /** One icon family (Phosphor): regular, and fill for the active/on state (doc 01). */
 export function Icon({
@@ -20,7 +24,15 @@ export function Icon({
 }
 
 /** The Ask Geet glyph: five small bars inside a speech-bubble outline (not sparkles). */
-export function AskGlyph({ size = 24, color = colors.text, active = false }: { size?: number; color?: string; active?: boolean }) {
+export function AskGlyph({
+  size = 24,
+  color = colors.text,
+  active = false,
+}: {
+  size?: number;
+  color?: string;
+  active?: boolean;
+}) {
   const bars: [number, number, number][] = [
     [7, 9.5, 5],
     [10, 8, 8],
@@ -30,7 +42,13 @@ export function AskGlyph({ size = 24, color = colors.text, active = false }: { s
   ];
   const barColor = active ? colors.bg : color;
   return (
-    <Svg width={size} height={size} viewBox="0 0 26 26" accessibilityElementsHidden importantForAccessibility="no">
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 26 26"
+      accessibilityElementsHidden
+      importantForAccessibility="no"
+    >
       <Path
         d="M5 3.5h16a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5h-6.2L9 23v-4.5H5A2.5 2.5 0 0 1 2.5 16V6A2.5 2.5 0 0 1 5 3.5Z"
         fill={active ? color : 'none'}

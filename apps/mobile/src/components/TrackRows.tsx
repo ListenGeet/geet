@@ -5,7 +5,15 @@ import { TrackRow } from './TrackRow';
 import { useTrackMenu } from './TrackMenu';
 
 /** A list of track rows that plays in its own context. `ranked` shows 1..n (Popular this week). */
-export function TrackRows({ tracks, source, ranked }: { tracks: Track[]; source: string; ranked?: boolean }) {
+export function TrackRows({
+  tracks,
+  source,
+  ranked,
+}: {
+  tracks: Track[];
+  source: string;
+  ranked?: boolean;
+}) {
   const { playTrack } = usePlayerActions();
   const currentId = usePlayerStore((s) => s.currentId);
   const playing = usePlayerStore((s) => s.playing);

@@ -11,19 +11,38 @@ import { Icon } from './Icon';
 import { Sheet } from './Sheet';
 import { T } from './Text';
 
-export const useTrackMenu = create<{ track: Track | null; open: (t: Track) => void; close: () => void }>((set) => ({
+export const useTrackMenu = create<{
+  track: Track | null;
+  open: (t: Track) => void;
+  close: () => void;
+}>((set) => ({
   track: null,
   open: (track) => set({ track }),
   close: () => set({ track: null }),
 }));
 
-function Row({ icon, label, onPress }: { icon: ComponentType<{ size?: number; color?: string; weight?: 'regular' | 'fill' | 'bold' }>; label: string; onPress: () => void }) {
+function Row({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: ComponentType<{ size?: number; color?: string; weight?: 'regular' | 'fill' | 'bold' }>;
+  label: string;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => ({ height: 48, flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 24, backgroundColor: pressed ? colors.raised : 'transparent' })}
+      style={({ pressed }) => ({
+        height: 48,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
+        paddingHorizontal: 24,
+        backgroundColor: pressed ? colors.raised : 'transparent',
+      })}
     >
       <Icon as={icon} />
       <T variant="rowTitle">{label}</T>
@@ -58,7 +77,10 @@ export function TrackMenuHost() {
             onPress={() => {
               const first = track.artist.split(',')[0]?.trim() ?? track.artist;
               close();
-              router.push({ pathname: '/artist/[key]', params: { key: first.normalize('NFKC').toLocaleLowerCase('en') } });
+              router.push({
+                pathname: '/artist/[key]',
+                params: { key: first.normalize('NFKC').toLocaleLowerCase('en') },
+              });
             }}
           />
           <Row
@@ -66,7 +88,9 @@ export function TrackMenuHost() {
             label={t('menu.share')}
             onPress={() => {
               close();
-              void Share.share({ message: `${track.title} · ${track.artist}\n${shareUrl.track(track.id)}` });
+              void Share.share({
+                message: `${track.title} · ${track.artist}\n${shareUrl.track(track.id)}`,
+              });
             }}
           />
         </View>

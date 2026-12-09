@@ -18,7 +18,10 @@ const config: ExpoConfig = {
   android: {
     package: 'com.listengeet.app',
     versionCode: 1,
-    adaptiveIcon: { foregroundImage: './assets/icons/adaptive-icon.png', backgroundColor: '#000000' },
+    adaptiveIcon: {
+      foregroundImage: './assets/icons/adaptive-icon.png',
+      backgroundColor: '#000000',
+    },
     // Android App Links; needs https://listengeet.com/.well-known/assetlinks.json (Phase 6).
     intentFilters: [
       {
@@ -37,7 +40,10 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-secure-store',
     'expo-font',
-    ['expo-splash-screen', { backgroundColor: '#000000', image: './assets/icons/icon.png', imageWidth: 160 }],
+    [
+      'expo-splash-screen',
+      { backgroundColor: '#000000', image: './assets/icons/icon.png', imageWidth: 160 },
+    ],
   ],
   experiments: { typedRoutes: false },
   extra: {},

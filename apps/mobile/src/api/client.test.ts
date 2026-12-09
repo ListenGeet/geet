@@ -37,11 +37,19 @@ describe('callApi', () => {
   it("maps the API's error envelope to ApiError", async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(json(404, { error: { code: 'not_found', message: 'That song was not found.' } })),
+      vi
+        .fn()
+        .mockResolvedValue(
+          json(404, { error: { code: 'not_found', message: 'That song was not found.' } }),
+        ),
     );
     const err = await callApi('/api/tracks/x').catch((e) => e);
     expect(err).toBeInstanceOf(ApiError);
-    expect(err).toMatchObject({ status: 404, code: 'not_found', message: 'That song was not found.' });
+    expect(err).toMatchObject({
+      status: 404,
+      code: 'not_found',
+      message: 'That song was not found.',
+    });
   });
 
   it('falls back to plain words when the body is not JSON', async () => {

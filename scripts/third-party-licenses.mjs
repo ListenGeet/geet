@@ -8,7 +8,8 @@ const rows = Object.entries(lock.packages)
   .filter(([path]) => path.includes('node_modules/'))
   .filter(([, metadata]) => !metadata.link)
   .map(([path, metadata]) => {
-    const name = metadata.name ?? path.slice(path.lastIndexOf('node_modules/') + 'node_modules/'.length);
+    const name =
+      metadata.name ?? path.slice(path.lastIndexOf('node_modules/') + 'node_modules/'.length);
     return {
       name,
       version: metadata.version ?? 'unknown',

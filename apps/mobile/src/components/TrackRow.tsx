@@ -69,7 +69,11 @@ export function TrackRow({
           {formatDuration(track.durationMs)}
         </T>
       ) : null}
-      <IconButton icon={DotsThree} label={t('a11y.openMenu', { title: track.title })} onPress={onMore} />
+      <IconButton
+        icon={DotsThree}
+        label={t('a11y.openMenu', { title: track.title })}
+        onPress={onMore}
+      />
     </Pressable>
   );
 }

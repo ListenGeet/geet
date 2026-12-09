@@ -15,7 +15,16 @@ interface Props {
 }
 
 /** 44 px touch target, 24 px glyph. Always has an accessibility label. */
-export function IconButton({ icon, children, label, onPress, active, color = colors.text, size = 24, disabled }: Props) {
+export function IconButton({
+  icon,
+  children,
+  label,
+  onPress,
+  active,
+  color = colors.text,
+  size = 24,
+  disabled,
+}: Props) {
   return (
     <Pressable
       accessibilityRole="button"

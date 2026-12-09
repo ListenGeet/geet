@@ -33,9 +33,20 @@ export function PromoBanner({ promos }: { promos: Promo[] }) {
           accessibilityRole="button"
           accessibilityLabel={`${item.kicker}. ${item.title}. ${item.buttonLabel}`}
           onPress={() => open(item.link)}
-          style={{ width: w, height: h, borderRadius: radii.cover, overflow: 'hidden', backgroundColor: colors.surface }}
+          style={{
+            width: w,
+            height: h,
+            borderRadius: radii.cover,
+            overflow: 'hidden',
+            backgroundColor: colors.surface,
+          }}
         >
-          <Image source={{ uri: item.imageUrl }} style={{ width: w, height: h }} contentFit="cover" transition={120} />
+          <Image
+            source={{ uri: item.imageUrl }}
+            style={{ width: w, height: h }}
+            contentFit="cover"
+            transition={120}
+          />
           <Svg width={w} height={h} style={{ position: 'absolute' }}>
             <Defs>
               <LinearGradient id="scrim" x1="0" y1="0" x2="0" y2="1">

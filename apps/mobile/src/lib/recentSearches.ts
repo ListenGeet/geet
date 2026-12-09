@@ -9,7 +9,9 @@ export const guestRecents = {
     try {
       const raw = await prefs.get(KEY);
       const parsed: unknown = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string').slice(0, 20) : [];
+      return Array.isArray(parsed)
+        ? parsed.filter((x): x is string => typeof x === 'string').slice(0, 20)
+        : [];
     } catch {
       return [];
     }

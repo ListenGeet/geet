@@ -26,25 +26,74 @@ export function TopBar({ title, back, home }: { title?: string; back?: boolean; 
   const showAccount = useAccountSheet((s) => s.show);
   return (
     <View style={{ paddingTop: insets.top, backgroundColor: colors.bg }}>
-      <View style={{ height: layout.topBar, flexDirection: 'row', alignItems: 'center', paddingLeft: back ? 4 : layout.gutter, paddingRight: layout.gutter - 4, gap: 4 }}>
-        {back ? <IconButton icon={CaretLeft} label={t('a11y.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
+      <View
+        style={{
+          height: layout.topBar,
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingLeft: back ? 4 : layout.gutter,
+          paddingRight: layout.gutter - 4,
+          gap: 4,
+        }}
+      >
+        {back ? (
+          <IconButton
+            icon={CaretLeft}
+            label={t('a11y.back')}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          />
+        ) : null}
         <View style={{ flex: 1 }}>
           {home ? (
-            <Image source={logo} accessibilityLabel="Geet" style={{ height: 20, width: (20 * 1168) / 381 }} resizeMode="contain" />
+            <Image
+              source={logo}
+              accessibilityLabel="Geet"
+              style={{ height: 20, width: (20 * 1168) / 381 }}
+              resizeMode="contain"
+            />
           ) : (
-            <T variant="h1" accessibilityRole="header" numberOfLines={1} style={{ fontSize: 22, lineHeight: 28 }}>
+            <T
+              variant="h1"
+              accessibilityRole="header"
+              numberOfLines={1}
+              style={{ fontSize: 22, lineHeight: 28 }}
+            >
               {title ?? ''}
             </T>
           )}
         </View>
         {status === 'ready' ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={t('a11y.account')} onPress={showAccount} style={{ width: layout.minTouch, height: layout.minTouch, alignItems: 'center', justifyContent: 'center' }}>
-            <Avatar uri={me?.avatarUrl} name={me?.displayName ?? me?.username} id={me?.id} size={32} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('a11y.account')}
+            onPress={showAccount}
+            style={{
+              width: layout.minTouch,
+              height: layout.minTouch,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Avatar
+              uri={me?.avatarUrl}
+              name={me?.displayName ?? me?.username}
+              id={me?.id}
+              size={32}
+            />
           </Pressable>
         ) : status === 'guest' ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Button label={t('action.signin')} kind="text" small onPress={() => router.push({ pathname: '/sign-in', params: { mode: 'in' } })} />
-            <Button label={t('action.signup')} small onPress={() => router.push({ pathname: '/sign-in', params: { mode: 'up' } })} />
+            <Button
+              label={t('action.signin')}
+              kind="text"
+              small
+              onPress={() => router.push({ pathname: '/sign-in', params: { mode: 'in' } })}
+            />
+            <Button
+              label={t('action.signup')}
+              small
+              onPress={() => router.push({ pathname: '/sign-in', params: { mode: 'up' } })}
+            />
           </View>
         ) : null}
       </View>

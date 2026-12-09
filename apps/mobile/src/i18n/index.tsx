@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { getLocales } from 'expo-localization';
 import { prefs } from '@/lib/prefs';
 import { isLanguage, pickLanguage, translate, type Language } from './resolve';

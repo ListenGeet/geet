@@ -11,7 +11,15 @@ export function OfflineBanner() {
   const { t } = useLocale();
   if (online) return null;
   return (
-    <View accessibilityRole="alert" style={{ height: layout.offlineStrip, backgroundColor: colors.danger, justifyContent: 'center', paddingHorizontal: layout.gutter }}>
+    <View
+      accessibilityRole="alert"
+      style={{
+        height: layout.offlineStrip,
+        backgroundColor: colors.danger,
+        justifyContent: 'center',
+        paddingHorizontal: layout.gutter,
+      }}
+    >
       <T variant="meta" color={colors.onAccent} style={{ fontFamily: 'Inter-600' }}>
         {t('offline.banner')}
       </T>
@@ -24,11 +32,26 @@ export function GuestStrip() {
   const { t } = useLocale();
   const router = useRouter();
   return (
-    <View style={{ minHeight: 36, backgroundColor: colors.midnight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: layout.gutter, paddingVertical: 6, gap: 12 }}>
+    <View
+      style={{
+        minHeight: 36,
+        backgroundColor: colors.midnight,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: layout.gutter,
+        paddingVertical: 6,
+        gap: 12,
+      }}
+    >
       <T variant="meta" color={colors.text} style={{ flex: 1 }}>
         {t('guest.strip')}
       </T>
-      <Pressable accessibilityRole="button" hitSlop={10} onPress={() => router.push({ pathname: '/sign-in', params: { mode: 'in' } })}>
+      <Pressable
+        accessibilityRole="button"
+        hitSlop={10}
+        onPress={() => router.push({ pathname: '/sign-in', params: { mode: 'in' } })}
+      >
         <T variant="meta" color={colors.accent} style={{ fontFamily: 'Inter-600' }}>
           {t('action.signin')}
         </T>

@@ -25,8 +25,17 @@ function Shell() {
   return (
     <LocaleProvider profileLanguage={me?.language}>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'none' }}>
-        <Stack.Screen name="sign-in" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.bg },
+          animation: 'none',
+        }}
+      >
+        <Stack.Screen
+          name="sign-in"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
       </Stack>
       <SignInGateHost />
       <AccountSheetHost />

@@ -28,7 +28,11 @@ export function CoverCard({
     >
       <Cover uri={coverUrl} title={title} size={148} circle={circle} />
       <View style={{ marginTop: 8, alignItems: circle ? 'center' : 'flex-start' }}>
-        <T variant="rowTitle" numberOfLines={2} style={{ fontSize: 14, lineHeight: 18, textAlign: circle ? 'center' : 'left' }}>
+        <T
+          variant="rowTitle"
+          numberOfLines={2}
+          style={{ fontSize: 14, lineHeight: 18, textAlign: circle ? 'center' : 'left' }}
+        >
           {title}
         </T>
         {subtitle ? (
