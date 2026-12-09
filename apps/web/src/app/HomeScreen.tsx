@@ -50,6 +50,7 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
   const { t } = useLocale();
   const player = usePlayer();
   const [language, setLanguage] = useState('');
+  const [filterSelected, setFilterSelected] = useState(false);
   const [languageReady, setLanguageReady] = useState(false);
   const [data, setData] = useState<HomeData | null>(initialData);
   const [error, setError] = useState(false);
@@ -73,7 +74,7 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
   }, [language, languageReady]);
   useEffect(() => {
     if (!languageReady || status === 'loading') return;
-    if (initialData && language === '' && reload === 0) return;
+    if (initialData && language === '' && reload === 0 && !filterSelected) return;
     let active = true;
     setLoading(true);
     setError(false);
@@ -93,7 +94,7 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
     return () => {
       active = false;
     };
-  }, [api, initialData, language, languageReady, reload, status]);
+  }, [api, filterSelected, initialData, language, languageReady, reload, status]);
   return (
     <main className="home-page">
       {status === 'guest' ? (
@@ -108,7 +109,10 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
             key={item.value}
             className={`chip ${language === item.value ? 'chip-selected' : ''}`}
             aria-pressed={language === item.value}
-            onClick={() => setLanguage(item.value)}
+            onClick={() => {
+              setFilterSelected(true);
+              setLanguage(item.value);
+            }}
           >
             {item.label}
           </button>

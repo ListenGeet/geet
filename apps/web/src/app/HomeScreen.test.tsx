@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ImgHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -86,5 +86,27 @@ describe('HomeScreen initial data', () => {
     mocks.status = status;
     rerender(<HomeScreen initialData={null} />);
     await waitFor(() => expect(mocks[method]).toHaveBeenCalledTimes(1));
+  });
+
+  it('requests every selected language and reloads All after a filter', async () => {
+    mocks.status = 'ready';
+    mocks.api.mockResolvedValue(homeData);
+    render(<HomeScreen initialData={homeData} />);
+    await screen.findByTestId('empty-state');
+
+    for (const [label, language] of [
+      ['ਪੰਜਾਬੀ', 'pa'],
+      ['हिन्दी', 'hi'],
+      ['English', 'en'],
+    ]) {
+      fireEvent.click(screen.getByRole('button', { name: label }));
+      await waitFor(() =>
+        expect(mocks.api).toHaveBeenLastCalledWith(`/api/home?language=${language}`),
+      );
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    await waitFor(() => expect(mocks.api).toHaveBeenLastCalledWith('/api/home'));
+    expect(mocks.api).toHaveBeenCalledTimes(4);
   });
 });
