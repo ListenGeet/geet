@@ -2372,9 +2372,7 @@ h2 {
   display: block;
 }
 .daily-mix-card .cover-card-play {
-  transform: none;
   border: 0;
-  opacity: 1;
   cursor: pointer;
 }
 .daily-mix-card .cover-card-play:disabled {
@@ -2400,7 +2398,8 @@ h2 {
   font-size: 13px;
 }
 .cover-card:hover .cover-card-play,
-.cover-card:focus-visible .cover-card-play {
+.cover-card:focus-visible .cover-card-play,
+.daily-mix-card:focus-within .cover-card-play {
   transform: translateY(0);
   opacity: 1;
 }
