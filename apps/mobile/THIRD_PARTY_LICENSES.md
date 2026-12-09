@@ -1,4 +1,4 @@
-# Third-party licences (geet-mobile)
+# Third-party licences (mobile)
 
 Geet is AGPL-3.0. Every direct dependency is open source. Check `npm ls --all` for the full tree.
 
