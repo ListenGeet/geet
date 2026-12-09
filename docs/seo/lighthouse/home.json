@@ -1,9 +1,9 @@
 {
   "lighthouseVersion": "13.6.0",
-  "requestedUrl": "https://www.listengeet.com/",
-  "mainDocumentUrl": "https://www.listengeet.com/",
-  "finalDisplayedUrl": "https://www.listengeet.com/",
-  "finalUrl": "https://www.listengeet.com/",
+  "requestedUrl": "https://listengeet.com/",
+  "mainDocumentUrl": "https://listengeet.com/",
+  "finalDisplayedUrl": "https://listengeet.com/",
+  "finalUrl": "https://listengeet.com/",
   "fetchTime": "2026-12-06T14:44:44.839Z",
   "gatherMode": "navigation",
   "runWarnings": [],
@@ -97,10 +97,10 @@
         "items": [
           {
             "source": "exception",
-            "description": "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.\n    at r4 (https://www.listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js:1:37794)\n    at r6 (https://www.listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js:1:38827)\n    at https://www.listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js:1:134628\n    at sC (https://www.listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js:1:139791)\n    at sE (https://www.listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js:1:131040)\n    at https://www.listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js:1:125894\n    at sf (https://www.listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js:1:125995)\n    at s1 (https://www.listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js:1:152548)\n    at MessagePort.A (https://www.listengeet.com/_next/static/chunks/5158-64cb77d0755436b5.js:52:3782)",
+            "description": "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.\n    at r4 (https://listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js:1:37794)\n    at r6 (https://listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js:1:38827)\n    at https://listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js:1:134628\n    at sC (https://listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js:1:139791)\n    at sE (https://listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js:1:131040)\n    at https://listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js:1:125894\n    at sf (https://listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js:1:125995)\n    at s1 (https://listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js:1:152548)\n    at MessagePort.A (https://listengeet.com/_next/static/chunks/5158-64cb77d0755436b5.js:52:3782)",
             "sourceLocation": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js",
+              "url": "https://listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js",
               "urlProvider": "network",
               "line": 0,
               "column": 37793
@@ -1546,7 +1546,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1565,7 +1565,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1584,7 +1584,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1603,7 +1603,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1622,7 +1622,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/_next/static/chunks/5158-64cb77d0755436b5.js",
+              "url": "https://listengeet.com/_next/static/chunks/5158-64cb77d0755436b5.js",
               "urlProvider": "network",
               "line": 0,
               "column": 45364
@@ -1641,7 +1641,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1660,7 +1660,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1679,7 +1679,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js",
+              "url": "https://listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js",
               "urlProvider": "network",
               "line": 0,
               "column": 155552
@@ -1698,7 +1698,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1717,7 +1717,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1793,7 +1793,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1812,7 +1812,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/_next/static/chunks/5158-64cb77d0755436b5.js",
+              "url": "https://listengeet.com/_next/static/chunks/5158-64cb77d0755436b5.js",
               "urlProvider": "network",
               "line": 0,
               "column": 45143
@@ -1850,7 +1850,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1869,7 +1869,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1888,7 +1888,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1926,7 +1926,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1945,7 +1945,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1983,7 +1983,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -2014,7 +2014,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -2033,7 +2033,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -2052,7 +2052,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -2071,7 +2071,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -2090,7 +2090,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -2109,7 +2109,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": 0,
               "column": 0
@@ -2128,7 +2128,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": 0,
               "column": 0
@@ -2147,7 +2147,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -2166,7 +2166,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/_next/static/chunks/5158-64cb77d0755436b5.js",
+              "url": "https://listengeet.com/_next/static/chunks/5158-64cb77d0755436b5.js",
               "urlProvider": "network",
               "line": 51,
               "column": 11949
@@ -2185,7 +2185,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js",
+              "url": "https://listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js",
               "urlProvider": "network",
               "line": 0,
               "column": 42144
@@ -2204,7 +2204,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -2223,7 +2223,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/",
+              "url": "https://listengeet.com/",
               "urlProvider": "network",
               "line": -2,
               "column": -2

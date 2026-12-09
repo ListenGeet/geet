@@ -1,9 +1,9 @@
 {
   "lighthouseVersion": "13.6.0",
-  "requestedUrl": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
-  "mainDocumentUrl": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
-  "finalDisplayedUrl": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
-  "finalUrl": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+  "requestedUrl": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+  "mainDocumentUrl": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+  "finalDisplayedUrl": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+  "finalUrl": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
   "fetchTime": "2026-12-06T14:45:22.881Z",
   "gatherMode": "navigation",
   "runWarnings": [],
@@ -1443,7 +1443,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1462,7 +1462,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1481,7 +1481,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1500,7 +1500,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1519,7 +1519,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/_next/static/chunks/5158-64cb77d0755436b5.js",
+              "url": "https://listengeet.com/_next/static/chunks/5158-64cb77d0755436b5.js",
               "urlProvider": "network",
               "line": 0,
               "column": 45364
@@ -1538,7 +1538,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1557,7 +1557,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1576,7 +1576,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js",
+              "url": "https://listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js",
               "urlProvider": "network",
               "line": 0,
               "column": 155552
@@ -1595,7 +1595,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1614,7 +1614,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1690,7 +1690,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1709,7 +1709,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/_next/static/chunks/5158-64cb77d0755436b5.js",
+              "url": "https://listengeet.com/_next/static/chunks/5158-64cb77d0755436b5.js",
               "urlProvider": "network",
               "line": 0,
               "column": 45143
@@ -1747,7 +1747,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1766,7 +1766,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1785,7 +1785,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1823,7 +1823,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1842,7 +1842,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1880,7 +1880,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1911,7 +1911,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1930,7 +1930,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1949,7 +1949,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1968,7 +1968,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -1987,7 +1987,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -2006,7 +2006,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": 0,
               "column": 0
@@ -2025,7 +2025,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": 0,
               "column": 0
@@ -2044,7 +2044,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/_next/static/chunks/5158-64cb77d0755436b5.js",
+              "url": "https://listengeet.com/_next/static/chunks/5158-64cb77d0755436b5.js",
               "urlProvider": "network",
               "line": 51,
               "column": 11949
@@ -2063,7 +2063,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js",
+              "url": "https://listengeet.com/_next/static/chunks/c7879cf7-a776271eb10770a0.js",
               "urlProvider": "network",
               "line": 0,
               "column": 42144
@@ -2082,7 +2082,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2
@@ -2101,7 +2101,7 @@
             },
             "source": {
               "type": "source-location",
-              "url": "https://www.listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
+              "url": "https://listengeet.com/t/02f37023-fac6-4da6-a347-c719494a3735",
               "urlProvider": "network",
               "line": -2,
               "column": -2

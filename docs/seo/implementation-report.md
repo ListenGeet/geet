@@ -23,7 +23,7 @@ Last verified: 2026-12-06 against the production repository.
 - This app has no public album, playlist, genre/language hub, or about route. Playlists are owner-only; browse filters live in search, which is noindex. Those route types were not invented or added to the sitemap. The actual song URL is `/t/{id}` and artist URL is `/artist/{key}`; there are no legacy slug URLs to redirect, so the requested slug-based 301 check does not apply.
 - The checklist’s removed-song live curl needs a known removed production ID; none is exposed in the public catalogue, so that specific live sample was not run. The 410 handling is implemented and typechecked.
 - Rich Results Test/Search Console submission and Lighthouse’s separate Performance score remain unverified. Organization `sameAs` links were not added because no human-supplied social URLs were provided.
-- `https://listengeet.com` currently redirects to `https://www.listengeet.com`, while metadata canonicals and sitemap URLs use the apex host. Cloudflare/Vercel domain configuration needs a human decision and change so redirects and canonicals agree.
+- `https://listengeet.com` currently redirects to `https://listengeet.com`, while metadata canonicals and sitemap URLs use the apex host. Cloudflare/Vercel domain configuration needs a human decision and change so redirects and canonicals agree.
 
 ## Commits
 
