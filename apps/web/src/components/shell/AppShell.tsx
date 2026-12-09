@@ -7,9 +7,12 @@ import {
   Bell,
   ChatCircleDots,
   House,
+  GithubLogo,
   Info,
+  InstagramLogo,
   MagnifyingGlass,
   UsersThree,
+  RedditLogo,
 } from '@phosphor-icons/react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -254,16 +257,30 @@ function Footer() {
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
           <a
+            className="footer-social-link"
             href="https://www.instagram.com/listengeet.official"
             target="_blank"
             rel="noopener noreferrer"
           >
+            <InstagramLogo size={18} aria-hidden="true" />
             Instagram
           </a>
-          <a href="https://www.reddit.com/r/listengeet/" target="_blank" rel="noopener noreferrer">
+          <a
+            className="footer-social-link"
+            href="https://www.reddit.com/r/listengeet/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <RedditLogo size={18} aria-hidden="true" />
             Reddit
           </a>
-          <a href="https://github.com/listengeet/geet" target="_blank" rel="noopener noreferrer">
+          <a
+            className="footer-social-link"
+            href="https://github.com/listengeet/geet"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <GithubLogo size={18} aria-hidden="true" />
             GitHub
           </a>
           <Link href="/copyright">Licence</Link>

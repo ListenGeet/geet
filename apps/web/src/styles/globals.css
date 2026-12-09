@@ -2754,6 +2754,12 @@ h2 {
   color: var(--text);
   text-decoration: underline;
 }
+.footer-columns .footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
 .footer-brand img {
   width: auto;
   height: 22px;
