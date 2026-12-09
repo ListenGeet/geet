@@ -13,6 +13,7 @@ import { isNonProductionSite } from '@/lib/site';
 import { inter, notoDevanagari, notoGurmukhi, outfit } from './fonts';
 import '../styles/globals.css';
 import '../styles/admin.css';
+import '../styles/theme.css';
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 const dev = isNonProductionSite(appUrl);
@@ -50,7 +51,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#000000',
+  themeColor: '#0d0911',
   colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
