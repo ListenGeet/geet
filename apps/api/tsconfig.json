@@ -2,6 +2,7 @@
   "extends": "../../packages/config/tsconfig.base.json",
   "compilerOptions": {
     "jsx": "preserve",
+    "resolveJsonModule": true,
     "noEmit": true,
     "incremental": true,
     "plugins": [{ "name": "next" }],

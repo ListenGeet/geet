@@ -4,6 +4,8 @@ node_modules.npm-install-partial-*
 coverage
 package-lock.json
 docs
+!apps/docs
+!apps/docs/**
 phases
 _spec
 emails
