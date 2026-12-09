@@ -256,6 +256,7 @@ function Footer() {
           <h2>Legal and open source</h2>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
+          <Link href="/copyright">Licence</Link>
           <a
             className="footer-social-link"
             href="https://www.instagram.com/listengeet.official"
@@ -283,7 +284,6 @@ function Footer() {
             <GithubLogo size={18} aria-hidden="true" />
             GitHub
           </a>
-          <Link href="/copyright">Licence</Link>
         </div>
       </div>
       <div className="footer-bottom">
@@ -627,7 +627,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
     );
   return (
-    <div className={`app-shell ${scrolled ? 'has-scrolled' : ''}`}>
+    <div
+      className={`app-shell ${scrolled ? 'has-scrolled' : ''} ${
+        pathname === '/assistant' ? 'assistant-route' : ''
+      }`}
+    >
       <header className="phone-header">
         <Link href="/" aria-label="Geet home">
           <img src="/brand/geet-wordmark-white-bars.png" alt="Geet" width={62} height={20} />

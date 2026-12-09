@@ -1317,6 +1317,25 @@ h2 {
   max-width: 1200px;
   padding: 28px var(--gutter) calc(160px + env(safe-area-inset-bottom));
 }
+.app-shell.assistant-route .app-main {
+  max-width: none;
+  padding: 0;
+}
+.app-shell.assistant-route .assistant-page {
+  width: 100%;
+  max-width: none;
+  height: calc(100dvh - 64px - 88px);
+  margin: 0;
+  padding: 20px 24px 16px;
+}
+.app-shell.assistant-route .assistant-heading {
+  flex: none;
+}
+.app-shell.assistant-route .assistant-conversation {
+  width: 100%;
+  max-width: none;
+  margin: 16px 0;
+}
 .right-panel {
   position: fixed;
   top: 64px;
@@ -2836,6 +2855,9 @@ h2 {
 }
 
 @media (min-width: 600px) and (max-width: 1023px) {
+  .app-shell.assistant-route .assistant-page {
+    height: calc(100dvh - 72px);
+  }
   .desktop-sidebar,
   .desktop-header,
   .phone-header,
@@ -2902,6 +2924,13 @@ h2 {
 }
 
 @media (max-width: 599px) {
+  .app-shell.assistant-route .assistant-page {
+    height: calc(100dvh - 56px - 120px);
+    padding: 12px 12px 8px;
+  }
+  .app-shell.assistant-route .assistant-conversation {
+    margin: 12px 0;
+  }
   .desktop-sidebar,
   .desktop-header,
   .tablet-rail,
