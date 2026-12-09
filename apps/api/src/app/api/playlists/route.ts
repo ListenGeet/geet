@@ -3,6 +3,7 @@ import { fail, ok, readJson } from '@/lib/http';
 import { withUser } from '@/lib/route';
 import { preflight } from '@/lib/cors';
 import { toTrackDto, type TrackRow } from '@/lib/catalogue';
+import { isPlaylistVisibility } from '@/lib/public-playlists';
 
 export const dynamic = 'force-dynamic';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -11,7 +12,7 @@ export const GET = withUser(async (request, { profile }) => {
   const { data, error } = await db()
     .from('playlists')
     .select(
-      'id,name,kind,mix_index,updated_at,created_at,playlist_tracks(track_id,position,tracks(*))',
+      'id,name,kind,visibility,mix_index,updated_at,created_at,playlist_tracks(track_id,position,tracks(*))',
     )
     .eq('owner_id', profile.id)
     .order('updated_at', { ascending: false });
@@ -53,7 +54,12 @@ export const POST = withUser(async (request, { profile }) => {
 export const PATCH = withUser(async (request, { profile }) => {
   const parsed = await readJson(request);
   if ('response' in parsed) return parsed.response;
-  const body = parsed.body as { id?: unknown; name?: unknown; trackIds?: unknown };
+  const body = parsed.body as {
+    id?: unknown;
+    name?: unknown;
+    trackIds?: unknown;
+    visibility?: unknown;
+  };
   if (typeof body.id !== 'string' || !uuid.test(body.id))
     return fail(request, 'invalid', 'Choose a valid playlist.');
   const { data: playlist, error: lookupError } = await db()
@@ -88,6 +94,16 @@ export const PATCH = withUser(async (request, { profile }) => {
       p_tracks: body.trackIds,
     });
     if (error) throw new Error(`playlist reorder: ${error.message}`);
+  }
+  if (body.visibility !== undefined) {
+    if (!isPlaylistVisibility(body.visibility))
+      return fail(request, 'invalid', 'Choose private, unlisted, or public visibility.');
+    const { error } = await db()
+      .from('playlists')
+      .update({ visibility: body.visibility })
+      .eq('id', playlist.id)
+      .eq('owner_id', profile.id);
+    if (error) throw new Error(`playlist visibility: ${error.message}`);
   }
   return ok(request, { saved: true });
 });

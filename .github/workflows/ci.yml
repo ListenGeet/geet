@@ -20,6 +20,7 @@ jobs:
       web: ${{ steps.filter.outputs.web }}
       api: ${{ steps.filter.outputs.api }}
       worker: ${{ steps.filter.outputs.worker }}
+      docs: ${{ steps.filter.outputs.docs }}
       android: ${{ steps.filter.outputs.android }}
       sql: ${{ steps.filter.outputs.sql }}
     steps:
@@ -48,6 +49,7 @@ jobs:
             web: rootWide || has('apps/web/'),
             api: rootWide || has('apps/api/'),
             worker: rootWide || has('apps/worker/'),
+            docs: rootWide || has('apps/docs/'),
             android: hasAndroidWorkspace && (rootWide || has('apps/android/')),
             sql: has('supabase/') || has('apps/api/') || has('packages/shared/') || has('packages/config/'),
           };
@@ -85,6 +87,21 @@ jobs:
     needs: changes
     if: needs.changes.outputs.worker == 'true'
     uses: ./.github/workflows/check-worker.yml
+
+  docs:
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck --workspace=@geet/docs
+      - run: npm run lint --workspace=@geet/docs
+      - run: npm run build --workspace=@geet/docs
 
   sql:
     needs: changes
@@ -145,12 +162,12 @@ jobs:
   all-checks:
     name: all-checks
     if: always()
-    needs: [changes, common, web, api, worker, sql, android, dependency-review]
+    needs: [changes, common, web, api, worker, docs, sql, android, dependency-review]
     runs-on: ubuntu-latest
     steps:
       - name: Report aggregate result
         env:
-          RESULTS: ${{ needs.changes.result }},${{ needs.common.result }},${{ needs.web.result }},${{ needs.api.result }},${{ needs.worker.result }},${{ needs.sql.result }},${{ needs.android.result }},${{ needs.dependency-review.result }}
+          RESULTS: ${{ needs.changes.result }},${{ needs.common.result }},${{ needs.web.result }},${{ needs.api.result }},${{ needs.worker.result }},${{ needs.docs.result }},${{ needs.sql.result }},${{ needs.android.result }},${{ needs.dependency-review.result }}
         shell: bash
         run: |
           if [[ "$RESULTS" == *failure* || "$RESULTS" == *cancelled* ]]; then

@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     }
     const { data, count, error } = await db()
       .from('tracks')
-      .select('id,artist_key,created_at', { count: 'exact' })
+      .select('id,artist_key,album,artist,created_at', { count: 'exact' })
       .eq('status', 'ready')
       .order('id')
       .range(rawPage * PAGE_SIZE, rawPage * PAGE_SIZE + PAGE_SIZE - 1);
@@ -32,7 +32,38 @@ export async function GET(request: Request) {
       }
     }
     const artists = [...artistDates].map(([key, lastModified]) => ({ key, lastModified }));
-    return ok(request, { count: count ?? 0, pageSize: PAGE_SIZE, tracks, artists });
+    const albumDates = new Map<string, { album: string; artist: string; lastModified: string }>();
+    for (const row of data ?? []) {
+      if (!row.album?.trim() || !row.artist?.trim() || !row.created_at) continue;
+      const slug = `${row.album.trim().normalize('NFKC').toLocaleLowerCase('en')}--${row.artist.trim().normalize('NFKC').toLocaleLowerCase('en')}`;
+      const previous = albumDates.get(slug);
+      if (!previous || row.created_at > previous.lastModified)
+        albumDates.set(slug, {
+          album: row.album.trim(),
+          artist: row.artist.trim(),
+          lastModified: row.created_at,
+        });
+    }
+    let playlists: { id: string; lastModified: string }[] = [];
+    if (rawPage === 0) {
+      const result = await db()
+        .from('playlists')
+        .select('id,updated_at')
+        .eq('kind', 'user')
+        .eq('visibility', 'public')
+        .order('updated_at', { ascending: false })
+        .limit(10_000);
+      if (result.error) throw new Error(`sitemap playlists: ${result.error.message}`);
+      playlists = (result.data ?? []).map((row) => ({ id: row.id, lastModified: row.updated_at }));
+    }
+    return ok(request, {
+      count: count ?? 0,
+      pageSize: PAGE_SIZE,
+      tracks,
+      artists,
+      albums: [...albumDates].map(([slug, value]) => ({ slug, ...value })),
+      playlists,
+    });
   } catch (error) {
     return serverError(request, error);
   }
