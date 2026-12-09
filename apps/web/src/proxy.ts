@@ -1,6 +1,7 @@
+import { clerkMiddleware } from '@clerk/nextjs/server';
 import { NextResponse, type NextRequest } from 'next/server';
 
-export async function proxy(request: NextRequest) {
+export default clerkMiddleware(async (_auth, request: NextRequest) => {
   const hostname = request.nextUrl.hostname.toLowerCase();
   const noindex = process.env.VERCEL_ENV !== 'production' || hostname.endsWith('.vercel.app');
   const response = NextResponse.next();
@@ -40,4 +41,12 @@ export async function proxy(request: NextRequest) {
     }
   }
   return response;
-}
+});
+
+export const config = {
+  matcher: [
+    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
+    '/(api|trpc)(.*)',
+    '/__clerk/(.*)',
+  ],
+};

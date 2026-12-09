@@ -72,8 +72,8 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
     }
   }, [language, languageReady]);
   useEffect(() => {
-    if (!languageReady) return;
-    if (initialData && language === '' && reload === 0 && status !== 'ready') return;
+    if (!languageReady || status === 'loading') return;
+    if (initialData && language === '' && reload === 0) return;
     let active = true;
     setLoading(true);
     setError(false);

@@ -59,7 +59,7 @@ const config: NextConfig = {
         source: '/search/:path*',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
       },
-      ...['/', '/t/:id', '/artist/:name'].map((source) => ({
+      ...['/t/:id', '/artist/:name'].map((source) => ({
         source,
         headers: [
           { key: 'Cache-Control', value: 'public, s-maxage=60, stale-while-revalidate=300' },
