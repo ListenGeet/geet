@@ -1,16 +1,21 @@
 {
   "title": "Geet guides",
   "pages": [
+    "---Start here---",
     "getting-started",
     "product-guides",
+    "---Listen & share---",
     "player",
     "playlists",
     "social",
     "listening-sessions",
+    "---More---",
     "account-privacy",
+    "---For builders---",
     "api-reference",
     "developer-setup",
     "contributing",
+    "---More help---",
     "faq",
     "troubleshooting"
   ]
