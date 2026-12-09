@@ -5,10 +5,10 @@ import prettier from 'prettier';
 const root = process.cwd();
 const lock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'));
 const rows = Object.entries(lock.packages)
-  .filter(([path]) => path.startsWith('node_modules/'))
+  .filter(([path]) => path.includes('node_modules/'))
   .filter(([, metadata]) => !metadata.link)
   .map(([path, metadata]) => {
-    const name = metadata.name ?? path.slice('node_modules/'.length);
+    const name = metadata.name ?? path.slice(path.lastIndexOf('node_modules/') + 'node_modules/'.length);
     return {
       name,
       version: metadata.version ?? 'unknown',
