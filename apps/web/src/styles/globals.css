@@ -798,12 +798,6 @@ h2 {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 2px;
-}
-.account-menu-trigger {
-  width: 32px;
-  height: 40px;
-  padding: 0;
 }
 .account-slot {
   display: block;
