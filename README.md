@@ -32,6 +32,7 @@ Archived phase briefs describe historical implementation scope. Current public d
 | Path                                           | Purpose                                             |
 | ---------------------------------------------- | --------------------------------------------------- |
 | [`apps/web/`](apps/web/)                       | Next.js progressive web app                         |
+| [`apps/mobile/`](apps/mobile/)                 | Expo Android app                                    |
 | [`apps/api/`](apps/api/)                       | Next.js API service                                 |
 | [`apps/worker/`](apps/worker/)                 | Audio transcoding worker                            |
 | [`packages/shared/`](packages/shared/)         | Shared types and server helpers                     |

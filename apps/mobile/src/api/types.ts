@@ -1,0 +1,65 @@
+import type { MeDto } from '@/shared/profile';
+
+export type { MeDto };
+
+/** Track object (docs/15). `coverUrl` is `/api/cover/{id}`; resolve with assetUrl(). */
+export interface Track {
+  id: string;
+  title: string;
+  artist: string;
+  album?: string | null;
+  language?: string | null;
+  genre?: string | null;
+  durationMs?: number | null;
+  waveform?: number[] | null;
+  coverUrl?: string;
+  favourite?: boolean;
+  downloaded?: boolean;
+}
+
+export interface ArtistCard {
+  artist: string;
+  artistKey: string;
+  coverUrl?: string;
+  imageUrl?: string | null;
+  plays?: number;
+}
+
+/** GET /api/home (the code wins over doc 04: flat lists, not a `sections` array). */
+export interface HomeData {
+  newTracks: Track[];
+  popular: Track[];
+  artists: ArtistCard[];
+  promos?: Promo[];
+  personalized?: boolean;
+  jumpBack?: Track[];
+  dailyMixes?: { id: string; name: string; tracks: Track[] }[];
+  artistsYouLike?: ArtistCard[];
+}
+
+export interface Promo {
+  id: string;
+  kicker: string;
+  title: string;
+  buttonLabel: string;
+  imageUrl: string;
+  link: string;
+}
+
+export interface SearchData {
+  top: Track | null;
+  songs: Track[];
+  artists: { key: string; name: string; coverUrl: string; plays: number }[];
+}
+
+export interface ArtistPageData {
+  name: string;
+  imageUrl: string | null;
+  tracks: Track[];
+}
+
+export interface SearchHistoryItem {
+  id: string;
+  query: string;
+  created_at: string;
+}

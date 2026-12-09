@@ -1,0 +1,58 @@
+/**
+ * Maps a listengeet.com web path to an in-app route (doc "Deep links"). Used for deep links,
+ * promo banner links and share URLs. Returns null for paths the app does not own.
+ * Routes that do not exist yet in this build are still mapped so later phases only add screens.
+ */
+export const WEB_ORIGIN = 'https://listengeet.com';
+
+export type AppHref = string;
+
+export function routeForWebPath(input: string): AppHref | null {
+  let path = input.trim();
+  if (/^https?:\/\//i.test(path)) {
+    try {
+      const u = new URL(path);
+      if (!/(^|\.)listengeet\.com$/i.test(u.hostname)) return null;
+      path = u.pathname + u.search;
+    } catch {
+      return null;
+    }
+  }
+  if (path.startsWith('geet://')) path = '/' + path.slice('geet://'.length);
+  const [pathname = '', search = ''] = path.split('?');
+  const seg = pathname.split('/').filter(Boolean);
+  const first = seg[0];
+  const rest = seg[1];
+  if (!first) return '/';
+  const enc = (v: string) => encodeURIComponent(decodeURIComponent(v));
+  switch (first) {
+    case 't':
+      return rest ? `/track/${enc(rest)}` : null;
+    case 'j':
+      return rest ? `/jam/join/${enc(rest)}` : null;
+    case 'u':
+      return rest ? `/user/${enc(rest)}` : null;
+    case 'playlist':
+      return rest ? `/playlist/${enc(rest)}` : null;
+    case 'artist':
+      return rest ? `/artist/${enc(rest)}` : null;
+    case 'search':
+      return search ? `/search?${search}` : '/search';
+    case 'library':
+    case 'friends':
+      return `/${first}`;
+    case 'assistant':
+      return '/assistant';
+    default:
+      return null;
+  }
+}
+
+/** Share URLs are the same web URLs the web app produces. */
+export const shareUrl = {
+  track: (id: string) => `${WEB_ORIGIN}/t/${id}`,
+  artist: (key: string) => `${WEB_ORIGIN}/artist/${encodeURIComponent(key)}`,
+  playlist: (id: string) => `${WEB_ORIGIN}/playlist/${id}`,
+  user: (username: string) => `${WEB_ORIGIN}/u/${encodeURIComponent(username)}`,
+  jam: (code: string) => `${WEB_ORIGIN}/j/${code}`,
+};

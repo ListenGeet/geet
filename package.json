@@ -9,6 +9,7 @@
   },
   "workspaces": [
     "apps/web",
+    "apps/mobile",
     "apps/api",
     "apps/worker",
     "packages/shared",
