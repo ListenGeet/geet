@@ -1,9 +1,11 @@
 'use client';
 
+import { Play } from '@phosphor-icons/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import { Icon } from '@/components/Icon';
 import { useMe } from '@/components/auth/MeProvider';
 import { usePlayer } from '@/components/player/PlayerProvider';
 import type { Track } from '@/components/player/types';
@@ -101,23 +103,51 @@ export default function PlaylistPage() {
   const tracks = rows.flatMap((row) => (row.tracks ? [row.tracks] : []));
   return (
     <main className="page playlist-page">
-      <Link href="/library">Your Library</Link>
-      <header className="page-heading">
-        <div>
-          <p>Playlist</p>
+      <Link className="playlist-back" href="/library">
+        Your Library
+      </Link>
+      <header className="playlist-banner">
+        <div className="playlist-banner-art" aria-hidden="true">
+          {(tracks.length ? tracks.slice(0, 4) : [null]).map((track, index) => (
+            <Image
+              key={track?.id ?? `fallback-${index}`}
+              src={track?.coverUrl ?? '/illustrations/cover-fallback.svg'}
+              alt=""
+              width={180}
+              height={180}
+              unoptimized
+            />
+          ))}
+        </div>
+        <div className="playlist-banner-copy">
+          <span>{playlist.kind === 'daily_mix' ? 'DAILY MIX' : 'PLAYLIST'}</span>
           <h1>{playlist.name}</h1>
           <p>{tracks.length} songs</p>
-        </div>
-        {playlist.kind === 'user' ? (
-          <div>
-            <button className="btn btn-secondary" onClick={() => void rename()}>
-              Rename
-            </button>{' '}
-            <button className="btn btn-secondary" onClick={() => void deleteList()}>
-              Delete
+          <div className="playlist-banner-actions">
+            <button
+              className="play-control play-control-large"
+              type="button"
+              aria-label={`Play ${playlist.name}`}
+              disabled={!tracks.length}
+              onClick={() => {
+                const first = tracks[0];
+                if (first) void player.playTrack(first, tracks, playlist.name);
+              }}
+            >
+              <Icon icon={Play} size={26} />
             </button>
+            {playlist.kind === 'user' ? (
+              <>
+                <button className="btn btn-secondary" onClick={() => void rename()}>
+                  Rename
+                </button>
+                <button className="btn btn-secondary" onClick={() => void deleteList()}>
+                  Delete
+                </button>
+              </>
+            ) : null}
           </div>
-        ) : null}
+        </div>
       </header>
       {message ? <p role="status">{message}</p> : null}
       <div className="track-list">

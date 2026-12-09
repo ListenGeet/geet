@@ -1,9 +1,12 @@
 'use client';
 
+import { Play } from '@phosphor-icons/react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { useMe } from '@/components/auth/MeProvider';
+import { Icon } from '@/components/Icon';
+import { usePlayer } from '@/components/player/PlayerProvider';
 import {
   ArtistCards,
   CoverCard,
@@ -45,6 +48,7 @@ const languages = [
 export default function HomePage({ initialData }: { initialData: HomeData | null }) {
   const { status, api } = useMe();
   const { t } = useLocale();
+  const player = usePlayer();
   const [language, setLanguage] = useState('');
   const [languageReady, setLanguageReady] = useState(false);
   const [data, setData] = useState<HomeData | null>(initialData);
@@ -144,19 +148,39 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
             <Section title="Made for you">
               <div className="cover-cards">
                 {data.dailyMixes.map((mix) => (
-                  <Link className="cover-card" href={`/playlist/${mix.id}`} key={mix.id}>
+                  <div className="cover-card daily-mix-card" key={mix.id}>
                     <span className="cover-card-image">
-                      <Image
-                        src={mix.tracks[0]?.coverUrl ?? '/illustrations/cover-fallback.svg'}
-                        alt={`${mix.tracks[0]?.album || mix.tracks[0]?.title || mix.name} cover`}
-                        width={180}
-                        height={180}
-                        unoptimized
-                      />
+                      <Link
+                        href={`/playlist/${mix.id}`}
+                        aria-label={`Open ${mix.name}`}
+                        tabIndex={-1}
+                      >
+                        <Image
+                          src={mix.tracks[0]?.coverUrl ?? '/illustrations/cover-fallback.svg'}
+                          alt=""
+                          width={180}
+                          height={180}
+                          unoptimized
+                        />
+                      </Link>
+                      <button
+                        type="button"
+                        className="cover-card-play"
+                        aria-label={`Play ${mix.name}`}
+                        disabled={!mix.tracks.length}
+                        onClick={() => {
+                          const first = mix.tracks[0];
+                          if (first) void player.playTrack(first, mix.tracks, mix.name);
+                        }}
+                      >
+                        <Icon icon={Play} size={22} />
+                      </button>
                     </span>
-                    <strong>{mix.name}</strong>
-                    <small>{mix.tracks.length} songs</small>
-                  </Link>
+                    <Link className="daily-mix-link" href={`/playlist/${mix.id}`}>
+                      <strong>{mix.name}</strong>
+                      <small>{mix.tracks.length} songs</small>
+                    </Link>
+                  </div>
                 ))}
               </div>
             </Section>
