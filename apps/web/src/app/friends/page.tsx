@@ -15,6 +15,7 @@ import {
 import { useMe } from '@/components/auth/MeProvider';
 import { Icon } from '@/components/Icon';
 import { Equalizer } from '@/components/Equalizer';
+import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { EmptyState } from '@/components/catalogue/CatalogueComponents';
 import { QRCode } from '@/components/social/QRCode';
 import type { FriendItem, FriendRequestItem } from '@geet/shared';
@@ -28,6 +29,8 @@ export default function FriendsPage() {
   const [friends, setFriends] = useState<FriendItem[]>([]);
   const [incomingRequests, setIncomingRequests] = useState<FriendRequestItem[]>([]);
   const [outgoingRequests, setOutgoingRequests] = useState<FriendRequestItem[]>([]);
+  const [dataLoading, setDataLoading] = useState(true);
+  const [dataError, setDataError] = useState(false);
 
   // Sheets state
   const [addFriendOpen, setAddFriendOpen] = useState(false);
@@ -57,14 +60,23 @@ export default function FriendsPage() {
       setFriends(data.friends ?? []);
       setIncomingRequests(data.requests ?? []);
       setOutgoingRequests(data.outgoing ?? []);
+      setDataError(false);
       window.dispatchEvent(new Event('geet:refresh-social-unread'));
     } catch {
-      // ignore
+      setDataError(true);
+    } finally {
+      setDataLoading(false);
     }
+  };
+
+  const retryLoadData = () => {
+    setDataLoading(true);
+    void loadData();
   };
 
   useEffect(() => {
     if (status === 'ready') void loadData();
+    else if (status === 'guest' || status === 'error') setDataLoading(false);
   }, [status]);
 
   // Username search debounce for Add Friend dialog
@@ -274,6 +286,9 @@ export default function FriendsPage() {
 
       {activeTab === 'friends' ? (
         <section className="friends-content">
+          {dataError && friends.length > 0 ? (
+            <SocialLoadError message="Couldn't refresh your circle." onRetry={retryLoadData} />
+          ) : null}
           {/* Listening now horizontal row */}
           {listeningFriends.length > 0 && (
             <div className="listening-now-section">
@@ -320,7 +335,11 @@ export default function FriendsPage() {
           )}
 
           {/* Friend list */}
-          {friends.length === 0 ? (
+          {dataLoading ? (
+            <SocialRowsSkeleton label="Loading your circle" />
+          ) : dataError && friends.length === 0 ? (
+            <SocialLoadError message="Couldn't load your circle." onRetry={retryLoadData} />
+          ) : friends.length === 0 ? (
             <div className="friends-empty">
               <Equalizer paused />
               <h2>No friends yet</h2>
@@ -457,6 +476,9 @@ export default function FriendsPage() {
       ) : (
         /* Requests tab */
         <section className="requests-content">
+          {dataError && (incomingRequests.length > 0 || outgoingRequests.length > 0) ? (
+            <SocialLoadError message="Couldn't refresh friend requests." onRetry={retryLoadData} />
+          ) : null}
           <div className="requests-group">
             <div className="friends-section-title">
               <div>
@@ -465,7 +487,11 @@ export default function FriendsPage() {
               </div>
               <span className="friends-live-count">{incomingRequests.length} pending</span>
             </div>
-            {incomingRequests.length === 0 ? (
+            {dataLoading ? (
+              <SocialRowsSkeleton label="Loading friend requests" />
+            ) : dataError && incomingRequests.length === 0 && outgoingRequests.length === 0 ? (
+              <SocialLoadError message="Couldn't load friend requests." onRetry={retryLoadData} />
+            ) : incomingRequests.length === 0 ? (
               <p className="empty-sub">No requests right now.</p>
             ) : (
               incomingRequests.map((r) => {
@@ -607,7 +633,12 @@ export default function FriendsPage() {
               </label>
 
               <div className="add-friend-search-status" role="status" aria-live="polite">
-                {searchingUser && <span>Looking for that profile…</span>}
+                {searchingUser && (
+                  <span className="add-friend-loading">
+                    <LoadingSpinner />
+                    Looking for that profile…
+                  </span>
+                )}
                 {!searchingUser && searchStatus && (
                   <span className="text-danger">{searchStatus}</span>
                 )}
@@ -712,5 +743,33 @@ export default function FriendsPage() {
         </div>
       )}
     </main>
+  );
+}
+
+function SocialRowsSkeleton({ label }: { label: string }) {
+  return (
+    <div className="social-skeleton-list" role="status" aria-label={label} aria-busy="true">
+      {Array.from({ length: 3 }, (_, index) => (
+        <div className="social-skeleton-row" key={index}>
+          <span className="social-skeleton-avatar" />
+          <span className="social-skeleton-copy">
+            <i />
+            <i />
+          </span>
+          <span className="social-skeleton-action" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SocialLoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div className="social-load-error" role="alert">
+      <p>{message}</p>
+      <button type="button" className="btn btn-secondary btn-xs" onClick={onRetry}>
+        Try again
+      </button>
+    </div>
   );
 }

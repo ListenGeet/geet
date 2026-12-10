@@ -28,6 +28,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { Equalizer } from '@/components/Equalizer';
+import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { usePlayer } from './PlayerProvider';
 import type { Track } from './types';
 import { FavoriteButton } from '@/components/catalogue/CatalogueComponents';
@@ -782,7 +783,10 @@ function LyricsPreview() {
     return (
       <div className="lyrics-preview" aria-live="polite" aria-busy="true">
         <span className="discovery-label">Lyrics</span>
-        <span className="lyrics-preview-lines lyrics-preview-status">Loading lyrics…</span>
+        <span className="lyrics-preview-lines lyrics-preview-status lyrics-preview-loading">
+          <LoadingSpinner />
+          Loading lyrics…
+        </span>
       </div>
     );
   }
@@ -881,7 +885,8 @@ function LyricsView() {
         }}
       >
         {player.lyricsLoading ? (
-          <p className="lyrics-message" role="status">
+          <p className="lyrics-message lyrics-loading" role="status" aria-busy="true">
+            <LoadingSpinner />
             Loading lyrics…
           </p>
         ) : !player.lyrics?.synced?.length && !player.lyrics?.plain ? (

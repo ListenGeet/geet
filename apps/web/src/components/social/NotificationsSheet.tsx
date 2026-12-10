@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useMe } from '@/components/auth/MeProvider';
 import { usePlayer } from '@/components/player/PlayerProvider';
 import { Equalizer } from '@/components/Equalizer';
+import { LoadingSpinner } from '@/components/LoadingSpinner';
 import type { NotificationItem } from '@geet/shared';
 
 export function NotificationsSheet({
@@ -19,9 +20,13 @@ export function NotificationsSheet({
   const { api, status } = useMe();
   const player = usePlayer();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(true);
+  const [notificationsError, setNotificationsError] = useState(false);
 
   const fetchNotifications = async () => {
     if (status !== 'ready') return;
+    setNotificationsLoading(true);
+    setNotificationsError(false);
     try {
       const data = await api<{ items: NotificationItem[]; unreadCount: number }>(
         '/api/notifications',
@@ -29,7 +34,9 @@ export function NotificationsSheet({
       setNotifications(data.items);
       onUnreadChange?.(data.unreadCount);
     } catch {
-      // ignore
+      setNotificationsError(true);
+    } finally {
+      setNotificationsLoading(false);
     }
   };
 
@@ -113,7 +120,24 @@ export function NotificationsSheet({
         </div>
 
         <div className="notifications-list">
-          {notifications.length === 0 ? (
+          {status === 'loading' ||
+          (status === 'ready' && notificationsLoading && notifications.length === 0) ? (
+            <div className="notifications-empty" role="status" aria-busy="true">
+              <LoadingSpinner />
+              <p>Loading notifications…</p>
+            </div>
+          ) : notificationsError ? (
+            <div className="notifications-empty" role="alert">
+              <p>Couldn’t load notifications.</p>
+              <button
+                type="button"
+                className="btn btn-secondary btn-xs"
+                onClick={() => void fetchNotifications()}
+              >
+                Try again
+              </button>
+            </div>
+          ) : notifications.length === 0 ? (
             <div className="notifications-empty">
               <Equalizer paused />
               <p>You&apos;re all caught up.</p>
