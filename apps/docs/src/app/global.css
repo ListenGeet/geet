@@ -216,6 +216,8 @@ html:not(.dark) .geet-wordmark-light {
 }
 
 .geet-command code {
+  min-width: 0;
+  flex: 1 1 auto;
   overflow: auto;
   color: var(--color-fd-foreground);
   font-size: 0.85rem;
@@ -224,6 +226,8 @@ html:not(.dark) .geet-wordmark-light {
 
 .geet-command button {
   flex: 0 0 auto;
+  min-height: 44px;
+  min-width: 48px;
   border: 1px solid var(--color-fd-border);
   border-radius: 6px;
   background: transparent;
@@ -336,8 +340,11 @@ html:not(.dark) .geet-wordmark-light {
 }
 
 .geet-docs-page article {
+  width: 100%;
+  min-width: 0;
   max-width: 74ch;
   margin-inline: auto;
+  overflow-wrap: break-word;
 }
 
 .geet-docs-page :is(h1, h2, h3, h4) {
@@ -465,8 +472,13 @@ html:not(.dark) .geet-wordmark-light {
 }
 
 @media (max-width: 640px) {
+  :root {
+    --fd-nav-height: 56px;
+  }
+
   .geet-home {
     width: min(100% - 32px, 1120px);
+    padding-top: 44px;
   }
 
   .geet-home-hero {
@@ -488,6 +500,23 @@ html:not(.dark) .geet-wordmark-light {
   .geet-guide-card {
     min-height: 132px;
     padding: 18px;
+  }
+
+  .geet-command {
+    gap: 8px;
+    padding-left: 12px;
+  }
+
+  .geet-command code {
+    font-size: 0.76rem;
+  }
+
+  .geet-docs-page article {
+    max-width: calc(100vw - 32px);
+  }
+
+  .geet-docs-page :is(pre, figure, table) {
+    max-width: calc(100vw - 32px);
   }
 
   .geet-card-arrow {

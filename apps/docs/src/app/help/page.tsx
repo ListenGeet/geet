@@ -9,6 +9,13 @@ export const metadata = {
     title: 'Geet Help and troubleshooting',
     description: 'Answers to common Geet account, playlist, playback, and connection questions.',
     url: 'https://docs.listengeet.com/help',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Geet Docs' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Geet Help and troubleshooting',
+    description: 'Answers to common Geet account, playlist, playback, and connection questions.',
+    images: ['/opengraph-image'],
   },
 };
 const topics = [

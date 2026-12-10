@@ -13,6 +13,14 @@ export const metadata = {
     description:
       'Start listening with Geet. Explore Punjabi, Hindi, and English music, build playlists, listen with friends, or contribute to the open-source project.',
     url: 'https://docs.listengeet.com',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Geet Docs' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Free music, together | Geet Docs',
+    description:
+      'Start listening with Geet. Explore Punjabi, Hindi, and English music, build playlists, listen with friends, or contribute to the open-source project.',
+    images: ['/opengraph-image'],
   },
 };
 

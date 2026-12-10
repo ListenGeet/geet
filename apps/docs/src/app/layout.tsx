@@ -40,11 +40,13 @@ export const metadata = {
     description:
       'Guides for listeners, independent artists, and contributors to Geet, the free and open-source music app.',
     url: siteUrl,
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Geet Docs' }],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: 'Geet Docs - Listen together',
     description: 'Guides for listeners, independent artists, and contributors to Geet.',
+    images: ['/opengraph-image'],
   },
 };
 

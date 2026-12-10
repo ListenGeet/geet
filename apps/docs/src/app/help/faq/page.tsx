@@ -7,6 +7,13 @@ export const metadata = {
     title: 'Geet frequently asked questions',
     description: 'Answers about guest listening, private playlists, and finding music on Geet.',
     url: 'https://docs.listengeet.com/help/faq',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Geet Docs' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Geet frequently asked questions',
+    description: 'Answers about guest listening, private playlists, and finding music on Geet.',
+    images: ['/opengraph-image'],
   },
 };
 export default function FAQPage() {

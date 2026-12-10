@@ -7,6 +7,13 @@ export const metadata = {
     title: 'Geet troubleshooting',
     description: 'Fix common Geet playback, playlist link, and sign-in problems with these steps.',
     url: 'https://docs.listengeet.com/help/troubleshooting',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Geet Docs' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Geet troubleshooting',
+    description: 'Fix common Geet playback, playlist link, and sign-in problems with these steps.',
+    images: ['/opengraph-image'],
   },
 };
 export default function TroubleshootingPage() {

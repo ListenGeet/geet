@@ -33,11 +33,13 @@ export async function generateMetadata({
       title: `${page.data.title} | Geet Docs`,
       description,
       url: canonical,
+      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Geet Docs' }],
     },
     twitter: {
-      card: 'summary',
+      card: 'summary_large_image',
       title: `${page.data.title} | Geet Docs`,
       description,
+      images: ['/opengraph-image'],
     },
   };
 }
