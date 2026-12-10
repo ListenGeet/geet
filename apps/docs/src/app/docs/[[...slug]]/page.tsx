@@ -1,12 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import {
-  DocsBody,
-  DocsDescription,
-  DocsPage,
-  DocsTitle,
-} from 'fumadocs-ui/layouts/docs/page';
+import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/docs/page';
 import { getMDXComponents } from '@/mdx-components';
 import { source } from '@/lib/source';
 
@@ -66,9 +61,7 @@ export default async function Page({ params }: { params: Promise<RouteParams> })
     <div className="geet-docs-page">
       <DocsPage toc={data.toc}>
         <DocsTitle>{page.data.title}</DocsTitle>
-        {page.data.description ? (
-          <DocsDescription>{page.data.description}</DocsDescription>
-        ) : null}
+        {page.data.description ? <DocsDescription>{page.data.description}</DocsDescription> : null}
         <DocsBody>
           <MDXContent components={getMDXComponents()} />
         </DocsBody>

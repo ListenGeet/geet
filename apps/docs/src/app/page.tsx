@@ -30,7 +30,7 @@ const guides = [
   },
   {
     title: 'Open Source & Legal',
-    description: 'Set up the project, contribute, and understand Geet\'s policies.',
+    description: "Set up the project, contribute, and understand Geet's policies.",
     href: '/docs/contributing',
     icon: 'code',
   },
@@ -40,15 +40,17 @@ export default function HomePage() {
   return (
     <main className="geet-home">
       <section className="geet-home-hero" aria-labelledby="home-title">
-        <p className="geet-eyebrow">Geet <span aria-hidden="true">&middot;</span> Music, together</p>
+        <p className="geet-eyebrow">
+          Geet <span aria-hidden="true">&middot;</span> Music, together
+        </p>
         <h1 id="home-title">
           Music without the noise.
           <br />
           <span>Listen together.</span>
         </h1>
         <p className="geet-home-lede">
-          Free, ad-free music across Punjabi, Hindi, and English. Keep your
-          library, share the moment, and help build an open music community.
+          Free, ad-free music across Punjabi, Hindi, and English. Keep your library, share the
+          moment, and help build an open music community.
         </p>
         <div className="geet-home-actions">
           <Link className="geet-button geet-button-primary" href="/docs/getting-started">

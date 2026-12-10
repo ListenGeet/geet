@@ -27,8 +27,7 @@ export const metadata = {
   twitter: {
     card: 'summary',
     title: 'Geet Docs - Listen together',
-    description:
-      'Guides for listeners, independent artists, and contributors to Geet.',
+    description: 'Guides for listeners, independent artists, and contributors to Geet.',
   },
 };
 

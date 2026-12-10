@@ -30,12 +30,6 @@ export default function Layout({ children }: { children: ReactNode }) {
             />
           </Link>
         ),
-        links: [
-          { text: 'Listen', url: 'https://listengeet.com' },
-          { text: 'Help', url: '/help' },
-          { text: 'Contribute', url: '/docs/contributing' },
-          { text: 'GitHub', url: 'https://github.com/listengeet/geet' },
-        ],
       }}
     >
       {children}
