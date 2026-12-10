@@ -1,4 +1,14 @@
-export const metadata = { title: 'Frequently asked questions' };
+export const metadata = {
+  title: 'Frequently asked questions',
+  description: 'Answers about guest listening, private playlists, and finding music on Geet.',
+  alternates: { canonical: '/help/faq' },
+  openGraph: {
+    type: 'article',
+    title: 'Geet frequently asked questions',
+    description: 'Answers about guest listening, private playlists, and finding music on Geet.',
+    url: 'https://docs.listengeet.com/help/faq',
+  },
+};
 export default function FAQPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-12">

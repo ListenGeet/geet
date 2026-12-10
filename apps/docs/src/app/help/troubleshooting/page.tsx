@@ -1,4 +1,14 @@
-export const metadata = { title: 'Troubleshooting' };
+export const metadata = {
+  title: 'Troubleshooting',
+  description: 'Fix common Geet playback, playlist link, and sign-in problems with these steps.',
+  alternates: { canonical: '/help/troubleshooting' },
+  openGraph: {
+    type: 'article',
+    title: 'Geet troubleshooting',
+    description: 'Fix common Geet playback, playlist link, and sign-in problems with these steps.',
+    url: 'https://docs.listengeet.com/help/troubleshooting',
+  },
+};
 export default function TroubleshootingPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-12">

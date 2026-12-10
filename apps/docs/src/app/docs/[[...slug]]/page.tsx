@@ -56,9 +56,33 @@ export default async function Page({ params }: { params: Promise<RouteParams> })
   const next = currentIndex >= 0 ? allPages[currentIndex + 1] : undefined;
   const editUrl = `https://github.com/listengeet/geet/edit/main/apps/docs/content/docs/${route.slug.join('/')}.mdx`;
   const MDXContent = data.body;
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: page.data.title,
+    description: page.data.description ?? `Learn about ${page.data.title} in Geet.`,
+    url: `https://docs.listengeet.com${page.url}`,
+    inLanguage: 'en',
+    author: {
+      '@type': 'Organization',
+      name: 'Geet',
+      url: 'https://listengeet.com',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Geet',
+      url: 'https://listengeet.com',
+    },
+  };
 
   return (
     <div className="geet-docs-page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
+        }}
+      />
       <DocsPage toc={data.toc}>
         <DocsTitle>{page.data.title}</DocsTitle>
         {page.data.description ? <DocsDescription>{page.data.description}</DocsDescription> : null}

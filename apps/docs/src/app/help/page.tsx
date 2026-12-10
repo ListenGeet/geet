@@ -3,6 +3,13 @@ import Link from 'next/link';
 export const metadata = {
   title: 'Help and troubleshooting',
   description: 'Answers to common Geet account, playlist, playback, and connection questions.',
+  alternates: { canonical: '/help' },
+  openGraph: {
+    type: 'website',
+    title: 'Geet Help and troubleshooting',
+    description: 'Answers to common Geet account, playlist, playback, and connection questions.',
+    url: 'https://docs.listengeet.com/help',
+  },
 };
 const topics = [
   [

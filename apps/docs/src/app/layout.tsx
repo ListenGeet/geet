@@ -13,7 +13,26 @@ export const metadata = {
   },
   description:
     'Learn how to listen, build playlists, connect with friends, support independent artists, and contribute to Geet.',
-  alternates: { canonical: '/' },
+  keywords: [
+    'Geet',
+    'Geet music',
+    'music streaming',
+    'Punjabi music',
+    'Hindi music',
+    'open-source music',
+    'Geet help',
+  ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      maxImagePreview: 'large',
+      maxSnippet: -1,
+      maxVideoPreview: -1,
+    },
+  },
   openGraph: {
     type: 'website',
     siteName: 'Geet Docs',
@@ -30,9 +49,34 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'Geet',
+      url: 'https://listengeet.com',
+      sameAs: ['https://github.com/listengeet/geet'],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Geet Docs',
+      url: siteUrl,
+      description:
+        'Documentation for listening, artists, and contributors to the free and open-source Geet music app.',
+      inLanguage: 'en',
+    },
+  ];
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
+          }}
+        />
         <RootProvider theme={{ defaultTheme: 'dark', enableSystem: false }}>
           {children}
         </RootProvider>
