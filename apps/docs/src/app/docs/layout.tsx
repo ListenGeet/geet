@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { DocsLayout } from 'fumadocs-ui/layouts/docs';
 import { source } from '@/lib/source';
 
@@ -10,7 +9,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       tree={source.pageTree}
       nav={{
         title: (
-          <Link aria-label="Geet documentation home" className="geet-brand-link" href="/">
+          <span className="geet-brand-link">
             <Image
               alt="Geet"
               className="geet-wordmark geet-wordmark-dark"
@@ -28,7 +27,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               src="/brand/geet-wordmark-black-bars.png"
               width={67}
             />
-          </Link>
+          </span>
         ),
       }}
     >

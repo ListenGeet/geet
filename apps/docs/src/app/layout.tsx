@@ -1,5 +1,3 @@
-import 'fumadocs-ui/css/neutral.css';
-import 'fumadocs-ui/css/preset.css';
 import './global.css';
 import type { ReactNode } from 'react';
 import { RootProvider } from 'fumadocs-ui/provider/next';
