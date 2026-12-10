@@ -4,6 +4,7 @@ import { ArtistPage } from './ArtistPage';
 import type { Track } from '@/components/player/types';
 import { JsonLd } from '@/components/seo/JsonLd';
 import Link from 'next/link';
+import { cdnAsset } from '@/lib/cdn';
 
 function shortMeta(value: string, max: number) {
   return value.length <= max ? value : `${value.slice(0, max - 1).trimEnd()}…`;
@@ -34,9 +35,11 @@ export async function generateMetadata({
     return { title: 'Artist', robots: { index: false, follow: false } };
   const { artist } = result;
   return {
-    title: { absolute: shortMeta(`${artist.name} - Songs & Albums | Geet`, 60) },
-    description: shortMeta(`Listen to ${artist.name}'s songs on Geet.`, 155),
-    alternates: { canonical: `https://listengeet.com/artist/${encodeURIComponent(key)}` },
+    title: shortMeta(`${artist.name} songs and albums`, 53),
+    description: shortMeta(`Explore songs by ${artist.name} on Geet. Browse recordings, find related releases, and listen to more music from this artist.`, 130),
+    alternates: { canonical: `/artist/${encodeURIComponent(key)}`, languages: { en: `/artist/${encodeURIComponent(key)}`, 'x-default': `/artist/${encodeURIComponent(key)}` } },
+    openGraph: { title: `${artist.name} songs and albums`, description: shortMeta(`Explore songs by ${artist.name} on Geet. Browse recordings, find related releases, and listen to more music from this artist.`, 130), url: `https://listengeet.com/artist/${encodeURIComponent(key)}`, siteName: 'Geet', type: 'website', images: [cdnAsset('/og/geet-default.jpg')] },
+    twitter: { card: 'summary_large_image', title: `${artist.name} songs and albums`, description: shortMeta(`Explore songs by ${artist.name} on Geet. Browse recordings, find related releases, and listen to more music from this artist.`, 130), images: [cdnAsset('/og/geet-default.jpg')] },
   };
 }
 

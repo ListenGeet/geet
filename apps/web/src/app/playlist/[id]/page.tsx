@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { OwnerPlaylistPage } from './OwnerPlaylistPage';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { Track } from '@/components/player/types';
+import { cdnAsset } from '@/lib/cdn';
 
 type SharedPlaylist = {
   id: string;
@@ -33,9 +34,11 @@ export async function generateMetadata({
   const playlist = await getShared(id);
   if (!playlist) return { title: 'Playlist', robots: { index: false, follow: false } };
   return {
-    title: `${playlist.name} | Geet`,
-    description: `Listen to ${playlist.name} on Geet.`,
-    alternates: { canonical: `https://listengeet.com/playlist/${encodeURIComponent(id)}` },
+    title: playlist.name,
+    description: `Listen to ${playlist.name} on Geet. Explore its song list, discover artists, and find music to play or share with friends.`,
+    alternates: { canonical: `/playlist/${encodeURIComponent(id)}`, languages: { en: `/playlist/${encodeURIComponent(id)}`, 'x-default': `/playlist/${encodeURIComponent(id)}` } },
+    openGraph: { title: playlist.name, description: `Listen to ${playlist.name} on Geet. Explore its song list, discover artists, and find music to play or share with friends.`, url: `https://listengeet.com/playlist/${encodeURIComponent(id)}`, siteName: 'Geet', type: 'website', images: [cdnAsset('/og/geet-default.jpg')] },
+    twitter: { card: 'summary_large_image', title: playlist.name, description: `Listen to ${playlist.name} on Geet. Explore its song list, discover artists, and find music to play or share with friends.`, images: [cdnAsset('/og/geet-default.jpg')] },
     robots:
       playlist.visibility === 'public'
         ? { index: true, follow: true }
@@ -74,6 +77,8 @@ export default async function PlaylistPage({
           }}
         />
       ) : null}
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [ { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://listengeet.com' }, { '@type': 'ListItem', position: 2, name: playlist.name, item: url } ] }} />
+      <nav className="seo-breadcrumbs" aria-label="Breadcrumb"><ol><li><Link href="/">Home</Link></li><li aria-current="page">{playlist.name}</li></ol></nav>
       <header className="playlist-banner">
         <div className="playlist-banner-copy">
           <span>PLAYLIST</span>

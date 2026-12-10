@@ -9,6 +9,7 @@ import { RegisterServiceWorker } from '@/components/RegisterServiceWorker';
 import { AppShell } from '@/components/shell/AppShell';
 import { PlayerProvider } from '@/components/player/PlayerProvider';
 import { LocaleProvider } from '@/lib/locale';
+import { cdnAsset } from '@/lib/cdn';
 import { isNonProductionSite } from '@/lib/site';
 import { inter, notoDevanagari, notoGurmukhi, outfit } from './fonts';
 import '../styles/globals.css';
@@ -17,36 +18,36 @@ import '../styles/admin.css';
 const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 const dev = isNonProductionSite(appUrl);
 
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://listengeet.com'),
-  title: { default: 'ListenGeet: Free, ad-free music', template: '%s | ListenGeet' },
-  description: 'Listen to music with friends, jam together, share songs, and build your library.',
+  title: { default: 'Free Music With Friends, Songs & Playlists | Geet', template: '%s | Geet' },
+  description: 'Discover free music, share songs, and listen together with friends on Geet. Explore a growing catalogue of independent artists and playlists.',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [
-      { url: '/favicon.svg', type: 'image/svg+xml' },
-      { url: '/favicon.ico', sizes: 'any' },
-      { url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: cdnAsset('/favicon.svg'), type: 'image/svg+xml' },
+      { url: cdnAsset('/favicon.ico'), sizes: 'any' },
+      { url: cdnAsset('/icons/favicon-32.png'), sizes: '32x32', type: 'image/png' },
     ],
-    apple: '/icons/apple-touch-icon.png',
+    apple: cdnAsset('/icons/apple-touch-icon.png'),
   },
   openGraph: {
-    title: 'ListenGeet: Free, ad-free music',
-    description: 'Listen to music with friends, jam together, share songs, and build your library.',
+    title: 'Free Music With Friends on Geet',
+    description: 'Discover free music, share songs, and listen together with friends on Geet. Explore a growing catalogue of independent artists and playlists.',
     url: 'https://listengeet.com',
-    siteName: 'ListenGeet',
-    images: [{ url: '/og/geet-default.jpg', width: 1200, height: 630 }],
+    siteName: 'Geet',
+    locale: 'en_US',
+    type: 'website',
+    images: [{ url: cdnAsset('/og/geet-default.jpg'), width: 1200, height: 630 }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ListenGeet: Free, ad-free music',
-    description: 'Listen to music with friends, jam together, share songs, and build your library.',
-    images: ['/og/geet-default.jpg'],
+    title: 'Free Music With Friends on Geet',
+    description: 'Discover free music, share songs, and listen together with friends on Geet. Explore a growing catalogue of independent artists and playlists.',
+    images: [cdnAsset('/og/geet-default.jpg')],
   },
-  robots:
-    dev || process.env.VERCEL_ENV !== 'production'
-      ? { index: false, follow: false }
-      : { index: true, follow: true },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
@@ -80,8 +81,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </ClerkProvider>
         <RegisterServiceWorker />
         <Analytics />
-        <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID || ''} />
+        {process.env.NEXT_PUBLIC_GA_ID ? <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} /> : null}
       </body>
     </html>
   );
 }
+

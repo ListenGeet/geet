@@ -15,6 +15,7 @@ import {
   UsersThree,
   RedditLogo,
 } from '@phosphor-icons/react';
+import { socialProfiles } from '@/lib/social';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
@@ -263,33 +264,15 @@ function Footer() {
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/copyright">Licence</Link>
-          <a
-            className="footer-social-link"
-            href="https://www.instagram.com/listengeet.official"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <InstagramLogo size={18} aria-hidden="true" />
-            Instagram
-          </a>
-          <a
-            className="footer-social-link"
-            href="https://www.reddit.com/r/listengeet/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <RedditLogo size={18} aria-hidden="true" />
-            Reddit
-          </a>
-          <a
-            className="footer-social-link"
-            href="https://github.com/listengeet/geet"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <GithubLogo size={18} aria-hidden="true" />
-            GitHub
-          </a>
+          {socialProfiles.map(({ label, url }) => (
+            <a className="footer-social-link" href={url} key={label} target="_blank" rel="noopener noreferrer">
+              {label === 'GitHub' ? <GithubLogo size={18} aria-hidden="true" /> : null}
+              {label === 'Reddit' ? <RedditLogo size={18} aria-hidden="true" /> : null}
+              {label === 'Instagram' ? <InstagramLogo size={18} aria-hidden="true" /> : null}
+              {label !== 'GitHub' && label !== 'Reddit' && label !== 'Instagram' ? <span aria-hidden="true">↗</span> : null}
+              {label}
+            </a>
+          ))}
         </div>
       </div>
       <div className="footer-bottom">
@@ -685,7 +668,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       ) : null}
       <div className="tablet-rail">
         <Link className="rail-logo" href="/" aria-label="Geet home">
-          <img src="/icons/icon-192.png" alt="" width={40} height={40} />
+          <img src={cdnAsset('/icons/icon-192.png')} alt="" width={40} height={40} />
         </Link>
         <NavItems mode="rail" unreadFriends={unreadSocial} />
         <div className="rail-account">

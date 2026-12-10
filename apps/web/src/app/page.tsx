@@ -2,11 +2,15 @@ import { auth } from '@clerk/nextjs/server';
 import HomeScreen, { type HomeData } from './HomeScreen';
 import type { Metadata } from 'next';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { socialProfiles } from '@/lib/social';
+import { cdnAsset } from '@/lib/cdn';
 
 export const metadata: Metadata = {
-  title: { absolute: 'ListenGeet: Free, ad-free music' },
-  description: 'Listen to music with friends, jam together, share songs, and build your library.',
-  alternates: { canonical: 'https://listengeet.com' },
+  title: { absolute: 'Free Music With Friends, Songs & Playlists | Geet' },
+  description: 'Discover free music, share songs, and listen together with friends on Geet. Explore independent artists, new releases, and playlists made for every mood.',
+  alternates: { canonical: '/', languages: { en: '/', 'x-default': '/' } },
+  openGraph: { title: 'Free Music With Friends, Songs & Playlists | Geet', description: 'Discover free music, share songs, and listen together with friends on Geet. Explore independent artists, new releases, and playlists made for every mood.', url: '/', siteName: 'Geet', type: 'website', images: [cdnAsset('/og/geet-default.jpg')] },
+  twitter: { card: 'summary_large_image', title: 'Free Music With Friends, Songs & Playlists | Geet', description: 'Discover free music, share songs, and listen together with friends on Geet. Explore independent artists, new releases, and playlists made for every mood.', images: [cdnAsset('/og/geet-default.jpg')] },
 };
 
 async function getHomeData(token: string | null, authenticated: boolean): Promise<HomeData | null> {
@@ -51,7 +55,17 @@ export default async function HomePage() {
               '@type': 'Organization',
               name: 'Geet',
               url: 'https://listengeet.com',
-              logo: 'https://listengeet.com/icons/icon-512.png',
+              logo: cdnAsset('/icons/icon-512.png'),
+              sameAs: socialProfiles.map(({ url }) => url),
+            },
+            {
+              '@type': 'WebApplication',
+              name: 'Geet',
+              url: 'https://listengeet.com',
+              applicationCategory: 'MusicApplication',
+              operatingSystem: 'Web',
+              description: 'Free music discovery and listening with friends.',
+              offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
             },
           ],
         }}

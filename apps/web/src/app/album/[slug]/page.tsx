@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cdnAsset } from '@/lib/cdn';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -24,9 +25,11 @@ export async function generateMetadata({
   const album = await getAlbum(slug);
   if (!album) return { title: 'Album', robots: { index: false, follow: false } };
   return {
-    title: `${album.title} by ${album.artist} | Geet`,
-    description: `Listen to ${album.title} by ${album.artist} on Geet.`,
-    alternates: { canonical: `https://listengeet.com/album/${encodeURIComponent(slug)}` },
+    title: `${album.title} by ${album.artist}`,
+    description: `Explore ${album.title} by ${album.artist} on Geet. Browse the complete track list, view artist details, and discover more music to listen to or share.`,
+    alternates: { canonical: `/album/${encodeURIComponent(slug)}`, languages: { en: `/album/${encodeURIComponent(slug)}`, 'x-default': `/album/${encodeURIComponent(slug)}` } },
+    openGraph: { title: `${album.title} by ${album.artist}`, description: `Explore ${album.title} by ${album.artist} on Geet. Browse the complete track list, view artist details, and discover more music to listen to or share.`, url: `https://listengeet.com/album/${encodeURIComponent(slug)}`, siteName: 'Geet', type: 'music.album', images: [cdnAsset('/og/geet-default.jpg')] },
+    twitter: { card: 'summary_large_image', title: `${album.title} by ${album.artist}`, description: `Explore ${album.title} by ${album.artist} on Geet. Browse the complete track list, view artist details, and discover more music to listen to or share.`, images: [cdnAsset('/og/geet-default.jpg')] },
   };
 }
 
@@ -53,6 +56,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ slug: st
           url,
         }}
       />
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [ { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://listengeet.com' }, { '@type': 'ListItem', position: 2, name: album.title, item: url } ] }} />
       <nav className="seo-breadcrumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link> / {album.title}
       </nav>

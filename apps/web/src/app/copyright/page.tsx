@@ -1,4 +1,7 @@
+import type { Metadata } from 'next';
 import { ReportForm } from './ReportForm';
+
+export const metadata: Metadata = { title: 'Copyright and takedowns', description: 'Learn how to report music that may use copyrighted work without permission and what information Geet needs to review a takedown request.', alternates: { canonical: '/copyright', languages: { en: '/copyright', 'x-default': '/copyright' } }, openGraph: { title: 'Copyright and takedowns', description: 'Learn how to report music that may use copyrighted work without permission and what information Geet needs to review a takedown request.', url: '/copyright', siteName: 'Geet', type: 'article' }, twitter: { card: 'summary', title: 'Copyright and takedowns', description: 'Learn how to report music that may use copyrighted work without permission and what information Geet needs to review a takedown request.' } };
 
 export default async function CopyrightPage({
   searchParams,

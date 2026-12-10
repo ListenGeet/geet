@@ -2,7 +2,7 @@ import { SignIn } from '@clerk/nextjs';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { clerkAppearance } from '@/components/auth/clerkAppearance';
 
-export const metadata = { title: 'Sign in · Geet' };
+export const metadata = { title: 'Sign in', robots: { index: false, follow: false } };
 
 export default function Page() {
   return (
@@ -17,3 +17,4 @@ export default function Page() {
     </AuthShell>
   );
 }
+
