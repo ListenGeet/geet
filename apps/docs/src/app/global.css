@@ -300,35 +300,6 @@ html:not(.dark) .geet-wordmark-light {
   line-height: 1.6;
 }
 
-.geet-home-about {
-  max-width: 760px;
-  margin-top: 64px;
-}
-
-.geet-home-about h2 {
-  margin: 0 0 16px;
-  font-size: clamp(1.35rem, 2.5vw, 1.65rem);
-  font-weight: 660;
-  letter-spacing: -0.03em;
-}
-
-.geet-home-about p {
-  margin: 0 0 14px;
-  color: var(--color-fd-muted-foreground);
-  font-size: 0.98rem;
-  line-height: 1.8;
-}
-
-.geet-home-about a {
-  color: var(--color-fd-foreground);
-  text-decoration-color: var(--geet-accent);
-  text-underline-offset: 3px;
-}
-
-.geet-home-about a:hover {
-  color: var(--geet-accent);
-}
-
 .geet-card-mark {
   display: inline-flex;
   width: 32px;
@@ -512,10 +483,6 @@ html:not(.dark) .geet-wordmark-light {
 
   .geet-home-hero {
     margin-bottom: 48px;
-  }
-
-  .geet-home-about {
-    margin-top: 48px;
   }
 
   .geet-section-heading {

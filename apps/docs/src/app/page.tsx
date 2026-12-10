@@ -3,23 +3,23 @@ import type { ReactNode } from 'react';
 import CopyCommandButton from './copy-command-button';
 
 export const metadata = {
-  title: { absolute: 'Geet Music Guides for Listeners, Artists & Contributors' },
+  title: 'Free music, together',
   description:
-    'Explore Geet music guides for listening, playlists, friends, independent artists, music rights, and open-source contributions.',
+    'Start listening with Geet. Explore Punjabi, Hindi, and English music, build playlists, listen with friends, or contribute to the open-source project.',
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
-    title: 'Geet Music Guides for Listeners, Artists & Contributors',
+    title: 'Free music, together | Geet Docs',
     description:
-      'Explore Geet music guides for listening, playlists, friends, independent artists, music rights, and open-source contributions.',
+      'Start listening with Geet. Explore Punjabi, Hindi, and English music, build playlists, listen with friends, or contribute to the open-source project.',
     url: 'https://docs.listengeet.com',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Geet Docs' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Geet Music Guides for Listeners, Artists & Contributors',
+    title: 'Free music, together | Geet Docs',
     description:
-      'Explore Geet music guides for listening, playlists, friends, independent artists, music rights, and open-source contributions.',
+      'Start listening with Geet. Explore Punjabi, Hindi, and English music, build playlists, listen with friends, or contribute to the open-source project.',
     images: ['/opengraph-image'],
   },
 };
@@ -58,10 +58,14 @@ export default function HomePage() {
         <p className="geet-eyebrow">
           Geet <span aria-hidden="true">&middot;</span> Music, together
         </p>
-        <h1 id="home-title">Geet music guides for listeners, artists, and contributors.</h1>
+        <h1 id="home-title">
+          Music without the noise.
+          <br />
+          <span>Listen together.</span>
+        </h1>
         <p className="geet-home-lede">
-          Find clear guides to listen, share music with friends, build your library, and contribute
-          to a free, ad-free music community.
+          Free, ad-free music across Punjabi, Hindi, and English. Keep your library, share the
+          moment, and help build an open music community.
         </p>
         <div className="geet-home-actions">
           <Link className="geet-button geet-button-primary" href="/docs/getting-started">
@@ -96,36 +100,6 @@ export default function HomePage() {
             </Link>
           ))}
         </div>
-      </section>
-
-      <section className="geet-home-about" aria-labelledby="about-title">
-        <h2 id="about-title">Explore Geet music guides</h2>
-        <p>
-          Geet is free, ad-free music streaming across Punjabi, Hindi, and English. These Geet music
-          guides help listeners find tracks, manage a library, and create playlists. New to Geet?{' '}
-          <Link href="/docs/getting-started">Start with the listening guide</Link>, then learn how
-          to organize your collection with <Link href="/docs/playlists">playlists</Link>.
-        </p>
-        <p>
-          Music is better together. Learn how to connect with friends in the{' '}
-          <Link href="/docs/social">friends guide</Link>, join{' '}
-          <Link href="/docs/listening-sessions">synchronized listening sessions</Link>, and manage
-          your <Link href="/docs/account-privacy">account and privacy settings</Link>.
-        </p>
-        <p>
-          You can browse public songs without an account. Guest playback uses previews when
-          available, while signed-in listeners can keep favorites, playlists, and listening history.
-          The <Link href="/docs/player">player guide</Link> covers playback controls, and
-          <Link href="/help/troubleshooting"> troubleshooting</Link> helps with playback, sign-in,
-          and playlist-link problems.
-        </p>
-        <p>
-          Geet is open source and welcomes independent artists and contributors. Read about{' '}
-          <Link href="/docs/product-guides">artist uploads, credits, and music rights</Link>, then
-          follow the <Link href="/docs/contributing">contribution guide</Link> or{' '}
-          <Link href="/docs/developer-setup">set up the project locally</Link>. For quick answers,
-          browse the <Link href="/help/faq">Geet FAQ</Link>.
-        </p>
       </section>
 
       <footer className="geet-home-footer">

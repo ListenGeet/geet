@@ -1,5 +1,3 @@
-import type { Metadata } from 'next';
-export const metadata: Metadata = { title: 'Privacy', description: 'Learn what information Geet stores, which service providers help run the service, and how to manage preferences or request account and data deletion.', alternates: { canonical: '/privacy', languages: { en: '/privacy', 'x-default': '/privacy' } }, openGraph: { title: 'Privacy', description: 'Learn what information Geet stores, which service providers help run the service, and how to manage preferences or request account and data deletion.', url: '/privacy', siteName: 'Geet', type: 'article' }, twitter: { card: 'summary', title: 'Privacy', description: 'Learn what information Geet stores, which service providers help run the service, and how to manage preferences or request account and data deletion.' } };
 export default function PrivacyPage() {
   return (
     <main className="legal-page">
