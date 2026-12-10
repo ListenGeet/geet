@@ -1,5 +1,6 @@
 'use client';
 
+import { cdnAsset } from '@/lib/cdn';
 import { ClockCounterClockwise, Play, X } from '@phosphor-icons/react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -220,7 +221,7 @@ export function SearchScreen({
           <EmptyState
             title="Search needs a connection"
             sentence="Check your connection and try again."
-            image="/illustrations/offline.svg"
+            image={cdnAsset('/illustrations/offline.svg')}
           />
         ) : data?.songs.length ? (
           <TrackRows tracks={data.songs} source="Search" />
@@ -250,7 +251,7 @@ export function SearchScreen({
             <EmptyState
               title="Couldn't load this"
               sentence="Search needs a connection. Check your connection and try again."
-              image="/illustrations/offline.svg"
+              image={cdnAsset('/illustrations/offline.svg')}
               action={
                 <button className="btn btn-secondary" onClick={() => setQuery((value) => value)}>
                   {t('tryAgain')}
@@ -261,7 +262,7 @@ export function SearchScreen({
             <EmptyState
               title={`No songs for “${query}”`}
               sentence="Check the spelling, or search the artist's name."
-              image="/illustrations/no-results.svg"
+              image={cdnAsset('/illustrations/no-results.svg')}
               action={
                 <Link
                   className="btn btn-secondary"
@@ -276,7 +277,7 @@ export function SearchScreen({
               {type === 'all' && data.top ? (
                 <section className="search-top">
                   <Image
-                    src={data.top.coverUrl ?? '/illustrations/cover-fallback.svg'}
+                    src={cdnAsset(data.top.coverUrl ?? '/illustrations/cover-fallback.svg')}
                     alt={`${data.top.album || data.top.title} cover`}
                     width={96}
                     height={96}

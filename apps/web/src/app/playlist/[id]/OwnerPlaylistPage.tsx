@@ -1,5 +1,6 @@
 'use client';
 
+import { cdnAsset } from '@/lib/cdn';
 import { Play } from '@phosphor-icons/react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -117,7 +118,7 @@ export function OwnerPlaylistPage() {
           {(tracks.length ? tracks.slice(0, 4) : [null]).map((track, index) => (
             <Image
               key={track?.id ?? `fallback-${index}`}
-              src={track?.coverUrl ?? '/illustrations/cover-fallback.svg'}
+              src={cdnAsset(track?.coverUrl ?? '/illustrations/cover-fallback.svg')}
               alt=""
               width={180}
               height={180}
@@ -217,7 +218,7 @@ export function OwnerPlaylistPage() {
                 onClick={() => void player.playTrack(row.tracks!, tracks, playlist.name)}
               >
                 <Image
-                  src={row.tracks.coverUrl ?? '/illustrations/cover-fallback.svg'}
+                  src={cdnAsset(row.tracks.coverUrl ?? '/illustrations/cover-fallback.svg')}
                   alt=""
                   width={48}
                   height={48}

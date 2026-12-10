@@ -1,5 +1,6 @@
 'use client';
 
+import { cdnAsset } from '@/lib/cdn';
 import { ArrowLeft, CopySimple, Play, Shuffle } from '@phosphor-icons/react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -47,7 +48,7 @@ export function ArtistPage({
           {error ? (
             <>
               <Image
-                src="/illustrations/no-results.svg"
+                src={cdnAsset('/illustrations/no-results.svg')}
                 alt=""
                 width={240}
                 height={200}
@@ -71,7 +72,10 @@ export function ArtistPage({
       <header className="artist-hero">
         <Image
           className="artist-avatar"
-          src={data.imageUrl ?? data.tracks[0]?.coverUrl ?? '/illustrations/cover-fallback.svg'}
+          src={
+            data.imageUrl ??
+            cdnAsset(data.tracks[0]?.coverUrl ?? '/illustrations/cover-fallback.svg')
+          }
           alt={`${data.name} artist photo`}
           width={160}
           height={160}

@@ -1,5 +1,6 @@
 'use client';
 
+import { cdnAsset } from '@/lib/cdn';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -63,7 +64,7 @@ export default function ChatListPage() {
         <EmptyState
           title="Messages"
           sentence="Sign in to chat with friends and share music."
-          image="/illustrations/no-downloads.svg"
+          image={cdnAsset('/illustrations/no-downloads.svg')}
           action={
             <Link className="btn btn-primary" href="/sign-in">
               Sign in

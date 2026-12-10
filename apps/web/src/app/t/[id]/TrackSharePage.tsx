@@ -1,5 +1,6 @@
 'use client';
 
+import { cdnAsset } from '@/lib/cdn';
 import { Play } from '@phosphor-icons/react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -57,13 +58,13 @@ export function TrackSharePage({ id, initialTrack }: { id: string; initialTrack:
     <main className="share-page public-page">
       <Image
         className="share-cover"
-        src={track.coverUrl ?? '/illustrations/cover-fallback.svg'}
+        src={cdnAsset(track.coverUrl ?? '/illustrations/cover-fallback.svg')}
         alt={`${track.album || track.title} cover`}
         width={320}
         height={320}
         unoptimized
         onError={(event) => {
-          event.currentTarget.src = '/illustrations/cover-fallback.svg';
+          event.currentTarget.src = cdnAsset('/illustrations/cover-fallback.svg');
         }}
       />
       <h1>{track.title}</h1>

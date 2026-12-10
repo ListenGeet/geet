@@ -1,5 +1,6 @@
 'use client';
 
+import { cdnAsset } from '@/lib/cdn';
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -117,7 +118,7 @@ export default function FriendsPage() {
         <EmptyState
           title="Listen with friends"
           sentence="Add friends, chat, and listen to the same song at the same time."
-          image="/illustrations/no-downloads.svg"
+          image={cdnAsset('/illustrations/no-downloads.svg')}
           action={
             <Link className="btn btn-primary" href="/sign-in">
               Sign in

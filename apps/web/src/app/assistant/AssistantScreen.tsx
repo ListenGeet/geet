@@ -1,5 +1,6 @@
 'use client';
 
+import { cdnAsset } from '@/lib/cdn';
 import { useAuth } from '@clerk/nextjs';
 import { ArrowUp, Plus, X } from '@phosphor-icons/react';
 import Image from 'next/image';
@@ -271,7 +272,7 @@ export default function AssistantScreen() {
         <EmptyState
           title="Ask Geet"
           sentence="Sign in to ask about songs on Geet."
-          image="/illustrations/no-results.svg"
+          image={cdnAsset('/illustrations/no-results.svg')}
           action={
             <Link className="btn btn-primary" href="/sign-in">
               Sign in
@@ -338,7 +339,9 @@ export default function AssistantScreen() {
                               {card.tracks.slice(0, 8).map((track) => (
                                 <div className="assistant-track" key={track.id}>
                                   <Image
-                                    src={track.coverUrl ?? '/illustrations/cover-fallback.svg'}
+                                    src={cdnAsset(
+                                      track.coverUrl ?? '/illustrations/cover-fallback.svg',
+                                    )}
                                     alt=""
                                     width={48}
                                     height={48}

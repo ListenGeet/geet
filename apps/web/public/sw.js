@@ -2,18 +2,23 @@
    Goal: the app looks and works the same offline as online, using whatever was cached while online. */
 const AUDIO = 'geet-audio-v1';       // saved songs (also written by src/lib/offline.ts)
 const COVERS = 'geet-covers-v1';     // artwork of saved songs (also written by src/lib/offline.ts)
-const SHELL = 'geet-shell-v5';       // static assets
+const SHELL = 'geet-shell-v6';       // static assets
 const PAGES = 'geet-pages-v2';       // HTML of pages the person has visited
 const DATA = 'geet-data-v2';         // small public catalogue responses and lyrics
 const DATA_LIMIT = 100;
 const KEEP = [AUDIO, COVERS, SHELL, PAGES, DATA];
+const CDN = 'https://cdn.listengeet.com';
+const SHARED_ASSETS = [
+  '/brand/geet-wordmark-white.png', '/brand/geet-wordmark-white-bars.png',
+  '/illustrations/cover-fallback.svg', '/illustrations/error.svg',
+  '/illustrations/no-downloads.svg', '/illustrations/no-results.svg', '/illustrations/offline.svg',
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll([
-    '/offline.html', '/brand/geet-wordmark-white.png', '/brand/geet-wordmark-white-bars.png', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png',
+    '/offline.html', '/illustrations/offline.svg', '/illustrations/cover-fallback.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png',
     '/icons/shortcut-search-96.png', '/icons/shortcut-library-96.png', '/icons/shortcut-offline-96.png',
-    '/illustrations/offline.svg', '/illustrations/cover-fallback.svg', '/illustrations/no-downloads.svg',
-    '/illustrations/no-results.svg', '/illustrations/error.svg',
+    ...SHARED_ASSETS.map((path) => `${CDN}${path}`),
   ])));
 });
 self.addEventListener('activate', (e) => e.waitUntil(
@@ -93,7 +98,22 @@ async function cachePublicData(req) {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  const isSharedCdnAsset = url.origin === CDN &&
+    (url.pathname.startsWith('/brand/') || url.pathname.startsWith('/illustrations/'));
+  if (req.method !== 'GET' || (url.origin !== self.location.origin && !isSharedCdnAsset)) return;
+
+  // Shared design files are cross-origin and must be fetched with CORS enabled by the CDN.
+  if (isSharedCdnAsset) {
+    e.respondWith(caches.open(SHELL).then(async (cache) => {
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      const response = await fetch(new Request(req.url, { mode: 'cors', credentials: 'omit' }));
+      if (response.ok && !response.redirected && response.type !== 'opaque')
+        await cache.put(req, response.clone());
+      return response;
+    }));
+    return;
+  }
 
   if (url.pathname.startsWith('/offline-audio/')) { e.respondWith(serveOfflineAudio(req, url.pathname.split('/').pop())); return; }
 

@@ -1,3 +1,4 @@
+import { cdnAsset } from '@/lib/cdn';
 import Link from 'next/link';
 import { EmptyState } from '@/components/catalogue/CatalogueComponents';
 
@@ -7,7 +8,7 @@ export default function NotFound() {
       <EmptyState
         title="We couldn't find that page"
         sentence="Check the address, or go back to the songs."
-        image="/illustrations/error.svg"
+        image={cdnAsset('/illustrations/error.svg')}
         action={
           <Link className="btn btn-secondary" href="/">
             Go to Home

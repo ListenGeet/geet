@@ -1,4 +1,6 @@
-﻿'use client';
+'use client';
+
+import { cdnAsset } from '@/lib/cdn';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Image from 'next/image';
@@ -816,7 +818,7 @@ export default function AdminPage() {
             {promos.map((promo) => (
               <article key={promo.id}>
                 <Image
-                  src={promo.imageUrl ?? '/illustrations/cover-fallback.svg'}
+                  src={cdnAsset(promo.imageUrl ?? '/illustrations/cover-fallback.svg')}
                   alt=""
                   width={120}
                   height={50}

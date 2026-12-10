@@ -1,5 +1,6 @@
 'use client';
 
+import { cdnAsset } from '@/lib/cdn';
 import { useEffect, useState, useRef, use } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -686,7 +687,7 @@ export default function JamRoomPage({ params }: { params: Promise<{ id: string }
         <div className="jam-cover-container">
           <div className="jam-artwork-wrap">
             <img
-              src={currentSong?.coverUrl ?? '/illustrations/cover-fallback.svg'}
+              src={cdnAsset(currentSong?.coverUrl ?? '/illustrations/cover-fallback.svg')}
               alt=""
               className="jam-cover-320"
               width={320}

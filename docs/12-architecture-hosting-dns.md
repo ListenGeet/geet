@@ -28,6 +28,29 @@ Key properties:
 
 ## Domains and environments
 
+### Shared design assets
+
+`cdn-assets/` is the source for reusable wordmarks and illustrations served from `cdn.listengeet.com`.
+It is a separate Vercel static project: create a project from this repository with **Root Directory**
+set to `cdn-assets`, **Framework Preset** set to Other, and no build command. Its `public/` folder is
+the output directory and maps directly to the URL root (`public/brand/...` is `/brand/...`). Add
+`cdn.listengeet.com` as the project's production domain and point its DNS record to Vercel. The
+checked-in `vercel.json` adds permissive CORS for browser and service-worker fetches and long-lived
+static caching. The assets are public design files; this project needs no environment variables,
+storage credentials, or Supabase configuration.
+
+Web and mobile use the stable `https://cdn.listengeet.com` base in production. For local web work,
+unset `NEXT_PUBLIC_CDN_BASE_URL` to use the matching copies under `apps/web/public`; set it to a
+different CDN base to preview an asset deployment. Mobile uses the stable base by default and can
+override it with `EXPO_PUBLIC_CDN_BASE_URL`. Configure the applicable public value only when using
+an alternate asset host.
+
+To publish an asset change, add or replace its file under `cdn-assets/` and deploy that folder's
+Vercel project. Since the CDN uses immutable caching and the web service worker caches by URL, give
+changed files a new filename and update the references in the same commit. Keep web PWA icons,
+manifest, offline HTML, and its offline illustration in `apps/web/public`; keep mobile fonts, app
+icons, adaptive icon, and splash image in `apps/mobile/assets`.
+
 | Environment | Web | API | Branch | Supabase | Bucket | Clerk |
 |---|---|---|---|---|---|---|
 | Production | `listengeet.com` (`www` redirects to apex) | `api.listengeet.com` | `main` | `geet-prod` | `geet-prod-audio` | Production instance |

@@ -1,5 +1,6 @@
 'use client';
 
+import { cdnAsset } from '@/lib/cdn';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
@@ -145,7 +146,7 @@ export default function LibraryPage() {
         <EmptyState
           title="Your music, all in one place"
           sentence="Sign in to keep favourites, playlists, history, and downloads."
-          image="/illustrations/no-downloads.svg"
+          image={cdnAsset('/illustrations/no-downloads.svg')}
           action={
             <Link className="btn btn-primary" href="/sign-in">
               Sign in
@@ -269,7 +270,7 @@ export default function LibraryPage() {
               </span>
               {favoriteTracks[0] ? (
                 <Image
-                  src={favoriteTracks[0].coverUrl ?? '/illustrations/cover-fallback.svg'}
+                  src={cdnAsset(favoriteTracks[0].coverUrl ?? '/illustrations/cover-fallback.svg')}
                   alt=""
                   width={58}
                   height={58}
@@ -294,7 +295,7 @@ export default function LibraryPage() {
               </span>
               {downloads[0] ? (
                 <Image
-                  src={downloads[0].coverUrl ?? '/illustrations/cover-fallback.svg'}
+                  src={cdnAsset(downloads[0].coverUrl ?? '/illustrations/cover-fallback.svg')}
                   alt=""
                   width={58}
                   height={58}
@@ -389,7 +390,7 @@ export default function LibraryPage() {
                         }
                       >
                         <Image
-                          src={item.coverUrl ?? '/illustrations/cover-fallback.svg'}
+                          src={cdnAsset(item.coverUrl ?? '/illustrations/cover-fallback.svg')}
                           alt=""
                           width={48}
                           height={48}

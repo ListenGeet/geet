@@ -1,5 +1,6 @@
 'use client';
 
+import { cdnAsset } from '@/lib/cdn';
 import {
   ArrowLeft,
   ArrowRight,
@@ -235,7 +236,12 @@ function Footer() {
     <footer className="site-footer">
       <div className="footer-columns">
         <div className="footer-brand">
-          <img src="/brand/geet-wordmark-white-bars.png" alt="Geet" width={67} height={22} />
+          <img
+            src={cdnAsset('/brand/geet-wordmark-white-bars.png')}
+            alt="Geet"
+            width={67}
+            height={22}
+          />
           <p>
             Music sounds <span>better together.</span>
           </p>
@@ -496,7 +502,7 @@ function RightPanel({
           {player.track ? (
             <>
               <img
-                src={player.track.coverUrl ?? '/illustrations/cover-fallback.svg'}
+                src={cdnAsset(player.track.coverUrl ?? '/illustrations/cover-fallback.svg')}
                 alt={`${player.track.album || player.track.title} cover`}
               />
               <h2>{player.track.title}</h2>
@@ -618,7 +624,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="admin-app">
         <header className="admin-shell-header">
           <div>
-            <img src="/brand/geet-wordmark-white-bars.png" alt="Geet" width={62} height={20} />
+            <img
+              src={cdnAsset('/brand/geet-wordmark-white-bars.png')}
+              alt="Geet"
+              width={62}
+              height={20}
+            />
             <span>Admin</span>
           </div>
           <Link href="/">Back to Geet</Link>
@@ -634,7 +645,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     >
       <header className="phone-header">
         <Link href="/" aria-label="Geet home">
-          <img src="/brand/geet-wordmark-white-bars.png" alt="Geet" width={62} height={20} />
+          <img
+            src={cdnAsset('/brand/geet-wordmark-white-bars.png')}
+            alt="Geet"
+            width={62}
+            height={20}
+          />
         </Link>
         <span className="phone-title">{pathname === '/' ? '' : title}</span>
         <div className="phone-account">
@@ -678,7 +694,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       <aside className="desktop-sidebar">
         <Link className="sidebar-logo" href="/">
-          <img src="/brand/geet-wordmark-white.png" alt="Geet" width={92} height={30} />
+          <img src={cdnAsset('/brand/geet-wordmark-white.png')} alt="Geet" width={92} height={30} />
         </Link>
         <NavItems mode="side" unreadFriends={unreadSocial} />
         <div className="sidebar-library">

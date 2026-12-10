@@ -1,5 +1,6 @@
 'use client';
 
+import { cdnAsset } from '@/lib/cdn';
 import { useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -16,7 +17,13 @@ export default function ErrorPage({
   }, [error.digest]);
   return (
     <main className="error-page">
-      <Image src="/illustrations/error.svg" alt="" width={240} height={200} unoptimized />
+      <Image
+        src={cdnAsset('/illustrations/error.svg')}
+        alt=""
+        width={240}
+        height={200}
+        unoptimized
+      />
       <h1>Couldn't load this</h1>
       <p>Check your connection and try again.</p>
       <button className="btn btn-secondary" onClick={reset}>

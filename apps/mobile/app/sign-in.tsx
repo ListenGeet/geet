@@ -6,13 +6,14 @@ import { isClerkAPIResponseError, useSignIn, useSignUp, useSSO } from '@clerk/cl
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { hasClerk } from '@/auth';
+import { cdnAsset } from '@/shared/cdn';
 import { Button } from '@/components/Button';
 import { T } from '@/components/Text';
 import { useLocale } from '@/i18n';
 import { colors, radii } from '@/theme';
 
 WebBrowser.maybeCompleteAuthSession();
-const wordmark = require('../assets/brand/geet-wordmark-white.png');
+const wordmark = { uri: cdnAsset('/brand/geet-wordmark-white.png') };
 
 type Step = 'email' | 'code';
 

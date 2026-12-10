@@ -1,5 +1,6 @@
 'use client';
 
+import { cdnAsset } from '@/lib/cdn';
 import { Play } from '@phosphor-icons/react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -132,7 +133,7 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
         <EmptyState
           title="Couldn't load this"
           sentence="Check your connection and try again."
-          image="/illustrations/error.svg"
+          image={cdnAsset('/illustrations/error.svg')}
           action={
             <button className="btn btn-secondary" onClick={() => setReload((value) => value + 1)}>
               {t('tryAgain')}
@@ -160,7 +161,9 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
                         tabIndex={-1}
                       >
                         <Image
-                          src={mix.tracks[0]?.coverUrl ?? '/illustrations/cover-fallback.svg'}
+                          src={cdnAsset(
+                            mix.tracks[0]?.coverUrl ?? '/illustrations/cover-fallback.svg',
+                          )}
                           alt=""
                           width={180}
                           height={180}

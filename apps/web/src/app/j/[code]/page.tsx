@@ -1,5 +1,6 @@
 'use client';
 
+import { cdnAsset } from '@/lib/cdn';
 import { useEffect, useState, use } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -29,7 +30,7 @@ export default function ShortJamLinkPage({ params }: { params: Promise<{ code: s
         <EmptyState
           title="Sign in to join this jam"
           sentence="You've been invited to a live jam on Geet. Sign in to listen together."
-          image="/illustrations/no-downloads.svg"
+          image={cdnAsset('/illustrations/no-downloads.svg')}
           action={
             <Link className="btn btn-primary" href={`/sign-in?redirect_url=/j/${code}`}>
               Sign in

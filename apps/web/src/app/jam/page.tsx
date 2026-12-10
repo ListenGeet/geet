@@ -1,5 +1,6 @@
 'use client';
 
+import { cdnAsset } from '@/lib/cdn';
 import { useState } from 'react';
 import { track as trackEvent } from '@vercel/analytics';
 import Link from 'next/link';
@@ -26,7 +27,7 @@ export default function JamHubPage() {
         <EmptyState
           title="Start or join a jam"
           sentence="Sign in free to listen to the same song at the same moment with friends."
-          image="/illustrations/no-downloads.svg"
+          image={cdnAsset('/illustrations/no-downloads.svg')}
           action={
             <Link className="btn btn-primary" href="/sign-in">
               Sign in

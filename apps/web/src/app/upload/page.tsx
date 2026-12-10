@@ -1,5 +1,6 @@
 'use client';
 
+import { cdnAsset } from '@/lib/cdn';
 import { parseBlob } from 'music-metadata';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
@@ -355,7 +356,7 @@ export default function UploadPage() {
             className="upload-confirmation-artwork"
             src={
               coverUnavailable
-                ? '/illustrations/cover-fallback.svg'
+                ? cdnAsset('/illustrations/cover-fallback.svg')
                 : `/api/cover/${uploadedTrack.trackId}`
             }
             alt={`Cover art for ${uploadedTrack.title}`}

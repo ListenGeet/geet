@@ -1,5 +1,6 @@
 'use client';
 
+import { cdnAsset } from '@/lib/cdn';
 import { Heart, Play } from '@phosphor-icons/react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -123,7 +124,7 @@ export function CoverCard({
     <button className="cover-card" onClick={() => void player.playTrack(track, list, source)}>
       <span className="cover-card-image">
         <Image
-          src={track.coverUrl ?? '/illustrations/cover-fallback.svg'}
+          src={cdnAsset(track.coverUrl ?? '/illustrations/cover-fallback.svg')}
           alt={`${track.album || track.title} cover`}
           width={180}
           height={180}
@@ -132,7 +133,7 @@ export function CoverCard({
           fetchPriority={priority ? 'high' : 'auto'}
           unoptimized
           onError={(event) => {
-            event.currentTarget.src = '/illustrations/cover-fallback.svg';
+            event.currentTarget.src = cdnAsset('/illustrations/cover-fallback.svg');
           }}
         />
         <span className="cover-card-play">
@@ -167,13 +168,13 @@ export function TrackRows({
           {ranked ? <span className="track-rank">{index + 1}</span> : null}
           <div className="track-row-main">
             <Image
-              src={track.coverUrl ?? '/illustrations/cover-fallback.svg'}
+              src={cdnAsset(track.coverUrl ?? '/illustrations/cover-fallback.svg')}
               alt={`${track.album || track.title} cover`}
               width={48}
               height={48}
               unoptimized
               onError={(event) => {
-                event.currentTarget.src = '/illustrations/cover-fallback.svg';
+                event.currentTarget.src = cdnAsset('/illustrations/cover-fallback.svg');
               }}
             />
             <span>
@@ -222,13 +223,13 @@ export function ArtistCards({
         return (
           <Link className="artist-card" href={`/artist/${encodeURIComponent(key)}`} key={key}>
             <Image
-              src={artist.coverUrl ?? '/illustrations/cover-fallback.svg'}
+              src={cdnAsset(artist.coverUrl ?? '/illustrations/cover-fallback.svg')}
               alt={`${name} artist image`}
               width={96}
               height={96}
               unoptimized
               onError={(event) => {
-                event.currentTarget.src = '/illustrations/cover-fallback.svg';
+                event.currentTarget.src = cdnAsset('/illustrations/cover-fallback.svg');
               }}
             />
             <span>{name}</span>
@@ -282,7 +283,7 @@ export function LoadingRows() {
 export function EmptyState({
   title,
   sentence,
-  image = '/illustrations/no-downloads.svg',
+  image = cdnAsset('/illustrations/no-downloads.svg'),
   action,
 }: {
   title: string;

@@ -1,3 +1,4 @@
+import { cdnAsset } from '@/lib/cdn';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -7,7 +8,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
     <main className="auth">
       <section className="auth-brand">
         <img
-          src="/brand/geet-wordmark-white.png"
+          src={cdnAsset('/brand/geet-wordmark-white.png')}
           width={1168}
           height={381}
           alt="Geet"
