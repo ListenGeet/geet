@@ -98,19 +98,19 @@ button,
   display: none;
 }
 
-.dark .geet-wordmark-dark {
+html.dark .geet-wordmark-dark {
   display: block;
 }
 
-.dark .geet-wordmark-light {
+html.dark .geet-wordmark-light {
   display: none;
 }
 
-:not(.dark) .geet-wordmark-dark {
+html:not(.dark) .geet-wordmark-dark {
   display: none;
 }
 
-:not(.dark) .geet-wordmark-light {
+html:not(.dark) .geet-wordmark-light {
   display: block;
 }
 

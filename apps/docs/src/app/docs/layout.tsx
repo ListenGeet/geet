@@ -19,8 +19,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               width={67}
             />
             <Image
-              alt=""
-              aria-hidden="true"
+              alt="Geet"
               className="geet-wordmark geet-wordmark-light"
               height={22}
               priority
