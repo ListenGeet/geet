@@ -651,7 +651,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div
       className={`app-shell ${scrolled ? 'has-scrolled' : ''} ${
         pathname === '/assistant' ? 'assistant-route' : ''
-      }`}
+      } ${pathname.startsWith('/chat/') ? 'chat-thread-route' : ''}`}
     >
       <header className="phone-header">
         <Link href="/" aria-label="Geet home">
