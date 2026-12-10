@@ -39,17 +39,17 @@ checked-in `vercel.json` adds permissive CORS for browser and service-worker fet
 static caching. The assets are public design files; this project needs no environment variables,
 storage credentials, or Supabase configuration.
 
-Web and mobile use the stable `https://cdn.listengeet.com` base in production. For local web work,
-unset `NEXT_PUBLIC_CDN_BASE_URL` to use the matching copies under `apps/web/public`; set it to a
-different CDN base to preview an asset deployment. Mobile uses the stable base by default and can
-override it with `EXPO_PUBLIC_CDN_BASE_URL`. Configure the applicable public value only when using
-an alternate asset host.
+Web and mobile use the stable `https://cdn.listengeet.com` base in every environment. Set
+`NEXT_PUBLIC_CDN_BASE_URL` or `EXPO_PUBLIC_CDN_BASE_URL` only to preview another asset deployment.
+Web icons, favicons, the default social image, email images, wordmarks, and illustrations are served
+from this project. Mobile app icon and splash files also publish here; Expo keeps local copies as
+build inputs because native packaging reads those files during its build.
 
 To publish an asset change, add or replace its file under `apps/cdn-assets/` and deploy that folder's
 Vercel project. Since the CDN uses immutable caching and the web service worker caches by URL, give
-changed files a new filename and update the references in the same commit. Keep web PWA icons,
-manifest, offline HTML, and its offline illustration in `apps/web/public`; keep mobile fonts, app
-icons, adaptive icon, and splash image in `apps/mobile/assets`.
+changed files a new filename and update the references in the same commit. Keep the web manifest and
+offline HTML in `apps/web/public`; keep mobile fonts and the local copies of app icons, adaptive icon,
+and splash image in `apps/mobile/assets` for native packaging.
 
 | Environment | Web | API | Branch | Supabase | Bucket | Clerk |
 |---|---|---|---|---|---|---|

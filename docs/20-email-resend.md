@@ -152,7 +152,7 @@ Each has an `.html` and a `.txt` (plain text is required: send both). Placeholde
 ### Design rules (match doc 01)
 - Black background (`#000000`) set explicitly with `bgcolor`, so dark-mode inversion in mail apps does not wreck it. White text, `#B3B3B3` secondary. Footer text uses `#8A8A8A` (readable on black) instead of the app's `#6B6B6B`.
 - One yellow pill button per email, built as a table so it survives Outlook. Yellow also marks the numbers, the kicker, "better together", and the five-bar mark above headings (built from table cells, no image).
-- Logo from `https://listengeet.com/email/email-logo.png` (160×39 displayed, 2× source). **Publish `emails/assets/*` at `web/public/email/`.**
+- Logo from `https://cdn.listengeet.com/email/email-logo.png` (160×39 displayed, 2× source). Publish email images in `apps/cdn-assets/public/email/`.
 - 600 px wide, single column, fully fluid under 620 px, 16 px body, 34 px heading (28 px on phones). Outfit and Inter are named first; where mail apps ignore web fonts they fall back to Avenir Next / Segoe UI / Helvetica / Arial, and Gurmukhi and Devanagari fall back to system Noto fonts.
 - Alt text on every image; layout tables use `role="presentation"`; hidden preheader text per email; each message under 100 KB (Gmail clips at about 102 KB).
 - No tracking pixels, no remote fonts, no JavaScript, no background images, no GIFs.

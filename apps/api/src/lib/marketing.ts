@@ -108,7 +108,7 @@ export function marketingVariables(
     vars[`track${number}_url`] = id ? absoluteAppUrl(`/t/${id}`) : absoluteAppUrl('/');
     vars[`track${number}_cover`] = id
       ? absoluteAppUrl(`/api/cover/${id}`)
-      : absoluteAppUrl('/og/geet-default.jpg');
+      : 'https://cdn.listengeet.com/og/geet-default.jpg';
   }
   return vars;
 }

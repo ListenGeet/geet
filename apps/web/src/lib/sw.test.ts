@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const pub = resolve(process.cwd(), 'public');
@@ -14,10 +14,19 @@ const sharedAssets = sw.slice(
 );
 const localPrecaches = [...install.matchAll(/'(\/[^']+)'/g)].map((m) => m[1] as string);
 const cdnPrecaches = [...sharedAssets.matchAll(/'(\/[^']+)'/g)].map((m) => m[1] as string);
+const cdnRoot = resolve(process.cwd(), '../../apps/cdn-assets/public');
+
+function listImageAssets(directory: string, prefix = ''): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const relative = join(prefix, entry.name).replaceAll('\\', '/');
+    if (entry.isDirectory()) return listImageAssets(resolve(directory, entry.name), relative);
+    return /\.(png|jpe?g|webp|gif|svg|ico|avif)$/i.test(entry.name) ? [`/${relative}`] : [];
+  });
+}
 
 describe('sw.js', () => {
-  it('uses the v6 shell cache and keeps the other cache names', () => {
-    expect(sw).toContain("const SHELL = 'geet-shell-v6'");
+  it('uses the v7 shell cache and keeps the other cache names', () => {
+    expect(sw).toContain("const SHELL = 'geet-shell-v7'");
     expect(sw).not.toContain('geet-shell-v3');
     for (const n of ['geet-audio-v1', 'geet-covers-v1', 'geet-pages-v2', 'geet-data-v2'])
       expect(sw).toContain(n);
@@ -29,19 +38,20 @@ describe('sw.js', () => {
   });
 
   it('precaches only files that exist, or install fails', () => {
-    expect(localPrecaches.length).toBeGreaterThan(5);
+    expect(localPrecaches.length).toBeGreaterThan(1);
     for (const path of localPrecaches)
       expect(existsSync(resolve(pub, path.slice(1))), path).toBe(true);
     expect(cdnPrecaches.length).toBeGreaterThan(5);
     for (const path of cdnPrecaches)
       expect(
-        existsSync(resolve(process.cwd(), '../../apps/cdn-assets/public', path.slice(1))),
+        existsSync(resolve(cdnRoot, path.slice(1))),
         path,
       ).toBe(true);
+    for (const path of listImageAssets(cdnRoot)) expect(cdnPrecaches).toContain(path);
   });
 
-  it('serves /brand/ cache-first like /icons/', () => {
-    expect(sw).toContain("url.pathname.startsWith('/brand/')");
+  it('caches listed CDN image paths cache-first', () => {
+    expect(sw).toContain('SHARED_ASSETS.includes(url.pathname)');
   });
 
   it('caches CORS-enabled CDN illustrations and wordmarks for offline use', () => {

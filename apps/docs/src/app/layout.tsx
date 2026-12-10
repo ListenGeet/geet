@@ -13,6 +13,13 @@ export const metadata = {
   },
   description:
     'Learn how to listen, build playlists, connect with friends, support independent artists, and contribute to Geet.',
+  icons: {
+    icon: [
+      { url: 'https://cdn.listengeet.com/docs/icon.svg', type: 'image/svg+xml' },
+      { url: 'https://cdn.listengeet.com/docs/favicon.ico', sizes: 'any' },
+    ],
+    apple: 'https://cdn.listengeet.com/docs/apple-icon.png',
+  },
   keywords: [
     'Geet',
     'Geet music',

@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import Image from 'next/image';
 import { DocsLayout } from 'fumadocs-ui/layouts/docs';
 import { source } from '@/lib/source';
 
@@ -10,20 +9,18 @@ export default function Layout({ children }: { children: ReactNode }) {
       nav={{
         title: (
           <span className="geet-brand-link">
-            <Image
+            <img
               alt="Geet"
               className="geet-wordmark geet-wordmark-dark"
               height={22}
-              priority
-              src="/brand/geet-wordmark-white-bars.png"
+              src="https://cdn.listengeet.com/brand/geet-wordmark-white-bars.png"
               width={67}
             />
-            <Image
+            <img
               alt="Geet"
               className="geet-wordmark geet-wordmark-light"
               height={22}
-              priority
-              src="/brand/geet-wordmark-black-bars.png"
+              src="https://cdn.listengeet.com/brand/geet-wordmark-black-bars.png"
               width={67}
             />
           </span>

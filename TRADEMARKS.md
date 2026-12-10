@@ -6,8 +6,9 @@ The code in this repository is licensed under AGPL-3.0-only (see `LICENSE`). Tha
 
 - The name "Geet" and "listengeet.com".
 - The wordmark and the logo (the yellow disc with five bars, and the bars-only mark).
-- Everything in `web/public/brand/`, `web/public/icons/`, `web/public/favicon.*`, `web/public/og/` and `web/public/email/`.
-- The five illustrations in `web/public/illustrations/` and the sign-in sound in `web/public/audio/`.
+- Everything in `apps/cdn-assets/public/brand/`, `apps/cdn-assets/public/icons/`,
+  `apps/cdn-assets/public/favicon.*`, `apps/cdn-assets/public/og/` and `apps/cdn-assets/public/email/`.
+- The illustrations in `apps/cdn-assets/public/illustrations/` and the sign-in sound in `apps/web/public/audio/`.
 
 These files stay in the repository because the site needs them to run. You may read and build them as part of running this code for your own review or development. You may not use them to present a service as Geet.
 

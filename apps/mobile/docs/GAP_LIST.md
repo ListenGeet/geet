@@ -8,7 +8,7 @@ Handlers for friends, chat, jams, uploads, downloads, lyrics, history and AI cha
 | # | Docs say | Code does | Followed |
 |---|---|---|---|
 | 1 | Home is "sections" | `GET /api/home` returns flat lists: `newTracks, popular, artists, promos, personalized, jumpBack, dailyMixes, artistsYouLike` | Code |
-| 2 | Cover URL `/api/cover/{id}` | Relative path; `artistsYouLike` can contain `/illustrations/cover-fallback.svg` (a web-only asset) | Prefix API base; illustration paths draw the duotone fallback |
+| 2 | Cover URL `/api/cover/{id}` | Relative API paths use the API base; illustration fallbacks are absolute CDN URLs | Load cover fallbacks directly from `cdn.listengeet.com` |
 | 3 | `GET /api/promos` | No such route. Promos come inside `/api/home` with signed `imageUrl` and a `link` that is `/path` or `https://` | Code |
 | 4 | `POST /api/ai/playlist {name, trackIds}` | Route is `POST /api/ai/confirm {action: create or add, name, playlistId, trackIds}` | Code (Phase 5) |
 | 5 | `GET/PATCH/DELETE /api/playlists/{id}`, `PUT /{id}/order` | Only `/api/playlists` (GET, POST, PATCH `{id,name}`, DELETE `{id}`) and `/api/playlists/{id}/tracks` (POST, DELETE `{trackId}`). No single-playlist GET or order route in the file list. Web page calls these shapes | Code; re-verified in Phase 3 (may need a backend change for playlist detail and reorder) |

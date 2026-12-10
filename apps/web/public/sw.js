@@ -2,7 +2,7 @@
    Goal: the app looks and works the same offline as online, using whatever was cached while online. */
 const AUDIO = 'geet-audio-v1';       // saved songs (also written by src/lib/offline.ts)
 const COVERS = 'geet-covers-v1';     // artwork of saved songs (also written by src/lib/offline.ts)
-const SHELL = 'geet-shell-v6';       // static assets
+const SHELL = 'geet-shell-v7';       // static assets
 const PAGES = 'geet-pages-v2';       // HTML of pages the person has visited
 const DATA = 'geet-data-v2';         // small public catalogue responses and lyrics
 const DATA_LIMIT = 100;
@@ -10,14 +10,26 @@ const KEEP = [AUDIO, COVERS, SHELL, PAGES, DATA];
 const CDN = 'https://cdn.listengeet.com';
 const SHARED_ASSETS = [
   '/brand/geet-wordmark-white.png', '/brand/geet-wordmark-white-bars.png',
+  '/brand/geet-wordmark-black.png', '/brand/geet-wordmark-black-bars.png',
+  '/brand/geet-wordmark-black-on-white.png', '/brand/geet-wordmark-black-on-white-bars.png',
   '/illustrations/cover-fallback.svg', '/illustrations/error.svg',
   '/illustrations/no-downloads.svg', '/illustrations/no-results.svg', '/illustrations/offline.svg',
+  '/illustrations/mobile/error.png', '/illustrations/mobile/no-downloads.png',
+  '/illustrations/mobile/no-results.png', '/illustrations/mobile/offline.png',
+  '/favicon.svg', '/favicon.ico', '/og/geet-default.jpg',
+  '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png',
+  '/icons/shortcut-search-96.png', '/icons/shortcut-library-96.png', '/icons/shortcut-offline-96.png',
+  '/icons/favicon-16.png', '/icons/favicon-32.png', '/icons/favicon-48.png',
+  '/icons/apple-touch-icon.png', '/icons/mobile/icon.png', '/icons/mobile/icon-192.png',
+  '/icons/mobile/adaptive-icon.png',
+  '/docs/icon.svg', '/docs/favicon.ico', '/docs/apple-icon.png',
+  '/email/email-logo.png', '/email/hero-sample.jpg', '/email/cover-sample-1.png',
+  '/email/cover-sample-2.png', '/email/cover-sample-3.png',
 ];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll([
-    '/offline.html', '/illustrations/offline.svg', '/illustrations/cover-fallback.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png',
-    '/icons/shortcut-search-96.png', '/icons/shortcut-library-96.png', '/icons/shortcut-offline-96.png',
+    '/offline.html', '/manifest.webmanifest',
     ...SHARED_ASSETS.map((path) => `${CDN}${path}`),
   ])));
 });
@@ -98,8 +110,7 @@ async function cachePublicData(req) {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
-  const isSharedCdnAsset = url.origin === CDN &&
-    (url.pathname.startsWith('/brand/') || url.pathname.startsWith('/illustrations/'));
+  const isSharedCdnAsset = url.origin === CDN && SHARED_ASSETS.includes(url.pathname);
   if (req.method !== 'GET' || (url.origin !== self.location.origin && !isSharedCdnAsset)) return;
 
   // Shared design files are cross-origin and must be fetched with CORS enabled by the CDN.
@@ -154,7 +165,7 @@ self.addEventListener('fetch', (e) => {
   }
 
   // Next.js static files, fonts and icons never change for a given URL: cache first.
-  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/brand/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/illustrations/')) {
+  if (url.pathname.startsWith('/_next/static/')) {
     e.respondWith(caches.open(SHELL).then(async (c) => {
       const hit = await c.match(req);
       if (hit) return hit;
@@ -172,15 +183,15 @@ self.addEventListener('push', (e) => {
     const title = payload.title || 'Geet';
     const options = {
       body: payload.body || '',
-      icon: payload.icon || '/icons/icon-192.png',
-      badge: payload.badge || '/icons/icon-192.png',
+      icon: payload.icon || `${CDN}/icons/icon-192.png`,
+      badge: payload.badge || `${CDN}/icons/icon-192.png`,
       data: payload.data || {},
       tag: payload.tag || undefined,
     };
     e.waitUntil(self.registration.showNotification(title, options));
   } catch (err) {
     const text = e.data.text();
-    e.waitUntil(self.registration.showNotification('Geet', { body: text, icon: '/icons/icon-192.png' }));
+    e.waitUntil(self.registration.showNotification('Geet', { body: text, icon: `${CDN}/icons/icon-192.png` }));
   }
 });
 

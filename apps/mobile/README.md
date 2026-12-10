@@ -14,6 +14,8 @@ npm run typecheck && npm run lint && npm test
 
 If dependency versions drift, run `npx expo install --fix`. Pins here come from `expo@58.1.2`'s `bundledNativeModules.json`.
 Without `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` the app runs as a guest only.
+Shared wordmarks and illustrations load from `https://cdn.listengeet.com`; use `EXPO_PUBLIC_CDN_BASE_URL` to preview another asset deployment. App icon and splash image files remain in `assets/icons/` as native build inputs and are also published under the CDN.
+
 Local backend: `EXPO_PUBLIC_API_URL=http://10.0.2.2:3001` (emulator to host). Cleartext HTTP may need
 `expo-build-properties` `usesCleartextTraffic` for local work; production is HTTPS.
 

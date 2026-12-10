@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="apps/web/public/og/geet-default.jpg" alt="Geet — Music sounds better together" width="720" />
+  <img src="https://cdn.listengeet.com/og/geet-default.jpg" alt="Geet — Music sounds better together" width="720" />
 
   <h1>Geet</h1>
 

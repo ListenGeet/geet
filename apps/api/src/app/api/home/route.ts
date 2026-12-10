@@ -129,7 +129,7 @@ export async function GET(request: Request) {
           artistMap.set(key, {
             artist: name,
             artistKey: key,
-            coverUrl: '/illustrations/cover-fallback.svg',
+            coverUrl: 'https://cdn.listengeet.com/illustrations/cover-fallback.svg',
           });
       }
       artistsYouLike = [...artistMap.values()].slice(0, 12);

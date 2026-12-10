@@ -1,9 +1,12 @@
 const productionBase = 'https://cdn.listengeet.com';
 const configuredBase = process.env.NEXT_PUBLIC_CDN_BASE_URL?.replace(/\/$/, '');
-const base = configuredBase || (process.env.NODE_ENV === 'production' ? productionBase : '');
+const base = configuredBase || productionBase;
+const hostedPaths = ['/brand/', '/illustrations/', '/icons/', '/email/', '/og/'];
 
-/** Build a shared asset URL, using the web app's local public copy during development by default. */
+/** Build a URL for one of the public image files hosted by the shared CDN project. */
 export function cdnAsset(path: string): string {
-  if (!path.startsWith('/brand/') && !path.startsWith('/illustrations/')) return path;
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  if (!hostedPaths.some((prefix) => path.startsWith(prefix)) && !/^\/favicon\.(ico|svg)$/.test(path))
+    return path;
   return `${base}${path}`;
 }
