@@ -116,6 +116,21 @@ describe('security headers', () => {
   it('web CSP allows eval only in dev', () => {
     expect(webCsp({ dev: true })).toContain("'unsafe-eval'");
   });
+  it('web CSP allows the Google Analytics tag and collection endpoints', () => {
+    const directives = Object.fromEntries(
+      webCsp()
+        .split('; ')
+        .map((directive) => {
+          const [name, ...sources] = directive.split(' ');
+          return [name, sources];
+        }),
+    );
+    expect(directives['script-src']).toContain('https://www.googletagmanager.com');
+    expect(directives['img-src']).toContain('https://*.google-analytics.com');
+    expect(directives['connect-src']).toContain('https://*.google-analytics.com');
+    expect(directives['connect-src']).toContain('https://analytics.google.com');
+    expect(directives['connect-src']).toContain('https://*.analytics.google.com');
+  });
   it('permissions policy disables camera, microphone, geolocation', () => {
     const p = apiSecurityHeaders().find((h) => h.key === 'Permissions-Policy')?.value;
     expect(p).toBe('camera=(), microphone=(), geolocation=()');

@@ -12,7 +12,7 @@ interface WebOptions {
 
 /**
  * Content-Security-Policy for the web app (docs/18): self, Clerk, Supabase (https and wss),
- * storage hosts (B2, Supabase Storage, optional cdn.), no Google fonts (self-hosted).
+ * storage hosts (B2, Supabase Storage, optional cdn.), Google Analytics, no Google fonts (self-hosted).
  * Inline scripts are allowed because Next.js emits inline bootstrap scripts; a nonce would force
  * every page to render per request. Tighten in Phase 7.
  */
@@ -29,6 +29,7 @@ export function webCsp({ dev = false, extraConnect = [] }: WebOptions = {}): str
       ...clerk,
       'https://cdn.protect.clerk.com',
       'https://challenges.cloudflare.com',
+      'https://www.googletagmanager.com',
     ],
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': [
@@ -38,6 +39,7 @@ export function webCsp({ dev = false, extraConnect = [] }: WebOptions = {}): str
       'https://img.clerk.com',
       ...storage,
       ...supabase.slice(0, 1),
+      'https://*.google-analytics.com',
     ],
     'font-src': ["'self'"],
     'media-src': ["'self'", 'blob:', ...storage, ...supabase.slice(0, 1)],
@@ -48,6 +50,9 @@ export function webCsp({ dev = false, extraConnect = [] }: WebOptions = {}): str
       ...supabase,
       ...storage,
       ...extraConnect,
+      'https://*.google-analytics.com',
+      'https://analytics.google.com',
+      'https://*.analytics.google.com',
     ],
     'frame-src': ['https://challenges.cloudflare.com', ...clerk],
     'worker-src': ["'self'", 'blob:'],
