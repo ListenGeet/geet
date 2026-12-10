@@ -35,7 +35,7 @@ describe('sw.js', () => {
     expect(cdnPrecaches.length).toBeGreaterThan(5);
     for (const path of cdnPrecaches)
       expect(
-        existsSync(resolve(process.cwd(), '../../cdn-assets/public', path.slice(1))),
+        existsSync(resolve(process.cwd(), '../../apps/cdn-assets/public', path.slice(1))),
         path,
       ).toBe(true);
   });
