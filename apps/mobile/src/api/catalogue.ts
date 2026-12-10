@@ -1,5 +1,11 @@
 import type { Api } from './client';
-import type { ArtistPageData, HomeData, SearchData, SearchHistoryItem, Track } from './types';
+import type {
+  ArtistPageData,
+  HomeData,
+  SearchData,
+  SearchHistoryItem,
+  Track,
+} from './types';
 
 const qs = (params: Record<string, string | undefined>): string => {
   const parts = Object.entries(params)
@@ -11,10 +17,7 @@ const qs = (params: Record<string, string | undefined>): string => {
 export const catalogueApi = (api: Api) => ({
   home: (language?: string, signal?: AbortSignal) =>
     api<HomeData>(`/api/home${qs({ language })}`, { signal }),
-  search: (
-    q: string,
-    opts: { type?: 'all' | 'songs' | 'artists'; language?: string; signal?: AbortSignal } = {},
-  ) =>
+  search: (q: string, opts: { type?: 'all' | 'songs' | 'artists'; language?: string; signal?: AbortSignal } = {}) =>
     api<SearchData>(`/api/search${qs({ q, type: opts.type ?? 'all', language: opts.language })}`, {
       signal: opts.signal,
     }),

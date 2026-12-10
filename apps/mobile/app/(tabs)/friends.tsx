@@ -5,7 +5,5 @@ import { useLocale } from '@/i18n';
 export default function Friends() {
   const { status } = useSession();
   const { t } = useLocale();
-  return (
-    <GateScreen title={t('nav.friends')} gateKey="gate.friends" signedIn={status === 'ready'} />
-  );
+  return <GateScreen title={t('nav.friends')} gateKey="gate.friends" signedIn={status === 'ready'} />;
 }

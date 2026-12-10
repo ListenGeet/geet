@@ -6,31 +6,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocale, type StringKey } from '@/i18n';
 import { colors, layout, radii } from '@/theme';
 import { AskGlyph, Icon } from './Icon';
+import { MiniPlayer } from './MiniPlayer';
 import { T } from './Text';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-const TABS: {
-  name: string;
-  label: StringKey;
-  icon: (active: boolean, color: string) => ReactNode;
-}[] = [
+const TABS: { name: string; label: StringKey; icon: (active: boolean, color: string) => ReactNode }[] = [
   { name: 'index', label: 'nav.home', icon: (a, c) => <Icon as={House} color={c} active={a} /> },
-  {
-    name: 'search',
-    label: 'nav.search',
-    icon: (a, c) => <Icon as={MagnifyingGlass} color={c} active={a} />,
-  },
-  {
-    name: 'library',
-    label: 'nav.library',
-    icon: (a, c) => <Icon as={Books} color={c} active={a} />,
-  },
-  {
-    name: 'friends',
-    label: 'nav.friends',
-    icon: (a, c) => <Icon as={Users} color={c} active={a} />,
-  },
+  { name: 'search', label: 'nav.search', icon: (a, c) => <Icon as={MagnifyingGlass} color={c} active={a} /> },
+  { name: 'library', label: 'nav.library', icon: (a, c) => <Icon as={Books} color={c} active={a} /> },
+  { name: 'friends', label: 'nav.friends', icon: (a, c) => <Icon as={Users} color={c} active={a} /> },
   { name: 'assistant', label: 'nav.ask', icon: (a, c) => <AskGlyph color={c} active={a} /> },
 ];
 
@@ -46,15 +31,9 @@ export function TabBar({ state, navigateToTab }: TabBarProps) {
   const { t } = useLocale();
   const badge = useFriendsBadge();
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        paddingBottom: insets.bottom,
-        backgroundColor: colors.bg,
-        borderTopWidth: 1,
-        borderTopColor: colors.line,
-      }}
-    >
+    <View>
+    <MiniPlayer />
+    <View style={{ flexDirection: 'row', paddingBottom: insets.bottom, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.line }}>
       {TABS.map((tab) => {
         const index = state.routes.findIndex((r) => r.name === tab.name);
         const route = state.routes[index];
@@ -69,54 +48,16 @@ export function TabBar({ state, navigateToTab }: TabBarProps) {
             key={tab.name}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
-            accessibilityLabel={
-              tab.name === 'friends' && badge
-                ? `${t(tab.label)}, ${t('a11y.unread', { n: badge })}`
-                : t(tab.label)
-            }
+            accessibilityLabel={tab.name === 'friends' && badge ? `${t(tab.label)}, ${t('a11y.unread', { n: badge })}` : t(tab.label)}
             onPress={onPress}
-            style={{
-              flex: 1,
-              height: layout.tabBar,
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 2,
-            }}
+            style={{ flex: 1, height: layout.tabBar, alignItems: 'center', justifyContent: 'center', gap: 2 }}
           >
-            {active ? (
-              <View
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  width: 16,
-                  height: 3,
-                  borderRadius: radii.pill,
-                  backgroundColor: colors.accent,
-                }}
-              />
-            ) : null}
+            {active ? <View style={{ position: 'absolute', top: 0, width: 16, height: 3, borderRadius: radii.pill, backgroundColor: colors.accent }} /> : null}
             <View>
               {tab.icon(active, color)}
               {tab.name === 'friends' && badge > 0 ? (
-                <View
-                  style={{
-                    position: 'absolute',
-                    top: -4,
-                    right: -10,
-                    minWidth: 16,
-                    height: 16,
-                    borderRadius: 8,
-                    backgroundColor: colors.accent,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    paddingHorizontal: 3,
-                  }}
-                >
-                  <T
-                    variant="tab"
-                    color={colors.onAccent}
-                    style={{ fontFamily: 'Inter-600', fontSize: 10, lineHeight: 12 }}
-                  >
+                <View style={{ position: 'absolute', top: -4, right: -10, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>
+                  <T variant="tab" color={colors.onAccent} style={{ fontFamily: 'Inter-600', fontSize: 10, lineHeight: 12 }}>
                     {badge > 9 ? '9+' : String(badge)}
                   </T>
                 </View>
@@ -128,6 +69,7 @@ export function TabBar({ state, navigateToTab }: TabBarProps) {
           </Pressable>
         );
       })}
+    </View>
     </View>
   );
 }

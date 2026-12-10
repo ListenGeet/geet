@@ -28,7 +28,5 @@ export function translate(
   vars?: Record<string, string | number>,
 ): string {
   const raw = (dictionaries[language] as Partial<Record<StringKey, string>>)[key] ?? en[key];
-  return vars
-    ? raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`))
-    : raw;
+  return vars ? raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`)) : raw;
 }

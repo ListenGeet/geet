@@ -15,6 +15,7 @@ const TITLES: Record<GateReason, StringKey> = {
   friends: 'gate.friends',
   ask: 'gate.ask',
   library: 'gate.library',
+  download: 'dl.signIn',
 };
 
 /** The sign-in gate sheet (docs/05). Mounted once at the root and opened with useRequireAuth(). */

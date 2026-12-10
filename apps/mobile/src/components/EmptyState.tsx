@@ -1,15 +1,14 @@
 import type { ReactNode } from 'react';
 import { Image, View } from 'react-native';
 import { colors } from '@/theme';
-import { cdnAsset } from '@/shared/cdn';
 import { Equalizer } from './Equalizer';
 import { T } from './Text';
 
-const art: Record<string, { uri: string }> = {
-  error: { uri: cdnAsset('/illustrations/mobile/error.png') },
-  offline: { uri: cdnAsset('/illustrations/mobile/offline.png') },
-  'no-results': { uri: cdnAsset('/illustrations/mobile/no-results.png') },
-  'no-downloads': { uri: cdnAsset('/illustrations/mobile/no-downloads.png') },
+const art = {
+  error: require('../../assets/illustrations/error.png'),
+  offline: require('../../assets/illustrations/offline.png'),
+  'no-results': require('../../assets/illustrations/no-results.png'),
+  'no-downloads': require('../../assets/illustrations/no-downloads.png'),
 } as const;
 
 /**
@@ -30,12 +29,7 @@ export function EmptyState({
   return (
     <View style={{ alignItems: 'center', paddingTop: 48, paddingHorizontal: 32, gap: 12 }}>
       {image ? (
-        <Image
-          source={art[image]}
-          accessibilityElementsHidden
-          style={{ width: 240, height: 240 }}
-          resizeMode="contain"
-        />
+        <Image source={art[image]} accessibilityElementsHidden style={{ width: 240, height: 240 }} resizeMode="contain" />
       ) : (
         <Equalizer size={48} />
       )}

@@ -11,16 +11,8 @@ export function Pulse({ style }: { style?: ViewStyle }) {
     if (reduce) return;
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(v, {
-          toValue: 0.6,
-          duration: motion.skeletonPulse / 2,
-          useNativeDriver: true,
-        }),
-        Animated.timing(v, {
-          toValue: 1,
-          duration: motion.skeletonPulse / 2,
-          useNativeDriver: true,
-        }),
+        Animated.timing(v, { toValue: 0.6, duration: motion.skeletonPulse / 2, useNativeDriver: true }),
+        Animated.timing(v, { toValue: 1, duration: motion.skeletonPulse / 2, useNativeDriver: true }),
       ]),
     );
     loop.start();
@@ -31,15 +23,7 @@ export function Pulse({ style }: { style?: ViewStyle }) {
 
 export function TrackRowSkeleton() {
   return (
-    <View
-      style={{
-        height: 56,
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: layout.gutter,
-        gap: 12,
-      }}
-    >
+    <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: layout.gutter, gap: 12 }}>
       <Pulse style={{ width: 48, height: 48, borderRadius: radii.cover }} />
       <View style={{ flex: 1, gap: 8 }}>
         <Pulse style={{ width: '60%', height: 12, borderRadius: 6 }} />
@@ -62,11 +46,7 @@ export function LoadingRows({ count = 6 }: { count?: number }) {
 
 export function LoadingCards({ count = 4 }: { count?: number }) {
   return (
-    <View
-      style={{ flexDirection: 'row', gap: 12, paddingHorizontal: layout.gutter }}
-      accessibilityRole="progressbar"
-      accessibilityLabel="Loading"
-    >
+    <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: layout.gutter }} accessibilityRole="progressbar" accessibilityLabel="Loading">
       {Array.from({ length: count }, (_, i) => (
         <View key={i} style={{ width: 148, gap: 8 }}>
           <Pulse style={{ width: 148, height: 148, borderRadius: radii.cover }} />

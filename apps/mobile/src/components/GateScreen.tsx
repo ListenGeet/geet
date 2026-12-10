@@ -34,15 +34,8 @@ export function GateScreen({
           sentence={t('gate.body')}
           action={
             <View style={{ gap: 8, alignItems: 'stretch' }}>
-              <Button
-                label={t('action.signin')}
-                onPress={() => router.push({ pathname: '/sign-in', params: { mode: 'in' } })}
-              />
-              <Button
-                label={t('action.createAccount')}
-                kind="secondary"
-                onPress={() => router.push({ pathname: '/sign-in', params: { mode: 'up' } })}
-              />
+              <Button label={t('action.signin')} onPress={() => router.push({ pathname: '/sign-in', params: { mode: 'in' } })} />
+              <Button label={t('action.createAccount')} kind="secondary" onPress={() => router.push({ pathname: '/sign-in', params: { mode: 'up' } })} />
             </View>
           }
         />

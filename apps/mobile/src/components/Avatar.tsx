@@ -5,17 +5,7 @@ import { colors } from '@/theme';
 import { T } from './Text';
 
 /** Circle avatar: the Clerk image, else initials (Outfit 700) on a plum/midnight pair by id hash. */
-export function Avatar({
-  uri,
-  name,
-  id,
-  size = 32,
-}: {
-  uri?: string | null;
-  name?: string | null;
-  id?: string;
-  size?: number;
-}) {
+export function Avatar({ uri, name, id, size = 32 }: { uri?: string | null; name?: string | null; id?: string; size?: number }) {
   const initials = (name ?? '?')
     .trim()
     .split(/\s+/)
@@ -28,15 +18,7 @@ export function Avatar({
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        overflow: 'hidden',
-        backgroundColor: bg,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
+      style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}
     >
       {uri ? (
         <Image source={{ uri }} style={{ width: size, height: size }} />

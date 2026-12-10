@@ -17,19 +17,9 @@ interface Props {
 }
 
 /** Doc 03 buttons: pill, 44 high (36 small, still a 44 touch target), loading swaps label for the equalizer. */
-export function Button({
-  label,
-  onPress,
-  kind = 'primary',
-  small,
-  loading,
-  disabled,
-  style,
-  accessibilityLabel,
-}: Props) {
+export function Button({ label, onPress, kind = 'primary', small, loading, disabled, style, accessibilityLabel }: Props) {
   const isDisabled = disabled || loading;
-  const fg =
-    kind === 'primary' ? colors.onAccent : kind === 'destructive' ? colors.danger : colors.text;
+  const fg = kind === 'primary' ? colors.onAccent : kind === 'destructive' ? colors.danger : colors.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -46,8 +36,7 @@ export function Button({
           alignItems: 'center',
           justifyContent: 'center',
           flexDirection: 'row',
-          backgroundColor:
-            kind === 'primary' ? (pressed ? colors.accentPress : colors.accent) : 'transparent',
+          backgroundColor: kind === 'primary' ? (pressed ? colors.accentPress : colors.accent) : 'transparent',
           borderWidth: kind === 'secondary' || kind === 'destructive' ? 1 : 0,
           borderColor: kind === 'destructive' ? colors.danger : colors.outline,
           opacity: isDisabled && !loading ? 0.4 : 1,
@@ -61,11 +50,7 @@ export function Button({
           <Equalizer size={20} color={fg} />
         </View>
       ) : (
-        <T
-          variant="button"
-          color={fg}
-          style={kind === 'text' ? { color: colors.text2 } : undefined}
-        >
+        <T variant="button" color={fg} style={kind === 'text' ? { color: colors.text2 } : undefined}>
           {label}
         </T>
       )}
@@ -78,3 +63,4 @@ export function Button({
     </Pressable>
   );
 }
+

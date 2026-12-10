@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import { create } from 'zustand';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { usePlayerStore } from '@/player/store';
 import { colors, layout, motion, radii } from '@/theme';
 import { T } from './Text';
 
@@ -29,6 +30,7 @@ export const toast = (message: string, action?: { label: string; run: () => void
 export function ToastHost({ bottomOffset = 0 }: { bottomOffset?: number }) {
   const { id, message, action, hide } = useToast();
   const insets = useSafeAreaInsets();
+  const hasMini = usePlayerStore((s) => !!s.queue.current);
   useEffect(() => {
     if (!message) return;
     const timer = setTimeout(hide, motion.toast);
@@ -36,36 +38,13 @@ export function ToastHost({ bottomOffset = 0 }: { bottomOffset?: number }) {
   }, [id, message, hide]);
   if (!message) return null;
   return (
-    <View
-      pointerEvents="box-none"
-      style={{
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        bottom: insets.bottom + layout.tabBar + bottomOffset + 16,
-        alignItems: 'center',
-      }}
-    >
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + layout.tabBar + (hasMini ? layout.miniPlayer : 0) + bottomOffset + 16, alignItems: 'center' }}>
       <View
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
-        style={{
-          maxWidth: 360,
-          marginHorizontal: 16,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 16,
-          backgroundColor: colors.text,
-          borderRadius: radii.toast,
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-        }}
+        style={{ maxWidth: 360, marginHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: colors.text, borderRadius: radii.toast, paddingHorizontal: 16, paddingVertical: 12 }}
       >
-        <T
-          variant="body"
-          color={colors.onAccent}
-          style={{ fontFamily: 'Inter-500', fontSize: 14, lineHeight: 20, flexShrink: 1 }}
-        >
+        <T variant="body" color={colors.onAccent} style={{ fontFamily: 'Inter-500', fontSize: 14, lineHeight: 20, flexShrink: 1 }}>
           {message}
         </T>
         {action ? (

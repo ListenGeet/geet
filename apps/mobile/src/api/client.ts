@@ -33,9 +33,7 @@ export interface CallOptions {
 export type Api = <T>(path: string, options?: Omit<CallOptions, 'token'>) => Promise<T>;
 
 function isAbort(err: unknown): boolean {
-  return (
-    typeof err === 'object' && err !== null && (err as { name?: string }).name === 'AbortError'
-  );
+  return typeof err === 'object' && err !== null && (err as { name?: string }).name === 'AbortError';
 }
 
 export async function callApi<T>(
@@ -88,7 +86,7 @@ export const isNetworkError = (err: unknown): boolean =>
  */
 export function assetUrl(path: string | null | undefined): string | null {
   if (!path) return null;
-  if (/^https?:\/\//i.test(path)) return path;
+  if (/^(https?|file):\/\//i.test(path)) return path;
   if (path.startsWith('/api/')) return `${apiBase()}${path}`;
   return null;
 }

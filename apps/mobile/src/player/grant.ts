@@ -1,0 +1,19 @@
+/** Signed audio URLs last 2 h; refresh when within 5 min of expiry (doc 06). */
+export const REFRESH_WINDOW_MS = 5 * 60_000;
+
+export interface PlayGrant {
+  url: string;
+  expiresAt: string;
+  preview: boolean;
+  egressLimited?: boolean;
+}
+
+export function needsRefresh(expiresAt: string | number | Date, now = Date.now()): boolean {
+  const t = new Date(expiresAt).getTime();
+  return !Number.isFinite(t) || t - now <= REFRESH_WINDOW_MS;
+}
+
+/** Preload the next song when 20 s remain (doc 06). */
+export const PRELOAD_AT_REMAINING_MS = 20_000;
+export const shouldPreload = (positionMs: number, durationMs: number): boolean =>
+  durationMs > 0 && durationMs - positionMs <= PRELOAD_AT_REMAINING_MS;

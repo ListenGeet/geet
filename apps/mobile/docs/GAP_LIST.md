@@ -8,7 +8,7 @@ Handlers for friends, chat, jams, uploads, downloads, lyrics, history and AI cha
 | # | Docs say | Code does | Followed |
 |---|---|---|---|
 | 1 | Home is "sections" | `GET /api/home` returns flat lists: `newTracks, popular, artists, promos, personalized, jumpBack, dailyMixes, artistsYouLike` | Code |
-| 2 | Cover URL `/api/cover/{id}` | Relative API paths use the API base; illustration fallbacks are absolute CDN URLs | Load cover fallbacks directly from `cdn.listengeet.com` |
+| 2 | Cover URL `/api/cover/{id}` | Relative path; `artistsYouLike` can contain `/illustrations/cover-fallback.svg` (a web-only asset) | Prefix API base; illustration paths draw the duotone fallback |
 | 3 | `GET /api/promos` | No such route. Promos come inside `/api/home` with signed `imageUrl` and a `link` that is `/path` or `https://` | Code |
 | 4 | `POST /api/ai/playlist {name, trackIds}` | Route is `POST /api/ai/confirm {action: create or add, name, playlistId, trackIds}` | Code (Phase 5) |
 | 5 | `GET/PATCH/DELETE /api/playlists/{id}`, `PUT /{id}/order` | Only `/api/playlists` (GET, POST, PATCH `{id,name}`, DELETE `{id}`) and `/api/playlists/{id}/tracks` (POST, DELETE `{trackId}`). No single-playlist GET or order route in the file list. Web page calls these shapes | Code; re-verified in Phase 3 (may need a backend change for playlist detail and reorder) |
@@ -19,5 +19,25 @@ Handlers for friends, chat, jams, uploads, downloads, lyrics, history and AI cha
 | 10 | Onboarding is a web flow (username, languages, artists) | Not in the mobile scope table | **Open question below** |
 | 11 | `/api/ai/chat` is SSE | Read in Phase 5 | n/a yet |
 | 12 | Clerk Expo | `@clerk/clerk-expo` 2.20.4 is now marked deprecated in favour of `@clerk/expo` (Core 3) | Kept as you decided; flagged |
+
+## Added in Phase 2 (player)
+
+| # | Docs say | Code does | Followed |
+|---|---|---|---|
+| 13 | Favourite via `PUT /favourites/{id}` style | `GET/POST/DELETE /api/favorites`, body `{trackId}`; tracks carry no `favourite` flag | Code; heart state is seeded from `GET /api/favorites` after sign-in |
+| 14 | History logging can be batched | `POST /api/history` takes one entry `{trackId, listenedMs, outcome}` | Code; offline entries are queued (max 100) and sent one by one |
+| 15 | Preview is guest-only | `/api/tracks/{id}/play` can return `preview: true` or `egressLimited: true` for a signed-in user | Both treated as preview; signed-in users get a toast instead of the gate at 40 s |
+| 16 | Lyrics preferences | `MeDto.showLyrics`, `keepScreenAwake`, `autoplaySimilar` exist | Honoured: Lyrics button, wake lock on the full player, autoplay at end of queue |
+| 17 | Web preload uses a second audio element | Native: the next song is appended to the track-player queue at 20 s remaining (gapless), then the logical queue advances on the track change | Same behaviour, native mechanism |
+
+## Added in Phase 3 (library, offline, upload)
+
+| # | Docs say | Code does | Followed |
+|---|---|---|---|
+| 18 | `PUT /api/playlists/{id}/order`, `GET/PATCH/DELETE /api/playlists/{id}` | Rename `PATCH /api/playlists {id,name}`; reorder `PATCH /api/playlists {id,trackIds}` (full ordered list, max 500); delete `DELETE /api/playlists {id}`; add and remove song on `/api/playlists/{id}/tracks` with `{trackId}`. `GET /api/playlists` returns every playlist with its tracks inline, and Daily Mixes are `kind: "mix"` with `mix_index` | Code. The playlist page reads the list and finds the playlist by id, like the web page |
+| 19 | Playlist share links open for anyone | The API only returns the signed-in owner's playlists, so `/playlist/{id}` from someone else's link cannot load | Code. **Possible backend change** (a public read for shared playlists) |
+| 20 | Storage meter uses `navigator.storage.estimate()` | Not available natively | Meter = bytes of saved songs against free disk space (250 MB reference if unknown) |
+| 21 | Web saves audio in the Cache API | Native: `expo-file-system` for audio and cover, `expo-sqlite` for the index and cached lyrics | Same contract: signed-in only, ring, saved state, lyrics cached, offline-only Library |
+| 22 | Upload page reads tags (`music-metadata`) and sends `sourceSha256` for duplicate detection | Both optional in the API | Not ported: title comes from the file name (same cleaning rule), no hash. Single file per upload |
 
 Open question: add the onboarding screens (username, music languages, favourite artists) to Phase 4 with Profile?

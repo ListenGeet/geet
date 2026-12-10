@@ -30,18 +30,8 @@ export function Equalizer({
       Animated.loop(
         Animated.sequence([
           Animated.delay(i * 120),
-          Animated.timing(a, {
-            toValue: PEAKS[i] ?? 1,
-            duration: motion.equalizerLoop / 2,
-            easing: Easing.inOut(Easing.quad),
-            useNativeDriver: true,
-          }),
-          Animated.timing(a, {
-            toValue: 0.2,
-            duration: motion.equalizerLoop / 2,
-            easing: Easing.inOut(Easing.quad),
-            useNativeDriver: true,
-          }),
+          Animated.timing(a, { toValue: PEAKS[i] ?? 1, duration: motion.equalizerLoop / 2, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+          Animated.timing(a, { toValue: 0.2, duration: motion.equalizerLoop / 2, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
         ]),
       ),
     );
@@ -53,25 +43,12 @@ export function Equalizer({
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{
-        width: size,
-        height: size,
-        flexDirection: 'row',
-        alignItems: 'flex-end',
-        justifyContent: 'space-between',
-      }}
+      style={{ width: size, height: size, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}
     >
       {anims.map((a, i) => (
         <Animated.View
           key={i}
-          style={{
-            width: barW,
-            height: size,
-            borderRadius: barW,
-            backgroundColor: color,
-            transform: [{ scaleY: a }],
-            transformOrigin: 'bottom',
-          }}
+          style={{ width: barW, height: size, borderRadius: barW, backgroundColor: color, transform: [{ scaleY: a }], transformOrigin: 'bottom' }}
         />
       ))}
     </View>

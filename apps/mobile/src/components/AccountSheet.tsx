@@ -12,13 +12,11 @@ import { Sheet } from './Sheet';
 import { T } from './Text';
 import { toast } from './Toast';
 
-export const useAccountSheet = create<{ open: boolean; show: () => void; hide: () => void }>(
-  (set) => ({
-    open: false,
-    show: () => set({ open: true }),
-    hide: () => set({ open: false }),
-  }),
-);
+export const useAccountSheet = create<{ open: boolean; show: () => void; hide: () => void }>((set) => ({
+  open: false,
+  show: () => set({ open: true }),
+  hide: () => set({ open: false }),
+}));
 
 /**
  * Account menu (doc 02). Phase 1: identity header, language switcher, sign out.
@@ -40,12 +38,7 @@ export function AccountSheetHost() {
     <Sheet open={open} onClose={hide} label={t('account.sheetTitle')}>
       <View style={{ paddingHorizontal: 24, gap: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Avatar
-            uri={me?.avatarUrl}
-            name={me?.displayName ?? me?.username}
-            id={me?.id}
-            size={48}
-          />
+          <Avatar uri={me?.avatarUrl} name={me?.displayName ?? me?.username} id={me?.id} size={48} />
           <View style={{ flex: 1 }}>
             <T variant="rowTitle" numberOfLines={1}>
               {me?.displayName ?? me?.username ?? 'Geet'}
@@ -63,12 +56,7 @@ export function AccountSheetHost() {
           </T>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {(Object.keys(LANGUAGE_NAMES) as Language[]).map((code) => (
-              <Chip
-                key={code}
-                label={LANGUAGE_NAMES[code]}
-                selected={language === code}
-                onPress={() => choose(code)}
-              />
+              <Chip key={code} label={LANGUAGE_NAMES[code]} selected={language === code} onPress={() => choose(code)} />
             ))}
           </View>
         </View>
@@ -78,13 +66,7 @@ export function AccountSheetHost() {
             hide();
             void signOut();
           }}
-          style={({ pressed }) => ({
-            height: 48,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 16,
-            backgroundColor: pressed ? colors.raised : 'transparent',
-          })}
+          style={({ pressed }) => ({ height: 48, flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: pressed ? colors.raised : 'transparent' })}
         >
           <Icon as={SignOut} color={colors.danger} />
           <T variant="rowTitle" color={colors.danger}>

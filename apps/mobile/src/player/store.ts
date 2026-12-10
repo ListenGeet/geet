@@ -1,23 +1,36 @@
 import { create } from 'zustand';
-import type { Track } from '@/api';
-import { toast } from '@/components/Toast';
-import { useLocale } from '@/i18n';
+import { emptyQueue, type QueueState } from './queue';
+import type { PreviewPhase } from './preview';
+import type { SleepOption } from './sleepTimer';
 
-/**
- * Phase 1 placeholder. The track-player service, queue and preview rules arrive in Phase 2;
- * screens already read `currentId` / `playing` from here so rows can show the now-playing state.
- */
-interface PlayerState {
-  currentId: string | null;
+/** Single source of truth for every player surface (mini player, full player, queue, jam later). */
+export interface PlayerState {
+  queue: QueueState;
+  source: string;
   playing: boolean;
+  /** Stalled for over 800 ms: the play button shows the equalizer. */
+  buffering: boolean;
+  loading: boolean;
+  positionMs: number;
+  durationMs: number;
+  isPreview: boolean;
+  previewPhase: PreviewPhase;
+  previewEnded: boolean;
+  sleep: { option: SleepOption; endsAt: number | null };
 }
 
-export const usePlayerStore = create<PlayerState>(() => ({ currentId: null, playing: false }));
+export const usePlayerStore = create<PlayerState>(() => ({
+  queue: emptyQueue(),
+  source: 'Home',
+  playing: false,
+  buffering: false,
+  loading: false,
+  positionMs: 0,
+  durationMs: 0,
+  isPreview: false,
+  previewPhase: 'full',
+  previewEnded: false,
+  sleep: { option: 'off', endsAt: null },
+}));
 
-export function usePlayerActions() {
-  const { t } = useLocale();
-  return {
-    /** Replaced in Phase 2 by the real track-player queue. */
-    playTrack: (_track: Track, _list: Track[], _source: string): void => toast(t('player.later')),
-  };
-}
+export const useCurrentTrack = () => usePlayerStore((s) => s.queue.current);

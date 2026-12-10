@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { catalogueApi, ApiError } from '@/api';
 import { useSession } from '@/auth';
 import { OfflineBanner } from '@/components/Banners';
+import { MiniPlayer } from '@/components/MiniPlayer';
 import { Button } from '@/components/Button';
 import { Cover } from '@/components/Cover';
 import { EmptyState } from '@/components/EmptyState';
@@ -14,7 +15,7 @@ import { T } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
 import { TrackRows } from '@/components/TrackRows';
 import { useLocale } from '@/i18n';
-import { usePlayerActions } from '@/player/store';
+import { usePlayerActions } from '@/player/actions';
 import { colors, layout } from '@/theme';
 
 /** Artist page (doc 04): header, play button, songs by popularity. */
@@ -39,23 +40,9 @@ export default function ArtistScreen() {
       {query.isLoading ? (
         <LoadingRows />
       ) : missing ? (
-        <EmptyState
-          title={t('artist.missing')}
-          action={<Button label={t('nav.search')} onPress={() => router.replace('/search')} />}
-        />
+        <EmptyState title={t('artist.missing')} action={<Button label={t('nav.search')} onPress={() => router.replace('/search')} />} />
       ) : query.isError || !data ? (
-        <EmptyState
-          image="error"
-          title={t('err.generic')}
-          sentence={t('err.help')}
-          action={
-            <Button
-              kind="secondary"
-              label={t('action.retry')}
-              onPress={() => void query.refetch()}
-            />
-          }
-        />
+        <EmptyState image="error" title={t('err.generic')} sentence={t('err.help')} action={<Button kind="secondary" label={t('action.retry')} onPress={() => void query.refetch()} />} />
       ) : (
         <FlatList
           data={[0]}
@@ -64,51 +51,25 @@ export default function ArtistScreen() {
           renderItem={() => (
             <View>
               <View style={{ alignItems: 'center', gap: 8, paddingVertical: 16 }}>
-                <Cover
-                  uri={data.imageUrl ?? data.tracks[0]?.coverUrl}
-                  title={data.name}
-                  size={160}
-                  circle
-                />
-                <T
-                  variant="display"
-                  style={{ textAlign: 'center', paddingHorizontal: layout.gutter }}
-                >
+                <Cover uri={data.imageUrl ?? data.tracks[0]?.coverUrl} title={data.name} size={160} circle />
+                <T variant="display" style={{ textAlign: 'center', paddingHorizontal: layout.gutter }}>
                   {data.name}
                 </T>
                 <T variant="meta" color={colors.text2}>
                   {t('home.songs', { n: data.tracks.length })}
                 </T>
               </View>
-              <View
-                style={{
-                  paddingHorizontal: layout.gutter,
-                  paddingBottom: 8,
-                  alignItems: 'flex-start',
-                }}
-              >
+              <View style={{ paddingHorizontal: layout.gutter, paddingBottom: 8, alignItems: 'flex-start' }}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('action.play')}
-                  onPress={() =>
-                    data.tracks[0] && playTrack(data.tracks[0], data.tracks, data.name)
-                  }
-                  style={({ pressed }) => ({
-                    width: 56,
-                    height: 56,
-                    borderRadius: 28,
-                    backgroundColor: pressed ? colors.accentPress : colors.accent,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  })}
+                  onPress={() => data.tracks[0] && playTrack(data.tracks[0], data.tracks, data.name)}
+                  style={({ pressed }) => ({ width: 56, height: 56, borderRadius: 28, backgroundColor: pressed ? colors.accentPress : colors.accent, alignItems: 'center', justifyContent: 'center' })}
                 >
                   <Icon as={Play} color={colors.onAccent} active size={26} />
                 </Pressable>
               </View>
-              <T
-                variant="h2"
-                style={{ paddingHorizontal: layout.gutter, marginTop: 16, marginBottom: 8 }}
-              >
+              <T variant="h2" style={{ paddingHorizontal: layout.gutter, marginTop: 16, marginBottom: 8 }}>
                 {t('artist.songs')}
               </T>
               <TrackRows tracks={data.tracks} source={data.name} />
@@ -116,6 +77,7 @@ export default function ArtistScreen() {
           )}
         />
       )}
+      <MiniPlayer />
     </View>
   );
 }
