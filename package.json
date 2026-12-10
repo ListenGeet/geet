@@ -17,6 +17,7 @@
     "packages/config"
   ],
   "scripts": {
+    "postinstall": "node scripts/patch-track-player.cjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "format": "prettier --write .",
