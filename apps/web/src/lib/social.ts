@@ -1,6 +1,6 @@
 export const socialProfiles = [
-  { label: 'GitHub', url: 'https://github.com/listengeet/geet' },
-  { label: 'Reddit', url: 'https://www.reddit.com/r/listengeet/' },
+  { label: 'GitHub', url: process.env.NEXT_PUBLIC_GITHUB_URL },
+  { label: 'Reddit', url: process.env.NEXT_PUBLIC_REDDIT_URL },
   { label: 'Facebook', url: process.env.NEXT_PUBLIC_FACEBOOK_URL },
   { label: 'Instagram', url: process.env.NEXT_PUBLIC_INSTAGRAM_URL },
   { label: 'YouTube', url: process.env.NEXT_PUBLIC_YOUTUBE_URL },

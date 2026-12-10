@@ -240,7 +240,8 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
           Get in touch
         </a>
       </section>
-      <section className="catalogue-section home-discovery-copy">
+      <details className="catalogue-section home-discovery-copy">
+        <summary className="home-discovery-summary">Read about Geet</summary>
         <h2>A music home built around sharing</h2>
         <p>Geet is a place to discover songs, follow artists, and share the music you love. Browse a growing catalogue of independent releases, find familiar favourites, and open a song page to see its artist, album, language, and genre. Every page is designed to make the path from discovery to listening simple. You can share a song with a friend, return to it later, or explore more music from the same artist.</p>
         <h3>Find music by mood, language, and artist</h3>
@@ -251,7 +252,7 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
         <p>Geet is free to explore and does not put advertising between listeners and the music. The service is being built around clear song credits, thoughtful discovery, and a welcoming place for artists and listeners. Independent artists can contact the team about sharing their work. We want each release to be presented with its title and artist credit, and we review reports about music that may not have permission to appear.</p>
         <h3>A growing catalogue with people at its centre</h3>
         <p>Whether you arrive with a song in mind or want to hear something new, start with the latest additions, popular tracks, artists, or a playlist shared by someone you know. Geet keeps the listening experience focused while offering practical details that help you decide what to play. Save a favourite, share a link, and let one song lead you to another. As the catalogue grows, the goal stays the same: make music easier to find and more enjoyable to share.</p>
-      </section>
+      </details>
     </main>
   );
 }
