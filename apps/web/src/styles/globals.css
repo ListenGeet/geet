@@ -4785,6 +4785,62 @@ h2 {
   color: var(--accent);
 }
 
+/* Keep personal pages calm and useful: typography and content lead, decoration stays quiet. */
+.library-page,
+.friends-page {
+  width: min(100%, 1080px);
+}
+.library-intro,
+.friends-intro {
+  align-items: center;
+  margin-bottom: 26px;
+}
+.library-eyebrow,
+.friends-eyebrow {
+  color: var(--accent);
+  letter-spacing: 0.045em;
+}
+.library-intro h1,
+.friends-intro h1 {
+  font-size: clamp(32px, 4vw, 42px);
+  letter-spacing: -0.035em;
+}
+.library-intro p,
+.friends-intro p {
+  max-width: 44ch;
+  font-size: 14px;
+}
+.library-intro-actions,
+.friends-intro-actions {
+  margin-top: 0;
+}
+.library-collection {
+  min-height: 88px;
+  border-radius: 10px;
+  background: transparent;
+}
+.library-collection:hover {
+  background: var(--surface);
+}
+.library-collection-icon,
+.library-collection-art,
+.library-collection > img {
+  width: 48px;
+  height: 48px;
+  border-radius: 7px;
+}
+.friends-overview {
+  min-height: 68px;
+  margin-bottom: 18px;
+}
+.friends-tabs {
+  margin-bottom: 24px;
+}
+.friend-row {
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .friends-intro {
   margin-bottom: 24px;
 }

@@ -15,6 +15,7 @@ import {
 import { Icon } from '@/components/Icon';
 import { EmptyState, TrackRows } from '@/components/catalogue/CatalogueComponents';
 import { useMe } from '@/components/auth/MeProvider';
+import { cachedPageGet } from '@/lib/page-cache';
 import { usePlayer } from '@/components/player/PlayerProvider';
 import type { Track } from '@/components/player/types';
 import {
@@ -36,7 +37,7 @@ type HistoryItem = { id: string; track_id: string; played_at: string; tracks: Tr
 const TABS: Tab[] = ['Playlists', 'Favourites', 'Downloads', 'History'];
 
 export default function LibraryPage() {
-  const { status, api } = useMe();
+  const { me, status, api } = useMe();
   const player = usePlayer();
   const [tab, setTab] = useState<Tab>('Playlists');
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
@@ -50,13 +51,13 @@ export default function LibraryPage() {
   const [sort, setSort] = useState('recent');
   const [view, setView] = useState<'list' | 'grid'>('list');
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (force = false) => {
     if (status !== 'ready') return;
     try {
       const [p, f, h] = await Promise.all([
-        api<{ items: Playlist[] }>('/api/playlists'),
-        api<{ items: { track_id: string; tracks: Track | null }[] }>('/api/favorites'),
-        api<{ items: HistoryItem[] }>('/api/history?limit=100'),
+        cachedPageGet<{ items: Playlist[] }>(api, me?.username ?? 'account', '/api/playlists', 60_000, force),
+        cachedPageGet<{ items: { track_id: string; tracks: Track | null }[] }>(api, me?.username ?? 'account', '/api/favorites', 60_000, force),
+        cachedPageGet<{ items: HistoryItem[] }>(api, me?.username ?? 'account', '/api/history?limit=100', 60_000, force),
       ]);
       setPlaylists(p.items);
       setFavourites(f.items);
@@ -64,7 +65,7 @@ export default function LibraryPage() {
     } catch {
       setMessage('Could not refresh your library.');
     }
-  }, [api, status]);
+  }, [api, me?.username, status]);
 
   useEffect(() => {
     void refresh();
@@ -108,7 +109,7 @@ export default function LibraryPage() {
     setBusy(true);
     try {
       await api('/api/playlists', { method: 'POST', body: { name } });
-      await refresh();
+      await refresh(true);
       setTab('Playlists');
     } catch {
       setMessage('Could not create that playlist.');
@@ -122,6 +123,7 @@ export default function LibraryPage() {
     try {
       await api('/api/history', { method: 'DELETE' });
       setHistory([]);
+      await refresh(true);
       setMessage('History cleared.');
     } catch {
       setMessage('Could not clear history.');

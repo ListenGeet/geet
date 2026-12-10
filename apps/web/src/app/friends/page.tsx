@@ -13,6 +13,7 @@ import {
   Copy,
 } from '@phosphor-icons/react';
 import { useMe } from '@/components/auth/MeProvider';
+import { cachedPageGet } from '@/lib/page-cache';
 import { Icon } from '@/components/Icon';
 import { Equalizer } from '@/components/Equalizer';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
@@ -49,14 +50,14 @@ export default function FriendsPage() {
 
   const debounceTimer = useRef<number | null>(null);
 
-  const loadData = async () => {
+  const loadData = async (force = false) => {
     if (status !== 'ready') return;
     try {
-      const data = await api<{
+      const data = await cachedPageGet<{
         friends: FriendItem[];
         requests: FriendRequestItem[];
         outgoing: FriendRequestItem[];
-      }>('/api/friends');
+      }>(api, me?.username ?? 'account', '/api/friends', 30_000, force);
       setFriends(data.friends ?? []);
       setIncomingRequests(data.requests ?? []);
       setOutgoingRequests(data.outgoing ?? []);
@@ -71,13 +72,13 @@ export default function FriendsPage() {
 
   const retryLoadData = () => {
     setDataLoading(true);
-    void loadData();
+    void loadData(true);
   };
 
   useEffect(() => {
     if (status === 'ready') void loadData();
     else if (status === 'guest' || status === 'error') setDataLoading(false);
-  }, [status]);
+  }, [status, me?.username]);
 
   // Username search debounce for Add Friend dialog
   useEffect(() => {
@@ -153,7 +154,7 @@ export default function FriendsPage() {
       setSearchUsername('');
       setUserPreview(null);
       setAddFriendOpen(false);
-      await loadData();
+      await loadData(true);
     } catch (err) {
       window.dispatchEvent(
         new CustomEvent('geet:toast', {
@@ -171,7 +172,7 @@ export default function FriendsPage() {
         method: 'PATCH',
         body: { action },
       });
-      await loadData();
+      await loadData(true);
     } catch {
       // ignore
     }
@@ -181,7 +182,7 @@ export default function FriendsPage() {
     if (!window.confirm(`Remove ${name}?`)) return;
     try {
       await api(`/api/friends/${friendId}`, { method: 'DELETE' });
-      await loadData();
+      await loadData(true);
     } catch {
       // ignore
     }
@@ -191,7 +192,7 @@ export default function FriendsPage() {
     if (!window.confirm(`Block ${name}? They won't be able to find or message you.`)) return;
     try {
       await api(`/api/blocks/${targetId}`, { method: 'POST' });
-      await loadData();
+      await loadData(true);
     } catch {
       // ignore
     }
