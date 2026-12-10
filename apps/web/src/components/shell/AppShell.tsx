@@ -7,14 +7,19 @@ import {
   Books,
   Bell,
   ChatCircleDots,
+  FacebookLogo,
   House,
   GithubLogo,
   Info,
   InstagramLogo,
+  LinkedinLogo,
   MagnifyingGlass,
   UsersThree,
   RedditLogo,
+  XLogo,
+  YoutubeLogo,
 } from '@phosphor-icons/react';
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { socialProfiles } from '@/lib/social';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -25,6 +30,20 @@ import { Icon } from '@/components/Icon';
 import { useMe } from '@/components/auth/MeProvider';
 import { usePlayer } from '@/components/player/PlayerProvider';
 import { useLocale, type Language } from '@/lib/locale';
+
+const socialProfileIcons: Record<string, PhosphorIcon> = {
+  Facebook: FacebookLogo,
+  GitHub: GithubLogo,
+  Instagram: InstagramLogo,
+  LinkedIn: LinkedinLogo,
+  Reddit: RedditLogo,
+  X: XLogo,
+  YouTube: YoutubeLogo,
+};
+
+function getSocialProfileIcon(label: string): PhosphorIcon {
+  return socialProfileIcons[label] ?? ArrowRight;
+}
 
 const NotificationsSheet = dynamic(
   () =>
@@ -264,20 +283,28 @@ function Footer() {
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/copyright">Licence</Link>
-          {socialProfiles.map(({ label, url }) => (
-            <a className="footer-social-link" href={url} key={label} target="_blank" rel="noopener noreferrer">
-              {label === 'GitHub' ? <GithubLogo size={18} aria-hidden="true" /> : null}
-              {label === 'Reddit' ? <RedditLogo size={18} aria-hidden="true" /> : null}
-              {label === 'Instagram' ? <InstagramLogo size={18} aria-hidden="true" /> : null}
-              {label !== 'GitHub' && label !== 'Reddit' && label !== 'Instagram' ? <span aria-hidden="true">↗</span> : null}
-              {label}
-            </a>
-          ))}
         </div>
       </div>
       <div className="footer-bottom">
         <span>© 2026 Geet</span>
-        <LanguageSwitcher />
+        <div className="footer-bottom-right">
+          <nav className="footer-socials" aria-label="Social media">
+            {socialProfiles.map(({ label, url }) => (
+              <a
+                className="footer-social-link"
+                href={url}
+                key={label}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                title={label}
+              >
+                <Icon icon={getSocialProfileIcon(label)} size={20} />
+              </a>
+            ))}
+          </nav>
+          <LanguageSwitcher />
+        </div>
       </div>
       <span className="sr-only">{t('home')}</span>
     </footer>
