@@ -34,8 +34,15 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
+      - name: Install mobile workspace dependencies
+        run: npm ci --workspace=apps/mobile --include-workspace-root=false
+
+      - name: Generate Android project
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --no-install
+
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -45,9 +52,6 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools platforms;android-37 build-tools;37.0.0 ndk;27.1.12297006 cmake;3.22.1
-
-      - name: Install mobile workspace dependencies
-        run: npm ci --workspace=apps/mobile --include-workspace-root=false
 
       - name: Assemble arm64 debug APK
         working-directory: apps/mobile/android
