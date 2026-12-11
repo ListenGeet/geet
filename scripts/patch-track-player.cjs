@@ -142,26 +142,48 @@ let patchedService = originalService;
 
 if (serviceReferences.length === 2 && currentContextCalls.length === 0) {
   const serviceAnchor = '    private var compactCapabilities: List<Capability> = emptyList()';
+  const argumentsImport = 'import com.facebook.react.bridge.Arguments';
   if (!originalService.includes(serviceAnchor)) {
     throw new Error('Unexpected react-native-track-player MusicService.kt contents.');
   }
+  if (!originalService.includes(argumentsImport)) {
+    throw new Error('Unexpected react-native-track-player MusicService.kt imports.');
+  }
   patchedService = originalService.replace(legacyReactContext, 'currentReactContext');
+  patchedService = patchedService.replace(
+    argumentsImport,
+    `${argumentsImport}\nimport com.facebook.react.bridge.ReactContext`,
+  );
   patchedService = patchedService.replace(
     serviceAnchor,
     `${serviceAnchor}
 
-    private val currentReactContext
+    private val currentReactContext: ReactContext?
         get() {
             val host = reactHost
             return if (host != null) host.currentReactContext
             else reactNativeHost.reactInstanceManager.currentReactContext
         }`,
   );
-} else if (
-  serviceReferences.length !== 1 ||
-  currentContextCalls.length !== 2 ||
-  !originalService.includes('private val currentReactContext')
-) {
+} else if (serviceReferences.length === 1 && currentContextCalls.length === 2) {
+  const argumentsImport = 'import com.facebook.react.bridge.Arguments';
+  if (!patchedService.includes('import com.facebook.react.bridge.ReactContext')) {
+    if (!patchedService.includes(argumentsImport)) {
+      throw new Error('Unexpected react-native-track-player MusicService.kt imports.');
+    }
+    patchedService = patchedService.replace(
+      argumentsImport,
+      `${argumentsImport}\nimport com.facebook.react.bridge.ReactContext`,
+    );
+  }
+  patchedService = patchedService.replace(
+    'private val currentReactContext\n        get()',
+    'private val currentReactContext: ReactContext?\n        get()',
+  );
+  if (!patchedService.includes('private val currentReactContext: ReactContext?')) {
+    throw new Error('Unexpected react-native-track-player MusicService.kt context property.');
+  }
+} else {
   throw new Error('Unexpected react-native-track-player MusicService.kt contents.');
 }
 
