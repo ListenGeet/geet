@@ -3,11 +3,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+const trackPlayerPath = path.join(__dirname, '..', 'node_modules', 'react-native-track-player');
 const musicModulePath = path.join(
-  __dirname,
-  '..',
-  'node_modules',
-  'react-native-track-player',
+  trackPlayerPath,
   'android',
   'src',
   'main',
@@ -18,6 +16,10 @@ const musicModulePath = path.join(
   'module',
   'MusicModule.kt',
 );
+if (!fs.existsSync(trackPlayerPath)) {
+  console.log('Skipping react-native-track-player Android patch: package is not installed.');
+  process.exit(0);
+}
 const original = fs.readFileSync(musicModulePath, 'utf8');
 const replacements = [
   {
