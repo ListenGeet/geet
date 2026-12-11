@@ -48,7 +48,10 @@ export function startQueue(
   opts: { rng?: Rng; keepUserQueue?: boolean } = {},
 ): QueueState {
   const base = list.some((t) => t.id === track.id) ? list : [track];
-  const index = Math.max(0, base.findIndex((t) => t.id === track.id));
+  const index = Math.max(
+    0,
+    base.findIndex((t) => t.id === track.id),
+  );
   let context = base;
   let contextIndex = index;
   if (prev.shuffle) {
@@ -83,7 +86,9 @@ export function setShuffle(q: QueueState, on: boolean, rng: Rng = Math.random): 
     return { ...q, shuffle: true, context: shuffleRemainder(q.context, q.contextIndex, rng) };
   }
   const contextCurrent = q.context[q.contextIndex];
-  const restoredIndex = contextCurrent ? q.original.findIndex((t) => t.id === contextCurrent.id) : -1;
+  const restoredIndex = contextCurrent
+    ? q.original.findIndex((t) => t.id === contextCurrent.id)
+    : -1;
   return {
     ...q,
     shuffle: false,
@@ -121,7 +126,9 @@ export function reorderQueue(q: QueueState, from: number, to: number): QueueStat
 export const clearQueue = (q: QueueState): QueueState => ({ ...q, userQueue: [] });
 
 /** What plays after the current song, or null at the end (repeat all wraps the context). */
-export function peekNext(q: QueueState): { track: Track; fromUser: boolean; wrapped: boolean } | null {
+export function peekNext(
+  q: QueueState,
+): { track: Track; fromUser: boolean; wrapped: boolean } | null {
   const user = q.userQueue[0];
   if (user) return { track: user.track, fromUser: true, wrapped: false };
   const next = q.context[q.contextIndex + 1];
@@ -138,7 +145,8 @@ export function advance(q: QueueState): QueueState | null {
     return { ...q, current: user.track, currentFromUser: true, userQueue: q.userQueue.slice(1) };
   }
   const next = q.context[q.contextIndex + 1];
-  if (next) return { ...q, current: next, currentFromUser: false, contextIndex: q.contextIndex + 1 };
+  if (next)
+    return { ...q, current: next, currentFromUser: false, contextIndex: q.contextIndex + 1 };
   if (q.repeat === 'all' && q.context.length > 0) {
     return { ...q, current: q.context[0]!, currentFromUser: false, contextIndex: 0 };
   }
@@ -148,7 +156,8 @@ export function advance(q: QueueState): QueueState | null {
 /** Previous goes back through the context (the user queue is not replayed backwards). */
 export function retreat(q: QueueState): QueueState | null {
   const prev = q.context[q.contextIndex - 1];
-  if (prev) return { ...q, current: prev, currentFromUser: false, contextIndex: q.contextIndex - 1 };
+  if (prev)
+    return { ...q, current: prev, currentFromUser: false, contextIndex: q.contextIndex - 1 };
   return null;
 }
 
@@ -161,11 +170,16 @@ export function jumpToContext(q: QueueState, contextIndex: number): QueueState |
 
 /** "Next from {source}": the rest of the context after the current context position. */
 export const remainingContext = (q: QueueState): { track: Track; contextIndex: number }[] =>
-  q.context.slice(q.contextIndex + 1).map((track, i) => ({ track, contextIndex: q.contextIndex + 1 + i }));
+  q.context
+    .slice(q.contextIndex + 1)
+    .map((track, i) => ({ track, contextIndex: q.contextIndex + 1 + i }));
 
 /** Compact form saved to storage: ids only would lose titles offline, so tracks are kept whole. */
 export interface PersistedQueue {
-  q: Pick<QueueState, 'current' | 'currentFromUser' | 'context' | 'original' | 'contextIndex' | 'shuffle' | 'repeat'> & {
+  q: Pick<
+    QueueState,
+    'current' | 'currentFromUser' | 'context' | 'original' | 'contextIndex' | 'shuffle' | 'repeat'
+  > & {
     userQueue: Track[];
   };
   positionMs: number;

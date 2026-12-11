@@ -48,7 +48,10 @@ export default function PlaylistScreen() {
   const playlist = query.data?.items.find((p) => p.id === id);
   const tracks = useMemo(() => (playlist ? playlistTracks(playlist) : []), [playlist]);
   const editable = playlist?.kind === 'user';
-  const title = playlist?.kind === 'mix' ? t('lib.dailyMix', { n: playlist.mix_index ?? 1 }) : (playlist?.name ?? '');
+  const title =
+    playlist?.kind === 'mix'
+      ? t('lib.dailyMix', { n: playlist.mix_index ?? 1 })
+      : (playlist?.name ?? '');
 
   useEffect(() => {
     if (!editing) setOrder(tracks);
@@ -59,7 +62,10 @@ export default function PlaylistScreen() {
     setEditing(false);
     if (!playlist || order.every((x, i) => x.id === tracks[i]?.id)) return;
     try {
-      await lib.reorderPlaylist(playlist.id, order.map((x) => x.id));
+      await lib.reorderPlaylist(
+        playlist.id,
+        order.map((x) => x.id),
+      );
       void invalidate();
     } catch (err) {
       toast(errorMessage(err));
@@ -99,7 +105,21 @@ export default function PlaylistScreen() {
     });
 
   const row = (icon: typeof Trash, label: string, onPress: () => void, color?: string) => (
-    <Pressable accessibilityRole="button" onPress={() => { setMenu(false); onPress(); }} style={({ pressed }) => ({ height: 48, flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 24, backgroundColor: pressed ? colors.raised : 'transparent' })}>
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => {
+        setMenu(false);
+        onPress();
+      }}
+      style={({ pressed }) => ({
+        height: 48,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
+        paddingHorizontal: 24,
+        backgroundColor: pressed ? colors.raised : 'transparent',
+      })}
+    >
       <Icon as={icon} color={color} />
       <T variant="rowTitle" color={color}>
         {label}
@@ -109,12 +129,23 @@ export default function PlaylistScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <TopBar back title={title} right={playlist ? <IconButton icon={DotsThree} label={t('player.menu')} onPress={() => setMenu(true)} /> : null} />
+      <TopBar
+        back
+        title={title}
+        right={
+          playlist ? (
+            <IconButton icon={DotsThree} label={t('player.menu')} onPress={() => setMenu(true)} />
+          ) : null
+        }
+      />
       <OfflineBanner />
       {query.isLoading ? (
         <LoadingRows />
       ) : !playlist ? (
-        <EmptyState title={t('lib.notFound')} action={<Button label={t('lib.title')} onPress={() => router.replace('/library')} />} />
+        <EmptyState
+          title={t('lib.notFound')}
+          action={<Button label={t('lib.title')} onPress={() => router.replace('/library')} />}
+        />
       ) : (
         <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
           <View style={{ alignItems: 'center', gap: 8, paddingVertical: 16 }}>
@@ -123,13 +154,38 @@ export default function PlaylistScreen() {
               {title}
             </T>
             <T variant="meta" color={colors.text2}>
-              {playlist.kind === 'mix' ? t('lib.mixReadOnly') : t('lib.songsCount', { n: tracks.length })}
+              {playlist.kind === 'mix'
+                ? t('lib.mixReadOnly')
+                : t('lib.songsCount', { n: tracks.length })}
             </T>
           </View>
           {tracks.length ? (
-            <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: layout.gutter, paddingBottom: 8 }}>
-              <Button label={t('lib.playAll')} style={{ flex: 1 }} onPress={() => void engine.playTrack(tracks[0]!, tracks, title)} />
-              <Button label={t('lib.shuffleAll')} kind="secondary" style={{ flex: 1 }} onPress={() => { engine.setShuffle(true); void engine.playTrack(tracks[Math.floor(Math.random() * tracks.length)]!, tracks, title); }} />
+            <View
+              style={{
+                flexDirection: 'row',
+                gap: 8,
+                paddingHorizontal: layout.gutter,
+                paddingBottom: 8,
+              }}
+            >
+              <Button
+                label={t('lib.playAll')}
+                style={{ flex: 1 }}
+                onPress={() => void engine.playTrack(tracks[0]!, tracks, title)}
+              />
+              <Button
+                label={t('lib.shuffleAll')}
+                kind="secondary"
+                style={{ flex: 1 }}
+                onPress={() => {
+                  engine.setShuffle(true);
+                  void engine.playTrack(
+                    tracks[Math.floor(Math.random() * tracks.length)]!,
+                    tracks,
+                    title,
+                  );
+                }}
+              />
             </View>
           ) : (
             <EmptyState title={t('empty.nothing')} sentence={t('lib.playlistEmpty')} />
@@ -140,7 +196,13 @@ export default function PlaylistScreen() {
                 <Button small label={t('lib.done')} onPress={() => void saveOrder()} />
               </View>
               {order.map((track, i) => (
-                <ReorderRow key={track.id} index={i} count={order.length} label={t('player.reorder', { title: track.title })} onMove={(to) => setOrder((o) => moveItem(o, i, to))}>
+                <ReorderRow
+                  key={track.id}
+                  index={i}
+                  count={order.length}
+                  label={t('player.reorder', { title: track.title })}
+                  onMove={(to) => setOrder((o) => moveItem(o, i, to))}
+                >
                   <Cover uri={track.coverUrl} title={track.title} size={44} />
                   <View style={{ flex: 1 }}>
                     <T variant="rowTitle" numberOfLines={1}>
@@ -154,15 +216,30 @@ export default function PlaylistScreen() {
               ))}
             </View>
           ) : (
-            <TrackRows tracks={tracks} source={title} playlistId={editable ? playlist.id : undefined} />
+            <TrackRows
+              tracks={tracks}
+              source={title}
+              playlistId={editable ? playlist.id : undefined}
+            />
           )}
         </ScrollView>
       )}
       <MiniPlayer />
       <Sheet open={menu} onClose={() => setMenu(false)} label={t('player.menu')}>
         {editable ? row(PencilSimple, t('lib.rename'), rename) : null}
-        {editable && tracks.length > 1 ? row(ArrowsDownUp, t('lib.reorder'), () => { setOrder(tracks); setEditing(true); }) : null}
-        {editable ? row(ShareNetwork, t('menu.share'), () => void Share.share({ message: `${title}\n${shareUrl.playlist(playlist!.id)}` })) : null}
+        {editable && tracks.length > 1
+          ? row(ArrowsDownUp, t('lib.reorder'), () => {
+              setOrder(tracks);
+              setEditing(true);
+            })
+          : null}
+        {editable
+          ? row(
+              ShareNetwork,
+              t('menu.share'),
+              () => void Share.share({ message: `${title}\n${shareUrl.playlist(playlist!.id)}` }),
+            )
+          : null}
         {editable ? row(Trash, t('lib.delete'), remove, colors.danger) : null}
       </Sheet>
     </View>

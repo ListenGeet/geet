@@ -24,17 +24,28 @@ describe('preview limits', () => {
 
 describe('history', () => {
   it('logs nothing for guests or short partials', () => {
-    expect(decideLog({ signedIn: false, trackId: 'x', listenedMs: 90_000, outcome: 'completed' })).toBeNull();
-    expect(decideLog({ signedIn: true, trackId: 'x', listenedMs: 29_999, outcome: 'partial' })).toBeNull();
-    expect(decideLog({ signedIn: true, trackId: null, listenedMs: 99_999, outcome: 'completed' })).toBeNull();
+    expect(
+      decideLog({ signedIn: false, trackId: 'x', listenedMs: 90_000, outcome: 'completed' }),
+    ).toBeNull();
+    expect(
+      decideLog({ signedIn: true, trackId: 'x', listenedMs: 29_999, outcome: 'partial' }),
+    ).toBeNull();
+    expect(
+      decideLog({ signedIn: true, trackId: null, listenedMs: 99_999, outcome: 'completed' }),
+    ).toBeNull();
   });
   it('keeps short skips and completions, rounds ms', () => {
-    expect(decideLog({ signedIn: true, trackId: 'x', listenedMs: 4_200.6, outcome: 'skipped' })).toEqual({ trackId: 'x', listenedMs: 4201, outcome: 'skipped' });
-    expect(decideLog({ signedIn: true, trackId: 'x', listenedMs: 31_000, outcome: 'partial' })?.outcome).toBe('partial');
+    expect(
+      decideLog({ signedIn: true, trackId: 'x', listenedMs: 4_200.6, outcome: 'skipped' }),
+    ).toEqual({ trackId: 'x', listenedMs: 4201, outcome: 'skipped' });
+    expect(
+      decideLog({ signedIn: true, trackId: 'x', listenedMs: 31_000, outcome: 'partial' })?.outcome,
+    ).toBe('partial');
   });
   it('caps the offline queue at 100 and validates entries', () => {
     let q: ReturnType<typeof enqueueHistory> = [];
-    for (let i = 0; i < 120; i++) q = enqueueHistory(q, { trackId: String(i), listenedMs: 1, outcome: 'skipped' });
+    for (let i = 0; i < 120; i++)
+      q = enqueueHistory(q, { trackId: String(i), listenedMs: 1, outcome: 'skipped' });
     expect(q).toHaveLength(100);
     expect(q[0]!.trackId).toBe('20');
     expect(isHistoryEntry({ trackId: 'a', listenedMs: 5, outcome: 'completed' })).toBe(true);
@@ -68,7 +79,11 @@ describe('sleep timer', () => {
 });
 
 describe('lyrics', () => {
-  const lines = [{ t_ms: 1000, line: 'a' }, { t_ms: 5000, line: 'b' }, { t_ms: 9000, line: 'c' }];
+  const lines = [
+    { t_ms: 1000, line: 'a' },
+    { t_ms: 5000, line: 'b' },
+    { t_ms: 9000, line: 'c' },
+  ];
   it('finds the current line', () => {
     expect(currentLyricIndex(lines, 0)).toBe(-1);
     expect(currentLyricIndex(lines, 1000)).toBe(0);
@@ -84,7 +99,10 @@ describe('lyrics', () => {
 
 describe('waveform bars', () => {
   it('resamples real peaks to 64 bars in 0.2..1', () => {
-    const { bars, synthetic } = barHeights(Array.from({ length: 500 }, (_, i) => (i % 50) / 50), 'id');
+    const { bars, synthetic } = barHeights(
+      Array.from({ length: 500 }, (_, i) => (i % 50) / 50),
+      'id',
+    );
     expect(synthetic).toBe(false);
     expect(bars).toHaveLength(BAR_COUNT);
     expect(Math.min(...bars)).toBeGreaterThanOrEqual(0.2);

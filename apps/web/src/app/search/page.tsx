@@ -3,10 +3,23 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Search music',
-  description: 'Search Geet for songs, artists, albums, and music across a growing catalogue. Find a track, explore an artist, and share what you hear.',
+  description:
+    'Search Geet for songs, artists, albums, and music across a growing catalogue. Find a track, explore an artist, and share what you hear.',
   alternates: { canonical: '/search', languages: { en: '/search', 'x-default': '/search' } },
-  openGraph: { title: 'Search music', description: 'Search Geet for songs, artists, albums, and music across a growing catalogue. Find a track, explore an artist, and share what you hear.', url: '/search', siteName: 'Geet', type: 'website' },
-  twitter: { card: 'summary', title: 'Search music', description: 'Search Geet for songs, artists, albums, and music across a growing catalogue. Find a track, explore an artist, and share what you hear.' },
+  openGraph: {
+    title: 'Search music',
+    description:
+      'Search Geet for songs, artists, albums, and music across a growing catalogue. Find a track, explore an artist, and share what you hear.',
+    url: '/search',
+    siteName: 'Geet',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Search music',
+    description:
+      'Search Geet for songs, artists, albums, and music across a growing catalogue. Find a track, explore an artist, and share what you hear.',
+  },
 };
 
 export default async function SearchPage({

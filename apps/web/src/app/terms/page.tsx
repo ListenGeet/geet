@@ -1,5 +1,24 @@
 import type { Metadata } from 'next';
-export const metadata: Metadata = { title: 'Terms of service', description: 'Read the terms for using Geet, including account responsibilities, music uploads, content rules, service availability, and ways to contact the team.', alternates: { canonical: '/terms', languages: { en: '/terms', 'x-default': '/terms' } }, openGraph: { title: 'Terms of service', description: 'Read the terms for using Geet, including account responsibilities, music uploads, content rules, service availability, and ways to contact the team.', url: '/terms', siteName: 'Geet', type: 'article' }, twitter: { card: 'summary', title: 'Terms of service', description: 'Read the terms for using Geet, including account responsibilities, music uploads, content rules, service availability, and ways to contact the team.' } };
+export const metadata: Metadata = {
+  title: 'Terms of service',
+  description:
+    'Read the terms for using Geet, including account responsibilities, music uploads, content rules, service availability, and ways to contact the team.',
+  alternates: { canonical: '/terms', languages: { en: '/terms', 'x-default': '/terms' } },
+  openGraph: {
+    title: 'Terms of service',
+    description:
+      'Read the terms for using Geet, including account responsibilities, music uploads, content rules, service availability, and ways to contact the team.',
+    url: '/terms',
+    siteName: 'Geet',
+    type: 'article',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Terms of service',
+    description:
+      'Read the terms for using Geet, including account responsibilities, music uploads, content rules, service availability, and ways to contact the team.',
+  },
+};
 export default function TermsPage() {
   return (
     <main className="legal-page">

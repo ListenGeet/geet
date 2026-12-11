@@ -18,7 +18,10 @@ export function useFavourite(track: Track | null) {
     useFavourites.getState().set(track.id, next);
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     try {
-      await api('/api/favorites', { method: next ? 'POST' : 'DELETE', body: { trackId: track.id } });
+      await api('/api/favorites', {
+        method: next ? 'POST' : 'DELETE',
+        body: { trackId: track.id },
+      });
       toast(next ? t('player.favouriteAdded') : t('player.favouriteRemoved'));
     } catch (err) {
       useFavourites.getState().set(track.id, !next);

@@ -176,7 +176,8 @@ export async function popularArtistCards(languages: string[], limit = 12) {
       ...artist,
       coverUrl: imageVersions.has(artist.artistKey)
         ? `/api/artists/${encodeURIComponent(artist.artistKey)}/image?v=${imageVersions.get(artist.artistKey)}`
-        : (covers.get(artist.artistKey) ?? 'https://cdn.listengeet.com/illustrations/cover-fallback.svg'),
+        : (covers.get(artist.artistKey) ??
+          'https://cdn.listengeet.com/illustrations/cover-fallback.svg'),
     }));
   });
 }

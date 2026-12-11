@@ -14,7 +14,13 @@ import type { StringKey } from '@/i18n';
 import { kv } from '@/lib/kv';
 import { localItem } from '@/offline/store';
 import { needsRefresh, shouldPreload, type PlayGrant } from './grant';
-import { decideLog, enqueueHistory, isHistoryEntry, type HistoryEntry, type Outcome } from './history';
+import {
+  decideLog,
+  enqueueHistory,
+  isHistoryEntry,
+  type HistoryEntry,
+  type Outcome,
+} from './history';
 import { PREVIEW_LIMIT_MS, clampSeek, previewPhase } from './preview';
 import * as Q from './queue';
 import { sleepDeadline, type SleepOption } from './sleepTimer';
@@ -68,7 +74,9 @@ export function setup(): Promise<void> {
   ready ??= (async () => {
     // Android 13+: the media notification needs this permission to show (asked once, never blocks playback).
     if (Platform.OS === 'android' && Number(Platform.Version) >= 33) {
-      void PermissionsAndroid.request('android.permission.POST_NOTIFICATIONS' as never).catch(() => undefined);
+      void PermissionsAndroid.request('android.permission.POST_NOTIFICATIONS' as never).catch(
+        () => undefined,
+      );
     }
     try {
       await TrackPlayer.setupPlayer({ autoHandleInterruptions: true });
@@ -76,9 +84,23 @@ export function setup(): Promise<void> {
       /* already initialised (fast refresh or service restart) */
     }
     await TrackPlayer.updateOptions({
-      android: { appKilledPlaybackBehavior: AppKilledPlaybackBehavior.StopPlaybackAndRemoveNotification },
-      capabilities: [Capability.Play, Capability.Pause, Capability.SkipToNext, Capability.SkipToPrevious, Capability.SeekTo],
-      notificationCapabilities: [Capability.Play, Capability.Pause, Capability.SkipToNext, Capability.SkipToPrevious, Capability.SeekTo],
+      android: {
+        appKilledPlaybackBehavior: AppKilledPlaybackBehavior.StopPlaybackAndRemoveNotification,
+      },
+      capabilities: [
+        Capability.Play,
+        Capability.Pause,
+        Capability.SkipToNext,
+        Capability.SkipToPrevious,
+        Capability.SeekTo,
+      ],
+      notificationCapabilities: [
+        Capability.Play,
+        Capability.Pause,
+        Capability.SkipToNext,
+        Capability.SkipToPrevious,
+        Capability.SeekTo,
+      ],
       progressUpdateEventInterval: 0.5,
     });
   })();
@@ -93,8 +115,12 @@ export function init(): () => void {
   void setup();
   const subs = [
     TrackPlayer.addEventListener(Event.PlaybackState, ({ state }) => onState(state)),
-    TrackPlayer.addEventListener(Event.PlaybackProgressUpdated, ({ position, duration }) => onProgress(position * 1000, duration * 1000)),
-    TrackPlayer.addEventListener(Event.PlaybackActiveTrackChanged, (e) => onActiveChanged(e.track?.id as string | undefined, e.lastTrack?.id as string | undefined)),
+    TrackPlayer.addEventListener(Event.PlaybackProgressUpdated, ({ position, duration }) =>
+      onProgress(position * 1000, duration * 1000),
+    ),
+    TrackPlayer.addEventListener(Event.PlaybackActiveTrackChanged, (e) =>
+      onActiveChanged(e.track?.id as string | undefined, e.lastTrack?.id as string | undefined),
+    ),
     TrackPlayer.addEventListener(Event.PlaybackQueueEnded, () => void onEnded()),
     TrackPlayer.addEventListener(Event.PlaybackError, () => void onError()),
   ];
@@ -114,7 +140,11 @@ const toNative = (track: Track, url: string, preview: boolean): AddTrack => ({
   title: track.title,
   artist: track.artist,
   artwork: assetUrl(localItem(track.id)?.coverUri ?? track.coverUrl) ?? undefined,
-  duration: preview ? PREVIEW_LIMIT_MS / 1000 : track.durationMs ? track.durationMs / 1000 : undefined,
+  duration: preview
+    ? PREVIEW_LIMIT_MS / 1000
+    : track.durationMs
+      ? track.durationMs / 1000
+      : undefined,
 });
 
 const isPreviewGrant = (g: PlayGrant): boolean => g.preview || !!g.egressLimited;
@@ -132,11 +162,13 @@ function setQueue(queue: Q.QueueState): void {
 
 async function invalidatePreloadIfStale(): Promise<void> {
   if (!preloaded) return;
-  if (Q.peekNext(get().queue)?.track.id === preloaded.trackId && get().queue.repeat !== 'one') return;
+  if (Q.peekNext(get().queue)?.track.id === preloaded.trackId && get().queue.repeat !== 'one')
+    return;
   preloaded = null;
   try {
     const q = await TrackPlayer.getQueue();
-    if (q.length > 1) await TrackPlayer.remove(Array.from({ length: q.length - 1 }, (_, i) => i + 1));
+    if (q.length > 1)
+      await TrackPlayer.remove(Array.from({ length: q.length - 1 }, (_, i) => i + 1));
   } catch {
     /* nothing queued natively */
   }
@@ -160,7 +192,13 @@ async function restore(): Promise<void> {
     if (!p?.q?.current) return;
     resumeAtMs = Math.max(0, p.positionMs || 0);
     nativeLoaded = false;
-    set({ queue: Q.fromPersisted(p), source: p.source, positionMs: resumeAtMs, durationMs: p.q.current.durationMs ?? 0, playing: false });
+    set({
+      queue: Q.fromPersisted(p),
+      source: p.source,
+      positionMs: resumeAtMs,
+      durationMs: p.q.current.durationMs ?? 0,
+      playing: false,
+    });
   } catch {
     /* corrupt, ignore */
   }
@@ -251,7 +289,12 @@ function onProgress(positionMs: number, nativeDurationMs: number): void {
     return;
   }
   // Preload the next song when 20 s remain (full songs only; previews are 40 s).
-  if (!s.isPreview && s.queue.repeat !== 'one' && !(s.sleep.option === 'end') && shouldPreload(positionMs, durationMs)) {
+  if (
+    !s.isPreview &&
+    s.queue.repeat !== 'one' &&
+    !(s.sleep.option === 'end') &&
+    shouldPreload(positionMs, durationMs)
+  ) {
     void preloadNext();
   }
 }
@@ -266,7 +309,14 @@ function onActiveChanged(id: string | undefined, lastId: string | undefined): vo
   grant = preloaded.grant ? { ...preloaded.grant, trackId: id } : null;
   preloaded = null;
   retried = false;
-  set({ queue: next, positionMs: 0, durationMs: next.current?.durationMs ?? 0, isPreview: grant ? isPreviewGrant(grant) : false, previewPhase: 'full', previewEnded: false });
+  set({
+    queue: next,
+    positionMs: 0,
+    durationMs: next.current?.durationMs ?? 0,
+    isPreview: grant ? isPreviewGrant(grant) : false,
+    previewPhase: 'full',
+    previewEnded: false,
+  });
   void invalidatePreloadIfStale();
   persist(true);
 }
@@ -293,7 +343,9 @@ async function onEnded(): Promise<void> {
   const last = s.queue.current;
   if (ctx?.signedIn && ctx.autoplaySimilar && last && s.queue.context.length <= 1) {
     try {
-      const res = await ctx.api<{ songs: Track[] }>(`/api/search?q=${encodeURIComponent(last.artist)}&type=songs`);
+      const res = await ctx.api<{ songs: Track[] }>(
+        `/api/search?q=${encodeURIComponent(last.artist)}&type=songs`,
+      );
       const candidate = res.songs.find((t) => t.id !== last.id);
       if (candidate) {
         await playTrack(candidate, [candidate], 'Autoplay');
@@ -365,7 +417,14 @@ async function loadTrack(
 ): Promise<void> {
   if (!ctx) return;
   const token = ++loadToken;
-  set({ loading: true, buffering: false, positionMs: startMs, durationMs: track.durationMs ?? 0, previewEnded: false, previewPhase: 'full' });
+  set({
+    loading: true,
+    buffering: false,
+    positionMs: startMs,
+    durationMs: track.durationMs ?? 0,
+    previewEnded: false,
+    previewPhase: 'full',
+  });
   try {
     await setup();
     // A saved song always plays from the device (no data, works offline); `fresh` retries go remote.
@@ -384,8 +443,14 @@ async function loadTrack(
     if (startMs > 0) await TrackPlayer.seekTo(startMs / 1000);
     nativeLoaded = true;
     resumeAtMs = 0;
-    await TrackPlayer.setRepeatMode(get().queue.repeat === 'one' ? NativeRepeat.Track : NativeRepeat.Off);
-    set({ isPreview: preview, previewPhase: previewPhase(preview, startMs), durationMs: preview ? PREVIEW_LIMIT_MS : (track.durationMs ?? 0) });
+    await TrackPlayer.setRepeatMode(
+      get().queue.repeat === 'one' ? NativeRepeat.Track : NativeRepeat.Off,
+    );
+    set({
+      isPreview: preview,
+      previewPhase: previewPhase(preview, startMs),
+      durationMs: preview ? PREVIEW_LIMIT_MS : (track.durationMs ?? 0),
+    });
     if (!opts.fresh) retried = false;
     if (autoplay) await TrackPlayer.play();
     else set({ loading: false });
@@ -398,7 +463,11 @@ async function loadTrack(
       await loadTrack(track, startMs, autoplay, { fresh: true });
       return;
     }
-    ctx.toast(err instanceof ApiError && err.code === 'network' ? ctx.t('err.help') : ctx.t('player.failed', { title: track.title }));
+    ctx.toast(
+      err instanceof ApiError && err.code === 'network'
+        ? ctx.t('err.help')
+        : ctx.t('player.failed', { title: track.title }),
+    );
     retried = false;
   }
 }
@@ -406,7 +475,13 @@ async function loadTrack(
 async function preloadNext(): Promise<void> {
   const q = get().queue;
   const peek = Q.peekNext(q);
-  if (!peek || preloading === peek.track.id || preloaded?.trackId === peek.track.id || peek.track.id === q.current?.id) return;
+  if (
+    !peek ||
+    preloading === peek.track.id ||
+    preloaded?.trackId === peek.track.id ||
+    peek.track.id === q.current?.id
+  )
+    return;
   preloading = peek.track.id;
   try {
     const local = localItem(peek.track.id);
@@ -430,8 +505,13 @@ async function refreshIfNeeded(): Promise<void> {
 
 // ---------------------------------------------------------------- public controls
 
-export async function playTrack(track: Track, list: Track[] = [track], source = 'Home'): Promise<void> {
-  if (get().queue.current && get().queue.current?.id !== track.id) logPlay(get().playing || get().positionMs > 0 ? 'skipped' : 'partial');
+export async function playTrack(
+  track: Track,
+  list: Track[] = [track],
+  source = 'Home',
+): Promise<void> {
+  if (get().queue.current && get().queue.current?.id !== track.id)
+    logPlay(get().playing || get().positionMs > 0 ? 'skipped' : 'partial');
   retried = false;
   set({ source });
   setQueue(Q.startQueue(get().queue, track, list));
@@ -510,13 +590,15 @@ export function setShuffle(on: boolean): void {
 export async function cycleRepeat(): Promise<void> {
   const repeat = Q.cycleRepeat(get().queue.repeat);
   setQueue({ ...get().queue, repeat });
-  if (nativeLoaded) await TrackPlayer.setRepeatMode(repeat === 'one' ? NativeRepeat.Track : NativeRepeat.Off);
+  if (nativeLoaded)
+    await TrackPlayer.setRepeatMode(repeat === 'one' ? NativeRepeat.Track : NativeRepeat.Off);
 }
 
 export const addToQueue = (track: Track): void => setQueue(Q.addToQueue(get().queue, track));
 export const playNextInQueue = (track: Track): void => setQueue(Q.playNext(get().queue, track));
 export const removeFromQueue = (key: string): void => setQueue(Q.removeFromQueue(get().queue, key));
-export const reorderQueue = (from: number, to: number): void => setQueue(Q.reorderQueue(get().queue, from, to));
+export const reorderQueue = (from: number, to: number): void =>
+  setQueue(Q.reorderQueue(get().queue, from, to));
 export const clearUserQueue = (): void => setQueue(Q.clearQueue(get().queue));
 
 export async function jumpToContext(contextIndex: number): Promise<void> {
@@ -565,7 +647,17 @@ export async function reset(): Promise<void> {
   } catch {
     /* not set up */
   }
-  set({ queue: Q.emptyQueue(), playing: false, positionMs: 0, durationMs: 0, isPreview: false, previewPhase: 'full', previewEnded: false, loading: false, buffering: false });
+  set({
+    queue: Q.emptyQueue(),
+    playing: false,
+    positionMs: 0,
+    durationMs: 0,
+    isPreview: false,
+    previewPhase: 'full',
+    previewEnded: false,
+    loading: false,
+    buffering: false,
+  });
   await kv.remove(QUEUE_KEY);
   await kv.remove(HISTORY_KEY);
 }

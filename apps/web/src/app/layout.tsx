@@ -18,11 +18,11 @@ import '../styles/admin.css';
 const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 const dev = isNonProductionSite(appUrl);
 
-
 export const metadata: Metadata = {
   metadataBase: new URL('https://listengeet.com'),
   title: { default: 'Free Music With Friends, Songs & Playlists | Geet', template: '%s | Geet' },
-  description: 'Discover free music, share songs, and listen together with friends on Geet. Explore a growing catalogue of independent artists and playlists.',
+  description:
+    'Discover free music, share songs, and listen together with friends on Geet. Explore a growing catalogue of independent artists and playlists.',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [
@@ -34,7 +34,8 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Free Music With Friends on Geet',
-    description: 'Discover free music, share songs, and listen together with friends on Geet. Explore a growing catalogue of independent artists and playlists.',
+    description:
+      'Discover free music, share songs, and listen together with friends on Geet. Explore a growing catalogue of independent artists and playlists.',
     url: 'https://listengeet.com',
     siteName: 'Geet',
     locale: 'en_US',
@@ -44,7 +45,8 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Free Music With Friends on Geet',
-    description: 'Discover free music, share songs, and listen together with friends on Geet. Explore a growing catalogue of independent artists and playlists.',
+    description:
+      'Discover free music, share songs, and listen together with friends on Geet. Explore a growing catalogue of independent artists and playlists.',
     images: [cdnAsset('/og/geet-default.jpg')],
   },
   robots: { index: true, follow: true },
@@ -81,9 +83,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </ClerkProvider>
         <RegisterServiceWorker />
         <Analytics />
-        {process.env.NEXT_PUBLIC_GA_ID ? <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} /> : null}
+        {process.env.NEXT_PUBLIC_GA_ID ? (
+          <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
+        ) : null}
       </body>
     </html>
   );
 }
-

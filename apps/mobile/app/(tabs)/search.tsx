@@ -58,8 +58,16 @@ export default function Search() {
   }, [status]);
   useEffect(() => void loadRecents(), [loadRecents]);
 
-  const languages = useQuery({ queryKey: ['browse', 'languages'], queryFn: () => catalogue.browseLanguages(), staleTime: 300_000 });
-  const genres = useQuery({ queryKey: ['browse', 'genres'], queryFn: () => catalogue.browseGenres(), staleTime: 300_000 });
+  const languages = useQuery({
+    queryKey: ['browse', 'languages'],
+    queryFn: () => catalogue.browseLanguages(),
+    staleTime: 300_000,
+  });
+  const genres = useQuery({
+    queryKey: ['browse', 'genres'],
+    queryFn: () => catalogue.browseGenres(),
+    staleTime: 300_000,
+  });
 
   const results = useQuery<SearchData>({
     queryKey: ['search', q, type, browse.language ?? ''],
@@ -90,16 +98,30 @@ export default function Search() {
   };
 
   const tiles = (items: string[], kind: 'language' | 'genre') => (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: layout.gutter }}>
+    <View
+      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: layout.gutter }}
+    >
       {items.map((item, i) => (
         <Pressable
           key={item}
           accessibilityRole="button"
           accessibilityLabel={kind === 'language' ? languageLabel(item) : item}
           onPress={() => setBrowse(kind === 'language' ? { language: item } : { genre: item })}
-          style={({ pressed }) => ({ width: '47.8%', height: 120, borderRadius: radii.cover, padding: 12, justifyContent: 'flex-end', backgroundColor: TILE_FILLS[i % TILE_FILLS.length], transform: [{ scale: pressed ? 0.98 : 1 }] })}
+          style={({ pressed }) => ({
+            width: '47.8%',
+            height: 120,
+            borderRadius: radii.cover,
+            padding: 12,
+            justifyContent: 'flex-end',
+            backgroundColor: TILE_FILLS[i % TILE_FILLS.length],
+            transform: [{ scale: pressed ? 0.98 : 1 }],
+          })}
         >
-          <T variant="h1" style={{ fontFamily: 'Outfit-800', fontSize: 28, lineHeight: 34 }} numberOfLines={2}>
+          <T
+            variant="h1"
+            style={{ fontFamily: 'Outfit-800', fontSize: 28, lineHeight: 34 }}
+            numberOfLines={2}
+          >
             {kind === 'language' ? languageLabel(item) : item}
           </T>
         </Pressable>
@@ -111,10 +133,21 @@ export default function Search() {
   const hasResults = !!data && (data.songs.length > 0 || data.artists.length > 0);
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <TopBar title={browsing ? languageLabel(browse.language ?? browse.genre ?? '') : t('nav.search')} />
+      <TopBar
+        title={browsing ? languageLabel(browse.language ?? browse.genre ?? '') : t('nav.search')}
+      />
       <OfflineBanner />
       <View style={{ paddingHorizontal: layout.gutter, paddingBottom: 8 }}>
-        <View style={{ height: 44, borderRadius: radii.pill, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', paddingLeft: 14 }}>
+        <View
+          style={{
+            height: 44,
+            borderRadius: radii.pill,
+            backgroundColor: colors.surface,
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingLeft: 14,
+          }}
+        >
           <Icon as={MagnifyingGlass} size={20} color={colors.text2} />
           <TextInput
             value={text}
@@ -125,20 +158,51 @@ export default function Search() {
             returnKeyType="search"
             autoCorrect={false}
             onSubmitEditing={() => text.trim() && remember(text.trim())}
-            style={{ flex: 1, color: colors.text, fontFamily: 'Inter-400', fontSize: 15, paddingHorizontal: 10, height: 44 }}
+            style={{
+              flex: 1,
+              color: colors.text,
+              fontFamily: 'Inter-400',
+              fontSize: 15,
+              paddingHorizontal: 10,
+              height: 44,
+            }}
             selectionColor={colors.accent}
           />
-          {text ? <IconButton icon={X} size={20} label={t('a11y.clearSearch')} onPress={() => setText('')} /> : null}
+          {text ? (
+            <IconButton
+              icon={X}
+              size={20}
+              label={t('a11y.clearSearch')}
+              onPress={() => setText('')}
+            />
+          ) : null}
         </View>
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingBottom: 24 }}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={{ paddingBottom: 24 }}
+      >
         {browsing ? (
           <View style={{ gap: 8 }}>
             <View style={{ alignItems: 'flex-start', paddingHorizontal: layout.gutter }}>
               <Button kind="text" small label={t('action.cancel')} onPress={() => setBrowse({})} />
             </View>
-            {browseTracks.isLoading ? <LoadingRows /> : browseTracks.isError ? (
-              <EmptyState image="offline" title={t('err.generic')} sentence={t('err.help')} action={<Button kind="secondary" label={t('action.retry')} onPress={() => void browseTracks.refetch()} />} />
+            {browseTracks.isLoading ? (
+              <LoadingRows />
+            ) : browseTracks.isError ? (
+              <EmptyState
+                image="offline"
+                title={t('err.generic')}
+                sentence={t('err.help')}
+                action={
+                  <Button
+                    kind="secondary"
+                    label={t('action.retry')}
+                    onPress={() => void browseTracks.refetch()}
+                  />
+                }
+              />
             ) : browseTracks.data?.items.length ? (
               <TrackRows tracks={browseTracks.data.items} source="Search" />
             ) : (
@@ -150,14 +214,33 @@ export default function Search() {
             {recent.length ? (
               <Section title={t('search.recent')}>
                 {recent.map((item) => (
-                  <View key={item} style={{ height: 48, flexDirection: 'row', alignItems: 'center' }}>
-                    <Pressable accessibilityRole="button" onPress={() => setText(item)} style={{ flex: 1, height: 48, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: layout.gutter }}>
+                  <View
+                    key={item}
+                    style={{ height: 48, flexDirection: 'row', alignItems: 'center' }}
+                  >
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => setText(item)}
+                      style={{
+                        flex: 1,
+                        height: 48,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 12,
+                        paddingLeft: layout.gutter,
+                      }}
+                    >
                       <Icon as={ClockCounterClockwise} size={20} color={colors.text2} />
                       <T variant="body" numberOfLines={1} style={{ flex: 1 }}>
                         {item}
                       </T>
                     </Pressable>
-                    <IconButton icon={X} size={18} label={`Remove ${item}`} onPress={() => forget(item)} />
+                    <IconButton
+                      icon={X}
+                      size={18}
+                      label={`Remove ${item}`}
+                      onPress={() => forget(item)}
+                    />
                   </View>
                 ))}
                 {status === 'ready' ? (
@@ -167,38 +250,103 @@ export default function Search() {
                 ) : null}
               </Section>
             ) : null}
-            {languages.data?.items.length ? <Section title={t('search.browseLanguage')}>{tiles(languages.data.items, 'language')}</Section> : null}
-            {genres.data?.items.length ? <Section title={t('search.browseGenre')}>{tiles(genres.data.items, 'genre')}</Section> : null}
+            {languages.data?.items.length ? (
+              <Section title={t('search.browseLanguage')}>
+                {tiles(languages.data.items, 'language')}
+              </Section>
+            ) : null}
+            {genres.data?.items.length ? (
+              <Section title={t('search.browseGenre')}>{tiles(genres.data.items, 'genre')}</Section>
+            ) : null}
           </>
         ) : (
           <>
-            <View style={{ flexDirection: 'row', paddingHorizontal: layout.gutter, gap: 20, borderBottomWidth: 1, borderBottomColor: colors.line }} accessibilityRole="tablist">
+            <View
+              style={{
+                flexDirection: 'row',
+                paddingHorizontal: layout.gutter,
+                gap: 20,
+                borderBottomWidth: 1,
+                borderBottomColor: colors.line,
+              }}
+              accessibilityRole="tablist"
+            >
               {(['all', 'songs', 'artists'] as const).map((value) => (
-                <Pressable key={value} accessibilityRole="tab" accessibilityState={{ selected: type === value }} onPress={() => setType(value)} style={{ minHeight: layout.minTouch, justifyContent: 'center' }}>
+                <Pressable
+                  key={value}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: type === value }}
+                  onPress={() => setType(value)}
+                  style={{ minHeight: layout.minTouch, justifyContent: 'center' }}
+                >
                   <T variant="rowTitle" color={type === value ? colors.text : colors.text2}>
-                    {value === 'all' ? t('home.all') : value === 'songs' ? t('search.songs') : t('search.artists')}
+                    {value === 'all'
+                      ? t('home.all')
+                      : value === 'songs'
+                        ? t('search.songs')
+                        : t('search.artists')}
                   </T>
-                  {type === value ? <View style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: 3, borderRadius: 2, backgroundColor: colors.accent }} /> : null}
+                  {type === value ? (
+                    <View
+                      style={{
+                        position: 'absolute',
+                        left: 0,
+                        right: 0,
+                        bottom: -1,
+                        height: 3,
+                        borderRadius: 2,
+                        backgroundColor: colors.accent,
+                      }}
+                    />
+                  ) : null}
                 </Pressable>
               ))}
             </View>
             {q !== text.trim() || results.isLoading ? (
               <LoadingRows />
             ) : results.isError ? (
-              <EmptyState image="offline" title={t('err.generic')} sentence={t('err.help')} action={<Button kind="secondary" label={t('action.retry')} onPress={() => void results.refetch()} />} />
+              <EmptyState
+                image="offline"
+                title={t('err.generic')}
+                sentence={t('err.help')}
+                action={
+                  <Button
+                    kind="secondary"
+                    label={t('action.retry')}
+                    onPress={() => void results.refetch()}
+                  />
+                }
+              />
             ) : !hasResults ? (
               <EmptyState
                 image="no-results"
                 title={t('search.noResults', { query: q })}
                 sentence={t('search.noResultsHelp')}
-                action={<Button kind="secondary" label={t('search.askGeet')} onPress={() => router.push('/assistant')} />}
+                action={
+                  <Button
+                    kind="secondary"
+                    label={t('search.askGeet')}
+                    onPress={() => router.push('/assistant')}
+                  />
+                }
               />
             ) : (
               <>
-                {data && data.songs.length && type !== 'artists' ? <Section title={t('search.songs')}><TrackRows tracks={data.songs} source="Search" /></Section> : null}
+                {data && data.songs.length && type !== 'artists' ? (
+                  <Section title={t('search.songs')}>
+                    <TrackRows tracks={data.songs} source="Search" />
+                  </Section>
+                ) : null}
                 {data && data.artists.length && type !== 'songs' ? (
                   <Section title={t('search.artists')}>
-                    <ArtistCards artists={data.artists.map((a) => ({ artist: a.name, artistKey: a.key, coverUrl: a.coverUrl, plays: a.plays }))} />
+                    <ArtistCards
+                      artists={data.artists.map((a) => ({
+                        artist: a.name,
+                        artistKey: a.key,
+                        coverUrl: a.coverUrl,
+                        plays: a.plays,
+                      }))}
+                    />
                   </Section>
                 ) : null}
               </>

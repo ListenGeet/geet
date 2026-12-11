@@ -27,9 +27,21 @@ export function Cover({
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{ width: size, height: size, borderRadius: radius, backgroundColor: colors.surface, overflow: 'hidden' }}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: radius,
+        backgroundColor: colors.surface,
+        overflow: 'hidden',
+      }}
     >
-      <Image source={{ uri: url }} style={{ width: size, height: size }} contentFit="cover" transition={120} recyclingKey={url} />
+      <Image
+        source={{ uri: url }}
+        style={{ width: size, height: size }}
+        contentFit="cover"
+        transition={120}
+        recyclingKey={url}
+      />
     </View>
   );
 }
@@ -42,7 +54,13 @@ function FallbackCover({ title, size, radius }: { title: string; size: number; r
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden', backgroundColor: a }}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: radius,
+        overflow: 'hidden',
+        backgroundColor: a,
+      }}
     >
       <Svg width={size} height={size}>
         <Rect x={0} y={size / 2} width={size} height={size / 2} fill={b} />

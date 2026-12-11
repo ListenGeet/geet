@@ -21,7 +21,10 @@ export interface UploadDetails {
   album: string;
 }
 
-export function validateUpload(size: number | undefined, d: UploadDetails): 'ok' | 'too_big' | 'details' {
+export function validateUpload(
+  size: number | undefined,
+  d: UploadDetails,
+): 'ok' | 'too_big' | 'details' {
   if (size !== undefined && size > MAX_UPLOAD_BYTES) return 'too_big';
   if (!d.title.trim() || !d.artist.trim()) return 'details';
   return 'ok';

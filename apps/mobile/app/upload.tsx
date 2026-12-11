@@ -16,7 +16,15 @@ import { LoadingRows } from '@/components/Skeleton';
 import { T } from '@/components/Text';
 import { toast } from '@/components/Toast';
 import { useLocale } from '@/i18n';
-import { isFinal, POLL_MAX, POLL_MS, statusLabel, titleFromFilename, validateUpload, limitField } from '@/upload/logic';
+import {
+  isFinal,
+  POLL_MAX,
+  POLL_MS,
+  statusLabel,
+  titleFromFilename,
+  validateUpload,
+  limitField,
+} from '@/upload/logic';
 import { colors, layout, radii } from '@/theme';
 
 interface Picked {
@@ -29,13 +37,39 @@ interface Picked {
   album: string;
 }
 
-function Field({ label, value, onChangeText }: { label: string; value: string; onChangeText: (v: string) => void }) {
+function Field({
+  label,
+  value,
+  onChangeText,
+}: {
+  label: string;
+  value: string;
+  onChangeText: (v: string) => void;
+}) {
   return (
     <View style={{ gap: 6 }}>
       <T variant="meta" color={colors.text2} style={{ fontFamily: 'Inter-600' }}>
         {label}
       </T>
-      <TextInput value={value} onChangeText={onChangeText} accessibilityLabel={label} maxLength={120} placeholderTextColor={colors.text3} selectionColor={colors.accent} style={{ height: 48, borderRadius: radii.input, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, color: colors.text, paddingHorizontal: 14, fontFamily: 'Inter-400', fontSize: 15 }} />
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        accessibilityLabel={label}
+        maxLength={120}
+        placeholderTextColor={colors.text3}
+        selectionColor={colors.accent}
+        style={{
+          height: 48,
+          borderRadius: radii.input,
+          backgroundColor: colors.surface,
+          borderWidth: 1,
+          borderColor: colors.line,
+          color: colors.text,
+          paddingHorizontal: 14,
+          fontFamily: 'Inter-400',
+          fontSize: 15,
+        }}
+      />
     </View>
   );
 }
@@ -57,15 +91,32 @@ export default function UploadScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const stop = useRef(false);
-  useEffect(() => () => { stop.current = true; }, []);
+  useEffect(
+    () => () => {
+      stop.current = true;
+    },
+    [],
+  );
   const uploads = useQuery({ queryKey: ['uploads'], queryFn: () => lib.uploads() });
 
   const choose = async () => {
-    const res = await DocumentPicker.getDocumentAsync({ type: 'audio/*', copyToCacheDirectory: true, multiple: false });
+    const res = await DocumentPicker.getDocumentAsync({
+      type: 'audio/*',
+      copyToCacheDirectory: true,
+      multiple: false,
+    });
     const asset = res.canceled ? null : res.assets[0];
     if (!asset) return;
     setMessage(null);
-    setPicked({ name: asset.name, uri: asset.uri, size: asset.size, mime: asset.mimeType ?? 'application/octet-stream', title: titleFromFilename(asset.name), artist: '', album: '' });
+    setPicked({
+      name: asset.name,
+      uri: asset.uri,
+      size: asset.size,
+      mime: asset.mimeType ?? 'application/octet-stream',
+      title: titleFromFilename(asset.name),
+      artist: '',
+      album: '',
+    });
   };
 
   const run = useCallback(async () => {
@@ -89,21 +140,40 @@ export default function UploadScreen() {
         setPicked(null);
         return;
       }
-      if (!created.uploadUrl || !created.method || !created.headers) throw new Error('The upload could not be started.');
+      if (!created.uploadUrl || !created.method || !created.headers)
+        throw new Error('The upload could not be started.');
       const task = FS.createUploadTask(
         created.uploadUrl,
         picked.uri,
-        { httpMethod: created.method as 'PUT' | 'POST', headers: created.headers, uploadType: FS.FileSystemUploadType.BINARY_CONTENT },
-        (p) => p.totalBytesExpectedToSend > 0 && setMessage(t('up.uploading', { name: picked.name, pct: Math.round((p.totalBytesSent / p.totalBytesExpectedToSend) * 100) })),
+        {
+          httpMethod: created.method as 'PUT' | 'POST',
+          headers: created.headers,
+          uploadType: FS.FileSystemUploadType.BINARY_CONTENT,
+        },
+        (p) =>
+          p.totalBytesExpectedToSend > 0 &&
+          setMessage(
+            t('up.uploading', {
+              name: picked.name,
+              pct: Math.round((p.totalBytesSent / p.totalBytesExpectedToSend) * 100),
+            }),
+          ),
       );
       const sent = await task.uploadAsync();
-      if (!sent || sent.status < 200 || sent.status >= 300) throw new Error('The file could not be uploaded.');
+      if (!sent || sent.status < 200 || sent.status >= 300)
+        throw new Error('The file could not be uploaded.');
       await lib.completeUpload(created.trackId);
       setMessage(t('up.queued', { name: picked.name }));
       for (let i = 0; i < POLL_MAX && !stop.current; i++) {
         await new Promise((r) => setTimeout(r, POLL_MS));
         const s = await lib.uploadStatus(created.trackId);
-        setMessage(s.status === 'ready' ? t('up.ready') : s.status === 'failed' ? `${statusLabel('failed')} · ${s.error ?? t('up.failed')}` : `${statusLabel(s.status)} · ${picked.name}`);
+        setMessage(
+          s.status === 'ready'
+            ? t('up.ready')
+            : s.status === 'failed'
+              ? `${statusLabel('failed')} · ${s.error ?? t('up.failed')}`
+              : `${statusLabel(s.status)} · ${picked.name}`,
+        );
         if (isFinal(s.status)) break;
       }
       setPicked(null);
@@ -140,7 +210,14 @@ export default function UploadScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
-      <View style={{ height: layout.topBar, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4 }}>
+      <View
+        style={{
+          height: layout.topBar,
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingHorizontal: 4,
+        }}
+      >
         <IconButton icon={CaretDown} label={t('player.close')} onPress={() => router.back()} />
         <T variant="h1" style={{ fontSize: 22, lineHeight: 28 }}>
           {t('lib.upload')}
@@ -149,9 +226,19 @@ export default function UploadScreen() {
       {uploads.isLoading ? (
         <LoadingRows />
       ) : canUpload === false ? (
-        <EmptyState title={t('up.limited')} action={<Button label={t('nav.home')} onPress={() => router.replace('/')} />} />
+        <EmptyState
+          title={t('up.limited')}
+          action={<Button label={t('nav.home')} onPress={() => router.replace('/')} />}
+        />
       ) : (
-        <ScrollView contentContainerStyle={{ padding: layout.gutter, gap: 16, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={{
+            padding: layout.gutter,
+            gap: 16,
+            paddingBottom: insets.bottom + 24,
+          }}
+          keyboardShouldPersistTaps="handled"
+        >
           {!picked ? (
             <View style={{ gap: 8 }}>
               <Button label={t('up.choose')} onPress={() => void choose()} disabled={busy} />
@@ -164,15 +251,36 @@ export default function UploadScreen() {
               <T variant="meta" color={colors.text2} numberOfLines={1}>
                 {picked.name}
               </T>
-              <Field label={t('up.title')} value={picked.title} onChangeText={(v) => setPicked({ ...picked, title: v })} />
-              <Field label={t('up.artist')} value={picked.artist} onChangeText={(v) => setPicked({ ...picked, artist: v })} />
-              <Field label={t('up.album')} value={picked.album} onChangeText={(v) => setPicked({ ...picked, album: v })} />
+              <Field
+                label={t('up.title')}
+                value={picked.title}
+                onChangeText={(v) => setPicked({ ...picked, title: v })}
+              />
+              <Field
+                label={t('up.artist')}
+                value={picked.artist}
+                onChangeText={(v) => setPicked({ ...picked, artist: v })}
+              />
+              <Field
+                label={t('up.album')}
+                value={picked.album}
+                onChangeText={(v) => setPicked({ ...picked, album: v })}
+              />
               <Button label={t('up.start')} loading={busy} onPress={() => void run()} />
-              <Button kind="text" label={t('action.cancel')} disabled={busy} onPress={() => setPicked(null)} />
+              <Button
+                kind="text"
+                label={t('action.cancel')}
+                disabled={busy}
+                onPress={() => setPicked(null)}
+              />
             </View>
           )}
           {message ? (
-            <T variant="meta" accessibilityLiveRegion="polite" color={message.startsWith(statusLabel('failed')) ? colors.danger : colors.text2}>
+            <T
+              variant="meta"
+              accessibilityLiveRegion="polite"
+              color={message.startsWith(statusLabel('failed')) ? colors.danger : colors.text2}
+            >
               {message}
             </T>
           ) : null}
@@ -186,13 +294,28 @@ export default function UploadScreen() {
                   <T variant="rowTitle" numberOfLines={1}>
                     {item.title}
                   </T>
-                  <T variant="meta" color={item.status === 'failed' ? colors.danger : colors.text2} numberOfLines={2}>
+                  <T
+                    variant="meta"
+                    color={item.status === 'failed' ? colors.danger : colors.text2}
+                    numberOfLines={2}
+                  >
                     {item.artist} · {statusLabel(item.status)}
                     {item.status === 'failed' && item.error ? ` · ${item.error}` : ''}
                   </T>
                 </View>
-                {item.status === 'failed' ? <IconButton icon={ArrowClockwise} label={t('lib.retry')} onPress={() => void retry(item)} /> : null}
-                <IconButton icon={Trash} color={colors.danger} label={t('up.remove')} onPress={() => del(item)} />
+                {item.status === 'failed' ? (
+                  <IconButton
+                    icon={ArrowClockwise}
+                    label={t('lib.retry')}
+                    onPress={() => void retry(item)}
+                  />
+                ) : null}
+                <IconButton
+                  icon={Trash}
+                  color={colors.danger}
+                  label={t('up.remove')}
+                  onPress={() => del(item)}
+                />
               </View>
             ))
           ) : (

@@ -52,8 +52,16 @@ export function LyricsView({ lyrics }: { lyrics: Lyrics }) {
       contentContainerStyle={{ paddingHorizontal: layout.gutter + 8, paddingVertical: 80 }}
       ListFooterComponent={Footer ?? undefined}
       renderItem={({ item, index }) => (
-        <Pressable accessibilityRole="button" onPress={() => void engine.seek(item.t_ms)} style={{ paddingVertical: 8 }}>
-          <T variant="h2" color={index === active ? colors.text : colors.text3} style={{ fontSize: index === active ? 22 : 20, lineHeight: index === active ? 30 : 28 }}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => void engine.seek(item.t_ms)}
+          style={{ paddingVertical: 8 }}
+        >
+          <T
+            variant="h2"
+            color={index === active ? colors.text : colors.text3}
+            style={{ fontSize: index === active ? 22 : 20, lineHeight: index === active ? 30 : 28 }}
+          >
             {item.line}
           </T>
         </Pressable>
@@ -61,4 +69,3 @@ export function LyricsView({ lyrics }: { lyrics: Lyrics }) {
     />
   );
 }
-

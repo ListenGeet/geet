@@ -1,11 +1,38 @@
 import { describe, expect, it } from 'vitest';
-import { filledBars, formatBytes, isNoSpaceError, nextToStart, removeItem, sortByKey, toTrack, upsertItem, type OfflineItem } from './model';
+import {
+  filledBars,
+  formatBytes,
+  isNoSpaceError,
+  nextToStart,
+  removeItem,
+  sortByKey,
+  toTrack,
+  upsertItem,
+  type OfflineItem,
+} from './model';
 import { groupByDay } from '@/lib/history';
 import { cleanPlaylistName, moveItem } from '@/lib/playlist';
-import { isFinal, limitField, statusLabel, titleFromFilename, validateUpload } from '@/upload/logic';
+import {
+  isFinal,
+  limitField,
+  statusLabel,
+  titleFromFilename,
+  validateUpload,
+} from '@/upload/logic';
 
 const item = (id: string, over: Partial<OfflineItem> = {}): OfflineItem => ({
-  id, title: id, artist: 'A', album: null, language: 'pa', durationMs: 1000, waveform: [1, 2], audioUri: `file:///a/${id}.m4a`, coverUri: null, bytes: 10, savedAt: '2026-12-01T00:00:00Z', ...over,
+  id,
+  title: id,
+  artist: 'A',
+  album: null,
+  language: 'pa',
+  durationMs: 1000,
+  waveform: [1, 2],
+  audioUri: `file:///a/${id}.m4a`,
+  coverUri: null,
+  bytes: 10,
+  savedAt: '2026-12-01T00:00:00Z',
+  ...over,
 });
 
 describe('offline index', () => {
@@ -50,7 +77,15 @@ describe('history grouping', () => {
   const now = new Date(2026, 11, 10, 15, 0);
   const at = (d: number, h: number) => new Date(2026, 11, d, h).toISOString();
   it('groups Today, Yesterday and dated days in order', () => {
-    const groups = groupByDay([{ played_at: at(10, 9) }, { played_at: at(10, 8) }, { played_at: at(9, 20) }, { played_at: at(1, 12) }], now);
+    const groups = groupByDay(
+      [
+        { played_at: at(10, 9) },
+        { played_at: at(10, 8) },
+        { played_at: at(9, 20) },
+        { played_at: at(1, 12) },
+      ],
+      now,
+    );
     expect(groups.map((g) => g.label)).toEqual(['Today', 'Yesterday', '1 December 2026']);
     expect(groups[0]!.items).toHaveLength(2);
   });

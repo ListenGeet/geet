@@ -7,10 +7,25 @@ import { cdnAsset } from '@/lib/cdn';
 
 export const metadata: Metadata = {
   title: { absolute: 'Free Music With Friends, Songs & Playlists | Geet' },
-  description: 'Discover free music, share songs, and listen together with friends on Geet. Explore independent artists, new releases, and playlists made for every mood.',
+  description:
+    'Discover free music, share songs, and listen together with friends on Geet. Explore independent artists, new releases, and playlists made for every mood.',
   alternates: { canonical: '/', languages: { en: '/', 'x-default': '/' } },
-  openGraph: { title: 'Free Music With Friends, Songs & Playlists | Geet', description: 'Discover free music, share songs, and listen together with friends on Geet. Explore independent artists, new releases, and playlists made for every mood.', url: '/', siteName: 'Geet', type: 'website', images: [cdnAsset('/og/geet-default.jpg')] },
-  twitter: { card: 'summary_large_image', title: 'Free Music With Friends, Songs & Playlists | Geet', description: 'Discover free music, share songs, and listen together with friends on Geet. Explore independent artists, new releases, and playlists made for every mood.', images: [cdnAsset('/og/geet-default.jpg')] },
+  openGraph: {
+    title: 'Free Music With Friends, Songs & Playlists | Geet',
+    description:
+      'Discover free music, share songs, and listen together with friends on Geet. Explore independent artists, new releases, and playlists made for every mood.',
+    url: '/',
+    siteName: 'Geet',
+    type: 'website',
+    images: [cdnAsset('/og/geet-default.jpg')],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Free Music With Friends, Songs & Playlists | Geet',
+    description:
+      'Discover free music, share songs, and listen together with friends on Geet. Explore independent artists, new releases, and playlists made for every mood.',
+    images: [cdnAsset('/og/geet-default.jpg')],
+  },
 };
 
 async function getHomeData(token: string | null, authenticated: boolean): Promise<HomeData | null> {

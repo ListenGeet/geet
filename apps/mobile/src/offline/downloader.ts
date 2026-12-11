@@ -48,14 +48,18 @@ async function saveOne(track: Track, api: Api): Promise<void> {
   const audioUri = `${root()}audio/${track.id}.m4a`;
   const task = FS.createDownloadResumable(grant.url, audioUri, {}, (p) => {
     if (p.totalBytesExpectedToWrite > 0) {
-      const pct = Math.min(99, Math.round((p.totalBytesWritten / p.totalBytesExpectedToWrite) * 100));
+      const pct = Math.min(
+        99,
+        Math.round((p.totalBytesWritten / p.totalBytesExpectedToWrite) * 100),
+      );
       set((s) => ({ progress: { ...s.progress, [track.id]: pct } }));
     }
   });
   resumables.set(track.id, task);
   const result = await task.downloadAsync();
   resumables.delete(track.id);
-  if (!result || result.status < 200 || result.status >= 300) throw new Error('Could not save this song.');
+  if (!result || result.status < 200 || result.status >= 300)
+    throw new Error('Could not save this song.');
   const info = await FS.getInfoAsync(audioUri);
   const bytes = info.exists ? info.size : 0;
 
@@ -103,7 +107,11 @@ async function saveOne(track: Track, api: Api): Promise<void> {
 }
 
 function pump(hooks: DownloadHooks): void {
-  const startIds = nextToStart(queue.map((q) => q.track.id), running, LIMIT);
+  const startIds = nextToStart(
+    queue.map((q) => q.track.id),
+    running,
+    LIMIT,
+  );
   for (const id of startIds) {
     const idx = queue.findIndex((q) => q.track.id === id);
     const job = queue.splice(idx, 1)[0]!;
@@ -111,12 +119,20 @@ function pump(hooks: DownloadHooks): void {
     saveOne(job.track, job.api)
       .then(() => job.done())
       .catch(async (err) => {
-        await FS.deleteAsync(`${root()}audio/${job.track.id}.m4a`, { idempotent: true }).catch(() => undefined);
+        await FS.deleteAsync(`${root()}audio/${job.track.id}.m4a`, { idempotent: true }).catch(
+          () => undefined,
+        );
         set((s) => {
           const { [job.track.id]: _p, ...progress } = s.progress;
           return { progress, failed: { ...s.failed, [job.track.id]: true } };
         });
-        hooks.toast(isNoSpaceError(err) ? hooks.noSpace : err instanceof ApiError ? errorMessage(err) : 'Could not save this song. Try again when online.');
+        hooks.toast(
+          isNoSpaceError(err)
+            ? hooks.noSpace
+            : err instanceof ApiError
+              ? errorMessage(err)
+              : 'Could not save this song. Try again when online.',
+        );
         job.done(err);
       })
       .finally(() => {
@@ -129,12 +145,20 @@ function pump(hooks: DownloadHooks): void {
 /** Starts (or retries) a download. Resolves when the song is saved or has failed. */
 export function download(track: Track, api: Api, hooks: DownloadHooks): Promise<void> {
   const s = get();
-  if (s.items.some((i) => i.id === track.id) || s.progress[track.id] !== undefined || queue.some((q) => q.track.id === track.id)) {
+  if (
+    s.items.some((i) => i.id === track.id) ||
+    s.progress[track.id] !== undefined ||
+    queue.some((q) => q.track.id === track.id)
+  ) {
     return Promise.resolve();
   }
   set((st) => {
     const { [track.id]: _f, ...failed } = st.failed;
-    return { failed, progress: { ...st.progress, [track.id]: 0 }, pending: { ...st.pending, [track.id]: track } };
+    return {
+      failed,
+      progress: { ...st.progress, [track.id]: 0 },
+      pending: { ...st.pending, [track.id]: track },
+    };
   });
   return new Promise<void>((resolve) => {
     queue.push({ track, api, done: () => resolve() });
@@ -143,7 +167,10 @@ export function download(track: Track, api: Api, hooks: DownloadHooks): Promise<
 }
 
 export async function cancelDownload(id: string): Promise<void> {
-  await resumables.get(id)?.pauseAsync().catch(() => undefined);
+  await resumables
+    .get(id)
+    ?.pauseAsync()
+    .catch(() => undefined);
   resumables.delete(id);
 }
 
@@ -151,7 +178,8 @@ export async function removeDownload(id: string): Promise<void> {
   const item = get().items.find((i) => i.id === id);
   if (item) {
     await FS.deleteAsync(item.audioUri, { idempotent: true }).catch(() => undefined);
-    if (item.coverUri) await FS.deleteAsync(item.coverUri, { idempotent: true }).catch(() => undefined);
+    if (item.coverUri)
+      await FS.deleteAsync(item.coverUri, { idempotent: true }).catch(() => undefined);
   }
   await offlineDb.remove(id);
   set((s) => {

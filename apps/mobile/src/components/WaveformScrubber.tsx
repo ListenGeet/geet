@@ -86,7 +86,17 @@ export function WaveformScrubber({
     <View>
       <View style={{ height: 22, justifyContent: 'flex-end' }}>
         {dragFrac !== null ? (
-          <View style={{ position: 'absolute', left: Math.max(0, Math.min(width - 48, dragFrac * width - 24)), width: 48, alignItems: 'center', backgroundColor: colors.raised, borderRadius: radii.input, paddingVertical: 2 }}>
+          <View
+            style={{
+              position: 'absolute',
+              left: Math.max(0, Math.min(width - 48, dragFrac * width - 24)),
+              width: 48,
+              alignItems: 'center',
+              backgroundColor: colors.raised,
+              borderRadius: radii.input,
+              paddingVertical: 2,
+            }}
+          >
             <T variant="meta" style={{ fontVariant: ['tabular-nums'] }}>
               {formatDuration(shownMs) || '0:00'}
             </T>
@@ -109,7 +119,12 @@ export function WaveformScrubber({
           const step = e.nativeEvent.actionName === 'increment' ? 10_000 : -10_000;
           onSeek(Math.max(0, Math.min(durationMs, positionMs + step)));
         }}
-        style={{ height: MAX_H + 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+        style={{
+          height: MAX_H + 8,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
       >
         {bars.map((h, i) => {
           const pulsing = previewEnding && i >= BAR_COUNT - 8;
@@ -130,10 +145,18 @@ export function WaveformScrubber({
       </View>
       {synthetic ? <View accessibilityElementsHidden importantForAccessibility="no" /> : null}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
-        <T variant="meta" color={colors.text2} style={{ fontSize: 12, fontVariant: ['tabular-nums'] }}>
+        <T
+          variant="meta"
+          color={colors.text2}
+          style={{ fontSize: 12, fontVariant: ['tabular-nums'] }}
+        >
           {formatDuration(shownMs) || '0:00'}
         </T>
-        <T variant="meta" color={colors.text2} style={{ fontSize: 12, fontVariant: ['tabular-nums'] }}>
+        <T
+          variant="meta"
+          color={colors.text2}
+          style={{ fontSize: 12, fontVariant: ['tabular-nums'] }}
+        >
           −{formatDuration(Math.max(0, durationMs - shownMs)) || '0:00'}
         </T>
       </View>

@@ -5,4 +5,3 @@ export const metadata = { title: 'Welcome', robots: { index: false, follow: fals
 export default function Page() {
   return <Onboarding />;
 }
-

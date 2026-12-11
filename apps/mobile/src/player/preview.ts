@@ -14,6 +14,8 @@ export function previewPhase(isPreview: boolean, positionMs: number): PreviewPha
 
 /** Seeking past the end of a preview is not allowed; clamp to the limit (or duration). */
 export function clampSeek(positionMs: number, isPreview: boolean, durationMs: number): number {
-  const max = isPreview ? Math.min(PREVIEW_LIMIT_MS, durationMs || PREVIEW_LIMIT_MS) : durationMs || positionMs;
+  const max = isPreview
+    ? Math.min(PREVIEW_LIMIT_MS, durationMs || PREVIEW_LIMIT_MS)
+    : durationMs || positionMs;
   return Math.max(0, Math.min(positionMs, max));
 }

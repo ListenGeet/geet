@@ -5,7 +5,22 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { CaretDown, DotsThree, Moon, Playlist, Repeat, RepeatOnce, ShareNetwork, Shuffle, SkipBack, SkipForward, TextAa, User, LinkSimple, Timer } from 'phosphor-react-native';
+import {
+  CaretDown,
+  DotsThree,
+  Moon,
+  Playlist,
+  Repeat,
+  RepeatOnce,
+  ShareNetwork,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  TextAa,
+  User,
+  LinkSimple,
+  Timer,
+} from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '@/auth';
 import { Cover } from '@/components/Cover';
@@ -97,7 +112,8 @@ export default function FullPlayer() {
 
   const swipe = useRef(
     PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 14 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+      onMoveShouldSetPanResponder: (_, g) =>
+        Math.abs(g.dx) > 14 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
       onPanResponderRelease: (_, g) => {
         if (g.dx < -60) void engine.next();
         else if (g.dx > 60) void engine.previous();
@@ -107,26 +123,61 @@ export default function FullPlayer() {
 
   if (!track) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   const coverSize = Math.min(width - 48, 420, height * 0.38);
-  const repeatLabel = s.queue.repeat === 'off' ? t('player.repeatOff') : s.queue.repeat === 'all' ? t('player.repeatAll') : t('player.repeatOne');
+  const repeatLabel =
+    s.queue.repeat === 'off'
+      ? t('player.repeatOff')
+      : s.queue.repeat === 'all'
+        ? t('player.repeatAll')
+        : t('player.repeatOne');
   const busy = s.buffering || s.loading;
   const sleepLeft = s.sleep.endsAt ? formatRemaining(s.sleep.endsAt - now) : null;
   const firstArtist = track.artist.split(',')[0]?.trim() ?? track.artist;
   const goArtist = () => {
     setMenuOpen(false);
-    router.replace({ pathname: '/artist/[key]', params: { key: firstArtist.normalize('NFKC').toLocaleLowerCase('en') } });
+    router.replace({
+      pathname: '/artist/[key]',
+      params: { key: firstArtist.normalize('NFKC').toLocaleLowerCase('en') },
+    });
   };
-  const shareTrack = () => void Share.share({ message: `${track.title} · ${track.artist}\n${shareUrl.track(track.id)}` });
+  const shareTrack = () =>
+    void Share.share({ message: `${track.title} · ${track.artist}\n${shareUrl.track(track.id)}` });
 
   const menuRow = (icon: typeof User, label: string, onPress: () => void) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => ({ height: 48, flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 24, backgroundColor: pressed ? colors.raised : 'transparent' })}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        height: 48,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
+        paddingHorizontal: 24,
+        backgroundColor: pressed ? colors.raised : 'transparent',
+      })}
+    >
       <Icon as={icon} />
       <T variant="rowTitle">{label}</T>
     </Pressable>
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top, paddingBottom: insets.bottom + 8 }}>
-      <View style={{ height: layout.topBar, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4 }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.bg,
+        paddingTop: insets.top,
+        paddingBottom: insets.bottom + 8,
+      }}
+    >
+      <View
+        style={{
+          height: layout.topBar,
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingHorizontal: 4,
+        }}
+      >
         <IconButton icon={CaretDown} label={t('player.close')} onPress={() => router.back()} />
         <View style={{ flex: 1, alignItems: 'center' }}>
           <T variant="caption" color={colors.text2}>
@@ -175,9 +226,28 @@ export default function FullPlayer() {
           onSeek={(ms) => void engine.seek(ms)}
         />
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
-          <IconButton icon={Shuffle} active={s.queue.shuffle} color={s.queue.shuffle ? colors.accent : colors.text} label={t('player.shuffle')} onPress={() => engine.setShuffle(!s.queue.shuffle)} />
-          <IconButton icon={SkipBack} active size={28} label={t('player.previous')} onPress={() => void engine.previous()} />
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginTop: 4,
+          }}
+        >
+          <IconButton
+            icon={Shuffle}
+            active={s.queue.shuffle}
+            color={s.queue.shuffle ? colors.accent : colors.text}
+            label={t('player.shuffle')}
+            onPress={() => engine.setShuffle(!s.queue.shuffle)}
+          />
+          <IconButton
+            icon={SkipBack}
+            active
+            size={28}
+            label={t('player.previous')}
+            onPress={() => void engine.previous()}
+          />
           <PlayButton
             size={72}
             playing={s.playing}
@@ -188,21 +258,63 @@ export default function FullPlayer() {
               void engine.toggle();
             }}
           />
-          <IconButton icon={SkipForward} active size={28} label={t('player.next')} onPress={() => void engine.next()} />
-          <IconButton icon={s.queue.repeat === 'one' ? RepeatOnce : Repeat} color={s.queue.repeat === 'off' ? colors.text : colors.accent} label={repeatLabel} onPress={() => void engine.cycleRepeat()} />
+          <IconButton
+            icon={SkipForward}
+            active
+            size={28}
+            label={t('player.next')}
+            onPress={() => void engine.next()}
+          />
+          <IconButton
+            icon={s.queue.repeat === 'one' ? RepeatOnce : Repeat}
+            color={s.queue.repeat === 'off' ? colors.text : colors.accent}
+            label={repeatLabel}
+            onPress={() => void engine.cycleRepeat()}
+          />
         </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', marginTop: 4 }}>
-          {hasLyrics ? <IconButton icon={TextAa} active={lyricsOpen} color={lyricsOpen ? colors.accent : colors.text} label={t('player.lyrics')} onPress={() => setLyricsOpen((v) => !v)} /> : null}
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-around',
+            marginTop: 4,
+          }}
+        >
+          {hasLyrics ? (
+            <IconButton
+              icon={TextAa}
+              active={lyricsOpen}
+              color={lyricsOpen ? colors.accent : colors.text}
+              label={t('player.lyrics')}
+              onPress={() => setLyricsOpen((v) => !v)}
+            />
+          ) : null}
           <DownloadButton track={track} />
-          <IconButton icon={Playlist} label={t('player.queue')} onPress={() => setQueueOpen(true)} />
+          <IconButton
+            icon={Playlist}
+            label={t('player.queue')}
+            onPress={() => setQueueOpen(true)}
+          />
           <IconButton icon={ShareNetwork} label={t('player.share')} onPress={shareTrack} />
         </View>
         {sleepLeft ? (
-          <Pressable accessibilityRole="button" onPress={() => setSleepOpen(true)} style={{ flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: 6, minHeight: 32 }}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setSleepOpen(true)}
+            style={{
+              flexDirection: 'row',
+              alignSelf: 'center',
+              alignItems: 'center',
+              gap: 6,
+              minHeight: 32,
+            }}
+          >
             <Icon as={Moon} size={16} color={colors.text2} active />
             <T variant="meta" color={colors.text2}>
-              {s.sleep.option === 'end' ? t('player.sleepEnd') : t('player.sleepLeft', { time: sleepLeft })}
+              {s.sleep.option === 'end'
+                ? t('player.sleepEnd')
+                : t('player.sleepLeft', { time: sleepLeft })}
             </T>
           </Pressable>
         ) : null}
@@ -218,7 +330,9 @@ export default function FullPlayer() {
         })}
         {menuRow(LinkSimple, t('player.copyLink'), () => {
           setMenuOpen(false);
-          void Clipboard.setStringAsync(shareUrl.track(track.id)).then(() => toast(t('toast.share')));
+          void Clipboard.setStringAsync(shareUrl.track(track.id)).then(() =>
+            toast(t('toast.share')),
+          );
         })}
       </Sheet>
     </View>

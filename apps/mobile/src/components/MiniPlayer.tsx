@@ -19,13 +19,16 @@ export function MiniPlayer() {
   const track = usePlayerStore((s) => s.queue.current);
   const playing = usePlayerStore((s) => s.playing);
   const busy = usePlayerStore((s) => s.buffering || s.loading);
-  const frac = usePlayerStore((s) => (s.durationMs > 0 ? Math.min(1, s.positionMs / s.durationMs) : 0));
+  const frac = usePlayerStore((s) =>
+    s.durationMs > 0 ? Math.min(1, s.positionMs / s.durationMs) : 0,
+  );
   const isPreview = usePlayerStore((s) => s.isPreview);
   const { t } = useLocale();
   const router = useRouter();
   const swipe = useRef(
     PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 14 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+      onMoveShouldSetPanResponder: (_, g) =>
+        Math.abs(g.dx) > 14 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
       onPanResponderRelease: (_, g) => {
         if (g.dx < -60) void engine.next();
         else if (g.dx > 60) void engine.previous();
@@ -34,11 +37,23 @@ export function MiniPlayer() {
   ).current;
   if (!track) return null;
   return (
-    <View {...swipe.panHandlers} style={{ height: layout.miniPlayer, backgroundColor: colors.surface }}>
+    <View
+      {...swipe.panHandlers}
+      style={{ height: layout.miniPlayer, backgroundColor: colors.surface }}
+    >
       <View style={{ height: 2, backgroundColor: colors.line }}>
         <View style={{ height: 2, width: `${frac * 100}%`, backgroundColor: colors.accent }} />
       </View>
-      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 8, paddingRight: 8, gap: 12 }}>
+      <View
+        style={{
+          flex: 1,
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingLeft: 8,
+          paddingRight: 8,
+          gap: 12,
+        }}
+      >
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${track.title}, ${track.artist}`}

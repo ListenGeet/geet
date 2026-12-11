@@ -20,7 +20,14 @@ export function PlayerBridge() {
   const online = useOnline();
   const previous = useRef(status);
 
-  configure({ api, signedIn: status === 'ready', autoplaySimilar: me?.autoplaySimilar ?? true, openGate, toast, t });
+  configure({
+    api,
+    signedIn: status === 'ready',
+    autoplaySimilar: me?.autoplaySimilar ?? true,
+    openGate,
+    toast,
+    t,
+  });
 
   useEffect(() => init(), []);
   useEffect(() => void hydrate(), []);

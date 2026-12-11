@@ -4,7 +4,8 @@ export interface DayGroup<T> {
   items: T[];
 }
 
-const startOfDay = (d: Date): number => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+const startOfDay = (d: Date): number =>
+  new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
 export function groupByDay<T extends { played_at: string }>(
   items: T[],

@@ -22,7 +22,9 @@ export function ArtistCards({ artists }: { artists: ArtistCard[] }) {
           title={item.artist}
           subtitle={t('artist.label')}
           coverUrl={item.imageUrl ?? item.coverUrl}
-          onPress={() => router.push({ pathname: '/artist/[key]', params: { key: item.artistKey } })}
+          onPress={() =>
+            router.push({ pathname: '/artist/[key]', params: { key: item.artistKey } })
+          }
         />
       )}
     />

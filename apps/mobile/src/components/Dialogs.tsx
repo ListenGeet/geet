@@ -23,7 +23,14 @@ export const useConfirm = create<ConfirmState>((set) => ({
   confirmLabel: '',
   destructive: true,
   run: null,
-  ask: (o) => set({ open: true, title: o.title, confirmLabel: o.confirmLabel, destructive: o.destructive ?? true, run: o.run }),
+  ask: (o) =>
+    set({
+      open: true,
+      title: o.title,
+      confirmLabel: o.confirmLabel,
+      destructive: o.destructive ?? true,
+      run: o.run,
+    }),
   close: () => set({ open: false }),
 }));
 
@@ -33,7 +40,12 @@ interface NameState {
   initial: string;
   submitLabel: string;
   run: ((name: string) => void) | null;
-  ask: (o: { title: string; initial?: string; submitLabel: string; run: (name: string) => void }) => void;
+  ask: (o: {
+    title: string;
+    initial?: string;
+    submitLabel: string;
+    run: (name: string) => void;
+  }) => void;
   close: () => void;
 }
 export const useNamePrompt = create<NameState>((set) => ({
@@ -42,7 +54,14 @@ export const useNamePrompt = create<NameState>((set) => ({
   initial: '',
   submitLabel: '',
   run: null,
-  ask: (o) => set({ open: true, title: o.title, initial: o.initial ?? '', submitLabel: o.submitLabel, run: o.run }),
+  ask: (o) =>
+    set({
+      open: true,
+      title: o.title,
+      initial: o.initial ?? '',
+      submitLabel: o.submitLabel,
+      run: o.run,
+    }),
   close: () => set({ open: false }),
 }));
 
@@ -55,7 +74,14 @@ export function ConfirmHost() {
       <View style={{ paddingHorizontal: 24, gap: 16 }}>
         <T variant="h2">{title}</T>
         <View style={{ gap: 8 }}>
-          <Button label={confirmLabel} kind={destructive ? 'destructive' : 'primary'} onPress={() => { close(); run?.(); }} />
+          <Button
+            label={confirmLabel}
+            kind={destructive ? 'destructive' : 'primary'}
+            onPress={() => {
+              close();
+              run?.();
+            }}
+          />
           <Button label={t('action.cancel')} kind="text" onPress={close} />
         </View>
       </View>
@@ -87,10 +113,24 @@ export function NamePromptHost() {
           selectionColor={colors.accent}
           returnKeyType="done"
           onSubmitEditing={() => clean && (close(), run?.(clean))}
-          style={{ height: 48, borderRadius: radii.input, backgroundColor: colors.raised, borderWidth: 1, borderColor: colors.line, color: colors.text, paddingHorizontal: 14, fontFamily: 'Inter-400', fontSize: 15 }}
+          style={{
+            height: 48,
+            borderRadius: radii.input,
+            backgroundColor: colors.raised,
+            borderWidth: 1,
+            borderColor: colors.line,
+            color: colors.text,
+            paddingHorizontal: 14,
+            fontFamily: 'Inter-400',
+            fontSize: 15,
+          }}
         />
         <View style={{ gap: 8 }}>
-          <Button label={submitLabel} disabled={!clean} onPress={() => clean && (close(), run?.(clean))} />
+          <Button
+            label={submitLabel}
+            disabled={!clean}
+            onPress={() => clean && (close(), run?.(clean))}
+          />
           <Button label={t('action.cancel')} kind="text" onPress={close} />
         </View>
       </View>

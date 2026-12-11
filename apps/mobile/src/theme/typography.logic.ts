@@ -2,15 +2,7 @@
 import type { TextStyle } from 'react-native';
 
 export type Variant =
-  | 'display'
-  | 'h1'
-  | 'h2'
-  | 'rowTitle'
-  | 'body'
-  | 'meta'
-  | 'caption'
-  | 'button'
-  | 'tab';
+  'display' | 'h1' | 'h2' | 'rowTitle' | 'body' | 'meta' | 'caption' | 'button' | 'tab';
 
 interface Spec {
   family: 'Outfit' | 'Inter';

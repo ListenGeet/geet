@@ -24,7 +24,10 @@ async function read<T>(key: string): Promise<Entry<T> | undefined> {
 async function write<T>(key: string, value: T): Promise<void> {
   const db = await openDb();
   await new Promise<void>((resolve, reject) => {
-    const request = db.transaction(STORE, 'readwrite').objectStore(STORE).put({ value, savedAt: Date.now() }, key);
+    const request = db
+      .transaction(STORE, 'readwrite')
+      .objectStore(STORE)
+      .put({ value, savedAt: Date.now() }, key);
     request.onsuccess = () => resolve();
     request.onerror = () => reject(request.error);
   });
@@ -43,16 +46,24 @@ export async function cachedPageGet<T>(
     try {
       const entry = await read<T>(key);
       if (entry && Date.now() - entry.savedAt < maxAgeMs) return entry.value;
-    } catch { /* storage may be unavailable */ }
+    } catch {
+      /* storage may be unavailable */
+    }
   }
   const active = pending.get(key);
   if (active) return active as Promise<T>;
-  const request = api<T>(path).then(async (value) => {
-    if (typeof indexedDB !== 'undefined') {
-      try { await write(key, value); } catch { /* API data remains usable */ }
-    }
-    return value;
-  }).finally(() => pending.delete(key));
+  const request = api<T>(path)
+    .then(async (value) => {
+      if (typeof indexedDB !== 'undefined') {
+        try {
+          await write(key, value);
+        } catch {
+          /* API data remains usable */
+        }
+      }
+      return value;
+    })
+    .finally(() => pending.delete(key));
   pending.set(key, request);
   return request;
 }

@@ -12,7 +12,11 @@ import { Sheet } from './Sheet';
 import { T } from './Text';
 import { toast } from './Toast';
 
-export const usePlaylistPicker = create<{ track: Track | null; open: (t: Track) => void; close: () => void }>((set) => ({
+export const usePlaylistPicker = create<{
+  track: Track | null;
+  open: (t: Track) => void;
+  close: () => void;
+}>((set) => ({
   track: null,
   open: (track) => set({ track }),
   close: () => set({ track: null }),
@@ -26,12 +30,18 @@ export function PlaylistPickerHost() {
   const queryClient = useQueryClient();
   const lib = libraryApi(api);
   const askName = useNamePrompt((s) => s.ask);
-  const list = useQuery({ queryKey: ['playlists'], queryFn: () => lib.playlists(), enabled: status === 'ready' && !!track });
+  const list = useQuery({
+    queryKey: ['playlists'],
+    queryFn: () => lib.playlists(),
+    enabled: status === 'ready' && !!track,
+  });
   const mine = (list.data?.items ?? []).filter((p) => p.kind === 'user');
 
   const add = async (id: string, name: string) => {
     if (!track) return;
-    const already = mine.find((p) => p.id === id)?.playlist_tracks.some((r) => r.track_id === track.id);
+    const already = mine
+      .find((p) => p.id === id)
+      ?.playlist_tracks.some((r) => r.track_id === track.id);
     close();
     if (already) return toast(t('lib.alreadyIn', { name }));
     try {
@@ -66,14 +76,35 @@ export function PlaylistPickerHost() {
         {t('lib.addToPlaylist')}
       </T>
       <ScrollView style={{ maxHeight: 360 }}>
-        <Pressable accessibilityRole="button" onPress={create} style={({ pressed }) => ({ height: 52, flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 24, backgroundColor: pressed ? colors.raised : 'transparent' })}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={create}
+          style={({ pressed }) => ({
+            height: 52,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 16,
+            paddingHorizontal: 24,
+            backgroundColor: pressed ? colors.raised : 'transparent',
+          })}
+        >
           <Icon as={Plus} color={colors.accent} />
           <T variant="rowTitle" color={colors.accent}>
             {t('lib.newPlaylist')}
           </T>
         </Pressable>
         {mine.map((p) => (
-          <Pressable key={p.id} accessibilityRole="button" onPress={() => void add(p.id, p.name)} style={({ pressed }) => ({ height: 52, justifyContent: 'center', paddingHorizontal: 24, backgroundColor: pressed ? colors.raised : 'transparent' })}>
+          <Pressable
+            key={p.id}
+            accessibilityRole="button"
+            onPress={() => void add(p.id, p.name)}
+            style={({ pressed }) => ({
+              height: 52,
+              justifyContent: 'center',
+              paddingHorizontal: 24,
+              backgroundColor: pressed ? colors.raised : 'transparent',
+            })}
+          >
             <T variant="rowTitle" numberOfLines={1}>
               {p.name}
             </T>

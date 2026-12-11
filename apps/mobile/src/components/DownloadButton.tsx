@@ -14,20 +14,45 @@ export function DownloadButton({ track, size = 24 }: { track: Track | null; size
   const { t } = useLocale();
   const r = size / 2 - 2;
   const c = 2 * Math.PI * r;
-  const label = state === 'saved' ? t('dl.saved') : state === 'saving' ? t('dl.saving', { pct }) : t('dl.download');
+  const label =
+    state === 'saved'
+      ? t('dl.saved')
+      : state === 'saving'
+        ? t('dl.saving', { pct })
+        : t('dl.download');
   return (
     <IconButton label={label} onPress={() => void toggle()} disabled={state === 'saving'}>
       {state === 'saving' ? (
         <View style={{ width: size, height: size }}>
           <Svg width={size} height={size} style={{ transform: [{ rotate: '-90deg' }] }}>
-            <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.lineStrong} strokeWidth={2} fill="none" />
-            <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.accent} strokeWidth={2} fill="none" strokeDasharray={`${(c * pct) / 100} ${c}`} strokeLinecap="round" />
+            <Circle
+              cx={size / 2}
+              cy={size / 2}
+              r={r}
+              stroke={colors.lineStrong}
+              strokeWidth={2}
+              fill="none"
+            />
+            <Circle
+              cx={size / 2}
+              cy={size / 2}
+              r={r}
+              stroke={colors.accent}
+              strokeWidth={2}
+              fill="none"
+              strokeDasharray={`${(c * pct) / 100} ${c}`}
+              strokeLinecap="round"
+            />
           </Svg>
         </View>
       ) : state === 'saved' ? (
         <Icon as={CheckCircle} active color={colors.accent} size={size} />
       ) : (
-        <Icon as={ArrowCircleDown} color={state === 'failed' ? colors.danger : colors.text} size={size} />
+        <Icon
+          as={ArrowCircleDown}
+          color={state === 'failed' ? colors.danger : colors.text}
+          size={size}
+        />
       )}
     </IconButton>
   );

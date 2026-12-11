@@ -26,7 +26,17 @@ function Field({ label, ...rest }: { label: string } & React.ComponentProps<type
         accessibilityLabel={label}
         placeholderTextColor={colors.text3}
         selectionColor={colors.accent}
-        style={{ height: 48, borderRadius: radii.input, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, color: colors.text, paddingHorizontal: 14, fontFamily: 'Inter-400', fontSize: 15 }}
+        style={{
+          height: 48,
+          borderRadius: radii.input,
+          backgroundColor: colors.surface,
+          borderWidth: 1,
+          borderColor: colors.line,
+          color: colors.text,
+          paddingHorizontal: 14,
+          fontFamily: 'Inter-400',
+          fontSize: 15,
+        }}
         {...rest}
       />
     </View>
@@ -40,7 +50,15 @@ export default function SignInScreen() {
   const insets = useSafeAreaInsets();
   if (!hasClerk) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.midnight, justifyContent: 'center', padding: 24, gap: 16 }}>
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: colors.midnight,
+          justifyContent: 'center',
+          padding: 24,
+          gap: 16,
+        }}
+      >
         <T variant="h2">Sign-in is not configured</T>
         <T variant="body" color={colors.text2}>
           Set EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY in .env and rebuild.
@@ -66,9 +84,14 @@ function Form({ insetsTop, insetsBottom }: { insetsTop: number; insetsBottom: nu
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const done = useCallback(() => (router.canGoBack() ? router.back() : router.replace('/')), [router]);
+  const done = useCallback(
+    () => (router.canGoBack() ? router.back() : router.replace('/')),
+    [router],
+  );
   const messageOf = (err: unknown): string =>
-    isClerkAPIResponseError(err) ? (err.errors[0]?.longMessage ?? err.errors[0]?.message ?? t('auth.badCode')) : t('auth.badCode');
+    isClerkAPIResponseError(err)
+      ? (err.errors[0]?.longMessage ?? err.errors[0]?.message ?? t('auth.badCode'))
+      : t('auth.badCode');
 
   const sendCode = async () => {
     if (!signInLoaded || !signUpLoaded || !email.trim()) return;
@@ -79,11 +102,17 @@ function Form({ insetsTop, insetsBottom }: { insetsTop: number; insetsBottom: nu
       const attempt = await signIn.create({ identifier: email.trim() });
       const factor = attempt.supportedFirstFactors?.find((f) => f.strategy === 'email_code');
       if (!factor || !('emailAddressId' in factor)) throw new Error('no email code factor');
-      await signIn.prepareFirstFactor({ strategy: 'email_code', emailAddressId: factor.emailAddressId });
+      await signIn.prepareFirstFactor({
+        strategy: 'email_code',
+        emailAddressId: factor.emailAddressId,
+      });
       setPath('in');
       setStep('code');
     } catch (err) {
-      if (isClerkAPIResponseError(err) && err.errors.some((e) => e.code === 'form_identifier_not_found')) {
+      if (
+        isClerkAPIResponseError(err) &&
+        err.errors.some((e) => e.code === 'form_identifier_not_found')
+      ) {
         try {
           await signUp.create({ emailAddress: email.trim() });
           await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
@@ -143,10 +172,27 @@ function Form({ insetsTop, insetsBottom }: { insetsTop: number; insetsBottom: nu
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.midnight }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingTop: insetsTop + 32, paddingBottom: insetsBottom + 24, paddingHorizontal: 24, gap: 24 }}>
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: colors.midnight }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingTop: insetsTop + 32,
+          paddingBottom: insetsBottom + 24,
+          paddingHorizontal: 24,
+          gap: 24,
+        }}
+      >
         <View style={{ alignItems: 'flex-start', gap: 12 }}>
-          <Image source={wordmark} accessibilityLabel="Geet" style={{ height: 40, width: (40 * 1168) / 381 }} resizeMode="contain" />
+          <Image
+            source={wordmark}
+            accessibilityLabel="Geet"
+            style={{ height: 40, width: (40 * 1168) / 381 }}
+            resizeMode="contain"
+          />
           <T variant="body" color={colors.text}>
             {t('tagline.a')}
             <T variant="body" color={colors.accent}>
@@ -157,11 +203,25 @@ function Form({ insetsTop, insetsBottom }: { insetsTop: number; insetsBottom: nu
         <View style={{ gap: 16 }}>
           {step === 'email' ? (
             <>
-              <Field label={t('auth.email')} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" autoCorrect={false} textContentType="emailAddress" />
+              <Field
+                label={t('auth.email')}
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                autoCorrect={false}
+                textContentType="emailAddress"
+              />
               <T variant="meta" color={colors.text2}>
                 {t('auth.emailHint')}
               </T>
-              <Button label={t('auth.sendCode')} onPress={sendCode} loading={busy} disabled={!email.trim()} />
+              <Button
+                label={t('auth.sendCode')}
+                onPress={sendCode}
+                loading={busy}
+                disabled={!email.trim()}
+              />
               <T variant="meta" color={colors.text2} style={{ textAlign: 'center' }}>
                 {t('auth.or')}
               </T>
@@ -172,9 +232,30 @@ function Form({ insetsTop, insetsBottom }: { insetsTop: number; insetsBottom: nu
               <T variant="body" color={colors.text2}>
                 {t('auth.codeSent', { email })}
               </T>
-              <Field label={t('auth.code')} value={code} onChangeText={setCode} keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode" maxLength={8} />
-              <Button label={t('auth.verify')} onPress={verify} loading={busy} disabled={!code.trim()} />
-              <Button label={t('auth.changeEmail')} kind="text" onPress={() => { setStep('email'); setCode(''); setError(null); }} />
+              <Field
+                label={t('auth.code')}
+                value={code}
+                onChangeText={setCode}
+                keyboardType="number-pad"
+                autoComplete="one-time-code"
+                textContentType="oneTimeCode"
+                maxLength={8}
+              />
+              <Button
+                label={t('auth.verify')}
+                onPress={verify}
+                loading={busy}
+                disabled={!code.trim()}
+              />
+              <Button
+                label={t('auth.changeEmail')}
+                kind="text"
+                onPress={() => {
+                  setStep('email');
+                  setCode('');
+                  setError(null);
+                }}
+              />
             </>
           )}
           {error ? (
@@ -193,4 +274,3 @@ function Form({ insetsTop, insetsBottom }: { insetsTop: number; insetsBottom: nu
     </KeyboardAvoidingView>
   );
 }
-

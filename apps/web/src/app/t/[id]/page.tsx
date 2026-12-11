@@ -41,17 +41,37 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     const { track } = result;
     return {
       title: shortMeta(`${track.title} by ${track.artist}`, 53),
-      description: shortMeta(`Listen to ${track.title} by ${track.artist} on Geet. Explore the song details, artist, album, and more music to discover and share.`, 130),
-      alternates: { canonical: `/t/${encodeURIComponent(id)}`, languages: { en: `/t/${encodeURIComponent(id)}`, 'x-default': `/t/${encodeURIComponent(id)}` } },
+      description: shortMeta(
+        `Listen to ${track.title} by ${track.artist} on Geet. Explore the song details, artist, album, and more music to discover and share.`,
+        130,
+      ),
+      alternates: {
+        canonical: `/t/${encodeURIComponent(id)}`,
+        languages: {
+          en: `/t/${encodeURIComponent(id)}`,
+          'x-default': `/t/${encodeURIComponent(id)}`,
+        },
+      },
       openGraph: {
         title: `${track.title} by ${track.artist}`,
-        description: shortMeta(`Listen to ${track.title} by ${track.artist} on Geet. Explore the song details, artist, album, and more music to discover and share.`, 130),
+        description: shortMeta(
+          `Listen to ${track.title} by ${track.artist} on Geet. Explore the song details, artist, album, and more music to discover and share.`,
+          130,
+        ),
         siteName: 'Geet',
         type: 'music.song',
         url: `https://listengeet.com/t/${encodeURIComponent(id)}`,
         images: [`/t/${id}/opengraph-image`],
       },
-      twitter: { card: 'summary_large_image', title: `${track.title} by ${track.artist}`, description: shortMeta(`Listen to ${track.title} by ${track.artist} on Geet. Explore the song details, artist, album, and more music to discover and share.`, 130), images: [`/t/${id}/opengraph-image`] },
+      twitter: {
+        card: 'summary_large_image',
+        title: `${track.title} by ${track.artist}`,
+        description: shortMeta(
+          `Listen to ${track.title} by ${track.artist} on Geet. Explore the song details, artist, album, and more music to discover and share.`,
+          130,
+        ),
+        images: [`/t/${id}/opengraph-image`],
+      },
     };
   } catch {
     return {

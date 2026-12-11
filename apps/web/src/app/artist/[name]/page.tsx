@@ -36,10 +36,37 @@ export async function generateMetadata({
   const { artist } = result;
   return {
     title: shortMeta(`${artist.name} songs and albums`, 53),
-    description: shortMeta(`Explore songs by ${artist.name} on Geet. Browse recordings, find related releases, and listen to more music from this artist.`, 130),
-    alternates: { canonical: `/artist/${encodeURIComponent(key)}`, languages: { en: `/artist/${encodeURIComponent(key)}`, 'x-default': `/artist/${encodeURIComponent(key)}` } },
-    openGraph: { title: `${artist.name} songs and albums`, description: shortMeta(`Explore songs by ${artist.name} on Geet. Browse recordings, find related releases, and listen to more music from this artist.`, 130), url: `https://listengeet.com/artist/${encodeURIComponent(key)}`, siteName: 'Geet', type: 'website', images: [cdnAsset('/og/geet-default.jpg')] },
-    twitter: { card: 'summary_large_image', title: `${artist.name} songs and albums`, description: shortMeta(`Explore songs by ${artist.name} on Geet. Browse recordings, find related releases, and listen to more music from this artist.`, 130), images: [cdnAsset('/og/geet-default.jpg')] },
+    description: shortMeta(
+      `Explore songs by ${artist.name} on Geet. Browse recordings, find related releases, and listen to more music from this artist.`,
+      130,
+    ),
+    alternates: {
+      canonical: `/artist/${encodeURIComponent(key)}`,
+      languages: {
+        en: `/artist/${encodeURIComponent(key)}`,
+        'x-default': `/artist/${encodeURIComponent(key)}`,
+      },
+    },
+    openGraph: {
+      title: `${artist.name} songs and albums`,
+      description: shortMeta(
+        `Explore songs by ${artist.name} on Geet. Browse recordings, find related releases, and listen to more music from this artist.`,
+        130,
+      ),
+      url: `https://listengeet.com/artist/${encodeURIComponent(key)}`,
+      siteName: 'Geet',
+      type: 'website',
+      images: [cdnAsset('/og/geet-default.jpg')],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${artist.name} songs and albums`,
+      description: shortMeta(
+        `Explore songs by ${artist.name} on Geet. Browse recordings, find related releases, and listen to more music from this artist.`,
+        130,
+      ),
+      images: [cdnAsset('/og/geet-default.jpg')],
+    },
   };
 }
 

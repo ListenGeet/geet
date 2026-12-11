@@ -37,9 +37,11 @@ export function Sheet({
         useNativeDriver: true,
       }).start();
     } else if (mounted) {
-      Animated.timing(progress, { toValue: 0, duration: reduce ? motion.state : 180, useNativeDriver: true }).start(
-        () => setMounted(false),
-      );
+      Animated.timing(progress, {
+        toValue: 0,
+        duration: reduce ? motion.state : 180,
+        useNativeDriver: true,
+      }).start(() => setMounted(false));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -50,7 +52,12 @@ export function Sheet({
       onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
       onPanResponderRelease: (_, g) => {
         if (g.dy > 90 || g.vy > 0.8) onClose();
-        else Animated.timing(drag, { toValue: 0, duration: motion.state, useNativeDriver: true }).start();
+        else
+          Animated.timing(drag, {
+            toValue: 0,
+            duration: motion.state,
+            useNativeDriver: true,
+          }).start();
       },
     }),
   ).current;
@@ -61,9 +68,21 @@ export function Sheet({
     drag,
   );
   return (
-    <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+    <Modal
+      visible
+      transparent
+      animationType="none"
+      onRequestClose={onClose}
+      statusBarTranslucent
+      navigationBarTranslucent
+    >
       <Animated.View style={{ flex: 1, backgroundColor: colors.scrim, opacity: progress }}>
-        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" />
+        <Pressable
+          style={{ flex: 1 }}
+          onPress={onClose}
+          accessibilityLabel="Close"
+          accessibilityRole="button"
+        />
       </Animated.View>
       <Animated.View
         accessibilityViewIsModal
@@ -82,7 +101,9 @@ export function Sheet({
         }}
       >
         <View {...pan.panHandlers} style={{ alignItems: 'center', paddingVertical: 12 }}>
-          <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: colors.lineStrong }} />
+          <View
+            style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: colors.lineStrong }}
+          />
         </View>
         {children}
       </Animated.View>

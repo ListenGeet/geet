@@ -43,10 +43,7 @@ describe('sw.js', () => {
       expect(existsSync(resolve(pub, path.slice(1))), path).toBe(true);
     expect(cdnPrecaches.length).toBeGreaterThan(5);
     for (const path of cdnPrecaches)
-      expect(
-        existsSync(resolve(cdnRoot, path.slice(1))),
-        path,
-      ).toBe(true);
+      expect(existsSync(resolve(cdnRoot, path.slice(1))), path).toBe(true);
     for (const path of listImageAssets(cdnRoot)) expect(cdnPrecaches).toContain(path);
   });
 

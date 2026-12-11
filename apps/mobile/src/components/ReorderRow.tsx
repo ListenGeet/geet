@@ -10,7 +10,19 @@ export const REORDER_ROW = 56;
  * A row with a drag handle (fixed 56 px height, drop index from finger travel) used by the playlist
  * editor. The handle also exposes increment/decrement accessibility actions to move by one.
  */
-export function ReorderRow({ index, count, onMove, label, children }: { index: number; count: number; onMove: (to: number) => void; label: string; children: ReactNode }) {
+export function ReorderRow({
+  index,
+  count,
+  onMove,
+  label,
+  children,
+}: {
+  index: number;
+  count: number;
+  onMove: (to: number) => void;
+  label: string;
+  children: ReactNode;
+}) {
   const y = useRef(new Animated.Value(0)).current;
   const [dragging, setDragging] = useState(false);
   const latest = useRef({ index, count, onMove });
@@ -34,16 +46,40 @@ export function ReorderRow({ index, count, onMove, label, children }: { index: n
     }),
   ).current;
   return (
-    <Animated.View style={{ height: REORDER_ROW, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: layout.gutter, backgroundColor: dragging ? colors.raised : colors.bg, transform: [{ translateY: y }], zIndex: dragging ? 5 : 0 }}>
-      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}>{children}</View>
+    <Animated.View
+      style={{
+        height: REORDER_ROW,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingLeft: layout.gutter,
+        backgroundColor: dragging ? colors.raised : colors.bg,
+        transform: [{ translateY: y }],
+        zIndex: dragging ? 5 : 0,
+      }}
+    >
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        {children}
+      </View>
       <View
         {...handle.panHandlers}
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={label}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-        onAccessibilityAction={(e) => onMove(e.nativeEvent.actionName === 'increment' ? Math.min(count - 1, index + 1) : Math.max(0, index - 1))}
-        style={{ width: layout.minTouch, height: REORDER_ROW, alignItems: 'center', justifyContent: 'center' }}
+        onAccessibilityAction={(e) =>
+          onMove(
+            e.nativeEvent.actionName === 'increment'
+              ? Math.min(count - 1, index + 1)
+              : Math.max(0, index - 1),
+          )
+        }
+        style={{
+          width: layout.minTouch,
+          height: REORDER_ROW,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
       >
         <Icon as={DotsSixVertical} color={colors.text2} />
       </View>

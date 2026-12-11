@@ -40,7 +40,8 @@ export function upsertItem(list: OfflineItem[], item: OfflineItem): OfflineItem[
   return [item, ...list.filter((i) => i.id !== item.id)];
 }
 
-export const removeItem = (list: OfflineItem[], id: string): OfflineItem[] => list.filter((i) => i.id !== id);
+export const removeItem = (list: OfflineItem[], id: string): OfflineItem[] =>
+  list.filter((i) => i.id !== id);
 
 export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(0, Math.round(bytes / 1024))} KB`;

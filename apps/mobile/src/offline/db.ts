@@ -35,9 +35,17 @@ function open(): Promise<SQLite.SQLiteDatabase> {
 }
 
 interface Row {
-  id: string; title: string; artist: string; album: string | null; language: string | null;
-  duration_ms: number | null; waveform: string | null; audio_uri: string; cover_uri: string | null;
-  bytes: number; saved_at: string;
+  id: string;
+  title: string;
+  artist: string;
+  album: string | null;
+  language: string | null;
+  duration_ms: number | null;
+  waveform: string | null;
+  audio_uri: string;
+  cover_uri: string | null;
+  bytes: number;
+  saved_at: string;
 }
 
 const fromRow = (r: Row): OfflineItem => ({
@@ -57,15 +65,26 @@ const fromRow = (r: Row): OfflineItem => ({
 export const offlineDb = {
   async all(): Promise<OfflineItem[]> {
     const db = await open();
-    return (await db.getAllAsync<Row>('SELECT * FROM downloads ORDER BY saved_at DESC')).map(fromRow);
+    return (await db.getAllAsync<Row>('SELECT * FROM downloads ORDER BY saved_at DESC')).map(
+      fromRow,
+    );
   },
   async put(item: OfflineItem): Promise<void> {
     const db = await open();
     await db.runAsync(
       `INSERT OR REPLACE INTO downloads (id,title,artist,album,language,duration_ms,waveform,audio_uri,cover_uri,bytes,saved_at)
        VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-      item.id, item.title, item.artist, item.album, item.language, item.durationMs,
-      item.waveform ? JSON.stringify(item.waveform) : null, item.audioUri, item.coverUri, item.bytes, item.savedAt,
+      item.id,
+      item.title,
+      item.artist,
+      item.album,
+      item.language,
+      item.durationMs,
+      item.waveform ? JSON.stringify(item.waveform) : null,
+      item.audioUri,
+      item.coverUri,
+      item.bytes,
+      item.savedAt,
     );
   },
   async remove(id: string): Promise<void> {
@@ -79,20 +98,36 @@ export const offlineDb = {
   },
   async totalBytes(): Promise<number> {
     const db = await open();
-    const row = await db.getFirstAsync<{ n: number | null }>('SELECT SUM(bytes) AS n FROM downloads');
+    const row = await db.getFirstAsync<{ n: number | null }>(
+      'SELECT SUM(bytes) AS n FROM downloads',
+    );
     return row?.n ?? 0;
   },
   async getLyrics(trackId: string): Promise<string | null> {
     const db = await open();
-    return (await db.getFirstAsync<{ json: string }>('SELECT json FROM lyrics WHERE track_id = ?', trackId))?.json ?? null;
+    return (
+      (
+        await db.getFirstAsync<{ json: string }>(
+          'SELECT json FROM lyrics WHERE track_id = ?',
+          trackId,
+        )
+      )?.json ?? null
+    );
   },
   async putLyrics(trackId: string, json: string): Promise<void> {
     const db = await open();
-    await db.runAsync('INSERT OR REPLACE INTO lyrics (track_id, json) VALUES (?, ?)', trackId, json);
+    await db.runAsync(
+      'INSERT OR REPLACE INTO lyrics (track_id, json) VALUES (?, ?)',
+      trackId,
+      json,
+    );
   },
   async getMeta(key: string): Promise<string | null> {
     const db = await open();
-    return (await db.getFirstAsync<{ value: string }>('SELECT value FROM meta WHERE key = ?', key))?.value ?? null;
+    return (
+      (await db.getFirstAsync<{ value: string }>('SELECT value FROM meta WHERE key = ?', key))
+        ?.value ?? null
+    );
   },
   async setMeta(key: string, value: string): Promise<void> {
     const db = await open();

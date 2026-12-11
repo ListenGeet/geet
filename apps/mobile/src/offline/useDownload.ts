@@ -18,7 +18,13 @@ export function useDownload(track: Track | null) {
   const saved = useOfflineStore((s) => s.items.some((i) => i.id === id));
   const pct = useOfflineStore((s) => s.progress[id]);
   const failed = useOfflineStore((s) => !!s.failed[id]);
-  const state: DownloadState = saved ? 'saved' : pct !== undefined ? 'saving' : failed ? 'failed' : 'idle';
+  const state: DownloadState = saved
+    ? 'saved'
+    : pct !== undefined
+      ? 'saving'
+      : failed
+        ? 'failed'
+        : 'idle';
 
   const start = async () => {
     if (!track || !requireAuth('download')) return;

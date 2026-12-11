@@ -13,7 +13,12 @@ import { T } from './Text';
 export function SleepSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useLocale();
   const current = usePlayerStore((s) => s.sleep.option);
-  const label = (o: SleepOption) => (o === 'off' ? t('player.sleepOff') : o === 'end' ? t('player.sleepEnd') : t('player.sleepMin', { n: o }));
+  const label = (o: SleepOption) =>
+    o === 'off'
+      ? t('player.sleepOff')
+      : o === 'end'
+        ? t('player.sleepEnd')
+        : t('player.sleepMin', { n: o });
   return (
     <Sheet open={open} onClose={onClose} label={t('player.sleep')}>
       <T variant="h2" style={{ paddingHorizontal: 24, paddingBottom: 8 }}>
@@ -28,7 +33,14 @@ export function SleepSheet({ open, onClose }: { open: boolean; onClose: () => vo
             engine.setSleep(o);
             onClose();
           }}
-          style={({ pressed }) => ({ height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, backgroundColor: pressed ? colors.raised : 'transparent' })}
+          style={({ pressed }) => ({
+            height: 48,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingHorizontal: 24,
+            backgroundColor: pressed ? colors.raised : 'transparent',
+          })}
         >
           <T variant="rowTitle" color={current === o ? colors.accent : colors.text}>
             {label(o)}

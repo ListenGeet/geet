@@ -25,9 +25,21 @@ export function PlayButton({
       accessibilityState={{ busy }}
       onPress={onPress}
       hitSlop={size < 44 ? (44 - size) / 2 : 0}
-      style={({ pressed }) => ({ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.text, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.96 : 1 }] })}
+      style={({ pressed }) => ({
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: colors.text,
+        alignItems: 'center',
+        justifyContent: 'center',
+        transform: [{ scale: pressed ? 0.96 : 1 }],
+      })}
     >
-      {busy ? <Equalizer size={size >= 64 ? 28 : 20} color={colors.onAccent} /> : <Icon as={playing ? Pause : Play} active color={colors.onAccent} size={size * 0.45} />}
+      {busy ? (
+        <Equalizer size={size >= 64 ? 28 : 20} color={colors.onAccent} />
+      ) : (
+        <Icon as={playing ? Pause : Play} active color={colors.onAccent} size={size * 0.45} />
+      )}
     </Pressable>
   );
 }

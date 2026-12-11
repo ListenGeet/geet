@@ -8,5 +8,14 @@ import { IconButton } from './IconButton';
 export function HeartButton({ track, size = 24 }: { track: Track | null; size?: number }) {
   const { on, toggle } = useFavourite(track);
   const { t } = useLocale();
-  return <IconButton icon={Heart} size={size} active={on} color={on ? colors.accent : colors.text} label={on ? t('player.unfavourite') : t('player.favourite')} onPress={() => void toggle()} />;
+  return (
+    <IconButton
+      icon={Heart}
+      size={size}
+      active={on}
+      color={on ? colors.accent : colors.text}
+      label={on ? t('player.unfavourite') : t('player.favourite')}
+      onPress={() => void toggle()}
+    />
+  );
 }
