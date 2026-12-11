@@ -16,6 +16,17 @@
     "packages/shared",
     "packages/config"
   ],
+  "overrides": {
+    "@clerk/clerk-expo": {
+      "@clerk/clerk-js": "6.50.2"
+    },
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.8"
+    },
+    "react-native-svg": {
+      "css-select": "^7.0.0"
+    }
+  },
   "scripts": {
     "postinstall": "node scripts/patch-track-player.cjs",
     "typecheck": "npm run typecheck --workspaces --if-present",

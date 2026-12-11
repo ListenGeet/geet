@@ -12,10 +12,10 @@ const normalized = (value: string) => value.replace(/\r\n/g, '\n');
 describe('templates', () => {
   it('the generated bundle matches emails/templates', () => {
     for (const [name, t] of Object.entries(templates)) {
-      expect(t.html).toBe(
+      expect(normalized(t.html)).toBe(
         normalized(readFileSync(join(root, 'emails/templates', `${name}.html`), 'utf8')),
       );
-      expect(t.text).toBe(
+      expect(normalized(t.text)).toBe(
         normalized(readFileSync(join(root, 'emails/templates', `${name}.txt`), 'utf8')),
       );
     }
