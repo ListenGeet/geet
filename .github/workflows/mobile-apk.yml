@@ -20,21 +20,12 @@ concurrency:
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build Android debug APK
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
-
-      - name: Require Expo access token
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: |
-          if [ -z "$EXPO_TOKEN" ]; then
-            echo "::error::Add an EXPO_TOKEN repository secret with access to the EAS project."
-            exit 1
-          fi
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -43,31 +34,29 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: Install mobile workspace dependencies
-        run: npm install --workspace=apps/mobile --include-workspace-root=false
-
-      - name: Set up Expo and EAS CLI
-        uses: expo/expo-github-action@v8
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
+          distribution: temurin
+          java-version: 17
+          cache: gradle
 
-      - name: Build APK and download it
-        working-directory: apps/mobile
-        run: |
-          eas build --platform android --profile release --non-interactive --wait --json > "$RUNNER_TEMP/eas-build.json"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-37 build-tools;37.0.0 ndk;27.1.12297006 cmake;3.22.1
 
-          BUILD_ID="$(node -e 'const fs = require("node:fs"); const value = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); const builds = Array.isArray(value) ? value : value.builds ?? [value]; const build = builds.find((item) => String(item.platform).toLowerCase() === "android") ?? builds[0]; if (!build?.id) throw new Error("EAS did not return a build ID"); process.stdout.write(build.id);' "$RUNNER_TEMP/eas-build.json")"
-          eas build:view "$BUILD_ID" --json > "$RUNNER_TEMP/eas-build-view.json"
+      - name: Install mobile workspace dependencies
+        run: npm ci --workspace=apps/mobile --include-workspace-root=false
 
-          APK_URL="$(node -e 'const fs = require("node:fs"); const value = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); const build = Array.isArray(value) ? value[0] : value.build ?? value; const url = build.artifacts?.applicationArchiveUrl; if (!url) throw new Error("EAS build has no application archive URL"); process.stdout.write(url);' "$RUNNER_TEMP/eas-build-view.json")"
-          curl --fail --location --retry 3 --retry-all-errors "$APK_URL" --output "$RUNNER_TEMP/geet-android.apk"
-          test -s "$RUNNER_TEMP/geet-android.apk"
+      - name: Assemble arm64 debug APK
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a --max-workers=2 --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: geet-android-apk
-          path: ${{ runner.temp }}/geet-android.apk
+          name: geet-android-debug-apk
+          path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

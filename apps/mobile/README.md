@@ -19,12 +19,15 @@ Without `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` the app runs as a guest only.
 Local backend: `EXPO_PUBLIC_API_URL=http://10.0.2.2:3001` (emulator to host). Cleartext HTTP may need
 `expo-build-properties` `usesCleartextTraffic` for local work; production is HTTPS.
 
-## Android APK on GitHub Actions
+## Android debug APK on GitHub Actions
 
 Changes to `apps/mobile`, `packages/shared`, or the root lockfile on `main` trigger the Android APK workflow.
-It builds with EAS and uploads a `geet-android-apk` artifact to the workflow run for 14 days. Add an
-`EXPO_TOKEN` repository secret with access to this EAS project before the workflow runs. The Android
-build credentials must also be configured for the EAS project.
+You can also run it from the Actions tab with **Android APK → Run workflow**. It builds an arm64 debug APK
+with Gradle on a GitHub-hosted runner and uploads a `geet-android-debug-apk` artifact for 14 days; no EAS
+token or Android signing credentials are needed. Download the artifact from the completed workflow run.
+
+This debug APK is a development client and does not bundle the JavaScript app. To launch the app, start
+Metro locally with `npx expo start --dev-client` from `apps/mobile`, then open Geet on the connected device.
 
 ## Layout
 
