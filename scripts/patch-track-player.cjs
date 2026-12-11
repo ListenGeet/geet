@@ -34,6 +34,59 @@ const replacements = [
   },
 ];
 
+function findMatchingBrace(source, openIndex) {
+  let depth = 0;
+  let state = 'code';
+  for (let i = openIndex; i < source.length; i += 1) {
+    const current = source[i];
+    const next = source[i + 1];
+    if (state === 'line-comment') {
+      if (current === '\n') state = 'code';
+    } else if (state === 'block-comment') {
+      if (current === '*' && next === '/') {
+        state = 'code';
+        i += 1;
+      }
+    } else if (state === 'string') {
+      if (current === '\\') {
+        i += 1;
+      } else if (current === '"') {
+        state = 'code';
+      }
+    } else if (state === 'raw-string') {
+      if (current === '"' && source.slice(i, i + 3) === '"""') {
+        state = 'code';
+        i += 2;
+      }
+    } else if (state === 'char') {
+      if (current === '\\') {
+        i += 1;
+      } else if (current === "'") {
+        state = 'code';
+      }
+    } else if (current === '/' && next === '/') {
+      state = 'line-comment';
+      i += 1;
+    } else if (current === '/' && next === '*') {
+      state = 'block-comment';
+      i += 1;
+    } else if (current === '"' && source.slice(i, i + 3) === '"""') {
+      state = 'raw-string';
+      i += 2;
+    } else if (current === '"') {
+      state = 'string';
+    } else if (current === "'") {
+      state = 'char';
+    } else if (current === '{') {
+      depth += 1;
+    } else if (current === '}') {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  throw new Error('Unmatched coroutine body in react-native-track-player MusicModule.kt');
+}
+
 let patched = original;
 for (const { pattern, replacement } of replacements) {
   const matches = [...patched.matchAll(pattern)];
@@ -44,7 +97,25 @@ for (const { pattern, replacement } of replacements) {
   }
 }
 
+const asyncMethodPattern = /\)\s*=\s*scope\.launch\s*\{/g;
+const asyncMethods = [...patched.matchAll(asyncMethodPattern)];
+if (asyncMethods.length) {
+  for (const match of asyncMethods.reverse()) {
+    const launchIndex = patched.indexOf('scope.launch', match.index);
+    const openIndex = patched.indexOf('{', launchIndex);
+    const closeIndex = findMatchingBrace(patched, openIndex);
+    patched = `${patched.slice(0, closeIndex + 1)}.let { Unit }${patched.slice(closeIndex + 1)}`;
+    patched = `${patched.slice(0, match.index + 1)}: Unit${patched.slice(match.index + 1)}`;
+  }
+} else {
+  const methods = patched.match(/\)\s*:\s*Unit\s*=\s*scope\.launch\s*\{/g) ?? [];
+  const wrappers = patched.match(/\.let\s*\{\s*Unit\s*\}/g) ?? [];
+  if (!methods.length || methods.length !== wrappers.length) {
+    throw new Error('Unexpected react-native-track-player async method declarations.');
+  }
+}
+
 if (patched !== original) {
   fs.writeFileSync(musicModulePath, patched);
-  console.log('Applied react-native-track-player Kotlin nullability fix.');
+  console.log('Applied react-native-track-player Android bridge compatibility fixes.');
 }
