@@ -1,5 +1,4 @@
 import { verifyToken } from '@clerk/backend';
-import { allowedOrigins } from './cors';
 
 export interface Caller {
   /** Clerk user id, `user_…`. */
@@ -10,7 +9,8 @@ export interface Caller {
 
 /**
  * Verifies the Clerk session token in `Authorization: Bearer …` (docs/12, docs/15).
- * Returns null for anything that is not a valid, unexpired token from an allowed origin.
+ * Returns null for anything that is not a valid, unexpired token.
+ * No `authorizedParties` check: native app tokens don't carry the website origin.
  */
 export async function authenticate(request: Request): Promise<Caller | null> {
   const header = request.headers.get('authorization') ?? '';
@@ -19,17 +19,15 @@ export async function authenticate(request: Request): Promise<Caller | null> {
   const secretKey = process.env.CLERK_SECRET_KEY;
   if (!secretKey) throw new Error('CLERK_SECRET_KEY is not set');
   try {
-    const claims = await verifyToken(match[1] ?? '', {
-      secretKey,
-      authorizedParties: allowedOrigins(),
-    });
+    const claims = await verifyToken(match[1] ?? '', { secretKey });
     return typeof claims.sub === 'string' && claims.sub !== ''
       ? {
           sub: claims.sub,
           sid: typeof claims.sid === 'string' ? claims.sid : undefined,
         }
       : null;
-  } catch {
+  } catch (err) {
+    console.error('[auth] verifyToken failed:', err instanceof Error ? err.message : 'unknown');
     return null;
   }
 }
