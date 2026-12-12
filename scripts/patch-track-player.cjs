@@ -16,6 +16,18 @@ const musicModulePath = path.join(
   'module',
   'MusicModule.kt',
 );
+const musicServicePath = path.join(
+  trackPlayerPath,
+  'android',
+  'src',
+  'main',
+  'java',
+  'com',
+  'doublesymmetry',
+  'trackplayer',
+  'service',
+  'MusicService.kt',
+);
 if (!fs.existsSync(trackPlayerPath)) {
   console.log('Skipping react-native-track-player Android patch: package is not installed.');
   process.exit(0);
@@ -120,4 +132,62 @@ if (asyncMethods.length) {
 if (patched !== original) {
   fs.writeFileSync(musicModulePath, patched);
   console.log('Applied react-native-track-player Android bridge compatibility fixes.');
+}
+
+const originalService = fs.readFileSync(musicServicePath, 'utf8');
+const legacyReactContext = /reactNativeHost\.reactInstanceManager\.currentReactContext/g;
+const serviceReferences = [...originalService.matchAll(legacyReactContext)];
+const currentContextCalls = [...originalService.matchAll(/^[ \t]*currentReactContext[ \t]*$/gm)];
+let patchedService = originalService;
+
+if (serviceReferences.length === 2 && currentContextCalls.length === 0) {
+  const serviceAnchor = '    private var compactCapabilities: List<Capability> = emptyList()';
+  const argumentsImport = 'import com.facebook.react.bridge.Arguments';
+  if (!originalService.includes(serviceAnchor)) {
+    throw new Error('Unexpected react-native-track-player MusicService.kt contents.');
+  }
+  if (!originalService.includes(argumentsImport)) {
+    throw new Error('Unexpected react-native-track-player MusicService.kt imports.');
+  }
+  patchedService = originalService.replace(legacyReactContext, 'currentReactContext');
+  patchedService = patchedService.replace(
+    argumentsImport,
+    `${argumentsImport}\nimport com.facebook.react.bridge.ReactContext`,
+  );
+  patchedService = patchedService.replace(
+    serviceAnchor,
+    `${serviceAnchor}
+
+    private val currentReactContext: ReactContext?
+        get() {
+            val host = reactHost
+            return if (host != null) host.currentReactContext
+            else reactNativeHost.reactInstanceManager.currentReactContext
+        }`,
+  );
+} else if (serviceReferences.length === 1 && currentContextCalls.length === 2) {
+  const argumentsImport = 'import com.facebook.react.bridge.Arguments';
+  if (!patchedService.includes('import com.facebook.react.bridge.ReactContext')) {
+    if (!patchedService.includes(argumentsImport)) {
+      throw new Error('Unexpected react-native-track-player MusicService.kt imports.');
+    }
+    patchedService = patchedService.replace(
+      argumentsImport,
+      `${argumentsImport}\nimport com.facebook.react.bridge.ReactContext`,
+    );
+  }
+  patchedService = patchedService.replace(
+    'private val currentReactContext\n        get()',
+    'private val currentReactContext: ReactContext?\n        get()',
+  );
+  if (!patchedService.includes('private val currentReactContext: ReactContext?')) {
+    throw new Error('Unexpected react-native-track-player MusicService.kt context property.');
+  }
+} else {
+  throw new Error('Unexpected react-native-track-player MusicService.kt contents.');
+}
+
+if (patchedService !== originalService) {
+  fs.writeFileSync(musicServicePath, patchedService);
+  console.log('Patched react-native-track-player to use ReactHost for Android service events.');
 }

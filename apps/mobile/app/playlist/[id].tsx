@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, View } from 'react-native';
-import { DotsThree, PencilSimple, ShareNetwork, Trash, ArrowsDownUp } from 'phosphor-react-native';
+import * as Clipboard from 'expo-clipboard';
+import {
+  ArrowsDownUp,
+  Check,
+  LinkSimple,
+  PencilSimple,
+  ShareNetwork,
+  Trash,
+  UsersThree,
+  DotsThree,
+} from 'phosphor-react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { errorMessage, libraryApi, type Track } from '@/api';
@@ -23,18 +33,25 @@ import { TopBar } from '@/components/TopBar';
 import { TrackRows } from '@/components/TrackRows';
 import { useLocale } from '@/i18n';
 import { shareUrl } from '@/lib/links';
-import { moveItem, playlistTracks } from '@/lib/playlist';
+import {
+  isShareable,
+  moveItem,
+  playlistTracks,
+  VISIBILITIES,
+  type Visibility,
+} from '@/lib/playlist';
 import * as engine from '@/player/engine';
 import { colors, layout } from '@/theme';
 
 /**
- * Playlist page. The API has no single-playlist GET, so the page reads `GET /api/playlists` (same
- * as the web page) and finds the playlist by id. User playlists can be renamed, reordered
- * (PATCH with the ordered trackIds) and deleted; Daily Mixes are read-only.
+ * Playlist page. Owners read `GET /api/playlists` (no single-playlist GET exists) and can rename,
+ * reorder (PATCH with ordered trackIds), set sharing (PATCH visibility) and delete. Daily Mixes are
+ * read-only. Anyone else (guests included) reads `GET /api/public/playlists/{id}`, which only
+ * returns unlisted or public playlists.
  */
 export default function PlaylistScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { api } = useSession();
+  const { api, status } = useSession();
   const { t } = useLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -42,16 +59,37 @@ export default function PlaylistScreen() {
   const askName = useNamePrompt((s) => s.ask);
   const askConfirm = useConfirm((s) => s.ask);
   const [menu, setMenu] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [editing, setEditing] = useState(false);
   const [order, setOrder] = useState<Track[]>([]);
-  const query = useQuery({ queryKey: ['playlists'], queryFn: () => lib.playlists() });
-  const playlist = query.data?.items.find((p) => p.id === id);
-  const tracks = useMemo(() => (playlist ? playlistTracks(playlist) : []), [playlist]);
-  const editable = playlist?.kind === 'user';
-  const title =
-    playlist?.kind === 'mix'
-      ? t('lib.dailyMix', { n: playlist.mix_index ?? 1 })
-      : (playlist?.name ?? '');
+
+  const own = useQuery({
+    queryKey: ['playlists'],
+    queryFn: () => lib.playlists(),
+    enabled: status === 'ready',
+  });
+  const owned = own.data?.items.find((p) => p.id === id);
+  const needPublic = !owned && (status === 'guest' || own.isFetched);
+  const shared = useQuery({
+    queryKey: ['public-playlist', id],
+    queryFn: () => lib.publicPlaylist(String(id)),
+    enabled: !!id && needPublic,
+    retry: false,
+  });
+
+  const tracks = useMemo(
+    () => (owned ? playlistTracks(owned) : (shared.data?.tracks ?? [])),
+    [owned, shared.data],
+  );
+  const editable = owned?.kind === 'user';
+  const visibility: Visibility = owned?.visibility ?? 'private';
+  const name = owned?.name ?? shared.data?.name ?? '';
+  const title = owned?.kind === 'mix' ? t('lib.dailyMix', { n: owned.mix_index ?? 1 }) : name;
+  const loading =
+    status === 'loading' ||
+    (status === 'ready' && own.isLoading) ||
+    (!owned && needPublic && shared.isLoading);
+  const found = !!owned || !!shared.data;
 
   useEffect(() => {
     if (!editing) setOrder(tracks);
@@ -60,10 +98,10 @@ export default function PlaylistScreen() {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['playlists'] });
   const saveOrder = async () => {
     setEditing(false);
-    if (!playlist || order.every((x, i) => x.id === tracks[i]?.id)) return;
+    if (!owned || order.every((x, i) => x.id === tracks[i]?.id)) return;
     try {
       await lib.reorderPlaylist(
-        playlist.id,
+        owned.id,
         order.map((x) => x.id),
       );
       void invalidate();
@@ -73,14 +111,14 @@ export default function PlaylistScreen() {
     }
   };
   const rename = () =>
-    playlist &&
+    owned &&
     askName({
       title: t('lib.rename'),
-      initial: playlist.name,
+      initial: owned.name,
       submitLabel: t('lib.save'),
-      run: async (name) => {
+      run: async (next) => {
         try {
-          await lib.renamePlaylist(playlist.id, name);
+          await lib.renamePlaylist(owned.id, next);
           void invalidate();
         } catch (err) {
           toast(errorMessage(err));
@@ -88,13 +126,13 @@ export default function PlaylistScreen() {
       },
     });
   const remove = () =>
-    playlist &&
+    owned &&
     askConfirm({
-      title: t('lib.deleteConfirm', { name: playlist.name }),
+      title: t('lib.deleteConfirm', { name: owned.name }),
       confirmLabel: t('lib.delete'),
       run: async () => {
         try {
-          await lib.deletePlaylist(playlist.id);
+          await lib.deletePlaylist(owned.id);
           toast(t('lib.deleted'));
           void invalidate();
           router.back();
@@ -103,6 +141,21 @@ export default function PlaylistScreen() {
         }
       },
     });
+  const setVisibility = async (next: Visibility) => {
+    if (!owned) return;
+    setSharing(false);
+    try {
+      await lib.setVisibility(owned.id, next);
+      void invalidate();
+    } catch {
+      toast(t('lib.shareFailed'));
+    }
+  };
+  const link = owned ? shareUrl.playlist(owned.id) : shareUrl.playlist(String(id));
+  const shareLink = () => {
+    if (owned && !isShareable(visibility)) return toast(t('lib.shareFirst'));
+    void Share.share({ message: `${title}\n${link}` });
+  };
 
   const row = (icon: typeof Trash, label: string, onPress: () => void, color?: string) => (
     <Pressable
@@ -133,18 +186,18 @@ export default function PlaylistScreen() {
         back
         title={title}
         right={
-          playlist ? (
+          found ? (
             <IconButton icon={DotsThree} label={t('player.menu')} onPress={() => setMenu(true)} />
           ) : null
         }
       />
       <OfflineBanner />
-      {query.isLoading ? (
+      {loading ? (
         <LoadingRows />
-      ) : !playlist ? (
+      ) : !found ? (
         <EmptyState
           title={t('lib.notFound')}
-          action={<Button label={t('lib.title')} onPress={() => router.replace('/library')} />}
+          action={<Button label={t('nav.home')} onPress={() => router.replace('/')} />}
         />
       ) : (
         <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
@@ -154,9 +207,9 @@ export default function PlaylistScreen() {
               {title}
             </T>
             <T variant="meta" color={colors.text2}>
-              {playlist.kind === 'mix'
+              {owned?.kind === 'mix'
                 ? t('lib.mixReadOnly')
-                : t('lib.songsCount', { n: tracks.length })}
+                : `${t('lib.songsCount', { n: tracks.length })}${editable ? ` · ${t(`lib.vis.${visibility}`)}` : ''}`}
             </T>
           </View>
           {tracks.length ? (
@@ -219,7 +272,7 @@ export default function PlaylistScreen() {
             <TrackRows
               tracks={tracks}
               source={title}
-              playlistId={editable ? playlist.id : undefined}
+              playlistId={editable ? owned!.id : undefined}
             />
           )}
         </ScrollView>
@@ -233,14 +286,45 @@ export default function PlaylistScreen() {
               setEditing(true);
             })
           : null}
-        {editable
-          ? row(
-              ShareNetwork,
-              t('menu.share'),
-              () => void Share.share({ message: `${title}\n${shareUrl.playlist(playlist!.id)}` }),
-            )
+        {editable ? row(UsersThree, t('lib.sharing'), () => setSharing(true)) : null}
+        {editable && isShareable(visibility)
+          ? row(LinkSimple, t('lib.copyLink'), () => {
+              void Clipboard.setStringAsync(link).then(() => toast(t('lib.linkCopied')));
+            })
           : null}
+        {!owned || editable ? row(ShareNetwork, t('menu.share'), shareLink) : null}
         {editable ? row(Trash, t('lib.delete'), remove, colors.danger) : null}
+      </Sheet>
+      <Sheet open={sharing} onClose={() => setSharing(false)} label={t('lib.sharing')}>
+        <T variant="h2" style={{ paddingHorizontal: 24, paddingBottom: 8 }}>
+          {t('lib.sharing')}
+        </T>
+        {VISIBILITIES.map((v) => (
+          <Pressable
+            key={v}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: visibility === v }}
+            onPress={() => void setVisibility(v)}
+            style={({ pressed }) => ({
+              minHeight: 56,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              paddingHorizontal: 24,
+              backgroundColor: pressed ? colors.raised : 'transparent',
+            })}
+          >
+            <View style={{ flex: 1 }}>
+              <T variant="rowTitle" color={visibility === v ? colors.accent : colors.text}>
+                {t(`lib.vis.${v}`)}
+              </T>
+              <T variant="meta" color={colors.text2}>
+                {t(`lib.visHelp.${v}`)}
+              </T>
+            </View>
+            {visibility === v ? <Icon as={Check} color={colors.accent} /> : null}
+          </Pressable>
+        ))}
       </Sheet>
     </View>
   );

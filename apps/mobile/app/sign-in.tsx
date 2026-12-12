@@ -9,10 +9,11 @@ import { hasClerk } from '@/auth';
 import { Button } from '@/components/Button';
 import { T } from '@/components/Text';
 import { useLocale } from '@/i18n';
+import { cdnAsset } from '@/shared/cdn';
 import { colors, radii } from '@/theme';
 
 WebBrowser.maybeCompleteAuthSession();
-const wordmark = require('../assets/brand/geet-wordmark-white.png');
+const wordmark = { uri: cdnAsset('/brand/geet-wordmark-white.png') };
 
 type Step = 'email' | 'code';
 

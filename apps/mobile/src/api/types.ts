@@ -52,6 +52,12 @@ export interface SearchData {
   artists: { key: string; name: string; coverUrl: string; plays: number }[];
 }
 
+export interface AlbumData {
+  title: string;
+  artist: string;
+  tracks: Track[];
+}
+
 export interface ArtistPageData {
   name: string;
   imageUrl: string | null;

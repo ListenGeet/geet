@@ -1,5 +1,12 @@
 import type { Api } from './client';
-import type { ArtistPageData, HomeData, SearchData, SearchHistoryItem, Track } from './types';
+import type {
+  AlbumData,
+  ArtistPageData,
+  HomeData,
+  SearchData,
+  SearchHistoryItem,
+  Track,
+} from './types';
 
 const qs = (params: Record<string, string | undefined>): string => {
   const parts = Object.entries(params)
@@ -30,6 +37,7 @@ export const catalogueApi = (api: Api) => ({
   browseLanguages: () => api<{ items: string[] }>('/api/browse/languages'),
   browseGenres: () => api<{ items: string[] }>('/api/browse/genres'),
   artist: (key: string) => api<ArtistPageData>(`/api/artists/${encodeURIComponent(key)}`),
+  album: (slug: string) => api<AlbumData>(`/api/albums/${encodeURIComponent(slug)}`),
   searchHistory: () => api<{ items: SearchHistoryItem[] }>('/api/search/history'),
   saveSearch: (query: string) =>
     api<{ saved: boolean }>('/api/search/history', { method: 'POST', body: { query } }),

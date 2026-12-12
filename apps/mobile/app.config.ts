@@ -47,11 +47,7 @@ const config: ExpoConfig = {
     ],
   ],
   experiments: { typedRoutes: false },
-  extra: {
-    eas: {
-      projectId: 'caf03469-dced-4e74-b172-e728d5945443',
-    },
-  },
+  extra: {},
 };
 
 export default config;

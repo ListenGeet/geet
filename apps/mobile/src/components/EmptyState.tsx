@@ -1,14 +1,19 @@
 import type { ReactNode } from 'react';
 import { Image, View } from 'react-native';
+import { cdnAsset } from '@/shared/cdn';
 import { colors } from '@/theme';
 import { Equalizer } from './Equalizer';
 import { T } from './Text';
 
+/**
+ * Illustrations come from the CDN (`apps/cdn-assets`), like the web app. The offline illustration is
+ * bundled in the app because it is shown exactly when the CDN cannot be reached.
+ */
 const art = {
-  error: require('../../assets/illustrations/error.png'),
+  error: { uri: cdnAsset('/illustrations/mobile/error.png') },
   offline: require('../../assets/illustrations/offline.png'),
-  'no-results': require('../../assets/illustrations/no-results.png'),
-  'no-downloads': require('../../assets/illustrations/no-downloads.png'),
+  'no-results': { uri: cdnAsset('/illustrations/mobile/no-results.png') },
+  'no-downloads': { uri: cdnAsset('/illustrations/mobile/no-downloads.png') },
 } as const;
 
 /**
