@@ -35,9 +35,18 @@ Handlers for friends, chat, jams, uploads, downloads, lyrics, history and AI cha
 | # | Docs say | Code does | Followed |
 |---|---|---|---|
 | 18 | `PUT /api/playlists/{id}/order`, `GET/PATCH/DELETE /api/playlists/{id}` | Rename `PATCH /api/playlists {id,name}`; reorder `PATCH /api/playlists {id,trackIds}` (full ordered list, max 500); delete `DELETE /api/playlists {id}`; add and remove song on `/api/playlists/{id}/tracks` with `{trackId}`. `GET /api/playlists` returns every playlist with its tracks inline, and Daily Mixes are `kind: "mix"` with `mix_index` | Code. The playlist page reads the list and finds the playlist by id, like the web page |
-| 19 | Playlist share links open for anyone | The API only returns the signed-in owner's playlists, so `/playlist/{id}` from someone else's link cannot load | Code. **Possible backend change** (a public read for shared playlists) |
+| 19 | Playlist share links open for anyone | **Resolved by the new API:** `playlists.visibility` (private, unlisted, public), `PATCH /api/playlists {id, visibility}` and `GET /api/public/playlists/{id}` (unlisted and public only, works for guests) | Code. Owners get a Sharing sheet; non-owners and guests read the public endpoint |
 | 20 | Storage meter uses `navigator.storage.estimate()` | Not available natively | Meter = bytes of saved songs against free disk space (250 MB reference if unknown) |
 | 21 | Web saves audio in the Cache API | Native: `expo-file-system` for audio and cover, `expo-sqlite` for the index and cached lyrics | Same contract: signed-in only, ring, saved state, lyrics cached, offline-only Library |
 | 22 | Upload page reads tags (`music-metadata`) and sends `sourceSha256` for duplicate detection | Both optional in the API | Not ported: title comes from the file name (same cleaning rule), no hash. Single file per upload |
+
+## Added when the repo changed (monorepo move, CDN, albums, playlist sharing)
+
+| # | What changed | What the app does |
+|---|---|---|
+| 23 | The app now lives in `apps/mobile` (npm workspace, package name `mobile`, Prettier config at the repo root) | Code is formatted with the repo's Prettier config; `sync:shared` defaults to `../../packages/shared/src` |
+| 24 | Brand art and illustrations moved to `apps/cdn-assets` (`https://cdn.listengeet.com`, override with `EXPO_PUBLIC_CDN_BASE_URL`); the committed app loads them through `src/shared/cdn.ts` | Logo, sign-in wordmark and the error, no-results and no-downloads illustrations load from the CDN. **The offline illustration stays bundled**, because it is shown exactly when the CDN cannot be reached |
+| 25 | The API's cover fallback is now `https://cdn.listengeet.com/illustrations/cover-fallback.svg` | Treated as "no cover": the duotone fallback is drawn instead of loading an SVG |
+| 26 | `GET /api/albums/{slug}`, slug = `album--artist` (NFKC, trimmed, lower case) and a web `/album/{slug}` page | Album screen, "Go to album" in the track menu, `/album/{slug}` deep link and share URL |
 
 Open question: add the onboarding screens (username, music languages, favourite artists) to Phase 4 with Profile?

@@ -100,3 +100,15 @@ describe('assetUrl file paths', () => {
     );
   });
 });
+
+describe('assetUrl CDN fallback cover', () => {
+  it('draws the duotone fallback instead of loading the CDN SVG', () => {
+    expect(assetUrl('https://cdn.listengeet.com/illustrations/cover-fallback.svg')).toBeNull();
+  });
+});
+
+describe('assetUrl CDN fallback cover', () => {
+  it('draws the duotone fallback instead of loading the CDN SVG', () => {
+    expect(assetUrl('https://cdn.listengeet.com/illustrations/cover-fallback.svg')).toBeNull();
+  });
+});

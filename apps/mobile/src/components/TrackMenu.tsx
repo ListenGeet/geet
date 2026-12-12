@@ -4,6 +4,7 @@ import {
   ArrowCircleDown,
   CheckCircle,
   Heart,
+  VinylRecord,
   ListPlus,
   MinusCircle,
   PlaylistIcon,
@@ -18,6 +19,7 @@ import { errorMessage, libraryApi, type Track } from '@/api';
 import { useSession } from '@/auth';
 import { useRequireAuth } from '@/auth/gate';
 import { useLocale } from '@/i18n';
+import { albumSlug } from '@/lib/album';
 import { shareUrl } from '@/lib/links';
 import { useDownload } from '@/offline/useDownload';
 import * as engine from '@/player/engine';
@@ -155,6 +157,19 @@ export function TrackMenuHost() {
                 void dl.toggle();
               }}
             />
+            {track.album ? (
+              <Row
+                icon={VinylRecord}
+                label={t('menu.goToAlbum')}
+                onPress={() => {
+                  close();
+                  router.push({
+                    pathname: '/album/[slug]',
+                    params: { slug: albumSlug(track.album!, track.artist) },
+                  });
+                }}
+              />
+            ) : null}
             <Row
               icon={User}
               label={t('menu.goToArtist')}

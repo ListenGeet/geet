@@ -16,10 +16,18 @@ export function cleanPlaylistName(raw: string): string | null {
   return name.length > 0 && name.length <= PLAYLIST_NAME_MAX ? name : null;
 }
 
+export type Visibility = 'private' | 'unlisted' | 'public';
+export const VISIBILITIES: Visibility[] = ['private', 'unlisted', 'public'];
+
+/** Only unlisted and public playlists can be read through a link (`GET /api/public/playlists/{id}`). */
+export const isShareable = (v: Visibility | undefined): boolean =>
+  v === 'unlisted' || v === 'public';
+
 export interface PlaylistRow {
   id: string;
   name: string;
   kind: 'user' | 'mix' | string;
+  visibility?: Visibility;
   mix_index?: number | null;
   updated_at: string;
   created_at: string;

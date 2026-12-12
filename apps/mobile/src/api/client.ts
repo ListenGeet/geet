@@ -88,6 +88,8 @@ export const isNetworkError = (err: unknown): boolean =>
  */
 export function assetUrl(path: string | null | undefined): string | null {
   if (!path) return null;
+  // The API's cover fallback is a CDN illustration (SVG); draw the duotone fallback instead.
+  if (path.endsWith('/illustrations/cover-fallback.svg')) return null;
   if (/^(https?|file):\/\//i.test(path)) return path;
   if (path.startsWith('/api/')) return `${apiBase()}${path}`;
   return null;

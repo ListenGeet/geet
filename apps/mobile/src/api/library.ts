@@ -1,6 +1,6 @@
 import type { Api } from './client';
 import type { Track } from './types';
-import type { PlaylistRow } from '@/lib/playlist';
+import type { PlaylistRow, Visibility } from '@/lib/playlist';
 
 export interface HistoryItem {
   id: string;
@@ -45,6 +45,17 @@ export const libraryApi = (api: Api) => ({
   /** Reorder: the full ordered id list replaces the playlist (max 500, no duplicates). */
   reorderPlaylist: (id: string, trackIds: string[]) =>
     api('/api/playlists', { method: 'PATCH', body: { id, trackIds } }),
+  setVisibility: (id: string, visibility: Visibility) =>
+    api('/api/playlists', { method: 'PATCH', body: { id, visibility } }),
+  /** Unlisted or public playlists, readable by anyone (guests included). */
+  publicPlaylist: (id: string) =>
+    api<{
+      id: string;
+      name: string;
+      visibility: 'public' | 'unlisted';
+      updatedAt: string;
+      tracks: (Track & { position: number })[];
+    }>(`/api/public/playlists/${id}`),
   deletePlaylist: (id: string) => api('/api/playlists', { method: 'DELETE', body: { id } }),
   addToPlaylist: (id: string, trackId: string) =>
     api(`/api/playlists/${id}/tracks`, { method: 'POST', body: { trackId } }),

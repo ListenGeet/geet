@@ -5,6 +5,7 @@ import { CaretLeft } from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSession } from '@/auth';
 import { useLocale } from '@/i18n';
+import { cdnAsset } from '@/shared/cdn';
 import { colors, layout } from '@/theme';
 import { useAccountSheet } from './AccountSheet';
 import { Avatar } from './Avatar';
@@ -12,7 +13,7 @@ import { Button } from './Button';
 import { IconButton } from './IconButton';
 import { T } from './Text';
 
-const logo = require('../../assets/brand/geet-wordmark-white-bars.png');
+const logo = { uri: cdnAsset('/brand/geet-wordmark-white-bars.png') };
 
 /**
  * Phone top bar, 56 high, solid black (doc 02). Home: bars+wordmark 20 high. Other tabs: title.

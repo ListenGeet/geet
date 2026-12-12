@@ -36,6 +36,8 @@ export function routeForWebPath(input: string): AppHref | null {
       return rest ? `/playlist/${enc(rest)}` : null;
     case 'artist':
       return rest ? `/artist/${enc(rest)}` : null;
+    case 'album':
+      return rest ? `/album/${enc(rest)}` : null;
     case 'search':
       return search ? `/search?${search}` : '/search';
     case 'library':
@@ -53,6 +55,7 @@ export const shareUrl = {
   track: (id: string) => `${WEB_ORIGIN}/t/${id}`,
   artist: (key: string) => `${WEB_ORIGIN}/artist/${encodeURIComponent(key)}`,
   playlist: (id: string) => `${WEB_ORIGIN}/playlist/${id}`,
+  album: (slug: string) => `${WEB_ORIGIN}/album/${encodeURIComponent(slug)}`,
   user: (username: string) => `${WEB_ORIGIN}/u/${encodeURIComponent(username)}`,
   jam: (code: string) => `${WEB_ORIGIN}/j/${code}`,
 };
