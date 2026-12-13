@@ -11,7 +11,7 @@ const css = readFileSync(
 const readGlobalsCss = () => {
   const globalsPath = resolve(process.cwd(), 'src/styles/globals.css');
   return readFileSync(globalsPath, 'utf8')
-    .replace(/@import\s+"([^"]+)";/g, (_, importPath: string) =>
+    .replace(/@import\s+["']([^"']+)["'];/g, (_, importPath: string) =>
       readFileSync(resolve(globalsPath, '..', importPath), 'utf8'),
     )
     .toLowerCase();
