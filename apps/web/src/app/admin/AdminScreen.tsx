@@ -142,7 +142,7 @@ export default function AdminPage() {
     if (
       action === 'remove' &&
       !window.confirm(
-        `Remove â€œ${selectedReport.tracks?.title ?? 'this song'}â€? This deletes its audio and cover and hides it everywhere. This can't be undone.`,
+        `Remove “${selectedReport.tracks?.title ?? 'this song'}”? This deletes its audio and cover and hides it everywhere. This can't be undone.`,
       )
     )
       return;
@@ -154,7 +154,7 @@ export default function AdminPage() {
     if (
       action === 'remove' &&
       !window.confirm(
-        `Remove â€œ${selectedTrack.title}â€? This deletes its audio and cover and hides it everywhere. This can't be undone.`,
+        `Remove “${selectedTrack.title}”? This deletes its audio and cover and hides it everywhere. This can't be undone.`,
       )
     )
       return;
@@ -244,7 +244,7 @@ export default function AdminPage() {
   }
 
   async function deletePromo(promo: PromoRow) {
-    if (!window.confirm(`Delete the promo â€œ${promo.title}â€?`)) return;
+    if (!window.confirm(`Delete the promo “${promo.title}”?`)) return;
     await post('/api/admin/promos', 'DELETE', { id: promo.id });
   }
 
@@ -291,7 +291,7 @@ export default function AdminPage() {
   if (status !== 'ready')
     return (
       <main className="admin-page" aria-busy="true">
-        <p>Loading your accountâ€¦</p>
+        <p>Loading your account…</p>
       </main>
     );
   if (me?.role !== 'admin')
@@ -335,7 +335,7 @@ export default function AdminPage() {
           </button>
         </div>
       ) : null}
-      {busy && !data ? <p className="text-2">Loadingâ€¦</p> : null}
+      {busy && !data ? <p className="text-2">Loading…</p> : null}
 
       {tab === 'overview' && overview ? (
         <section aria-labelledby="admin-title">
@@ -357,7 +357,7 @@ export default function AdminPage() {
             </div>
             <div>
               <strong>{fmt(overview.activeUsers7d)}</strong>
-              <span>Active users Â· 7 days</span>
+              <span>Active users · 7 days</span>
             </div>
           </div>
           <div className="admin-meters">
@@ -371,14 +371,14 @@ export default function AdminPage() {
             <div>
               <strong>Ask Geet today</strong>
               <span>
-                {fmt(overview.assistant.today)} messages Â· {overview.assistant.limitPerUser} per
+                {fmt(overview.assistant.today)} messages · {overview.assistant.limitPerUser} per
                 person
               </span>
             </div>
             <div>
               <strong>Storage provider</strong>
               <span>
-                {overview.provider} Â· {overview.bucket}
+                {overview.provider} · {overview.bucket}
               </span>
             </div>
           </div>
@@ -388,7 +388,7 @@ export default function AdminPage() {
               {overview.needsAttention.map((item) => (
                 <li key={item.id}>
                   <button type="button" onClick={() => setTab('reports')}>
-                    {item.reason} Â· {new Date(item.created_at).toLocaleDateString()}
+                    {item.reason} · {new Date(item.created_at).toLocaleDateString()}
                   </button>
                 </li>
               ))}
@@ -560,7 +560,7 @@ export default function AdminPage() {
                           <small>{track.artist}</small>
                         </button>
                       </td>
-                      <td>{track.language ?? 'â€”'}</td>
+                      <td>{track.language ?? '—'}</td>
                       <td>{track.status}</td>
                       <td>{fmt(track.plays)}</td>
                       <td>
@@ -571,7 +571,7 @@ export default function AdminPage() {
                                 0,
                               ),
                             )
-                          : 'â€”'}
+                          : '—'}
                       </td>
                     </tr>
                   ))}
@@ -586,7 +586,7 @@ export default function AdminPage() {
               </button>
               <h2>{selectedTrack.title}</h2>
               <p>
-                {selectedTrack.artist} Â· {selectedTrack.status} Â· {fmt(selectedTrack.plays)} plays
+                {selectedTrack.artist} · {selectedTrack.status} · {fmt(selectedTrack.plays)} plays
               </p>
               <button
                 className="btn btn-secondary"
@@ -694,7 +694,7 @@ export default function AdminPage() {
                   {promos.some((promo) => promo.id === promoDraft.id) ? 'Edit promo' : 'New promo'}
                 </h2>
                 <label>
-                  Image Â· JPG, PNG or WebP, up to 2 MB
+                  Image · JPG, PNG or WebP, up to 2 MB
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
@@ -745,7 +745,7 @@ export default function AdminPage() {
                     required
                     value={promoDraft.link}
                     onChange={(event) => setPromoDraft({ ...promoDraft, link: event.target.value })}
-                    placeholder="/artist/name or https://â€¦"
+                    placeholder="/artist/name or https://…"
                   />
                 </label>
                 <div className="admin-date-fields">
@@ -782,7 +782,7 @@ export default function AdminPage() {
                 </label>
                 <div className="admin-actions">
                   <button className="btn btn-primary" type="submit" disabled={promoSaving}>
-                    {promoSaving ? 'Savingâ€¦' : 'Save'}
+                    {promoSaving ? 'Saving…' : 'Save'}
                   </button>
                   <button
                     className="btn btn-secondary"
@@ -827,7 +827,7 @@ export default function AdminPage() {
                 <div>
                   <strong>{promo.title}</strong>
                   <small>
-                    {promo.active ? 'Active' : 'Off'} Â·{' '}
+                    {promo.active ? 'Active' : 'Off'} ·{' '}
                     {promo.starts_at
                       ? new Date(promo.starts_at).toLocaleDateString()
                       : 'No start date'}
@@ -926,7 +926,7 @@ function Meter({
         <strong>{label}</strong>
         <span>
           {size(used)} / {size(cap)}
-          {suffix ? ` Â· ${suffix}` : ''}
+          {suffix ? ` · ${suffix}` : ''}
         </span>
       </div>
       <progress
@@ -1162,7 +1162,7 @@ function EmailAdmin({
             Send test to me
           </button>
           <button className="btn btn-primary" disabled={busy || !postalReady}>
-            {busy ? 'Savingâ€¦' : when ? 'Schedule' : 'Save draft'}
+            {busy ? 'Saving…' : when ? 'Schedule' : 'Save draft'}
           </button>
         </div>
       </form>
@@ -1241,7 +1241,7 @@ function UsageAdmin({ data }: { data: Record<string, unknown> }) {
         {topTracks.map((track) => (
           <li key={track.id}>
             <span>
-              {track.title} Â· {track.artist}
+              {track.title} · {track.artist}
             </span>
             <strong>{fmt(track.plays)}</strong>
           </li>
