@@ -12,7 +12,7 @@ Searches the library, builds playlists, recommends tracks. **It only knows songs
 | `AI_DAILY_LIMIT` | `30` messages per user per day |
 | `AI_GLOBAL_RPM` | `30` (stay under the free tier's reported ~40 requests/min) |
 
-The model and fallback names are config, never hard-coded. Fallback is used on 429, 5xx, or no first token within 8 s. Swapping providers means changing the three AI variables (any OpenAI-compatible endpoint).
+The model and fallback names are config, never hard-coded. Fallback is used on provider 400, 429, 5xx, or an 8 s timeout. A provider 400 can indicate that the selected model does not accept a request feature; the fallback gets the same request, so malformed requests still fail. Swapping providers means changing the three AI variables (any OpenAI-compatible endpoint).
 
 ## Screen `/assistant` (tab "Ask")
 

@@ -334,6 +334,34 @@ async function completion(
   return response;
 }
 
+async function completionWithFallback(
+  messages: ProviderMessage[],
+  model: string,
+  fallback: string | undefined,
+) {
+  try {
+    return {
+      response: await completion(messages, false, model, AbortSignal.timeout(8000)),
+      model,
+    };
+  } catch (error) {
+    const status = (error as { status?: number }).status;
+    if (
+      !fallback ||
+      fallback === model ||
+      (status !== 400 &&
+        status !== 429 &&
+        !(status && status >= 500) &&
+        (error as Error).name !== 'TimeoutError')
+    )
+      throw error;
+    return {
+      response: await completion(messages, false, fallback, AbortSignal.timeout(8000)),
+      model: fallback,
+    };
+  }
+}
+
 export async function askGeet(profileId: string, messages: ChatMessage[]) {
   if (!process.env.AI_API_KEY || !process.env.AI_MODEL)
     throw Object.assign(new Error('AI configuration is incomplete'), { code: 'unavailable' });
@@ -358,19 +386,9 @@ export async function askGeet(profileId: string, messages: ChatMessage[]) {
   const context: ProviderMessage[] = [{ role: 'system', content: SYSTEM }, ...safeMessages];
   let model = process.env.AI_MODEL;
   const fallback = process.env.AI_MODEL_FALLBACK;
-  let response: Response;
-  try {
-    response = await completion(context, false, model, AbortSignal.timeout(8000));
-  } catch (error) {
-    const status = (error as { status?: number }).status;
-    if (
-      !fallback ||
-      (status !== 429 && !(status && status >= 500) && (error as Error).name !== 'TimeoutError')
-    )
-      throw error;
-    model = fallback;
-    response = await completion(context, false, model, AbortSignal.timeout(8000));
-  }
+  const firstCompletion = await completionWithFallback(context, model, fallback);
+  model = firstCompletion.model;
+  const response = firstCompletion.response;
   const first = (await response.json()) as {
     choices?: { message?: { content?: string | null; tool_calls?: ToolCall[] } }[];
   };
@@ -398,7 +416,7 @@ export async function askGeet(profileId: string, messages: ChatMessage[]) {
         content: JSON.stringify(result),
       });
     }
-    const final = await completion(context, false, model, AbortSignal.timeout(8000));
+    const { response: final } = await completionWithFallback(context, model, fallback);
     const result = (await final.json()) as {
       choices?: { message?: { content?: string | null } }[];
     };
