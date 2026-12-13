@@ -27,43 +27,43 @@ Browsing is open to everyone. A free account lets you hear full songs, build pla
 
 ## Features
 
-| Feature | What you can do |
-| --- | --- |
-| **Listen together** | Join synchronized listening sessions with friends and shared queues |
-| **Share songs** | Send a link to a song page showing artist, album, language and genre |
-| **Playlists and favourites** | Save songs and collect them around an artist, mood or occasion |
-| **History and daily mixes** | Return to what you played and get fresh mixes |
-| **Search and discovery** | Find songs by title or artist; browse new, popular and artist pages |
-| **Installable app** | Add the web app to your phone's home screen |
+| Feature                      | What you can do                                                      |
+| ---------------------------- | -------------------------------------------------------------------- |
+| **Listen together**          | Join synchronized listening sessions with friends and shared queues  |
+| **Share songs**              | Send a link to a song page showing artist, album, language and genre |
+| **Playlists and favourites** | Save songs and collect them around an artist, mood or occasion       |
+| **History and daily mixes**  | Return to what you played and get fresh mixes                        |
+| **Search and discovery**     | Find songs by title or artist; browse new, popular and artist pages  |
+| **Installable app**          | Add the web app to your phone's home screen                          |
 
 Offline listening is part of the product plan.
 
 ## Tech stack
 
-| Layer | Technology |
-| --- | --- |
-| Web app | Next.js (PWA), TypeScript |
-| Android app | Expo (React Native) |
-| API | Next.js |
-| Audio processing | Transcoding worker |
-| Database | Supabase (PostgreSQL) with row-level security |
-| Authentication | Clerk |
-| Email | Resend |
-| Media storage | Backblaze B2 |
+| Layer            | Technology                                    |
+| ---------------- | --------------------------------------------- |
+| Web app          | Next.js (PWA), TypeScript                     |
+| Android app      | Expo (React Native)                           |
+| API              | Next.js                                       |
+| Audio processing | Transcoding worker                            |
+| Database         | Supabase (PostgreSQL) with row-level security |
+| Authentication   | Clerk                                         |
+| Email            | Resend                                        |
+| Media storage    | Backblaze B2                                  |
 
 ## Project structure
 
-| Path | Purpose |
-| --- | --- |
-| [`apps/web/`](apps/web/) | Next.js progressive web app |
-| [`apps/mobile/`](apps/mobile/) | Expo Android app |
-| [`apps/api/`](apps/api/) | Next.js API service |
-| [`apps/worker/`](apps/worker/) | Audio transcoding worker |
-| [`packages/shared/`](packages/shared/) | Shared types and server helpers |
-| [`packages/config/`](packages/config/) | Shared TypeScript, ESLint and design-token config |
-| [`supabase/`](supabase/) | Database migrations and SQL tests |
-| [`docs/`](docs/) | Product, design, architecture and API documentation |
-| [`docs/archive/phases/`](docs/archive/phases/) | Archived build plan and phase notes |
+| Path                                           | Purpose                                             |
+| ---------------------------------------------- | --------------------------------------------------- |
+| [`apps/web/`](apps/web/)                       | Next.js progressive web app                         |
+| [`apps/mobile/`](apps/mobile/)                 | Expo Android app                                    |
+| [`apps/api/`](apps/api/)                       | Next.js API service                                 |
+| [`apps/worker/`](apps/worker/)                 | Audio transcoding worker                            |
+| [`packages/shared/`](packages/shared/)         | Shared types and server helpers                     |
+| [`packages/config/`](packages/config/)         | Shared TypeScript, ESLint and design-token config   |
+| [`supabase/`](supabase/)                       | Database migrations and SQL tests                   |
+| [`docs/`](docs/)                               | Product, design, architecture and API documentation |
+| [`docs/archive/phases/`](docs/archive/phases/) | Archived build plan and phase notes                 |
 
 ## Run locally
 
@@ -80,10 +80,10 @@ cp .env.example apps/api/.env.local
 
 Before starting, edit both files using [`.env.example`](.env.example) and the [hosting and environment guide](docs/12-architecture-hosting-dns.md). The example holds placeholders, not working credentials.
 
-| File | What belongs in it |
-| --- | --- |
+| File                  | What belongs in it                                                          |
+| --------------------- | --------------------------------------------------------------------------- |
 | `apps/web/.env.local` | Only browser-safe `NEXT_PUBLIC_*` settings, including the Supabase anon key |
-| `apps/api/.env.local` | Service-role, Clerk, Resend, B2, cron, worker and unsubscribe secrets |
+| `apps/api/.env.local` | Service-role, Clerk, Resend, B2, cron, worker and unsubscribe secrets       |
 
 Set `REQUIRE_ENV=1` to make the build fail when required variables are missing.
 
@@ -96,30 +96,30 @@ npm run dev --workspace=@geet/api   # http://localhost:3001/api/health
 
 ## Development commands
 
-| Command | Purpose |
-| --- | --- |
-| `npm run typecheck` | Check TypeScript types |
-| `npm run lint` | Lint the code |
-| `npm run format:check` | Check formatting |
-| `npm test` | Run tests |
-| `npm run test:sql` | Run SQL integration checks (needs local PostgreSQL) |
-| `npm run build` | Build for production |
+| Command                | Purpose                                             |
+| ---------------------- | --------------------------------------------------- |
+| `npm run typecheck`    | Check TypeScript types                              |
+| `npm run lint`         | Lint the code                                       |
+| `npm run format:check` | Check formatting                                    |
+| `npm test`             | Run tests                                           |
+| `npm run test:sql`     | Run SQL integration checks (needs local PostgreSQL) |
+| `npm run build`        | Build for production                                |
 
 ## Documentation
 
-| Topic | Document |
-| --- | --- |
-| Product scope | [Product brief](docs/00-product-brief.md) |
-| Design | [Brand and design system](docs/01-brand-and-design-system.md) |
-| Infrastructure | [Architecture, hosting and DNS](docs/12-architecture-hosting-dns.md) |
-| Database | [Data model and row-level security](docs/13-data-model-rls.md) |
-| API | [API reference](docs/15-api-reference.md) |
-| CI | [CI and open-source setup](docs/16-ci-and-open-source.md) |
-| Build | [Build order](docs/17-build-order-for-claude-code.md) |
-| Quality | [Accessibility, performance and SEO](docs/18-accessibility-performance-seo.md) |
-| History | [Spec and implementation changes](docs/CHANGES.md) |
-| Operations | [Free-tier limit runbook](docs/free-tier-limits.md) |
-| Licensing | [Third-party license list](THIRD_PARTY_LICENSES.md) |
+| Topic          | Document                                                                       |
+| -------------- | ------------------------------------------------------------------------------ |
+| Product scope  | [Product brief](docs/00-product-brief.md)                                      |
+| Design         | [Brand and design system](docs/01-brand-and-design-system.md)                  |
+| Infrastructure | [Architecture, hosting and DNS](docs/12-architecture-hosting-dns.md)           |
+| Database       | [Data model and row-level security](docs/13-data-model-rls.md)                 |
+| API            | [API reference](docs/15-api-reference.md)                                      |
+| CI             | [CI and open-source setup](docs/16-ci-and-open-source.md)                      |
+| Build          | [Build order](docs/17-build-order-for-claude-code.md)                          |
+| Quality        | [Accessibility, performance and SEO](docs/18-accessibility-performance-seo.md) |
+| History        | [Spec and implementation changes](docs/CHANGES.md)                             |
+| Operations     | [Free-tier limit runbook](docs/free-tier-limits.md)                            |
+| Licensing      | [Third-party license list](THIRD_PARTY_LICENSES.md)                            |
 
 ## FAQ
 

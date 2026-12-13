@@ -1,7 +1,7 @@
 /* eslint-disable */
 // @ts-nocheck
-  useEffect(() => {
-    if (status === 'ready') {
-      void loadThread();
-    }
-  }, [conversationId, status]);
+useEffect(() => {
+  if (status === 'ready') {
+    void loadThread();
+  }
+}, [conversationId, status]);

@@ -11,10 +11,8 @@ const css = readFileSync(
 const readGlobalsCss = () => {
   const globalsPath = resolve(process.cwd(), 'src/styles/globals.css');
   return readFileSync(globalsPath, 'utf8')
-    .replace(
-      /@import\s+"([^"]+)";/g,
-      (_, importPath: string) =>
-        readFileSync(resolve(globalsPath, '..', importPath), 'utf8'),
+    .replace(/@import\s+"([^"]+)";/g, (_, importPath: string) =>
+      readFileSync(resolve(globalsPath, '..', importPath), 'utf8'),
     )
     .toLowerCase();
 };
@@ -24,10 +22,7 @@ describe('design tokens', () => {
     expect(css).toContain(hex.toLowerCase());
   });
   it('has no gradient, blur or green', () => {
-    const all = [
-      css,
-      readGlobalsCss(),
-    ].join('\n');
+    const all = [css, readGlobalsCss()].join('\n');
     expect(all).not.toMatch(/gradient|blur\(|backdrop-filter|#1ed760/);
   });
 });

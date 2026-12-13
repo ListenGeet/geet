@@ -1,102 +1,88 @@
 /* eslint-disable */
 // @ts-nocheck
-                <div className="assistant-answer">
-                  <AskGlyph />
-                  <div>
-                    <p>{message.content}</p>
-                    {message.cards?.map((card, cardIndex) => (
-                      <div className="assistant-result" key={cardIndex}>
-                        {card.tracks?.length ? (
-                          <>
-                            <div className="assistant-track-list">
-                              {card.tracks.slice(0, 8).map((track) => (
-                                <div className="assistant-track" key={track.id}>
-                                  <Image
-                                    src={cdnAsset(
-                                      track.coverUrl ?? '/illustrations/cover-fallback.svg',
-                                    )}
-                                    alt=""
-                                    width={48}
-                                    height={48}
-                                    unoptimized
-                                  />
-                                  <div className="assistant-track-title">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        void player.playTrack(
-                                          track,
-                                          card.tracks ?? [track],
-                                          'Ask Geet',
-                                        )
-                                      }
-                                    >
-                                      {track.title}
-                                    </button>
-                                    <Link href={`/artist/${encodeURIComponent(track.artist)}`}>
-                                      {track.artist}
-                                    </Link>
-                                  </div>
-                                  <button
-                                    type="button"
-                                    className="btn-icon"
-                                    aria-label={`Add ${track.title} to a playlist`}
-                                    onClick={() => void openPicker([track])}
-                                  >
-                                    <Icon icon={Plus} size={20} />
-                                  </button>
-                                </div>
-                              ))}
-                            </div>
-                            <div className="assistant-result-actions">
-                              <button
-                                type="button"
-                                className="btn btn-secondary"
-                                onClick={() =>
-                                  void player.playTrack(card.tracks![0]!, card.tracks!, 'Ask Geet')
-                                }
-                              >
-                                Play all
-                              </button>
-                              <button
-                                type="button"
-                                className="btn btn-secondary"
-                                onClick={() => void openPicker(card.tracks!)}
-                              >
-                                Add all to playlist
-                              </button>
-                            </div>
-                          </>
-                        ) : null}
-                        {card.play?.length ? (
-                          <button
-                            type="button"
-                            className="btn btn-secondary"
-                            onClick={() =>
-                              void player.playTrack(card.play![0]!, card.play!, 'Ask Geet')
-                            }
-                          >
-                            Play songs
-                          </button>
-                        ) : null}
-                        {card.proposal ? (
-                          <div className="assistant-proposal">
-                            <strong>
-                              {card.proposal.action === 'create'
-                                ? card.proposal.name
-                                : card.proposal.playlistName}
-                            </strong>
-                            <span>{card.proposal.tracks.length} songs</span>
-                            <button
-                              type="button"
-                              className="btn btn-primary"
-                              onClick={() => void confirmProposal(card.proposal!)}
-                            >
-                              {card.proposal.action === 'create' ? 'Create playlist' : 'Add songs'}
-                            </button>
-                          </div>
-                        ) : null}
-                      </div>
-                    ))}
+<div className="assistant-answer">
+  <AskGlyph />
+  <div>
+    <p>{message.content}</p>
+    {message.cards?.map((card, cardIndex) => (
+      <div className="assistant-result" key={cardIndex}>
+        {card.tracks?.length ? (
+          <>
+            <div className="assistant-track-list">
+              {card.tracks.slice(0, 8).map((track) => (
+                <div className="assistant-track" key={track.id}>
+                  <Image
+                    src={cdnAsset(track.coverUrl ?? '/illustrations/cover-fallback.svg')}
+                    alt=""
+                    width={48}
+                    height={48}
+                    unoptimized
+                  />
+                  <div className="assistant-track-title">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void player.playTrack(track, card.tracks ?? [track], 'Ask Geet')
+                      }
+                    >
+                      {track.title}
+                    </button>
+                    <Link href={`/artist/${encodeURIComponent(track.artist)}`}>{track.artist}</Link>
                   </div>
+                  <button
+                    type="button"
+                    className="btn-icon"
+                    aria-label={`Add ${track.title} to a playlist`}
+                    onClick={() => void openPicker([track])}
+                  >
+                    <Icon icon={Plus} size={20} />
+                  </button>
                 </div>
+              ))}
+            </div>
+            <div className="assistant-result-actions">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => void player.playTrack(card.tracks![0]!, card.tracks!, 'Ask Geet')}
+              >
+                Play all
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => void openPicker(card.tracks!)}
+              >
+                Add all to playlist
+              </button>
+            </div>
+          </>
+        ) : null}
+        {card.play?.length ? (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => void player.playTrack(card.play![0]!, card.play!, 'Ask Geet')}
+          >
+            Play songs
+          </button>
+        ) : null}
+        {card.proposal ? (
+          <div className="assistant-proposal">
+            <strong>
+              {card.proposal.action === 'create' ? card.proposal.name : card.proposal.playlistName}
+            </strong>
+            <span>{card.proposal.tracks.length} songs</span>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => void confirmProposal(card.proposal!)}
+            >
+              {card.proposal.action === 'create' ? 'Create playlist' : 'Add songs'}
+            </button>
+          </div>
+        ) : null}
+      </div>
+    ))}
+  </div>
+</div>;
