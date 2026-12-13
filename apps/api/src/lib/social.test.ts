@@ -151,19 +151,19 @@ describe('Jam sync and drift rules (doc 07)', () => {
     // Small drift < 80ms: do nothing
     expect(computeCorrection(10.0, 10.05).action).toBe('none');
 
-    // Moderate drift 80-300ms behind target: nudge faster (1.03)
+    // Moderate drift 80-1500ms behind target: nudge faster (1.03)
     const nudgeFast = computeCorrection(10.0, 10.15);
     expect(nudgeFast.action).toBe('nudge');
     expect(nudgeFast.rate).toBe(1.03);
 
-    // Moderate drift 80-300ms ahead of target: nudge slower (0.97)
+    // Moderate drift 80-1500ms ahead of target: nudge slower (0.97)
     const nudgeSlow = computeCorrection(10.2, 10.05);
     expect(nudgeSlow.action).toBe('nudge');
     expect(nudgeSlow.rate).toBe(0.97);
 
-    // Large drift > 300ms: hard seek to target
-    const seek = computeCorrection(10.0, 10.4);
+    // Large drift > 1500ms: hard seek to target
+    const seek = computeCorrection(10.0, 12.0);
     expect(seek.action).toBe('seek');
-    expect(seek.target).toBe(10.4);
+    expect(seek.target).toBe(12.0);
   });
 });

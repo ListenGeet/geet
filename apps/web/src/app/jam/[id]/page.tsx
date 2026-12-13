@@ -22,6 +22,7 @@ import { useMe } from '@/components/auth/MeProvider';
 import { usePlayer } from '@/components/player/PlayerProvider';
 import { Icon } from '@/components/Icon';
 import { JamSyncEngine } from '@/lib/jam-sync';
+import { DRIFT_SEEK_THRESHOLD_MS } from '@geet/shared';
 import { getRealtimeClient, retainRealtime, releaseRealtime } from '@/lib/realtime';
 import type { JamSnapshot, FriendItem } from '@geet/shared';
 import type { Track } from '@/components/player/types';
@@ -167,7 +168,10 @@ export default function JamRoomPage({ params }: { params: Promise<{ id: string }
     if (!engine) return;
     const target =
       engine.computeTargetPositionMs(jam.positionMs, jam.isPlaying, jam.updatedAt) / 1000;
-    player.seek(target);
+    const audio = document.querySelector('audio');
+    if (!audio || Math.abs(audio.currentTime - target) * 1000 > DRIFT_SEEK_THRESHOLD_MS) {
+      player.seek(target);
+    }
     if (endedJamTrackRef.current === `${jam.version}:${jam.trackId}`) return;
     if (player.isPlaying !== jam.isPlaying) void player.toggle();
   }, [clockCalibrated, jam, player.track?.id, player.isPlaying, player.seek, player.toggle]);
@@ -294,6 +298,15 @@ export default function JamRoomPage({ params }: { params: Promise<{ id: string }
       return;
     }
 
+    // Update the room state first, so the sync effect does not undo the tap.
+    const positionMs = trackId === jam.trackId ? Math.round(player.currentTime * 1000) : 0;
+    setJam({
+      ...jam,
+      isPlaying: nextIsPlaying,
+      positionMs,
+      updatedAt: new Date(syncEngineRef.current?.getServerNow() ?? Date.now()).toISOString(),
+    });
+
     if (nextIsPlaying && track) {
       startJamTrackLocally(track);
     } else if (!nextIsPlaying && player.track?.id === jam.trackId && player.isPlaying) {
@@ -305,7 +318,7 @@ export default function JamRoomPage({ params }: { params: Promise<{ id: string }
         method: 'POST',
         body: {
           trackId,
-          positionMs: trackId === jam.trackId ? Math.round(player.currentTime * 1000) : 0,
+          positionMs,
           isPlaying: nextIsPlaying,
           expectedVersion: jam.version,
         },

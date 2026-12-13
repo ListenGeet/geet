@@ -13,9 +13,9 @@ export const RATE_LIMIT_FRIEND_REQUESTS_DAILY = 20;
 export const RATE_LIMIT_SUGGESTIONS_DAILY = 20;
 export const RATE_LIMIT_MESSAGES_PER_MINUTE = 30;
 
-export const DRIFT_SEEK_THRESHOLD_MS = 300;
+export const DRIFT_SEEK_THRESHOLD_MS = 1500;
 export const DRIFT_NUDGE_LOW_MS = 80;
-export const DRIFT_NUDGE_HIGH_MS = 300;
+export const DRIFT_NUDGE_HIGH_MS = 1500;
 export const DRIFT_RATE_FASTER = 1.03;
 export const DRIFT_RATE_SLOWER = 0.97;
 export const DRIFT_NUDGE_DURATION_MS = 3000;
