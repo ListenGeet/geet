@@ -1,0 +1,17 @@
+.jam-hub-card .error-text {
+  margin-bottom: 0;
+}
+.phase5-join-page {
+  display: grid;
+  min-height: min(62vh, 600px);
+  place-items: center;
+  padding-block: 48px;
+}
+.phase5-join-state {
+  width: min(100%, 500px);
+  padding: clamp(26px, 5vw, 42px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  text-align: center;
+}

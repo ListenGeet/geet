@@ -1,0 +1,26 @@
+.mini-copy span,
+.desktop-track-open small,
+.queue-track small {
+  overflow: hidden;
+  color: var(--text-2);
+  font: 400 13px/1.25 var(--font-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mini-play {
+  width: 40px;
+  height: 40px;
+  margin-left: 4px;
+}
+.play-control {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--on-accent);
+  cursor: pointer;
+}

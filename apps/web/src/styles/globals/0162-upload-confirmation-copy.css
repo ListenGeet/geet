@@ -1,0 +1,17 @@
+.upload-confirmation-copy > p:last-child {
+  margin: 0;
+  color: var(--text-2);
+}
+.upload-confirmation-label {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}

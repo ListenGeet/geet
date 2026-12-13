@@ -1,0 +1,18 @@
+.jam-top-leading {
+  gap: 12px;
+}
+.jam-collapse-button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  color: var(--text-2);
+}
+.jam-collapse-button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+.jam-room-heading {
+  display: grid;
+  gap: 3px;
+}

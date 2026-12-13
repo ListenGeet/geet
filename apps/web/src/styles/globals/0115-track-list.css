@@ -1,0 +1,17 @@
+.track-list {
+  display: grid;
+}
+.track-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  text-align: left;
+  text-decoration: none;
+}
+.track-row:hover {
+  background: var(--raised);
+}

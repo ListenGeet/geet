@@ -1,0 +1,16 @@
+@media (prefers-reduced-motion: reduce) {
+  .nav-item,
+  .mini-player,
+  .play-control {
+    transition: none;
+  }
+}
+
+.upload-page {
+  width: min(100% - 2 * var(--gutter), 640px);
+  margin: 0 auto;
+  padding: 48px 0;
+}
+.upload-page h1 {
+  font: 800 2rem/1.1 var(--font-display);
+}

@@ -1,0 +1,15 @@
+.device-meta {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.sign-out-others-btn {
+  margin-top: 16px;
+}
+
+/* Library and Friends: content-first social surfaces */
+.library-page,
+.friends-page {
+  width: min(100%, 1160px);
+  margin-inline: auto;
+  padding: clamp(28px, 5vw, 56px) var(--gutter) 120px;
+}

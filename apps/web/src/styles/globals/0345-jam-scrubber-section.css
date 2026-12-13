@@ -1,0 +1,31 @@
+.jam-scrubber-section .bar-scrubber {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 4px 0;
+  border: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+}
+.jam-scrubber-section .bar-scrubber:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+.jam-scrubber-section .bar-scrubber[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+.jam-scrubber-section .scrubber-bar {
+  display: block;
+  min-width: 2px;
+  max-width: 6px;
+  flex: 1 1 0;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.24);
+}
+.jam-scrubber-section .scrubber-bar.bar-played {
+  background: var(--accent);
+}

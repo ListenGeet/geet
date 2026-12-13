@@ -1,0 +1,17 @@
+.desktop-sidebar {
+  position: fixed;
+  inset: 0 auto 88px 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: 280px;
+  padding: 24px 18px 16px 24px;
+  border-right: 1px solid var(--line);
+  background: var(--bg);
+}
+.sidebar-logo {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  margin-bottom: 20px;
+}

@@ -1,0 +1,18 @@
+.add-friend-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 22px 30px 20px;
+  color: var(--text-3);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.add-friend-divider::before,
+.add-friend-divider::after {
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+  content: '';
+}

@@ -1,0 +1,21 @@
+.suggest-sheet > .field-input {
+  width: calc(100% - 44px);
+  min-height: 46px;
+  margin: 0 22px 12px;
+  border-radius: var(--radius-input);
+  background: var(--surface);
+}
+.suggest-friends-list,
+.friend-picker-list,
+.track-picker-content {
+  max-height: min(34vh, 280px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.jam-suggestions-label {
+  margin: 0;
+  padding: 12px 22px 8px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+}

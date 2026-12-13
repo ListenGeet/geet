@@ -1,0 +1,23 @@
+.notification-row:hover {
+  background: var(--surface);
+}
+.notification-row.notification-unread {
+  background: rgba(255, 220, 0, 0.055);
+}
+.notification-row .notification-dot {
+  top: 23px;
+  right: auto;
+  left: 8px;
+  width: 6px;
+  height: 6px;
+  box-shadow: none;
+}
+.notification-cover,
+.notification-avatar,
+.notification-avatar-fallback {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--radius-cover);
+  object-fit: cover;
+}

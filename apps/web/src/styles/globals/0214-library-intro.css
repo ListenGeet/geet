@@ -1,0 +1,20 @@
+.library-intro,
+.friends-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+.library-intro-copy,
+.friends-intro > div {
+  min-width: 0;
+}
+.library-intro-actions,
+.friends-intro-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin-top: 40px;
+}

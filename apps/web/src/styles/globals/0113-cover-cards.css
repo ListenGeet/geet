@@ -1,0 +1,16 @@
+.cover-cards {
+  display: grid;
+  grid-auto-columns: minmax(140px, 180px);
+  grid-auto-flow: column;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+}
+.cover-card {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text);
+  text-decoration: none;
+}

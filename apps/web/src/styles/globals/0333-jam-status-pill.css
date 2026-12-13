@@ -1,0 +1,16 @@
+.jam-status-pill > span,
+.jam-cover-playing-label > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+.jam-status-pill.is-playing {
+  border-color: rgba(255, 220, 0, 0.35);
+  background: rgba(255, 220, 0, 0.08);
+  color: var(--accent);
+}
+.jam-status-pill.is-playing > span,
+.jam-cover-playing-label > span {
+  background: var(--accent);
+}

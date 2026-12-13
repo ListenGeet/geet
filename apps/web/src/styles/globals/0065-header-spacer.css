@@ -1,0 +1,21 @@
+.header-spacer {
+  flex: 1;
+}
+.header-signin {
+  margin: 0 12px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+}
+.shell-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(440px, 46vw);
+  height: 44px;
+  padding: 0 12px 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-2);
+}

@@ -1,0 +1,18 @@
+.jam-cover-playing-label > span {
+  width: 6px;
+  height: 6px;
+}
+.jam-track-meta {
+  width: min(100%, 440px);
+  margin: 0 auto;
+  text-align: left;
+}
+.jam-now-playing-label,
+.jam-sidebar-kicker {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}

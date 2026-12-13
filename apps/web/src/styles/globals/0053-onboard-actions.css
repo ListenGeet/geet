@@ -1,0 +1,17 @@
+.onboard-actions {
+  display: grid;
+  gap: 8px;
+}
+.progress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.progress span {
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+}
+.progress span.on {
+  background: var(--accent);
+}

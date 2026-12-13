@@ -1,0 +1,28 @@
+.queue-sheet > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.queue-sheet h2 {
+  font: 700 22px var(--font-display);
+}
+.queue-section-label {
+  margin: 24px 0 8px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+.queue-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}

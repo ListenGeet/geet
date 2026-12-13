@@ -1,0 +1,34 @@
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--eq-size) * 0.0833);
+  height: var(--eq-size);
+  width: calc(var(--eq-size) * 0.9);
+  color: var(--accent);
+}
+.eq > span {
+  display: block;
+  flex: 0 0 auto;
+  width: var(--eq-bar);
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  transform-origin: bottom;
+  animation: eq-bounce 900ms ease-in-out infinite;
+}
+.eq > span:nth-child(1) {
+  animation-delay: 0ms;
+}
+.eq > span:nth-child(2) {
+  animation-delay: 120ms;
+}
+.eq > span:nth-child(3) {
+  animation-delay: 240ms;
+}
+.eq > span:nth-child(4) {
+  animation-delay: 360ms;
+}
+.eq > span:nth-child(5) {
+  animation-delay: 480ms;
+}

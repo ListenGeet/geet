@@ -1,0 +1,21 @@
+.daily-mix-card {
+  position: relative;
+}
+.daily-mix-card .cover-card-image > a {
+  display: block;
+}
+.daily-mix-card .cover-card-play {
+  border: 0;
+  cursor: pointer;
+}
+.daily-mix-card .cover-card-play:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.daily-mix-link {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}

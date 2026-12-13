@@ -1,0 +1,16 @@
+.friend-status.playing {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.friend-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Chat Page & Thread */
+.chat-list-page {
+  padding-bottom: 96px;
+}

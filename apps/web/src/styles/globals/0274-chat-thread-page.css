@@ -1,0 +1,23 @@
+.chat-thread-page {
+  display: flex;
+  width: min(100%, 940px);
+  height: clamp(420px, calc(100dvh - 300px), 720px);
+  min-height: 420px;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  background: var(--bg);
+  overflow: hidden;
+}
+.chat-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}

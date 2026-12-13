@@ -1,0 +1,17 @@
+.jam-secondary-control:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+.jam-secondary-control:disabled {
+  color: var(--text-3);
+  cursor: not-allowed;
+}
+.btn-play-jam-72 {
+  width: 66px;
+  height: 66px;
+  background: var(--accent);
+  color: var(--on-accent);
+  transition:
+    transform 90ms ease-out,
+    background 120ms ease-out;
+}

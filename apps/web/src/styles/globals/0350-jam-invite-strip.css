@@ -1,0 +1,16 @@
+.jam-invite-strip {
+  grid-area: invite;
+  width: 100%;
+  align-self: center;
+  margin: 0;
+  padding: 8px;
+}
+.jam-invite-strip .btn-secondary {
+  min-height: 44px;
+  justify-content: center;
+  border-color: rgba(255, 255, 255, 0.16);
+  background: transparent;
+}
+.jam-invite-strip .btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+}

@@ -1,0 +1,19 @@
+.message-mine {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.message-theirs {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+.message-grouped {
+  margin-top: -5px;
+}
+.message-bubble {
+  max-width: 100%;
+  padding: 11px 15px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}

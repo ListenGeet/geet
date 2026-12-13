@@ -1,0 +1,20 @@
+.admin-edit-fields,
+.admin-email-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+.admin-edit-fields label,
+.admin-email-form label,
+.admin-promo-editor label {
+  display: grid;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 0.8125rem;
+}
+.admin-edit-fields input,
+.admin-email-form input,
+.admin-email-form select,
+.admin-email-form textarea {
+  width: 100%;
+}

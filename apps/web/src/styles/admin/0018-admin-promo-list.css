@@ -1,0 +1,21 @@
+.admin-promo-list img {
+  width: 120px;
+  height: 50px;
+  border-radius: var(--radius-cover);
+  object-fit: cover;
+}
+.admin-promo-list article > div {
+  display: grid;
+  flex: 1;
+}
+.admin-promo-list small {
+  color: var(--text-2);
+}
+.admin-promo-editor {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(280px, 1fr);
+  gap: 28px;
+  margin: 18px 0 32px;
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
+}

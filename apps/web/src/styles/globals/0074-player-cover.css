@@ -1,0 +1,22 @@
+.player-cover {
+  flex: none;
+  border-radius: var(--radius-cover);
+  background: var(--surface);
+  object-fit: cover;
+}
+.mini-copy,
+.desktop-track-open > span,
+.queue-track > span {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.mini-copy strong,
+.desktop-track-open strong,
+.queue-track strong {
+  overflow: hidden;
+  color: var(--text);
+  font: 600 14px/1.25 var(--font-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

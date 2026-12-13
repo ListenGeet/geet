@@ -1,0 +1,15 @@
+.add-friend-section-label > div {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.add-friend-section-label strong {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.add-friend-section-label > div > span {
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.45;
+}

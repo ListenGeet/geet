@@ -1,0 +1,34 @@
+.admin-top-tracks {
+  max-width: 700px;
+  padding-left: 24px;
+}
+.admin-top-tracks li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.admin-top-tracks strong {
+  color: var(--text-2);
+}
+@media (max-width: 800px) {
+  .admin-workspace,
+  .admin-promo-editor {
+    grid-template-columns: 1fr;
+  }
+  .admin-review {
+    position: static;
+    max-height: none;
+  }
+  .admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-stats > div:nth-child(2) {
+    border-right: 0;
+  }
+  .admin-stats > div:nth-child(3),
+  .admin-stats > div:nth-child(4) {
+    border-top: 1px solid var(--line);
+  }
+}

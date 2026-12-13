@@ -1,0 +1,15 @@
+.home-page,
+.search-page,
+.public-page,
+.guest-page,
+.legal-page {
+  width: 100%;
+}
+.home-page h1,
+.search-page h1,
+.public-page h1,
+.guest-page h1,
+.legal-page h1 {
+  margin: 0 0 24px;
+  font: 800 32px/1.15 var(--font-display);
+}

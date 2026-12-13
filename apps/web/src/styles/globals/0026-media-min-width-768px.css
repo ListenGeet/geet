@@ -1,0 +1,44 @@
+@media (min-width: 768px) {
+  .promo-banner {
+    aspect-ratio: 21 / 6;
+  }
+  .promo-copy {
+    right: 24px;
+    bottom: 24px;
+    left: 24px;
+  }
+  .promo-copy > strong {
+    font-size: 2.25rem;
+  }
+}
+@media (max-width: 520px) {
+  .assistant-page {
+    height: calc(100dvh - 56px - 20px - 136px);
+    min-height: 0;
+    padding-top: 16px;
+  }
+  .assistant-proposal {
+    grid-template-columns: 1fr auto;
+  }
+  .assistant-proposal button {
+    grid-column: 1 / -1;
+  }
+  .assistant-picker {
+    flex-wrap: wrap;
+  }
+  .assistant-picker label {
+    width: calc(100% - 56px);
+  }
+  .assistant-picker select {
+    order: 1;
+    width: calc(100% - 60px);
+    flex: initial;
+  }
+  .assistant-picker > button:nth-of-type(1) {
+    order: 2;
+  }
+  .assistant-picker > button:last-child {
+    order: 0;
+    margin-left: auto;
+  }
+}

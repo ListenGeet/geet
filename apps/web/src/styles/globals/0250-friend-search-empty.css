@@ -1,0 +1,15 @@
+.friend-search-empty {
+  margin: 0;
+  padding: 22px 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
+}
+.friends-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 48px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  text-align: center;
+}

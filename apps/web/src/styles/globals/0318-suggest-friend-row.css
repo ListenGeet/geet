@@ -1,0 +1,20 @@
+.suggest-friend-row,
+.friend-picker-row,
+.picker-track-row {
+  display: flex;
+  min-height: 60px;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 22px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+  transition: background-color var(--ease-state);
+}
+.suggest-friend-row:hover,
+.friend-picker-row:hover,
+.picker-track-row:hover {
+  background: var(--surface);
+}
+.suggest-friend-row.suggest-selected {
+  background: var(--accent-tint);
+}

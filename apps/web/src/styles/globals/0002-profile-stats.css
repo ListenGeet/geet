@@ -1,0 +1,18 @@
+.profile-stats {
+  display: flex;
+  gap: 1.5rem;
+  margin: 1rem 0;
+}
+.profile-stats span {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--text-2);
+}
+.profile-stats strong {
+  color: var(--text);
+  font-size: 1.4rem;
+}
+
+.library-tools {
+  margin: 1rem 0;
+}

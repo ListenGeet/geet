@@ -1,0 +1,23 @@
+.admin-stats > div {
+  display: grid;
+  gap: 4px;
+  padding: 16px 20px;
+  border-right: 1px solid var(--line);
+}
+.admin-stats > div:first-child {
+  padding-left: 0;
+}
+.admin-stats > div:last-child {
+  border: 0;
+}
+.admin-stats strong {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.admin-stats span,
+.admin-meters span {
+  color: var(--text-2);
+  font-size: 0.8125rem;
+}

@@ -1,0 +1,21 @@
+.desktop-actions .btn-icon {
+  width: 36px;
+  height: 36px;
+}
+.volume-range {
+  width: 76px;
+}
+.desktop-player:has(+ .mini-player) {
+  display: none;
+}
+.fullplayer-backdrop,
+.sheet-backdrop,
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  background: rgba(0, 0, 0, 0.72);
+}

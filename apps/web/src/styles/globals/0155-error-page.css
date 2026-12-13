@@ -1,0 +1,86 @@
+.error-page p {
+  color: var(--text-2);
+}
+.error-page a {
+  color: var(--text-2);
+  text-decoration: none;
+}
+.phone-signin {
+  padding: 8px;
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (min-width: 600px) and (max-width: 1023px) {
+  .app-shell.assistant-route .assistant-page {
+    height: calc(100dvh - 72px);
+  }
+  .app-shell.chat-thread-route .chat-thread-page {
+    height: calc(100dvh - 72px);
+  }
+  .desktop-sidebar,
+  .desktop-header,
+  .phone-header,
+  .shell-nav-bottom {
+    display: none;
+  }
+  .tablet-rail {
+    position: fixed;
+    inset: 0 auto 72px 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 80px;
+    padding: 18px 8px;
+    border-right: 1px solid var(--line);
+  }
+  .rail-logo img {
+    width: 40px;
+    height: 40px;
+  }
+  .shell-nav-rail {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .shell-nav-rail .nav-item {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    width: 64px;
+    min-height: 54px;
+    padding: 4px 0;
+    font-size: 11px;
+  }
+  .shell-nav-rail .tab-icon {
+    height: 28px;
+  }
+  .shell-nav-rail .active-tab-bar {
+    top: -3px;
+  }
+  .rail-account {
+    margin-top: auto;
+  }
+  .shell-center {
+    margin-left: 80px;
+  }
+  .app-main {
+    padding: 32px 24px 112px;
+  }
+  .desktop-player {
+    left: 80px;
+    height: 72px;
+    grid-template-columns: 1fr 1.2fr 0.5fr;
+  }
+  .desktop-actions .volume-range,
+  .desktop-actions .desktop-download-button,
+  .desktop-actions .desktop-volume-button {
+    display: none;
+  }
+  .right-panel {
+    display: none;
+  }
+}

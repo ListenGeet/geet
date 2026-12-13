@@ -1,0 +1,19 @@
+.search-results {
+  display: grid;
+  gap: 32px;
+}
+.search-top {
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: var(--surface);
+  border-radius: var(--radius-cover);
+}
+.search-top img {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-cover);
+  object-fit: cover;
+}

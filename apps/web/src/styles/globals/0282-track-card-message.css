@@ -1,0 +1,16 @@
+.track-card-message .btn-play-white {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+.jam-card-message {
+  min-width: min(300px, 100%);
+  background: #111;
+}

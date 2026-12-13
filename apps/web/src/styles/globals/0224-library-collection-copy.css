@@ -1,0 +1,17 @@
+.library-collection-copy strong {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.library-collection-copy small {
+  color: var(--text-2);
+  font-size: 12px;
+}
+.library-collection > img {
+  width: 58px;
+  height: 58px;
+  flex: none;
+  border-radius: var(--radius-cover);
+  object-fit: cover;
+}

@@ -1,0 +1,25 @@
+@media (max-width: 520px) {
+  .admin-shell-header {
+    padding: 0 var(--gutter);
+  }
+  .admin-page {
+    padding-top: 16px;
+  }
+  .admin-tabs {
+    gap: 18px;
+  }
+  .admin-meters,
+  .admin-email-strip {
+    grid-template-columns: 1fr 1fr;
+  }
+  .admin-email-strip > div:nth-child(2) {
+    border-right: 0;
+  }
+  .admin-email-strip > div:nth-child(3),
+  .admin-email-strip > div:nth-child(4) {
+    border-top: 1px solid var(--line);
+  }
+  .admin-filters {
+    flex-wrap: wrap;
+  }
+}

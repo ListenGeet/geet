@@ -1,0 +1,25 @@
+.sheet-actions .btn {
+  width: 100%;
+  text-decoration: none;
+}
+@media (min-width: 768px) {
+  .sheet {
+    width: 440px;
+    margin: auto;
+    border-radius: var(--radius-menu);
+  }
+  .sheet-handle {
+    display: none;
+  }
+}
+
+/* Onboarding (docs/05) */
+.onboard {
+  min-height: 100dvh;
+  display: grid;
+  align-content: start;
+  gap: 32px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px var(--gutter) 48px;
+}

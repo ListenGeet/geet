@@ -1,0 +1,16 @@
+.chip-selected {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.catalogue-section {
+  margin: 34px 0;
+}
+.home-discovery-summary {
+  cursor: pointer;
+  color: var(--text-2);
+  font: 600 16px/1.4 var(--font-display);
+}
+.home-discovery-summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}

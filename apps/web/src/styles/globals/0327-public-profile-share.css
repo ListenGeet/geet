@@ -1,0 +1,17 @@
+.public-profile-share .btn-secondary {
+  min-height: 42px;
+}
+.public-profile-head .qr-container {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  background: var(--bg);
+}
+.public-profile-head .qr-caption {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 12px;
+}

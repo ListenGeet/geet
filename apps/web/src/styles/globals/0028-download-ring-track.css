@@ -1,0 +1,18 @@
+.download-ring-track,
+.download-ring-value {
+  fill: none;
+  stroke-width: 3;
+}
+.download-ring-track {
+  stroke: #666;
+}
+.download-ring-value {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}

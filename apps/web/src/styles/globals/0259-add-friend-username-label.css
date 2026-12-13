@@ -1,0 +1,17 @@
+.add-friend-username-label .field-input::placeholder {
+  color: var(--text-3);
+}
+.add-friend-username-label > svg {
+  flex: none;
+  color: var(--text-3);
+}
+.add-friend-search-status {
+  min-height: 18px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.add-friend-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

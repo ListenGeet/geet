@@ -1,0 +1,25 @@
+.add-friend-field-wrap {
+  display: grid;
+  gap: 12px;
+  padding: 24px 30px 8px;
+}
+.add-friend-section-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.add-friend-step {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border: 1px solid rgba(255, 220, 0, 0.35);
+  border-radius: 50%;
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

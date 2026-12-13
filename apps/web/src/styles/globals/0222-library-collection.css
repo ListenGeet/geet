@@ -1,0 +1,18 @@
+.library-collection:hover {
+  border-color: var(--line-strong);
+  background: var(--raised);
+}
+.library-collection:active {
+  transform: scale(0.99);
+}
+.library-collection-icon,
+.library-collection-art {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-cover);
+  background: var(--raised);
+  color: var(--accent);
+}

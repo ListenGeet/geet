@@ -1,0 +1,18 @@
+.chat-composer > .btn-icon:hover {
+  color: var(--accent);
+}
+.composer-textarea {
+  display: block;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 112px;
+  flex: 1;
+  padding: 11px 16px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  outline: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: 400 14px/1.4 var(--font-body);
+  resize: none;
+}

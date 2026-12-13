@@ -1,0 +1,18 @@
+.admin-tab {
+  min-height: 44px;
+  flex: none;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  cursor: pointer;
+}
+.admin-tab:hover,
+.admin-tab.is-active {
+  color: var(--text);
+}
+.admin-tab.is-active {
+  border-bottom-color: var(--accent);
+}

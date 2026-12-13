@@ -1,0 +1,18 @@
+.menu-item:hover {
+  background: var(--line);
+}
+
+/* Sign-in and sign-up shell around Clerk's default components. */
+.auth {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--midnight);
+}
+.auth-brand {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 24px;
+  padding: 32px var(--gutter) 8px;
+}

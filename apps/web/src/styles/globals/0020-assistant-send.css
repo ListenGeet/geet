@@ -1,0 +1,16 @@
+.assistant-send:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.assistant-send:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.assistant-disclosure {
+  margin: 8px 8px 0;
+  text-align: center;
+  font-size: 0.75rem;
+}
+.promo-wrap {
+  width: min(100% - 2 * var(--gutter), 1200px);
+  margin: 0 auto 24px;
+}

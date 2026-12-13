@@ -1,0 +1,15 @@
+.artist-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0 32px;
+}
+.artist-actions .play-control-large {
+  width: 56px;
+  height: 56px;
+}
+.share-artist {
+  color: var(--text-2);
+  text-decoration: none;
+}

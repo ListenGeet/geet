@@ -1,0 +1,15 @@
+.friend-options {
+  position: relative;
+  flex: none;
+}
+.friend-options > summary {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  list-style: none;
+  cursor: pointer;
+}
+.friend-options > summary::-webkit-details-marker {
+  display: none;
+}

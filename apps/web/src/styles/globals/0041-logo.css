@@ -1,0 +1,17 @@
+.logo {
+  margin: 0;
+  line-height: 0;
+  color: var(--text);
+  font-size: 1.5rem;
+}
+
+/* Account: top bar, avatar, menu (docs/03, docs/05) */
+.topbar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 64px;
+  padding: 12px var(--gutter);
+}

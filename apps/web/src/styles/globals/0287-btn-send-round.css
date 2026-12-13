@@ -1,0 +1,16 @@
+.btn-send-round:disabled {
+  background: var(--raised);
+  color: var(--text-3);
+  cursor: default;
+}
+.btn-send-round:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.jam-hub-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+  align-content: start;
+  gap: 16px;
+  padding-top: clamp(32px, 6vw, 64px);
+}

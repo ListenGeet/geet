@@ -1,0 +1,18 @@
+.track-card-message,
+.jam-card-message {
+  display: flex;
+  max-width: min(100%, 420px);
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+}
+.track-card-message > img {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: var(--radius-cover);
+  object-fit: cover;
+}

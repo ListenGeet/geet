@@ -1,0 +1,31 @@
+.cover-card {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.cover-card-image {
+  position: relative;
+  display: block;
+}
+.cover-card-image > img {
+  display: block;
+}
+.cover-card-play {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  transform: translateY(4px);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  opacity: 0;
+  transition:
+    opacity var(--ease-state),
+    transform var(--ease-state);
+}

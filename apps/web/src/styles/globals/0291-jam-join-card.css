@@ -1,0 +1,21 @@
+.jam-join-card .jam-card-kicker {
+  margin-top: 0;
+}
+.jam-join-card .join-code-form {
+  display: grid;
+  width: 100%;
+  gap: 10px;
+}
+.join-code-form .code-input {
+  min-height: 54px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-input);
+  background: var(--bg);
+  font: 700 20px/1 var(--font-display);
+  letter-spacing: 0.16em;
+  text-align: center;
+}
+.jam-join-card .btn-secondary {
+  min-height: 48px;
+  border-color: var(--line-strong);
+}

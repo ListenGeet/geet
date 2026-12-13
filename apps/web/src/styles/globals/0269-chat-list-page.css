@@ -1,0 +1,21 @@
+.chat-list-page .search-wrap {
+  margin: 0 0 20px;
+}
+.chat-list-page .search-wrap .shell-search {
+  width: min(100%, 480px);
+  height: 48px;
+  border-color: var(--line);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+}
+.conversation-list {
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.conversation-row {
+  min-height: 80px;
+  gap: 14px;
+  padding: 14px 8px;
+  border-bottom: 1px solid var(--line);
+  transition: background-color var(--ease-state);
+}

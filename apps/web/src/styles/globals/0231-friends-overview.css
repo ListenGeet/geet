@@ -1,0 +1,15 @@
+.friends-overview {
+  min-height: 68px;
+  margin-bottom: 18px;
+}
+.friends-tabs {
+  margin-bottom: 24px;
+}
+.friend-row {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.friends-intro {
+  margin-bottom: 24px;
+}

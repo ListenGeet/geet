@@ -1,0 +1,21 @@
+.transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.transport .btn-icon {
+  width: 36px;
+  height: 36px;
+}
+.transport .is-on {
+  color: var(--accent);
+}
+.desktop-scrub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  color: var(--text-2);
+  font-size: 11px;
+}

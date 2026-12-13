@@ -1,0 +1,15 @@
+.phase5-join-state .social-page-eyebrow {
+  color: var(--accent);
+}
+.phase5-join-state h1 {
+  margin: 0;
+  font: 700 clamp(26px, 4vw, 34px)/1.1 var(--font-display);
+}
+.phase5-join-state p {
+  color: var(--text-2);
+}
+.phase5-join-state > p strong {
+  color: var(--text);
+  font: 700 18px/1 var(--font-display);
+  letter-spacing: 0.12em;
+}

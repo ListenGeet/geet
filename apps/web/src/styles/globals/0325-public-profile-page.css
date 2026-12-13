@@ -1,0 +1,24 @@
+.public-profile-page {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  padding: clamp(40px, 8vw, 90px) var(--gutter) 120px;
+}
+.public-profile-head {
+  display: grid;
+  justify-items: center;
+  padding: clamp(24px, 6vw, 44px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  text-align: center;
+}
+.public-profile-head .artist-avatar {
+  width: 112px;
+  height: 112px;
+  margin-bottom: 18px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--text);
+  font: 700 36px/1 var(--font-display);
+}

@@ -1,0 +1,22 @@
+.invite-friend-row > div:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+.host-tag {
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.notifications-sheet,
+.suggest-sheet,
+.track-picker-sheet {
+  width: min(100%, 580px);
+  max-height: min(86dvh, 760px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}

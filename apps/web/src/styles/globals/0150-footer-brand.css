@@ -1,0 +1,15 @@
+.footer-brand p {
+  margin: 4px 0;
+}
+.footer-brand p span {
+  color: var(--accent);
+}
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 32px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}

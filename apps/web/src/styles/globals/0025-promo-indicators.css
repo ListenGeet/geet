@@ -1,0 +1,18 @@
+.promo-indicators button {
+  display: grid;
+  width: 36px;
+  min-height: 24px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.promo-indicators span {
+  width: 24px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+}
+.promo-indicators span.is-current {
+  background: var(--accent);
+}

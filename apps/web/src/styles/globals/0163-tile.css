@@ -1,0 +1,20 @@
+.tile {
+  min-height: 96px;
+  padding: 14px;
+  border: 0;
+  border-radius: var(--radius-cover);
+  background: var(--surface);
+  color: var(--text);
+  font:
+    800 1.5rem var(--font-display),
+    var(--font-gurmukhi),
+    var(--font-devanagari);
+  text-align: left;
+  display: flex;
+  align-items: flex-end;
+  cursor: pointer;
+}
+.tile.on {
+  background: var(--accent);
+  color: var(--on-accent);
+}

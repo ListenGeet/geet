@@ -1,0 +1,16 @@
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 48px 16px;
+  text-align: center;
+}
+.empty-state img {
+  width: min(240px, 75vw);
+  height: auto;
+}

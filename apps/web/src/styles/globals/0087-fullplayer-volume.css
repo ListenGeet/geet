@@ -1,0 +1,18 @@
+.fullplayer-volume {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 420px);
+  margin: -4px auto 0;
+  color: var(--text-2);
+}
+.fullplayer-volume input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--text);
+}
+.fullplayer-volume > span {
+  min-width: 36px;
+  font-size: 12px;
+  text-align: right;
+}

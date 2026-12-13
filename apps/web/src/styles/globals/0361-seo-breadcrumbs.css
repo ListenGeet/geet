@@ -1,0 +1,10 @@
+.seo-breadcrumbs li + li::before {
+  content: '/';
+  margin-right: 0.5rem;
+}
+
+.seo-breadcrumbs a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

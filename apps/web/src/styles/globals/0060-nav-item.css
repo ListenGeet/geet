@@ -1,0 +1,23 @@
+.nav-item:hover {
+  color: var(--text);
+  background: var(--raised);
+}
+.shell-nav-side .nav-item {
+  min-height: 44px;
+  gap: 14px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.shell-nav-side .nav-active {
+  color: var(--text);
+}
+.shell-nav-side .nav-active::before {
+  position: absolute;
+  left: -18px;
+  width: 3px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  content: '';
+}

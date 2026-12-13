@@ -1,0 +1,20 @@
+.artist-disc {
+  width: 88px;
+  height: 88px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--plum);
+  box-shadow: 0 0 0 0 var(--accent);
+  font: 800 1.75rem var(--font-display);
+}
+.artist.on .artist-disc {
+  box-shadow: 0 0 0 3px var(--accent);
+  color: var(--accent);
+}
+.artist-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

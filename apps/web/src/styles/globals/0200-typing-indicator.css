@@ -1,0 +1,18 @@
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 14px;
+  background: var(--raised);
+  border-radius: 18px;
+  width: fit-content;
+  align-self: flex-start;
+  margin-bottom: 4px;
+}
+.typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--text-3);
+  animation: typingBounce 1.2s infinite ease-in-out;
+}

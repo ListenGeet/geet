@@ -1,0 +1,21 @@
+.sidebar-library a,
+.sidebar-bottom a {
+  color: var(--text-2);
+  text-decoration: none;
+}
+.sidebar-library a {
+  padding: 8px;
+}
+.sidebar-library a:hover,
+.sidebar-bottom a:hover {
+  color: var(--text);
+}
+.sidebar-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: auto;
+  padding-top: 12px;
+  color: var(--text-3);
+  font-size: 11px;
+}

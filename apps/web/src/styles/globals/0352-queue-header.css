@@ -1,0 +1,19 @@
+.queue-header .jam-sidebar-kicker {
+  margin-bottom: 4px;
+  color: var(--text-2);
+}
+.queue-header h3 {
+  font: 700 23px/1.1 var(--font-display);
+}
+.jam-queue-count {
+  display: grid;
+  min-width: 28px;
+  height: 28px;
+  padding-inline: 7px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}

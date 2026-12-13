@@ -1,0 +1,18 @@
+.tab-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 32px;
+  flex: none;
+}
+.active-tab-bar {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  width: 16px;
+  height: 3px;
+  transform: translateX(-50%);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}

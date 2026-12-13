@@ -1,0 +1,15 @@
+.chat-status-line {
+  color: var(--text-3);
+  font-size: 12px;
+}
+.chat-header-actions {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+.chat-header-actions .btn-icon {
+  color: var(--text-2);
+}
+.chat-header-actions .btn-icon:hover {
+  color: var(--accent);
+}

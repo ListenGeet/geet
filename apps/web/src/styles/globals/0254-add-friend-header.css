@@ -1,0 +1,19 @@
+.add-friend-header h2 {
+  margin: 0;
+  font: 700 28px/1.1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.add-friend-header p {
+  margin: 8px 0 0;
+  color: var(--text-2);
+  font-size: 14px;
+}
+.add-friend-header .friends-eyebrow {
+  margin-bottom: 7px;
+  color: var(--accent);
+}
+.add-friend-header .btn-icon {
+  flex: none;
+  margin: -7px -9px 0 0;
+  color: var(--text-2);
+}

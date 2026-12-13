@@ -1,0 +1,15 @@
+.friend-row-info {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.friend-row-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.friend-row-main {
+  min-height: 72px;
+  padding-left: 4px;
+}

@@ -1,0 +1,15 @@
+.lyrics-preview-link {
+  align-self: end;
+  margin-top: 7px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.lyrics-preview-status {
+  align-self: center;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: normal;
+}

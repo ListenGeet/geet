@@ -1,0 +1,32 @@
+.jam-room-layout {
+  display: grid;
+  grid-template-areas:
+    'members invite'
+    'cover queue'
+    'scrubber queue'
+    'transport queue'
+    'hint queue';
+  grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
+  align-content: start;
+  align-items: stretch;
+  gap: 0 24px;
+  padding-top: 18px;
+}
+.jam-members-strip {
+  grid-area: members;
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 60px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 6px 14px 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.035);
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}

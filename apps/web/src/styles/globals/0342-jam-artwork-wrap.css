@@ -1,0 +1,31 @@
+.jam-artwork-wrap {
+  position: relative;
+  width: min(100%, 340px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+.jam-cover-320 {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.jam-cover-playing-label {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.78);
+  color: var(--text);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}

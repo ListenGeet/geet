@@ -1,0 +1,17 @@
+.admin-chart > div {
+  display: grid;
+  height: 100%;
+  grid-template-rows: 1fr 20px;
+  align-items: end;
+  justify-items: center;
+}
+.admin-chart > div > span {
+  width: min(100%, 16px);
+  min-height: 2px;
+  border-radius: var(--radius-pill) var(--radius-pill) 0 0;
+  background: var(--accent);
+}
+.admin-chart small {
+  color: var(--text-2);
+  font-size: 0.625rem;
+}

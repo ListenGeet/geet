@@ -1,0 +1,15 @@
+.queue-cover {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: var(--radius-cover);
+  object-fit: cover;
+}
+.queue-item-info {
+  min-width: 0;
+  flex: 1;
+}
+.queue-item-info strong {
+  color: var(--text);
+  font-size: 13px;
+}

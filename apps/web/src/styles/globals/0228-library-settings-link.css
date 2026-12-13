@@ -1,0 +1,18 @@
+.library-settings-link a {
+  color: inherit;
+  text-decoration: none;
+}
+.library-settings-link a:hover {
+  color: var(--accent);
+}
+
+/* Keep personal pages calm and useful: typography and content lead, decoration stays quiet. */
+.library-page,
+.friends-page {
+  width: min(100%, 1080px);
+}
+.library-intro,
+.friends-intro {
+  align-items: center;
+  margin-bottom: 26px;
+}

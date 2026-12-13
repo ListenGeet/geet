@@ -1,0 +1,29 @@
+.assistant-composer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 6px 8px 6px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+.assistant-composer:focus-within {
+  border-color: var(--accent);
+}
+.assistant-composer input {
+  min-width: 0;
+  flex: 1;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+.assistant-composer input::placeholder {
+  color: var(--text-2);
+  opacity: 1;
+}

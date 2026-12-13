@@ -1,0 +1,18 @@
+.listening-card-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+}
+.listening-card-info {
+  flex: 1;
+  min-width: 0;
+}
+.listening-card-info .friend-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

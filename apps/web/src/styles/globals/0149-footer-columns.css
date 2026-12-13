@@ -1,0 +1,17 @@
+.footer-columns h2 {
+  margin: 0 0 4px;
+  color: var(--text);
+  font: 600 13px var(--font-body);
+}
+.footer-columns a {
+  color: var(--text-2);
+  text-decoration: none;
+}
+.footer-columns a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+.footer-brand img {
+  width: auto;
+  height: 22px;
+}

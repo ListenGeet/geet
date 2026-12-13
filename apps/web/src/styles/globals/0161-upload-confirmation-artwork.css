@@ -1,0 +1,16 @@
+.upload-confirmation-artwork {
+  display: block;
+  width: 112px;
+  height: 112px;
+  border-radius: var(--radius-cover);
+  background: var(--raised);
+  object-fit: cover;
+}
+.upload-confirmation-copy {
+  min-width: 0;
+}
+.upload-confirmation-copy h2 {
+  margin: 4px 0;
+  font: 800 1.25rem/1.2 var(--font-display);
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,16 @@
+.library-collection-favorites .library-collection-icon,
+.library-art-heart {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.library-collection-downloads .library-collection-icon,
+.library-art-download {
+  background: #28251a;
+  color: var(--accent);
+}
+.library-collection-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 5px;
+}

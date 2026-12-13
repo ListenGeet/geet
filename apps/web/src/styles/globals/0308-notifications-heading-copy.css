@@ -1,0 +1,17 @@
+.notifications-heading-copy p {
+  margin: 5px 0 0;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.notifications-header .sheet-header-actions {
+  gap: 4px;
+}
+.notifications-header .sheet-header-actions .btn-text {
+  min-height: 40px;
+  padding-inline: 12px;
+  color: var(--text-2);
+  font: 600 12px/1 var(--font-body);
+}
+.notifications-header .sheet-header-actions .btn-text:hover:not(:disabled) {
+  color: var(--accent);
+}

@@ -1,0 +1,15 @@
+.lyrics-preview-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lyrics-preview-unavailable {
+  cursor: default;
+}
+.fullplayer-upnext {
+  min-width: 0;
+  padding: 14px 4px;
+}
+.fullplayer-upnext .discovery-label {
+  margin-bottom: 7px;
+}

@@ -1,0 +1,23 @@
+.suggest-sheet {
+  gap: 0;
+}
+.suggest-sheet > .sheet-header {
+  min-height: 68px;
+  padding: 16px 22px;
+  background: var(--bg);
+}
+.suggest-sheet > .sheet-header h2 {
+  color: var(--text);
+  font: 700 21px/1.2 var(--font-display);
+}
+.suggest-track-card {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 22px 14px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+}

@@ -1,0 +1,21 @@
+.add-friend-share-button {
+  width: 100%;
+  min-height: 46px;
+  border-color: var(--line-strong);
+}
+.add-friend-qr {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--text-3);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.add-friend-qr-paper {
+  display: grid;
+  width: 156px;
+  height: 156px;
+  place-items: center;
+  border-radius: var(--radius-input);
+  background: #fff;
+}

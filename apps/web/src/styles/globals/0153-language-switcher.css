@@ -1,0 +1,15 @@
+.language-switcher button.language-current {
+  color: var(--text);
+}
+.guest-page {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  max-width: 560px;
+  margin: 8vh auto;
+  text-align: center;
+}
+.guest-page img {
+  width: 180px;
+  height: auto;
+}

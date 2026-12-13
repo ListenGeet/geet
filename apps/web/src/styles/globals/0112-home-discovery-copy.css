@@ -1,0 +1,21 @@
+.home-discovery-copy[open] > .home-discovery-summary {
+  margin-bottom: 16px;
+}
+.catalogue-section header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.catalogue-section h2 {
+  font: 700 22px/1.2 var(--font-display);
+}
+.catalogue-section header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-2);
+  font-size: 13px;
+  text-decoration: none;
+}

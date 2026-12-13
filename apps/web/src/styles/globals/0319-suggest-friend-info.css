@@ -1,0 +1,24 @@
+.suggest-friend-info,
+.friend-picker-row > div,
+.picker-track-row > div {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+.suggest-friend-info strong,
+.friend-picker-row strong,
+.picker-track-row strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.suggest-friend-info span,
+.friend-picker-row p,
+.picker-track-row p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 11px;
+}

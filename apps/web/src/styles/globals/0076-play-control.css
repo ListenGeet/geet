@@ -1,0 +1,24 @@
+.play-control:hover {
+  transform: scale(1.03);
+}
+.player-gated {
+  color: var(--text-2);
+}
+.player-gated:disabled {
+  color: var(--text-2);
+  opacity: 0.6;
+}
+.desktop-player {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 280px;
+  z-index: 25;
+  display: grid;
+  grid-template-columns: minmax(0, 30fr) minmax(280px, 40fr) minmax(0, 30fr);
+  align-items: center;
+  height: 88px;
+  padding: 0 16px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}

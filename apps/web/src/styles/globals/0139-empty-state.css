@@ -1,0 +1,16 @@
+.empty-state h2 {
+  font: 700 20px var(--font-display);
+}
+.empty-state p {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--text-2);
+}
+.error-state {
+  color: var(--danger);
+}
+.browse-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}

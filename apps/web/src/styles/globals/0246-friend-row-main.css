@@ -1,0 +1,18 @@
+.friend-row-main:hover strong {
+  color: var(--accent);
+}
+.friend-row-info strong,
+.request-info strong {
+  font-size: 14px;
+}
+.friend-row-info .friend-username,
+.request-info > span {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-3);
+  font-size: 12px;
+}
+.friend-row-info .friend-status {
+  color: var(--text-2);
+  font-size: 12px;
+}

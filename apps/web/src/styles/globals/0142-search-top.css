@@ -1,0 +1,20 @@
+.search-top h2 {
+  font: 700 24px var(--font-display);
+}
+.search-top p {
+  color: var(--text-2);
+}
+.search-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.search-tabs button {
+  position: relative;
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font-weight: 600;
+  cursor: pointer;
+}

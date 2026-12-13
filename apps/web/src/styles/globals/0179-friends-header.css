@@ -1,0 +1,23 @@
+.friends-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px var(--gutter) 16px;
+}
+.friends-tabs {
+  display: flex;
+  gap: 12px;
+  padding: 0 var(--gutter) 16px;
+  border-bottom: 1px solid var(--line);
+}
+.friends-tab {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--text-2);
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--ease-state);
+}

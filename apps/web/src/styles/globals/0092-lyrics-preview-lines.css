@@ -1,0 +1,25 @@
+.lyrics-preview-lines {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+.lyrics-preview-lines > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lyrics-preview-lines > span:first-child {
+  font-weight: 700;
+}
+.lyrics-preview-lines > span:nth-child(2) {
+  color: var(--text-2);
+  opacity: 0.8;
+}
+.lyrics-preview-lines > span:nth-child(3) {
+  color: var(--text-3);
+  opacity: 0.5;
+}

@@ -1,0 +1,18 @@
+.message-track-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  border-radius: var(--radius-input);
+  min-width: 220px;
+  cursor: pointer;
+  text-align: left;
+}
+.message-track-card img {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-cover);
+  object-fit: cover;
+}

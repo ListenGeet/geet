@@ -1,0 +1,21 @@
+.sidebar-logo img {
+  width: auto;
+  height: 30px;
+}
+.shell-nav {
+  display: flex;
+}
+.shell-nav-side {
+  flex-direction: column;
+  gap: 4px;
+}
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--text-2);
+  text-decoration: none;
+  transition:
+    color var(--ease-state),
+    background var(--ease-state);
+}

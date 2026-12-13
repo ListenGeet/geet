@@ -1,0 +1,21 @@
+.assistant-starter:hover {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+.assistant-message {
+  display: flex;
+  margin: 20px 0 24px;
+}
+.assistant-user {
+  justify-content: flex-end;
+}
+.assistant-user-text {
+  max-width: min(88%, 560px);
+  margin: 0;
+  padding: 11px 16px;
+  border-radius: 18px;
+  background: var(--raised);
+  color: var(--text);
+  white-space: pre-wrap;
+}

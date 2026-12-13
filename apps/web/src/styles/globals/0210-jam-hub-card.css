@@ -1,0 +1,18 @@
+.jam-hub-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sheet);
+  padding: 24px;
+  margin: 16px var(--gutter);
+  text-align: center;
+}
+.jam-hub-card h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 12px 0 6px;
+}
+.jam-hub-card p {
+  font-size: 14px;
+  color: var(--text-2);
+  margin-bottom: 16px;
+}

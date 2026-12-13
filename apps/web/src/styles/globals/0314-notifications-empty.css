@@ -1,0 +1,19 @@
+.notifications-empty .eq {
+  margin: 0;
+}
+.notifications-empty .loading-spinner {
+  color: var(--accent);
+}
+.notifications-empty p {
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner,
+  .skeleton-cover,
+  .skeleton-copy i,
+  .social-skeleton-avatar,
+  .social-skeleton-copy i,
+  .social-skeleton-action {
+    animation: none;
+  }
+}

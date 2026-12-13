@@ -1,0 +1,19 @@
+.share-actions .btn {
+  min-width: 220px;
+}
+.share-actions a:not(.btn) {
+  color: var(--text-2);
+}
+.public-profile-head {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.public-profile-head .artist-avatar {
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  font: 800 32px var(--font-display);
+}

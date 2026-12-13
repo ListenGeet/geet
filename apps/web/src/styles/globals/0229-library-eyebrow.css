@@ -1,0 +1,15 @@
+.library-eyebrow,
+.friends-eyebrow {
+  color: var(--accent);
+  letter-spacing: 0.045em;
+}
+.library-intro h1,
+.friends-intro h1 {
+  font-size: clamp(32px, 4vw, 42px);
+  letter-spacing: -0.035em;
+}
+.library-intro p,
+.friends-intro p {
+  max-width: 44ch;
+  font-size: 14px;
+}

@@ -1,0 +1,17 @@
+.share-artist:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+.track-meta-chips {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.track-meta-chips span {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 12px;
+}

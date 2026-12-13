@@ -1,0 +1,17 @@
+.jam-track-meta h2 {
+  overflow: hidden;
+  font: 700 clamp(24px, 3.4vw, 34px)/1.1 var(--font-display);
+  letter-spacing: -0.025em;
+  text-overflow: ellipsis;
+}
+.jam-track-meta p {
+  margin: 7px 0 0;
+  font-size: 14px;
+}
+.jam-scrubber-section {
+  grid-area: scrubber;
+  width: min(100%, 500px);
+  justify-self: center;
+  margin: 22px auto 0;
+  padding-inline: 16px;
+}

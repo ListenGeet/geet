@@ -1,0 +1,17 @@
+.suggest-friend-row input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--accent);
+}
+.suggest-note-box {
+  position: relative;
+  margin: 14px 22px 10px;
+}
+.suggest-note-box .field-input {
+  width: 100%;
+  min-height: 46px;
+  padding-right: 58px;
+  border-radius: var(--radius-input);
+  background: var(--surface);
+}

@@ -1,0 +1,20 @@
+.admin-email-form {
+  max-width: 640px;
+  padding: 18px 0 28px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-email-form h2 {
+  margin: 0;
+}
+.admin-email-form p {
+  color: var(--text-2);
+}
+.admin-chart {
+  display: grid;
+  height: 200px;
+  grid-template-columns: repeat(30, minmax(4px, 1fr));
+  align-items: end;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}

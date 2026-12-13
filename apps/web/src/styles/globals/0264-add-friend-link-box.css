@@ -1,0 +1,21 @@
+.add-friend-link-box > span {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.add-friend-link-box .btn-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  color: var(--text-2);
+}
+.add-friend-link-box .btn-icon:hover:not(:disabled) {
+  color: var(--accent);
+}
+.add-friend-link-box .btn-icon:disabled {
+  opacity: 0.4;
+}

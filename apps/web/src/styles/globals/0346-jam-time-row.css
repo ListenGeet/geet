@@ -1,0 +1,17 @@
+.jam-time-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.lock-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--text-2);
+  font-size: 11px;
+}

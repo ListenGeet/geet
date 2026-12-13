@@ -1,0 +1,17 @@
+.message-bubble.theirs {
+  background: var(--raised);
+  color: var(--text);
+  border-bottom-left-radius: 4px;
+}
+.message-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 2px;
+  padding: 0 4px;
+}
+.seen-check {
+  color: var(--accent);
+}

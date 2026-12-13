@@ -1,0 +1,23 @@
+.footer-bottom-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-left: auto;
+}
+.footer-socials {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.footer-social-link {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text-2);
+  text-decoration: none;
+  transition:
+    background-color var(--ease-state),
+    color var(--ease-state);
+}

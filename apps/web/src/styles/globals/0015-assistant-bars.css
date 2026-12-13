@@ -1,0 +1,19 @@
+.assistant-bars i {
+  width: 3px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  animation: assistant-eq 700ms ease-in-out infinite alternate;
+}
+.assistant-bars i:nth-child(2),
+.assistant-bars i:nth-child(4) {
+  animation-delay: 140ms;
+}
+.assistant-bars i:nth-child(3) {
+  animation-delay: 280ms;
+}
+@keyframes assistant-eq {
+  to {
+    height: 20px;
+  }
+}

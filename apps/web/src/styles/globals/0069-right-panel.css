@@ -1,0 +1,21 @@
+.right-panel {
+  position: fixed;
+  top: 64px;
+  right: 0;
+  bottom: 88px;
+  z-index: 15;
+  width: 340px;
+  border-left: 1px solid var(--line);
+  background: var(--bg);
+  overflow: auto;
+}
+.right-panel-tabs {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}

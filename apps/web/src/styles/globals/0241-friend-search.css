@@ -1,0 +1,21 @@
+.friend-search input::placeholder {
+  color: var(--text-3);
+}
+.friend-search input:focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.friend-list {
+  border-top: 1px solid var(--line);
+}
+.social-skeleton-list {
+  display: grid;
+}
+.social-skeleton-row {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}

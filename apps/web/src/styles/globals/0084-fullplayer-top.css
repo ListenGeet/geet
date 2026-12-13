@@ -1,0 +1,17 @@
+.fullplayer-top > div:nth-child(2) {
+  display: grid;
+  gap: 2px;
+}
+.fullplayer-top small {
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.fullplayer-top strong {
+  font-size: 14px;
+}
+.player-menu-wrap {
+  position: relative;
+}

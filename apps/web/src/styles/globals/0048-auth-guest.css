@@ -1,0 +1,21 @@
+.auth-guest {
+  font-size: 0.875rem;
+}
+@media (min-width: 900px) {
+  .auth {
+    grid-template-columns: 1fr 1fr;
+  }
+  .auth-brand {
+    padding: 64px;
+    align-content: center;
+  }
+  .auth-logo {
+    height: 72px;
+  }
+  .auth-tagline {
+    display: block;
+  }
+  .auth-form {
+    align-content: center;
+  }
+}

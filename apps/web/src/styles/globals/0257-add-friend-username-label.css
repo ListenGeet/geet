@@ -1,0 +1,15 @@
+.add-friend-username-label {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  color: var(--text-3);
+  transition: border-color var(--ease-state);
+}
+.add-friend-username-label:focus-within {
+  border-color: var(--accent);
+}

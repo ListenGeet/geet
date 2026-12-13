@@ -1,0 +1,23 @@
+.tablet-rail {
+  display: none;
+}
+.shell-nav-bottom {
+  display: none;
+}
+.mobile-search-wrap {
+  display: none;
+}
+
+.mini-player {
+  position: fixed;
+  right: 0;
+  bottom: calc(56px + env(safe-area-inset-bottom));
+  left: 0;
+  z-index: 24;
+  display: none;
+  align-items: center;
+  height: 64px;
+  padding: 0 8px 0 12px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}

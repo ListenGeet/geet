@@ -1,0 +1,20 @@
+@media (prefers-reduced-motion: reduce) {
+  .assistant-bars i {
+    animation: none;
+  }
+  .eq > span {
+    animation: none;
+    transform: scaleY(0.6);
+  }
+  .assistant-starter,
+  .assistant-send {
+    transition: none;
+  }
+}
+
+.download-ring {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  transform: rotate(-90deg);
+}

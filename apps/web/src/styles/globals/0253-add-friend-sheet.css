@@ -1,0 +1,17 @@
+.add-friend-sheet {
+  width: min(100%, 680px);
+  max-height: min(88dvh, 820px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--bg);
+  overscroll-behavior: contain;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.add-friend-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px 30px 24px;
+  border-bottom: 1px solid var(--line);
+}
