@@ -1,3 +1,4 @@
+import type { JamIntent } from './engineTypes';
 import TrackPlayer, {
   AppKilledPlaybackBehavior,
   Capability,
@@ -290,6 +291,7 @@ function onProgress(positionMs: number, nativeDurationMs: number): void {
   }
   // Preload the next song when 20 s remain (full songs only; previews are 40 s).
   if (
+    !jam &&
     !s.isPreview &&
     s.queue.repeat !== 'one' &&
     !(s.sleep.option === 'end') &&
@@ -323,6 +325,13 @@ function onActiveChanged(id: string | undefined, lastId: string | undefined): vo
 
 async function onEnded(): Promise<void> {
   const s = get();
+  if (jam) {
+    // In a jam the room decides what plays next, never the local queue.
+    logPlay('completed', s.durationMs);
+    set({ playing: false });
+    jam.ended();
+    return;
+  }
   if (s.isPreview) {
     void finishPreview();
     return;
@@ -518,7 +527,7 @@ export async function playTrack(
   await loadTrack(track, 0, true);
 }
 
-export async function resume(): Promise<void> {
+export async function resumeLocal(): Promise<void> {
   const s = get();
   const track = s.queue.current;
   if (!track) return;
@@ -531,18 +540,18 @@ export async function resume(): Promise<void> {
   await TrackPlayer.play();
 }
 
-export async function pause(): Promise<void> {
+export async function pauseLocal(): Promise<void> {
   await TrackPlayer.pause();
   logPlay('partial');
   persist(true);
 }
 
-export async function toggle(): Promise<void> {
-  if (get().playing) await pause();
-  else await resume();
+export async function toggleLocal(): Promise<void> {
+  if (get().playing) await pauseLocal();
+  else await resumeLocal();
 }
 
-export async function next(): Promise<void> {
+export async function nextLocal(): Promise<void> {
   const q = get().queue;
   const adv = Q.advance(q);
   if (!adv?.current) return;
@@ -554,10 +563,10 @@ export async function next(): Promise<void> {
   persist(true);
 }
 
-export async function previous(): Promise<void> {
+export async function previousLocal(): Promise<void> {
   const s = get();
   if (s.positionMs > 3000 || !Q.retreat(s.queue)) {
-    await seek(0);
+    await seekLocal(0);
     return;
   }
   const back = Q.retreat(s.queue)!;
@@ -567,7 +576,7 @@ export async function previous(): Promise<void> {
   await loadTrack(back.current!, 0, true);
 }
 
-export async function seek(ms: number): Promise<void> {
+export async function seekLocal(ms: number): Promise<void> {
   const s = get();
   const target = clampSeek(ms, s.isPreview, s.durationMs);
   if (!nativeLoaded) {
@@ -624,7 +633,7 @@ export function setSleep(option: SleepOption): void {
   set({ sleep: { option, endsAt } });
   if (endsAt) {
     sleepTimer = setTimeout(() => {
-      void pause();
+      void pauseLocal();
       clearSleep();
     }, endsAt - Date.now());
   }
@@ -664,6 +673,53 @@ export async function reset(): Promise<void> {
 
 /** Remote ducking: pause for a call or another app, resume when the interruption ends. */
 export async function onDuck(paused: boolean, permanent: boolean): Promise<void> {
-  if (permanent || paused) await pause();
-  else if (get().queue.current) await resume();
+  if (permanent || paused) await pauseLocal();
+  else if (get().queue.current) await resumeLocal();
 }
+
+// ---------------------------------------------------------------- jam mode
+/**
+ * While a jam is active the room, not the person, drives playback. The jam controller registers
+ * these hooks; every transport press (mini player, full player, notification, headphones) is
+ * routed to `control`, which either posts a new room state or tells a member they cannot.
+ * The `*Local` functions above act on this device only and are what the controller calls.
+ */
+export type { JamIntent };
+export interface JamHooks {
+  control: (intent: JamIntent, ms?: number) => void;
+  /** The room's song finished on this device. */
+  ended: () => void;
+}
+let jam: JamHooks | null = null;
+
+export function setJamHooks(hooks: JamHooks | null): void {
+  jam = hooks;
+}
+export const isJamActive = (): boolean => jam !== null;
+
+export const resume = (): Promise<void> => (jam ? (jam.control('play'), Promise.resolve()) : resumeLocal());
+export const pause = (): Promise<void> => (jam ? (jam.control('pause'), Promise.resolve()) : pauseLocal());
+export const toggle = (): Promise<void> => (jam ? (jam.control('toggle'), Promise.resolve()) : toggleLocal());
+export const next = (): Promise<void> => (jam ? (jam.control('next'), Promise.resolve()) : nextLocal());
+export const previous = (): Promise<void> =>
+  jam ? (jam.control('previous'), Promise.resolve()) : previousLocal();
+export const seek = (ms: number): Promise<void> =>
+  jam ? (jam.control('seek', ms), Promise.resolve()) : seekLocal(ms);
+
+/** Loads the room's song at `startMs` as a one-song queue. Never previews: jams are signed-in only. */
+export async function playJamTrack(track: Track, startMs: number, autoplay: boolean): Promise<void> {
+  const cur = get().queue.current;
+  if (cur && cur.id !== track.id) logPlay('skipped');
+  retried = false;
+  set({ source: 'Jam' });
+  setQueue(Q.startQueue(get().queue, track, [track]));
+  await loadTrack(track, Math.max(0, startMs), autoplay);
+  await TrackPlayer.setRate(1);
+}
+
+export async function setPlaybackRate(rate: number): Promise<void> {
+  await TrackPlayer.setRate(rate);
+}
+
+export const isPlayingLocally = (): boolean => get().playing;
+export const localPositionMs = (): number => get().positionMs;

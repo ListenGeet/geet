@@ -10,6 +10,8 @@ const config: ExpoConfig = {
   slug: 'geet',
   scheme: 'geet',
   version: '0.1.0',
+  runtimeVersion: { policy: 'appVersion' },
+  updates: { url: 'https://u.expo.dev/d8024a49-ad44-44a2-92b1-bcfe1433bc72' },
   orientation: 'portrait',
   userInterfaceStyle: 'dark',
   backgroundColor: '#000000',
@@ -47,7 +49,11 @@ const config: ExpoConfig = {
     ],
   ],
   experiments: { typedRoutes: false },
-  extra: {},
+  extra: {
+    eas: {
+      projectId: 'd8024a49-ad44-44a2-92b1-bcfe1433bc72',
+    },
+  },
 };
 
 export default config;
