@@ -46,7 +46,7 @@ jobs:
       - uses: actions/checkout@v4
         if: steps.gate.outputs.run == 'true'
         with:
-          sparse-checkout: worker
+          sparse-checkout: apps/worker
           fetch-depth: 1
 
       - name: ffmpeg
