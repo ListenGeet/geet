@@ -49,4 +49,27 @@ Handlers for friends, chat, jams, uploads, downloads, lyrics, history and AI cha
 | 25 | The API's cover fallback is now `https://cdn.listengeet.com/illustrations/cover-fallback.svg` | Treated as "no cover": the duotone fallback is drawn instead of loading an SVG |
 | 26 | `GET /api/albums/{slug}`, slug = `album--artist` (NFKC, trimmed, lower case) and a web `/album/{slug}` page | Album screen, "Go to album" in the track menu, `/album/{slug}` deep link and share URL |
 
-Open question: add the onboarding screens (username, music languages, favourite artists) to Phase 4 with Profile?
+Open question (still open): add the onboarding screens (username, music languages, favourite artists) to Phase 4 with Profile?
+
+## Added in Phases 4 and 5 (social, jams, Ask Geet)
+
+| # | Docs say | Code does | Followed |
+|---|---|---|---|
+| 27 | Chat Realtime delivers message objects | `postgres_changes` sends raw **snake_case** table rows (`sender_id`, `created_at`). The web chat casts them to camelCase, so a live message from the other person has no `senderId` there | Mobile maps rows (`src/realtime/rows.ts`) and refetches page 1 for track and jam cards |
+| 28 | Messages shown oldest first | `GET /api/conversations/{id}/messages` returns **newest first**, cursor = oldest `created_at` of the page | Screen keeps oldest-first state and renders an inverted list; older pages prepend |
+| 29 | Jam end of song: the first member to reach the end advances (docs/07) | Web advances from the **host only** | Host advances immediately. In "everyone controls" rooms a member waits 1.5 to 2.5 s and advances only if the room version has not moved (the API's `expectedVersion` makes a second attempt fail). **Not tested with real devices** |
+| 30 | Version conflict is a 409 | `POST /api/jams/{id}/state` answers a stale `expectedVersion` with **429 `rate_limited`** | `isVersionConflict()` treats 429 + `rate_limited` as a conflict: toast, reload the snapshot |
+| 31 | Assistant writes through `PUT /api/ai/playlist` (docs/15) | `POST /api/ai/confirm` with `{action: create or add, name or playlistId, trackIds}` | Code |
+| 32 | Assistant streams tokens | SSE (`cards`, `text` chunks of about 48 characters, `done {remaining}`), but the server finishes the model call first and writes the stream afterwards | Incremental parser over `expo/fetch` (streams natively), UTF-8 safe across chunks. No artificial typing delay |
+| 33 | "Listening now" shows friends' songs | Web **never calls** `POST /api/presence`, and the API stores the device as `kind='web'` | Mobile sends presence on song change, every 60 s while playing, and `null` when playback stops (server throttles to 20 s and applies the person's privacy setting) |
+| 34 | "Seen" updates live | `conversation_reads` is not in the Realtime publication | Thread refetches page 1 every 20 s while open (also returns `otherReadAt`) |
+| 35 | Public profile can offer chat and ids | `GET /api/users/{username}` returns only username, displayName, avatarUrl | Add friend by username (`POST /api/friends/requests`). Result `ignored` is shown as "Request sent" so blocks and privacy settings do not leak |
+| 36 | Jam invite notification links to the jam | `referenceId` is the jam **code** | Opens `/jam/join/{code}` (a Join button, never auto-join) |
+| 37 | Requests have their own endpoint | `GET /api/friends` returns `{friends, requests (incoming), outgoing}` | One query feeds the list, the requests tab and the badge |
+| 38 | Close Realtime channels when the app backgrounds | A jam needs live state while the screen is off and music keeps playing | Chat and list channels close in the background. The jam channel stays open **only while audio is playing**; otherwise it closes and re-opens with a snapshot reload on return |
+| 39 | Remove queue item: host or the person who added it | `removeJamQueueItem()` has **no authorization check** | UI offers remove to controllers and the adder. Backend fix listed in `docs/BACKEND_CHANGES.md` |
+| 40 | Report a song needs sign-in | `POST /api/reports` is public | Guests may report a song; the sheet does not gate it |
+| 41 | `/t/{id}` opens a track | The link map routes to `/track/{id}`, which has no screen yet | Phase 6 (deep links). Chat song cards play in place |
+| 42 | Friends page badge | Unread badge = unread messages + incoming requests, polled every 60 s in the foreground | TanStack Query wired to AppState and NetInfo (`src/lib/queryWiring.ts`) |
+
+Not in Phases 4 and 5 (still open): onboarding screens, Profile (username, avatar, devices, notification prefs, language switcher), blocked-users list screen, push notifications, deep-link verification.

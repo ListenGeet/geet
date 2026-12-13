@@ -19,4 +19,5 @@ Outfit, Inter, Noto Sans Gurmukhi, Noto Sans Devanagari.
 
 Added in Phase 2: react-native-track-player (Apache-2.0), expo-audio, expo-sqlite, expo-keep-awake, expo-clipboard (MIT).
 Added in Phase 3: expo-file-system, expo-document-picker (MIT).
-Later phases will add: @supabase/supabase-js (MIT), expo-notifications (MIT).
+Added in Phases 4 and 5: @supabase/supabase-js (MIT, Realtime only), qrcode (MIT, the pure-JS encoder, drawn with react-native-svg), react-native-url-polyfill (MIT).
+Later phases will add: expo-notifications (MIT).

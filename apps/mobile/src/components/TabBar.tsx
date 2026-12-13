@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocale, type StringKey } from '@/i18n';
 import { colors, layout, radii } from '@/theme';
 import { AskGlyph, Icon } from './Icon';
+import { useUnreadBadge } from '@/social/hooks';
+import { JamStrip } from './JamStrip';
 import { MiniPlayer } from './MiniPlayer';
 import { T } from './Text';
 
@@ -36,7 +38,6 @@ const TABS: {
 ];
 
 /** Friends unread count is wired in the social phase (messages + pending requests). */
-export const useFriendsBadge = (): number => 0;
 
 /**
  * Bottom nav, 56 + safe area (doc 02). Active: filled icon, white label, 3x16 yellow pill above
@@ -45,9 +46,10 @@ export const useFriendsBadge = (): number => 0;
 export function TabBar({ state, navigateToTab }: TabBarProps) {
   const insets = useSafeAreaInsets();
   const { t } = useLocale();
-  const badge = useFriendsBadge();
+  const badge = useUnreadBadge();
   return (
     <View>
+      <JamStrip />
       <MiniPlayer />
       <View
         style={{

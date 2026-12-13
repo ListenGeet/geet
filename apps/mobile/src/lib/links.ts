@@ -59,3 +59,12 @@ export const shareUrl = {
   user: (username: string) => `${WEB_ORIGIN}/u/${encodeURIComponent(username)}`,
   jam: (code: string) => `${WEB_ORIGIN}/j/${code}`,
 };
+
+/**
+ * `geet://sso-callback?rotating_token_nonce=...&created_session_id=...` (the Google sign-in return
+ * link) becomes the in-app `/sso-callback?...` route. Returns null for any other link.
+ */
+export function ssoCallbackPath(input: string): string | null {
+  const m = /^(?:geet:\/\/|\/)?sso-callback(\?.*)?$/i.exec(input.trim());
+  return m ? `/sso-callback${m[1] ?? ''}` : null;
+}
