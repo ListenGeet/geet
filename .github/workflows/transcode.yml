@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   drain:
-    if: ${{ github.repository == 'manpinder-Singh/geet-dev' && (github.event_name != 'schedule' || vars.RUN_SCHEDULED == 'true') }}
+    if: ${{ github.repository == 'ListenGeet/geet' && (github.event_name != 'schedule' || vars.RUN_SCHEDULED == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:
