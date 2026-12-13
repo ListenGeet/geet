@@ -13,8 +13,8 @@ import {
  *    taking median of `serverNow - (t0 + t1) / 2`.
  * 2. Target position: if playing, `position_ms + (serverNow - updated_at)`; if paused, `position_ms`.
  * 3. Drift correction every 5s:
- *    - |audio.currentTime - target| > 300ms: hard seek
- *    - 80ms to 300ms: nudge playbackRate to 1.03 or 0.97 for 3s, then return to 1
+ *    - |audio.currentTime - target| > 1500ms: hard seek
+ *    - 80ms to 1500ms: nudge playbackRate to 1.03 or 0.97 for 3s, then return to 1
  */
 
 export class JamSyncEngine {
@@ -97,7 +97,8 @@ export class JamSyncEngine {
       if (!isPlaying()) return;
 
       const audio = this.getAudioElement();
-      if (!audio || audio.paused) return;
+      // Seeking while buffering restarts the download and causes a stutter loop.
+      if (!audio || audio.paused || audio.seeking || audio.readyState < 3) return;
 
       const currentSec = audio.currentTime;
       const targetSec = getTargetSec();
