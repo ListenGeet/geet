@@ -74,6 +74,7 @@ export function serverError(
   code: ErrorCode = 'server_error',
 ): Response {
   console.error('[api] error:', err instanceof Error ? err.message : 'unknown');
+  console.error(err instanceof Error ? err.stack : err);
   return fail(request, code, 'Something went wrong on our side. Try again in a moment.');
 }
 
