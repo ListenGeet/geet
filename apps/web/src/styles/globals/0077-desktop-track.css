@@ -1,0 +1,19 @@
+.desktop-track {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.desktop-track-open {
+  flex: initial;
+  max-width: calc(100% - 92px);
+}
+.desktop-track-open > span {
+  max-width: 220px;
+}
+.desktop-controls {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+}

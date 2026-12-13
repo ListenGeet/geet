@@ -1,0 +1,28 @@
+.assistant-track-title {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.assistant-track-title button {
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.assistant-track-title a {
+  overflow: hidden;
+  color: var(--text-2);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.assistant-track-title a:hover {
+  color: var(--text);
+}

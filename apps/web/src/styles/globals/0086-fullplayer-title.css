@@ -1,0 +1,18 @@
+.fullplayer-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 420px);
+  margin: 0 auto;
+}
+.fullplayer-title h2 {
+  margin: 0 0 4px;
+  overflow: hidden;
+  font: 700 24px/1.2 var(--font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fullplayer-title a {
+  color: var(--text-2);
+  text-decoration: none;
+}

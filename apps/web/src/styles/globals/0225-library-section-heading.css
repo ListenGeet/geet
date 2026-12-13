@@ -1,0 +1,22 @@
+.library-section-heading,
+.friends-section-title,
+.friends-list-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.library-section-heading {
+  margin: 0 0 14px;
+}
+.library-section-heading .library-eyebrow,
+.friends-section-title .friends-eyebrow,
+.friends-list-heading .friends-eyebrow {
+  margin-bottom: 5px;
+}
+.library-section-heading h2,
+.friends-section-title h2,
+.friends-list-heading h2 {
+  margin: 0;
+  font: 700 22px/1.2 var(--font-display);
+}

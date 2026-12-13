@@ -1,0 +1,17 @@
+.artist-hero .artist-avatar {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.artist-hero small {
+  color: var(--text-2);
+}
+.artist-hero h1 {
+  margin: 4px 0;
+  font-size: clamp(32px, 5vw, 48px);
+}
+.artist-hero p {
+  margin: 0;
+  color: var(--text-2);
+}

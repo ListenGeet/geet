@@ -1,0 +1,17 @@
+.notifications-sheet,
+.suggest-track-sheet,
+.friend-sheet,
+.add-friend-sheet,
+.jam-invite-sheet,
+.track-picker-sheet {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  width: 100%;
+  max-width: 500px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--shadow-popover);
+}

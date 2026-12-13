@@ -1,0 +1,15 @@
+.social-page-heading p,
+.jam-hub-heading .page-sub {
+  margin: 9px 0 0;
+  color: var(--text-2);
+  font-size: 14px;
+}
+.chat-new-message {
+  flex: none;
+  min-height: 46px;
+}
+.chat-list-page,
+.jam-hub-page {
+  width: min(100%, 1000px);
+  margin-inline: auto;
+}

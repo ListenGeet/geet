@@ -1,0 +1,20 @@
+.phase5-join-error .action-row {
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.jam-room-page:not(.flex-center) {
+  width: min(100%, 940px);
+  min-height: calc(100dvh - 64px);
+  margin-inline: auto;
+  padding: 10px var(--gutter) 36px;
+  background: var(--midnight);
+}
+.jam-top-row {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}

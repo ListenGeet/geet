@@ -1,0 +1,71 @@
+.nav-badge {
+  min-width: 19px;
+  height: 19px;
+  top: -5px;
+  right: -8px;
+  border: 2px solid var(--bg);
+  font-size: 9px;
+}
+
+@media (max-width: 720px) {
+  .social-page-heading {
+    align-items: center;
+  }
+  .chat-thread-page {
+    width: 100%;
+    height: clamp(400px, calc(100dvh - 260px), 680px);
+    min-height: 400px;
+    padding-inline: 12px;
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+  .chat-messages-container {
+    padding: 16px 4px;
+  }
+  .message-wrapper {
+    max-width: 86%;
+  }
+  .chat-composer {
+    gap: 4px;
+  }
+  .chat-composer > .btn-icon {
+    width: 40px;
+    height: 44px;
+  }
+  .composer-textarea {
+    padding-inline: 14px;
+  }
+  .jam-hub-page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .jam-hub-heading {
+    grid-column: auto;
+    margin-bottom: 10px;
+  }
+  .jam-start-card {
+    min-height: 250px;
+  }
+  .notifications-header {
+    padding-inline: 18px;
+  }
+  .notification-row {
+    gap: 10px;
+    padding: 14px 16px;
+  }
+  .notification-row .notification-dot {
+    left: 5px;
+  }
+  .notification-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .notification-actions .btn-xs {
+    min-width: 54px;
+  }
+  .profile-page .profile-stats {
+    justify-content: space-between;
+    gap: 12px;
+  }
+}

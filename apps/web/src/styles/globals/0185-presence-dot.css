@@ -1,0 +1,15 @@
+.presence-dot {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--bg);
+}
+.presence-online {
+  background: #10b981;
+}
+.presence-offline {
+  background: var(--text-3);
+}

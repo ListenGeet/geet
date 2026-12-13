@@ -1,0 +1,16 @@
+.member-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  margin-left: -5px;
+  flex: none;
+}
+.member-avatar-wrap > img,
+.avatar-fallback-40-border {
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--midnight);
+  border-radius: 50%;
+  object-fit: cover;
+}

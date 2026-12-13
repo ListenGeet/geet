@@ -1,0 +1,20 @@
+.assistant-result {
+  margin: 12px 0 20px;
+}
+.assistant-track-list {
+  display: grid;
+}
+.assistant-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  border-bottom: 1px solid var(--line);
+}
+.assistant-track > img {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: var(--radius-cover);
+  object-fit: cover;
+}

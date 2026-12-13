@@ -1,0 +1,18 @@
+.admin-shell-header img {
+  width: 62px;
+  height: 20px;
+  object-fit: contain;
+}
+.admin-shell-header a {
+  color: var(--text-2);
+  text-decoration: none;
+}
+.admin-shell-header a:hover {
+  color: var(--text);
+}
+.admin-page {
+  width: min(100%, 1200px);
+  min-height: calc(100dvh - 56px);
+  margin: 0 auto;
+  padding: 24px var(--gutter) 64px;
+}

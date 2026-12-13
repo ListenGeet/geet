@@ -1,0 +1,26 @@
+.field-hint {
+  color: var(--text-2);
+  font-size: 0.8125rem;
+}
+.field-hint.bad {
+  color: var(--danger);
+}
+
+/* Phase 3 app shell and catalogue. One flat black canvas with hairline dividers. */
+.app-shell {
+  min-height: 100dvh;
+  background: var(--bg);
+}
+.phone-header,
+.desktop-header,
+.tablet-rail,
+.desktop-sidebar,
+.shell-nav,
+.site-footer,
+.home-page,
+.search-page,
+.public-page,
+.guest-page,
+.legal-page {
+  color: var(--text);
+}

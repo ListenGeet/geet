@@ -1,0 +1,15 @@
+.switch span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  transition: transform var(--ease-state);
+}
+.switch.on {
+  background: var(--accent);
+}
+.switch.on span {
+  transform: translateX(18px);
+  background: var(--on-accent);
+}

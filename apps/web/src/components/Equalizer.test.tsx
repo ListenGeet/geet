@@ -34,8 +34,17 @@ describe('Equalizer', () => {
   });
 
   it('freezes at mid height under prefers-reduced-motion', () => {
-    const css = readFileSync(resolve(process.cwd(), 'src/styles/globals.css'), 'utf8');
-    const block = css.match(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n\}/)?.[0] ?? '';
+    const globalsPath = resolve(process.cwd(), 'src/styles/globals.css');
+    const css = readFileSync(globalsPath, 'utf8')
+      .replace(
+        /@import\s+"([^"]+)";/g,
+        (_, importPath: string) =>
+          readFileSync(resolve(globalsPath, '..', importPath), 'utf8'),
+      );
+    const block =
+      [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)]
+        .map((match) => match[0])
+        .find((candidate) => candidate.includes('.eq')) ?? '';
     expect(block).toContain('animation: none');
     expect(block).toContain('scaleY(0.6)');
   });

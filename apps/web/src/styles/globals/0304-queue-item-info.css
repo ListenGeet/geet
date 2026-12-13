@@ -1,0 +1,16 @@
+.queue-item-info p {
+  margin: 3px 0 0;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.jam-room-page .suggest-sheet {
+  background: var(--surface);
+}
+.jam-room-page .suggest-sheet .sheet-header h2 {
+  font: 700 21px/1.2 var(--font-display);
+}
+.members-modal-list,
+.invite-friends-list {
+  max-height: 55vh;
+  overflow-y: auto;
+}

@@ -1,0 +1,17 @@
+.storage-meter progress {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+.settings-section {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid #292929;
+}
+.settings-section .field {
+  display: grid;
+  gap: 0.5rem;
+}
+.settings-row {
+  min-height: 48px;
+}

@@ -1,0 +1,16 @@
+.jam-scrubber-section .bar-scrubber {
+  height: 50px;
+}
+.jam-scrubber-section .scrubber-bar {
+  min-width: 2px;
+  max-width: 5px;
+  border-radius: var(--radius-pill);
+}
+.jam-transport-row {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  margin: 8px auto 0;
+}

@@ -1,0 +1,15 @@
+@keyframes loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.btn-sm {
+  height: 36px;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.btn-primary:hover {
+  background: var(--accent-soft);
+}

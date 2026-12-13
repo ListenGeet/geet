@@ -1,0 +1,20 @@
+.play-control-large {
+  width: 72px;
+  height: 72px;
+}
+.fullplayer-discovery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.discovery-label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}

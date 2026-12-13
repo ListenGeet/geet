@@ -1,0 +1,19 @@
+.jam-queue-empty {
+  display: grid;
+  min-height: 150px;
+  align-content: center;
+  gap: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.jam-queue-empty p {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.jam-queue-empty span {
+  max-width: 240px;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.5;
+}

@@ -1,0 +1,19 @@
+.queue-header h3 {
+  margin: 0;
+  font: 700 20px/1.2 var(--font-display);
+}
+.jam-queue-list {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.jam-queue-list > .empty-sub {
+  padding: 18px 0;
+  color: var(--text-3);
+}
+.jam-queue-row {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}

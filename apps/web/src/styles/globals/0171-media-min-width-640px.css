@@ -1,0 +1,19 @@
+@media (min-width: 640px) {
+  .notifications-sheet,
+  .suggest-track-sheet,
+  .friend-sheet,
+  .add-friend-sheet,
+  .jam-invite-sheet,
+  .track-picker-sheet {
+    border-radius: var(--radius-sheet);
+    max-height: 80vh;
+  }
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}

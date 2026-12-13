@@ -1,0 +1,19 @@
+.track-play:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.artist-cards {
+  display: grid;
+  grid-auto-columns: 112px;
+  grid-auto-flow: column;
+  gap: 16px;
+  overflow-x: auto;
+}
+.artist-card {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+}

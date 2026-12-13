@@ -1,0 +1,17 @@
+.phone-header,
+.desktop-header {
+  z-index: 30;
+  background: var(--bg);
+  border-bottom: 1px solid transparent;
+}
+.has-scrolled .phone-header,
+.has-scrolled .desktop-header {
+  border-bottom-color: var(--line);
+}
+.phone-header {
+  display: none;
+}
+.shell-center {
+  min-height: 100dvh;
+  margin-left: 280px;
+}

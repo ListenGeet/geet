@@ -1,0 +1,19 @@
+.sheet-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+}
+.sheet-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sheet-header-actions button {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}

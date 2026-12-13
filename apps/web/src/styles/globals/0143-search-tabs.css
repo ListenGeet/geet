@@ -1,0 +1,19 @@
+.search-tabs .search-tab-active {
+  color: var(--text);
+}
+.search-tabs .search-tab-active::after {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--accent);
+  content: '';
+}
+.public-page {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.share-page {
+  max-width: 480px;
+  margin: 24px auto;
+  text-align: center;
+}

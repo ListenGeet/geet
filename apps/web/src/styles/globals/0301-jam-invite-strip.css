@@ -1,0 +1,17 @@
+.jam-invite-strip {
+  width: min(100%, 360px);
+  align-self: center;
+  margin: 8px auto 0;
+}
+.jam-invite-strip .btn-secondary {
+  border-color: rgba(255, 255, 255, 0.26);
+}
+.jam-queue-section {
+  width: min(100%, 650px);
+  align-self: center;
+  margin: 28px auto 0;
+}
+.queue-header {
+  min-height: 52px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}

@@ -1,0 +1,19 @@
+.assistant-proposal span,
+.assistant-limit,
+.assistant-disclosure {
+  color: var(--text-2);
+  font-size: 0.8125rem;
+}
+.assistant-thinking {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  color: var(--text-2);
+}
+.assistant-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 24px;
+}

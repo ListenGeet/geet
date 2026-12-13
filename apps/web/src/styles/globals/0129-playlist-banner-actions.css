@@ -1,0 +1,15 @@
+.playlist-banner-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.playlist-banner-actions .play-control-large {
+  width: 52px;
+  height: 52px;
+}
+.playlist-banner-actions .play-control:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

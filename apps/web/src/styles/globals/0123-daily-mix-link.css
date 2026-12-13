@@ -1,0 +1,17 @@
+.daily-mix-link strong {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.daily-mix-link small {
+  color: var(--text-2);
+  font-size: 13px;
+}
+.cover-card:hover .cover-card-play,
+.cover-card:focus-visible .cover-card-play,
+.daily-mix-card:focus-within .cover-card-play {
+  transform: translateY(0);
+  opacity: 1;
+}

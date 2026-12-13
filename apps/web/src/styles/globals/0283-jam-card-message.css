@@ -1,0 +1,17 @@
+.jam-card-message .btn-primary {
+  flex: none;
+}
+.jam-ended-text {
+  flex: none;
+  color: var(--text-3);
+  font-size: 12px;
+}
+.typing-bubble {
+  display: grid;
+  min-width: 64px;
+  min-height: 38px;
+  align-self: flex-start;
+  place-items: center;
+  border-radius: 18px;
+  background: var(--raised);
+}

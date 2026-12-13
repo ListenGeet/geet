@@ -1,0 +1,17 @@
+.nav-active .nav-label {
+  color: var(--text);
+}
+.sidebar-library {
+  display: grid;
+  gap: 4px;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.sidebar-library h2 {
+  margin: 0 8px 8px;
+  color: var(--text-2);
+  font: 600 11px/1.4 var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

@@ -1,0 +1,17 @@
+.admin-meter progress.is-danger {
+  accent-color: var(--danger);
+}
+.admin-attention,
+.admin-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-attention li,
+.admin-log li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+}

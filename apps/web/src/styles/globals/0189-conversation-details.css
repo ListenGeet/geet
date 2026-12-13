@@ -1,0 +1,15 @@
+.conversation-details {
+  flex: 1;
+  min-width: 0;
+}
+.conversation-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+.conversation-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}

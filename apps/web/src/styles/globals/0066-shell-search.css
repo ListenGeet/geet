@@ -1,0 +1,31 @@
+.shell-search:focus-within {
+  border-color: var(--accent);
+}
+.shell-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+.shell-search input::placeholder {
+  color: var(--text-2);
+  opacity: 1;
+}
+.shell-search kbd,
+.shortcuts-dialog kbd {
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  color: var(--text-2);
+  font: 12px var(--font-body);
+}
+.shell-search button {
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 20px;
+  cursor: pointer;
+}

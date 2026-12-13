@@ -1,0 +1,15 @@
+.members-count-label strong {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.members-count-label > span {
+  color: var(--text-2);
+}
+.jam-cover-container {
+  grid-area: cover;
+  align-content: start;
+  gap: 18px;
+  margin: 24px 0 0;
+  padding: 16px 16px 0;
+}

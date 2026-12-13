@@ -1,0 +1,21 @@
+.this-device-badge {
+  display: inline-flex;
+  margin-left: 8px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.profile-page #devices > .btn-block {
+  min-height: 46px;
+}
+.profile-page .toast-inline {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-tint);
+  color: var(--text);
+}

@@ -1,0 +1,36 @@
+@media (max-width: 420px) {
+  .jam-room-page:not(.flex-center) {
+    padding-inline: 12px;
+  }
+  .jam-top-leading {
+    gap: 8px;
+  }
+  .jam-room-heading strong {
+    font-size: 16px;
+  }
+  .jam-collapse-button {
+    width: 40px;
+    height: 40px;
+  }
+  .jam-header-actions {
+    gap: 5px;
+  }
+  .jam-status-pill {
+    gap: 5px;
+    padding-inline: 7px;
+    font-size: 9px;
+  }
+  .jam-status-pill > span {
+    width: 6px;
+    height: 6px;
+  }
+  .jam-code-badge {
+    min-height: 38px;
+    gap: 5px;
+    padding-inline: 7px;
+  }
+  .jam-copy-label {
+    padding-left: 5px;
+    font-size: 9px;
+  }
+}

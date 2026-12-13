@@ -8,6 +8,17 @@ const css = readFileSync(
   'utf8',
 ).toLowerCase();
 
+const readGlobalsCss = () => {
+  const globalsPath = resolve(process.cwd(), 'src/styles/globals.css');
+  return readFileSync(globalsPath, 'utf8')
+    .replace(
+      /@import\s+"([^"]+)";/g,
+      (_, importPath: string) =>
+        readFileSync(resolve(globalsPath, '..', importPath), 'utf8'),
+    )
+    .toLowerCase();
+};
+
 describe('design tokens', () => {
   it.each(Object.values(colors))('tokens.css has %s from doc 01', (hex) => {
     expect(css).toContain(hex.toLowerCase());
@@ -15,7 +26,7 @@ describe('design tokens', () => {
   it('has no gradient, blur or green', () => {
     const all = [
       css,
-      readFileSync(resolve(process.cwd(), 'src/styles/globals.css'), 'utf8').toLowerCase(),
+      readGlobalsCss(),
     ].join('\n');
     expect(all).not.toMatch(/gradient|blur\(|backdrop-filter|#1ed760/);
   });

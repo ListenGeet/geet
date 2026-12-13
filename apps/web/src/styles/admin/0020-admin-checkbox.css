@@ -1,0 +1,17 @@
+.admin-checkbox {
+  display: flex !important;
+  align-items: center;
+  min-height: 44px;
+}
+.admin-checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.admin-promo-empty {
+  display: grid;
+  aspect-ratio: 16 / 7;
+  place-items: center;
+  border: 1px dashed var(--line-strong);
+  color: var(--text-2);
+}

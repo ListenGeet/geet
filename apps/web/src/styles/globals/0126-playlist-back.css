@@ -1,0 +1,15 @@
+.playlist-back:hover {
+  color: var(--text);
+}
+.playlist-banner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 240px;
+  margin: 0 0 24px;
+  padding: 24px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  background: var(--raised);
+}

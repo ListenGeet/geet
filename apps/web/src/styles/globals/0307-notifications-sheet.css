@@ -1,0 +1,18 @@
+.notifications-sheet {
+  width: min(100%, 620px);
+}
+.notifications-header {
+  min-height: 100px;
+  align-items: center;
+  padding: 20px 24px;
+  background: var(--bg);
+}
+.notifications-heading-copy h2 {
+  margin: 0;
+  color: var(--text);
+  font: 700 24px/1.1 var(--font-display);
+}
+.notifications-heading-copy .social-page-eyebrow {
+  margin-bottom: 5px;
+  color: var(--accent);
+}

@@ -1,0 +1,19 @@
+.browse-tile {
+  display: flex;
+  align-items: flex-end;
+  min-height: 120px;
+  padding: 14px;
+  border-radius: var(--radius-cover);
+  color: var(--text);
+  font: 800 26px/1.1 var(--font-display);
+  text-decoration: none;
+}
+.browse-tile:nth-child(3n + 1) {
+  background: var(--surface);
+}
+.browse-tile:nth-child(3n + 2) {
+  background: var(--midnight);
+}
+.browse-tile:nth-child(3n) {
+  background: var(--plum-deep);
+}

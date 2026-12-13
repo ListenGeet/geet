@@ -1,0 +1,23 @@
+.lyrics-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.lyric-line {
+  flex: none;
+  width: min(100%, 600px);
+  padding: 8px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+  transition:
+    color 180ms ease,
+    opacity 180ms ease;
+  cursor: pointer;
+}

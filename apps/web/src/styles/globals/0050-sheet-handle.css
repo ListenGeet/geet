@@ -1,0 +1,20 @@
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+}
+.sheet-title {
+  font: 800 1.5rem/1.2 var(--font-display);
+}
+.sheet-text {
+  margin: 0;
+  color: var(--text-2);
+  max-width: 34ch;
+}
+.sheet-actions {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+}

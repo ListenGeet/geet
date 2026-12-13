@@ -1,0 +1,16 @@
+.right-panel-content {
+  padding: 20px;
+}
+.right-panel-content img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-cover);
+  object-fit: cover;
+}
+.right-panel-content h2 {
+  margin: 16px 0 4px;
+  font: 700 22px/1.2 var(--font-display);
+}
+.right-panel-content p {
+  color: var(--text-2);
+}

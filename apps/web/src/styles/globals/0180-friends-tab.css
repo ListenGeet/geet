@@ -1,0 +1,18 @@
+.friends-tab.active {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+/* Listening Now strip */
+.listening-now-strip {
+  padding: 16px var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+.listening-now-strip h2 {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-3);
+  margin-bottom: 12px;
+}

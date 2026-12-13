@@ -1,0 +1,21 @@
+.library-intro p,
+.friends-intro p {
+  margin: 10px 0 0;
+  color: var(--text-2);
+  font-size: 15px;
+}
+.library-create-button,
+.friends-add-button {
+  flex: none;
+  min-height: 48px;
+  padding-inline: 20px;
+}
+.library-tabs {
+  justify-content: flex-start;
+  gap: clamp(18px, 3vw, 34px);
+  min-height: 52px;
+  margin: 0 0 8px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}

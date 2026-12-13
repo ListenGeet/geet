@@ -1,0 +1,18 @@
+.library-section-count,
+.friends-live-count {
+  color: var(--text-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.library-playlists > .track-list {
+  border-top: 1px solid var(--line);
+}
+.library-playlists > .track-list > .track-row {
+  min-height: 72px;
+  border-bottom: 1px solid var(--line);
+}
+.library-playlists > .library-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  border-top: 0;
+}

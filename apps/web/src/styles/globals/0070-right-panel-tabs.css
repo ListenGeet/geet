@@ -1,0 +1,22 @@
+.right-panel-tabs > button:not(.btn-icon) {
+  position: relative;
+  height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font: 600 13px var(--font-body);
+  cursor: pointer;
+}
+.right-panel-tabs .right-tab-active {
+  color: var(--text) !important;
+}
+.right-panel-tabs .right-tab-active::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  background: var(--accent);
+  content: '';
+}

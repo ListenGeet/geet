@@ -1,0 +1,19 @@
+.waveform-bar {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+  transition:
+    height 0.1s ease,
+    background 0.1s ease;
+}
+.waveform-bar.active {
+  background: var(--accent);
+}
+
+/* Jam Members Bar */
+.jam-members-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 0 24px;
+}

@@ -1,0 +1,16 @@
+.typing-bubble .eq {
+  margin: 0;
+}
+.chat-composer {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.chat-composer > .btn-icon {
+  flex: none;
+  color: var(--text-2);
+}

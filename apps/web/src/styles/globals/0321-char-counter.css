@@ -1,0 +1,16 @@
+.char-counter {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  color: var(--text-3);
+  font-size: 11px;
+}
+.suggest-sheet > .error-text {
+  margin: 2px 22px 8px;
+}
+.suggest-sheet > .btn-block {
+  width: calc(100% - 44px);
+  min-height: 48px;
+  margin: 8px 22px 22px;
+}

@@ -1,0 +1,20 @@
+.share-cover {
+  width: min(320px, 82vw);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius-cover);
+  object-fit: cover;
+}
+.share-page h1 {
+  margin: 24px 0 8px;
+  font-size: 28px;
+}
+.share-page p {
+  color: var(--text-2);
+}
+.share-actions {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: 24px 0;
+}

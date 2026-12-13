@@ -1,0 +1,22 @@
+.social-skeleton-copy i {
+  height: 10px;
+  border-radius: 4px;
+}
+.social-skeleton-copy i:last-child {
+  width: 58%;
+}
+.social-skeleton-action {
+  width: 76px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+}
+.social-load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  color: var(--text-2);
+}

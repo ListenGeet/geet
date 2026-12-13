@@ -1,0 +1,16 @@
+.btn-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--ease-state);
+}
+.btn-icon:hover {
+  background: var(--raised);
+}

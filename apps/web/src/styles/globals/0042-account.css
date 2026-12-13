@@ -1,0 +1,25 @@
+.account {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.account-slot {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+.avatar-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: var(--raised);
+  color: var(--text);
+  font: 600 1rem var(--font-display);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}

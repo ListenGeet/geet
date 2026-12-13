@@ -1,0 +1,21 @@
+.lyrics-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 24px 0;
+  scroll-behavior: smooth;
+}
+.lyrics-message {
+  width: min(100%, 600px);
+  margin: auto;
+  padding: 12px 4px;
+  color: var(--text-2);
+  font-size: 14px;
+  text-align: center;
+}

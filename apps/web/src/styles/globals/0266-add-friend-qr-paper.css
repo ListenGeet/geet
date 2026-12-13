@@ -1,0 +1,45 @@
+.add-friend-qr-paper svg {
+  display: block;
+  width: 140px;
+  height: 140px;
+}
+
+@media (max-width: 639px) {
+  .add-friend-sheet {
+    max-height: 92dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .add-friend-header {
+    padding: 24px 20px 20px;
+  }
+  .add-friend-header h2 {
+    font-size: 25px;
+  }
+  .add-friend-field-wrap {
+    padding: 20px 20px 6px;
+  }
+  .add-friend-divider {
+    margin: 18px 20px;
+  }
+  .add-friend-share {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    gap: 20px;
+    padding: 0 20px 24px;
+  }
+  .add-friend-share-copy {
+    grid-row: 1;
+  }
+  .add-friend-qr {
+    grid-row: 2;
+    justify-self: center;
+  }
+  .add-friend-qr-paper {
+    width: 144px;
+    height: 144px;
+  }
+  .add-friend-qr-paper svg {
+    width: 128px;
+    height: 128px;
+  }
+}

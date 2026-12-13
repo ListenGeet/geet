@@ -1,0 +1,100 @@
+.profile-page > h1 {
+  margin: 10px 0 4px;
+  color: var(--text);
+  font: 700 clamp(28px, 4vw, 36px)/1.1 var(--font-display);
+}
+.profile-page > p:not(.toast-inline) {
+  margin: 0;
+  color: var(--text-2);
+}
+.profile-page > a {
+  color: var(--text-2);
+  font-size: 13px;
+  text-decoration: none;
+}
+.profile-page > a:hover {
+  color: var(--accent);
+}
+.profile-page .profile-stats {
+  gap: clamp(18px, 5vw, 50px);
+  margin: 22px 0 30px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.profile-page .profile-stats span {
+  color: var(--text-2);
+  font-size: 12px;
+}
+.profile-page .profile-stats strong {
+  color: var(--text);
+  font: 700 24px/1.1 var(--font-display);
+}
+.profile-page .settings-section {
+  gap: 12px;
+  padding: 22px 0;
+  border-color: var(--line);
+}
+.profile-page .settings-section h2 {
+  margin: 0 0 2px;
+  color: var(--text);
+  font: 700 21px/1.2 var(--font-display);
+}
+.profile-page .settings-section .field {
+  max-width: 640px;
+  gap: 7px;
+}
+.profile-page .settings-section .field input,
+.profile-page .settings-section .field select {
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.profile-page .settings-section .field select[multiple] {
+  min-height: 100px;
+}
+.profile-page .settings-row {
+  min-height: 52px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 14px;
+}
+.profile-page .settings-row input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.profile-page .sub-settings-group {
+  display: grid;
+  gap: 0;
+  margin-left: 0;
+  padding-left: 16px !important;
+  border-left: 2px solid var(--line);
+}
+.profile-page .device-row,
+.profile-page .blocked-row {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+}
+.profile-page .device-row strong,
+.profile-page .blocked-row strong {
+  color: var(--text);
+  font-size: 13px;
+}
+.profile-page .device-sub {
+  margin: 4px 0 0;
+  color: var(--text-3);
+  font-size: 11px;
+}

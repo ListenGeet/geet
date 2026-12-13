@@ -1,0 +1,15 @@
+.assistant-answer {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+}
+.ask-glyph {
+  flex: none;
+  color: var(--accent);
+}
+.assistant-answer > div > p {
+  margin: 0 0 12px;
+  white-space: pre-wrap;
+}

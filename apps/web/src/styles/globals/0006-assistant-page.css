@@ -1,0 +1,18 @@
+.assistant-page {
+  width: min(100%, 800px);
+  height: calc(100dvh - 64px - 28px - 160px);
+  min-height: 0;
+  margin: 0 auto;
+  padding: 28px var(--gutter) 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.assistant-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}

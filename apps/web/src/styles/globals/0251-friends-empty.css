@@ -1,0 +1,15 @@
+.friends-empty h2 {
+  margin: 6px 0 0;
+  font: 700 22px/1.2 var(--font-display);
+}
+.friends-empty p {
+  max-width: 340px;
+  margin: 0;
+  color: var(--text-2);
+}
+.requests-group {
+  padding-bottom: 8px;
+}
+.request-row {
+  padding-inline: 4px;
+}

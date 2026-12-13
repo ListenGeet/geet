@@ -1,0 +1,16 @@
+.notification-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.notification-empty {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+/* Friends Page */
+.friends-page {
+  padding-bottom: 96px;
+}

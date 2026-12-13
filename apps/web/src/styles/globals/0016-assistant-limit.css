@@ -1,0 +1,15 @@
+.assistant-limit {
+  margin: 0 0 8px;
+}
+.assistant-notice {
+  margin: 4px 0 8px;
+  color: var(--text-2);
+}
+.assistant-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0;
+  color: var(--text);
+}

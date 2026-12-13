@@ -1,0 +1,16 @@
+.friends-content,
+.requests-content {
+  display: grid;
+  gap: 36px;
+}
+.listening-now-section {
+  min-width: 0;
+}
+.friends-section-title {
+  align-items: center;
+  margin-bottom: 14px;
+}
+.friends-section-title h2,
+.friends-list-heading h2 {
+  font-size: 22px;
+}

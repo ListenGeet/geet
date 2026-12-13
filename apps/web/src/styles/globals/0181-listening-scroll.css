@@ -1,0 +1,17 @@
+.listening-scroll {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.listening-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+  border-radius: var(--radius-input);
+  min-width: 240px;
+  flex-shrink: 0;
+}

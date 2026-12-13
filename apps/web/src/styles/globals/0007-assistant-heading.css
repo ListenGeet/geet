@@ -1,0 +1,16 @@
+.assistant-heading h1 {
+  font-size: 1.625rem;
+  line-height: 1.23;
+}
+.assistant-heading p {
+  margin: 4px 0 0;
+  color: var(--text-2);
+}
+.assistant-conversation {
+  flex: 1;
+  min-height: 0;
+  width: min(100%, 720px);
+  margin: 24px auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

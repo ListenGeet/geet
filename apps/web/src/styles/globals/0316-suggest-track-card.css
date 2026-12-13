@@ -1,0 +1,23 @@
+.suggest-track-card > img {
+  width: 54px;
+  height: 54px;
+  flex: none;
+  border-radius: var(--radius-cover);
+  object-fit: cover;
+}
+.suggest-track-card > div {
+  min-width: 0;
+}
+.suggest-track-card strong {
+  display: block;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.suggest-track-card p {
+  margin: 3px 0 0;
+  color: var(--text-2);
+  font-size: 12px;
+}

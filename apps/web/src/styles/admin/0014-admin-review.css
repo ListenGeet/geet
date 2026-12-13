@@ -1,0 +1,19 @@
+.admin-review > p {
+  color: var(--text-2);
+}
+.admin-review dl {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 8px 12px;
+  margin: 18px 0;
+}
+.admin-review dt {
+  color: var(--text-2);
+}
+.admin-review dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.admin-review > a {
+  color: var(--accent);
+}

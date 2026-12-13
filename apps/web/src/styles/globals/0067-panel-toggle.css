@@ -1,0 +1,17 @@
+.panel-toggle {
+  margin-left: 4px;
+}
+.shell-columns {
+  display: flex;
+  align-items: stretch;
+}
+.app-main {
+  width: 100%;
+  min-width: 0;
+  max-width: 1200px;
+  padding: 28px var(--gutter) calc(160px + env(safe-area-inset-bottom));
+}
+.app-shell.assistant-route .app-main {
+  max-width: none;
+  padding: 0;
+}

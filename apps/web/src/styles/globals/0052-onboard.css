@@ -1,0 +1,15 @@
+.onboard section {
+  display: grid;
+  gap: 20px;
+}
+.onboard h1 {
+  font: 800 2rem/1.15 var(--font-display);
+}
+.onboard-lede {
+  margin: -8px 0 0;
+  color: var(--text-2);
+}
+.onboard-error {
+  margin: 0;
+  color: var(--danger);
+}

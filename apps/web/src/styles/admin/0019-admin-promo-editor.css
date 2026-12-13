@@ -1,0 +1,18 @@
+.admin-promo-editor form {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.admin-promo-editor form h2,
+.admin-promo-editor > div h2 {
+  margin: 0 0 4px;
+}
+.admin-promo-editor input[type='file'] {
+  width: 100%;
+  min-height: 44px;
+  color: var(--text-2);
+}
+.admin-promo-editor .promo-wrap {
+  width: 100%;
+  margin: 0;
+}

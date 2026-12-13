@@ -1,0 +1,19 @@
+.btn-play-jam-72:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.btn-play-jam-72:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.btn-play-jam-72:disabled {
+  background: var(--raised);
+  color: var(--text-3);
+  cursor: not-allowed;
+}
+.jam-local-playback-hint {
+  grid-area: hint;
+  align-self: center;
+  margin: 0 auto 8px;
+  color: var(--text-2);
+  font-size: 12px;
+  text-align: center;
+}

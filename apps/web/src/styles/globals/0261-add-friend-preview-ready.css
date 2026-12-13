@@ -1,0 +1,16 @@
+.add-friend-preview-ready {
+  flex: none;
+  color: var(--accent);
+  font-size: 11px;
+}
+.add-friend-field-wrap > .btn-primary {
+  width: 100%;
+  min-height: 48px;
+  gap: 8px;
+  margin-top: 2px;
+}
+.add-friend-field-wrap > .btn-primary:disabled {
+  background: var(--raised);
+  color: var(--text-3);
+  opacity: 1;
+}

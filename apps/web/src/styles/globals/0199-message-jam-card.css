@@ -1,0 +1,17 @@
+.message-jam-card {
+  background: var(--raised);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-input);
+  padding: 12px 14px;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.message-jam-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}

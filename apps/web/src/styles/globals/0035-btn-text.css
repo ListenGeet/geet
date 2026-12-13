@@ -1,0 +1,15 @@
+.btn-text:hover {
+  text-decoration: underline;
+}
+.btn-destructive {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.btn-destructive:hover {
+  background: var(--raised);
+}
+.btn-destructive.btn-confirm {
+  background: var(--danger);
+  color: var(--on-accent);
+}

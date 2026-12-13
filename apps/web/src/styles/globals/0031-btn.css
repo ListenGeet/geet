@@ -1,0 +1,29 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font:
+    600 0.9375rem/1 var(--font-body),
+    sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color var(--ease-state),
+    transform var(--ease-press);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  pointer-events: none;
+}
+.btn {
+  position: relative;
+}

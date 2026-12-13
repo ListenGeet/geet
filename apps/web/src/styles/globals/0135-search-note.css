@@ -1,0 +1,16 @@
+.search-note {
+  color: var(--text-2);
+  font-size: 13px;
+}
+.report-check {
+  grid-template-columns: 22px 1fr;
+  align-items: start;
+  gap: 10px;
+  color: var(--text) !important;
+  line-height: 1.5;
+}
+.report-check input {
+  width: 22px !important;
+  min-height: 22px !important;
+  accent-color: var(--accent);
+}

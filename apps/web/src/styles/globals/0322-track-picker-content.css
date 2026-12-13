@@ -1,0 +1,16 @@
+.track-picker-content > .field-input {
+  width: calc(100% - 44px);
+  min-height: 46px;
+  margin: 12px 22px;
+  border-radius: var(--radius-input);
+  background: var(--surface);
+}
+.track-picker-content > .empty-sub {
+  padding: 20px 22px;
+}
+
+.profile-page {
+  width: min(100%, 920px);
+  margin-inline: auto;
+  padding-top: 28px;
+}

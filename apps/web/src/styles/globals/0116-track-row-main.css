@@ -1,0 +1,18 @@
+.track-row-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.track-row-main > span {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}

@@ -1,0 +1,87 @@
+@media (max-width: 760px) {
+  .jam-room-page:not(.flex-center) {
+    width: 100%;
+    min-height: calc(100dvh - 56px);
+    padding: 8px 16px max(24px, env(safe-area-inset-bottom));
+  }
+  .jam-top-row {
+    min-height: 64px;
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+  .jam-header-actions {
+    gap: 7px;
+  }
+  .jam-status-pill {
+    min-height: 30px;
+    padding-inline: 9px;
+    font-size: 10px;
+  }
+  .jam-code-badge {
+    min-height: 42px;
+    gap: 6px;
+    padding-inline: 9px;
+  }
+  .jam-code-badge .jam-caption {
+    display: none;
+  }
+  .jam-code {
+    font-size: 12px;
+  }
+  .jam-copy-label {
+    padding-left: 7px;
+    font-size: 10px;
+  }
+  .jam-room-layout {
+    grid-template-areas:
+      'members'
+      'cover'
+      'scrubber'
+      'transport'
+      'hint'
+      'invite'
+      'queue';
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-top: 12px;
+  }
+  .jam-members-strip {
+    min-height: 54px;
+    padding-left: 8px;
+  }
+  .jam-cover-container {
+    gap: 16px;
+    margin-top: 20px;
+    padding: 8px 4px 0;
+  }
+  .jam-artwork-wrap {
+    width: min(76vw, 330px);
+  }
+  .jam-track-meta {
+    max-width: 440px;
+    padding-inline: 4px;
+    text-align: center;
+  }
+  .jam-track-meta h2 {
+    font-size: clamp(24px, 7vw, 32px);
+  }
+  .jam-scrubber-section {
+    width: min(100%, 500px);
+    margin-top: 20px;
+    padding-inline: 4px;
+  }
+  .jam-transport-row {
+    min-height: 82px;
+    margin-top: 6px;
+  }
+  .jam-invite-strip {
+    padding: 4px 0;
+  }
+  .jam-room-sidebar {
+    margin-top: 20px;
+    padding: 16px;
+  }
+  .jam-queue-list {
+    max-height: none;
+  }
+}

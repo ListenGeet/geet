@@ -1,0 +1,25 @@
+.public-profile-head p {
+  margin: 0;
+  color: var(--text-2);
+}
+.recent-searches {
+  display: grid;
+}
+.recent-searches > div {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+.recent-query {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}

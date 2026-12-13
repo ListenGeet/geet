@@ -1,0 +1,18 @@
+.social-skeleton-avatar,
+.social-skeleton-copy i,
+.social-skeleton-action {
+  background: var(--surface);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+.social-skeleton-avatar {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+}
+.social-skeleton-copy {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  max-width: 240px;
+}

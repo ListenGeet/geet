@@ -1,0 +1,21 @@
+.dialog-backdrop,
+.sheet-backdrop,
+.notifications-sheet-backdrop,
+.suggest-track-backdrop,
+.friend-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+@media (min-width: 640px) {
+  .dialog-backdrop,
+  .notifications-sheet-backdrop,
+  .suggest-track-backdrop,
+  .friend-sheet-backdrop {
+    align-items: center;
+  }
+}

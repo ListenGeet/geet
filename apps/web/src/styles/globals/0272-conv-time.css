@@ -1,0 +1,17 @@
+.conv-time {
+  flex: none;
+  color: var(--text-3);
+  font-size: 11px;
+}
+.conv-preview {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.conversation-unread .conv-preview {
+  color: var(--text);
+  font-weight: 600;
+}

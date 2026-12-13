@@ -1,0 +1,16 @@
+.member-avatar-stacked {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--midnight);
+  margin-left: -8px;
+  object-fit: cover;
+  background: var(--surface);
+}
+.member-avatar-stacked:first-child {
+  margin-left: 0;
+}
+.host-crown-badge {
+  color: var(--accent);
+  margin-left: 4px;
+}

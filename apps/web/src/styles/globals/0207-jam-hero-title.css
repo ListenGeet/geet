@@ -1,0 +1,22 @@
+.jam-hero-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.jam-hero-artist {
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+/* Jam Waveform Scrubber */
+.jam-waveform-scrubber {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 48px;
+  width: 100%;
+  max-width: 400px;
+  margin: 20px auto;
+  cursor: pointer;
+}

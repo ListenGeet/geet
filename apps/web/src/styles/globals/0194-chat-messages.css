@@ -1,0 +1,17 @@
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px var(--gutter);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.message-bubble-wrap {
+  display: flex;
+  flex-direction: column;
+  max-width: 75%;
+}
+.message-bubble-wrap.mine {
+  align-self: flex-end;
+  align-items: flex-end;
+}

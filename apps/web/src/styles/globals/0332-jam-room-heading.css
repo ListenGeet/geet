@@ -1,0 +1,19 @@
+.jam-room-heading strong {
+  color: var(--text);
+  font: 700 18px/1.1 var(--font-display);
+}
+.jam-header-actions {
+  gap: 12px;
+}
+.jam-status-pill {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+}

@@ -1,0 +1,15 @@
+.sheet-tab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.tab-badge {
+  background: var(--raised);
+  color: var(--text-2);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+}
+.sheet-tab.active .tab-badge {
+  background: var(--accent);
+  color: var(--on-accent);
+}
