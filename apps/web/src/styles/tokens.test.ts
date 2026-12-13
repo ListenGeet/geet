@@ -18,6 +18,13 @@ const readGlobalsCss = () => {
 };
 
 describe('design tokens', () => {
+  it('loads design tokens before the app styles', () => {
+    const layout = readFileSync(resolve(process.cwd(), 'src/app/layout.tsx'), 'utf8');
+    expect(layout.indexOf("import '../styles/tokens.css';")).toBeLessThan(
+      layout.indexOf("import '../styles/globals.css';"),
+    );
+  });
+
   it.each([
     ['globals.css', 'src/styles/globals.css'],
     ['admin.css', 'src/styles/admin.css'],

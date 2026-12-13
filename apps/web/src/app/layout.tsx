@@ -12,6 +12,7 @@ import { LocaleProvider } from '@/lib/locale';
 import { cdnAsset } from '@/lib/cdn';
 import { isNonProductionSite } from '@/lib/site';
 import { inter, notoDevanagari, notoGurmukhi, outfit } from './fonts';
+import '../styles/tokens.css';
 import '../styles/globals.css';
 import '../styles/admin.css';
 
