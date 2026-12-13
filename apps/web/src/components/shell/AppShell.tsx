@@ -270,7 +270,7 @@ function Footer() {
           <h2>Listen</h2>
           <Link href="/">Home</Link>
           <Link href="/search">Search</Link>
-          {me?.role === 'admin' ? <Link href="/upload">Upload a song</Link> : null}
+          {me ? <Link href="/upload">Upload a song</Link> : null}
         </div>
         <div>
           <h2>Help</h2>

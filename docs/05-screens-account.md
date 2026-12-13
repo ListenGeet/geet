@@ -47,7 +47,7 @@ Underline tabs: **Playlists · Favourites · Downloads · History**.
 ---
 
 ## Upload `/upload`
-Allowed by `UPLOAD_MODE` (`admin`, `approved`, `anyone`). If not allowed: page "Uploads are limited right now" with a Home button.
+Available to any signed-in user; guests must sign in. The 50 MB file limit, five uploads per day, rate limits, rights confirmation, and moderation/takedown safeguards still apply.
 
 **Step 1: choose a file**
 - Phone: a single large **Choose audio file** primary button and a line "MP3, M4A, AAC, WAV, FLAC, OGG, Opus. Up to {MAX_TRACK_MB} MB." (default 50 MB: also the Supabase free-plan file cap).

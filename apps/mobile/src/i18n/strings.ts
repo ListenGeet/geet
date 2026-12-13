@@ -185,7 +185,6 @@ export const en = {
   'dl.noSpace': 'Not enough space on this device.',
   'dl.signIn': 'Sign in to save songs offline',
   'dl.removed': 'Removed from this device',
-  'up.limited': 'Uploads are limited right now',
   'up.choose': 'Choose audio file',
   'up.hint': 'MP3, M4A, AAC, WAV, FLAC, OGG, Opus. Up to 50 MB.',
   'up.title': 'Title',

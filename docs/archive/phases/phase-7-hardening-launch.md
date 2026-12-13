@@ -32,7 +32,7 @@ Doc 18 (all) · doc 16 (hygiene, checklist, licence) · doc 12 (free-tier budget
 
 ## Your decisions and accounts
 
-- When to go public; whether to switch `UPLOAD_MODE` and to what.
+- Upload access is open to signed-in accounts; retain the current file-size, daily, rate, and copyright safeguards.
 - Whether Vercel stays on Hobby (non-commercial only) or you move to Pro.
 
 ## Prompt

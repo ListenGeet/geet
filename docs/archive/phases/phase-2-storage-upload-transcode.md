@@ -10,13 +10,13 @@ Doc 14 (all) · doc 12 (storage, env) · doc 15 (Uploads, Worker, Catalogue `pla
 ## Build
 
 - [ ] `api/src/lib/storage.ts` with Supabase and B2 implementations behind one interface; signed upload and download; key builders in `packages/shared`; unit tests against a fake S3.
-- [ ] Upload endpoints (`POST /api/uploads`, `/complete`, `GET`, retry, delete own track), checks for `UPLOAD_MODE`, role, size, daily limit, rate limit.
+- [ ] Upload endpoints (`POST /api/uploads`, `/complete`, `GET`, retry, delete own track), checks for sign-in, size, daily limit, and rate limit.
 - [ ] Worker endpoints (`claim`, `heartbeat`, `complete`, `fail`) using `claim_upload_job`; constant-time secret check.
 - [ ] `worker/transcode.mjs`: dependency-free Node script, loop with budget, 3 lanes, ffprobe validation, full AAC 128 kbps, 40 s preview with fade, cover crop 600×600, 64-peak waveform, upload, complete/fail.
 - [ ] Web upload metadata: pin `music-metadata@12.3.5` in `web`, parse the selected `File` with `parseBlob(file)`, and prefill editable title, artist, and album from embedded tags. Clean the filename when title is missing; allow manual entry when tags are absent or parsing fails. Do not query an online catalogue.
 - [ ] `repository_dispatch` trigger sent from `/complete`; `transcode.yml` already in `.github/` (check it matches the script's env names).
 - [ ] `GET /api/tracks/{id}/play` (preview for guests, full for signed-in), `GET /api/cover/{id}` (302, cacheable), egress recording.
-- [ ] Minimal admin-only upload page (`/upload`) with progress and status polling (full design arrives in Phase 3/4; keep it plain but correct).
+- [ ] Minimal signed-in-user upload page (`/upload`) with progress and status polling (full design arrives in Phase 3/4; keep it plain but correct).
 - [ ] Prevent duplicate song files: reserve a SHA-256 source digest atomically before issuing a signed upload URL; reject an existing/in-flight duplicate with 409 and verify the digest again in the worker.
 - [ ] Seed script: 12 generated-tone songs (ffmpeg `sine`), no real music in the repo.
 - [ ] Storage migration procedure is maintained in the private operations repository; add `npm run storage:migrate`.
@@ -41,7 +41,7 @@ Player, catalogue screens, playlists, reports.
 
 - Create the required private B2 bucket(s), application keys limited to each bucket, and CORS rules from doc 14. Keep the B2 spending cap at $0.
 - GitHub: Environments `production` and `dev` with `API_URL`, `WORKER_SECRET`; variable `RUN_SCHEDULED=true`; a fine-grained token with only Actions write for `GH_DISPATCH_TOKEN` (doc 16 checklist).
-- `UPLOAD_MODE=admin`.
+- Current policy allows uploads for any signed-in account; file size, daily, and rate limits remain.
 
 ## Prompt
 

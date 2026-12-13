@@ -65,7 +65,7 @@ Conventions
 | `GET /api/search/history`, `DELETE /api/search/history`, `DELETE /api/search/history/{id}` | Recent searches |
 | `POST /api/downloads/check` `{ ids }` | Returns which saved ids were removed from the catalogue |
 
-## Uploads (user, subject to `UPLOAD_MODE`)
+## Uploads (authenticated users)
 | Method and path | Purpose |
 |---|---|
 | `POST /api/uploads` | Create one track + job from one file's metadata and `{ sha256 }`, return its signed upload URL(s); return `409 duplicate` when the exact file is already present or uploading |

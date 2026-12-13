@@ -49,14 +49,12 @@ export default function UploadPage() {
   const [uploadedTrack, setUploadedTrack] = useState<UploadedTrack | null>(null);
   const [coverUnavailable, setCoverUnavailable] = useState(false);
   const [uploads, setUploads] = useState<UploadRow[]>([]);
-  const [uploadAllowed, setUploadAllowed] = useState<boolean | null>(null);
   const metadataRequest = useRef(0);
 
   const refreshUploads = async () => {
     try {
-      const result = await api<{ items: UploadRow[]; canUpload: boolean }>('/api/uploads');
+      const result = await api<{ items: UploadRow[] }>('/api/uploads');
       setUploads(result.items);
-      setUploadAllowed(result.canUpload);
     } catch {
       /* the upload form remains usable */
     }
@@ -269,11 +267,11 @@ export default function UploadPage() {
         <p>Loading…</p>
       </main>
     );
-  if (!me || uploadAllowed === false)
+  if (!me)
     return (
       <main className="page">
-        <h1>Uploads are limited right now</h1>
-        <p>Sign in as a Geet admin to upload music.</p>
+        <h1>Sign in to upload music</h1>
+        <p>Any signed-in Geet account can upload songs.</p>
       </main>
     );
   return (

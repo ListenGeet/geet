@@ -47,7 +47,7 @@ Not a Spotify clone, not a global catalogue. It only plays songs uploaded to Gee
 | Email | Resend, separate addresses per purpose (security@, hello@, marketing@, copyright@), Clerk emails turned off |
 
 ## Open items (my recommendation first)
-1. **Who may upload.** Start with `UPLOAD_MODE=admin` (only you). Move to `approved` then `anyone` once reports and takedowns have been exercised. Open uploads on a public site is a copyright risk.
+1. **Who may upload.** Any signed-in account may upload. Keep the 50 MB file limit, five uploads per day, rate limits, rights confirmation, and copyright review/takedown safeguards. Anonymous uploads remain unavailable.
 2. **Licence.** AGPL-3.0 for the code; name and logo reserved (see doc 16).
 3. **Vercel Hobby is for non-commercial use.** If Geet ever earns money, move to Pro.
 4. **Language list.** UI languages English, Punjabi, Hindi. Catalogue language tags are free-form per track.

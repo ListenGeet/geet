@@ -104,7 +104,6 @@ API allows only the production origin and explicitly configured preview/local or
 | `CORS_ORIGINS` | | ✔ | Comma separated |
 | `WORKER_SECRET` | | ✔ | Shared with the GitHub transcode workflow |
 | `GH_DISPATCH_TOKEN`, `GH_REPO` | | ✔ | Fine-grained token with only Actions: write on this repo; `owner/name` |
-| `UPLOAD_MODE` | | ✔ | `admin` (recommended start), `approved`, `anyone` |
 | `MAX_TRACK_MB`, `MAX_UPLOADS_PER_DAY` | | ✔ | 50 and 5 |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | | ✔ | Web Push |
 | `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `CLERK_WEBHOOK_SECRET`, `UNSUBSCRIBE_SECRET` | | ✔ | Email (doc 20) |

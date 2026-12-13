@@ -83,5 +83,5 @@ Build in phases. Each phase ends green: `npm run typecheck && npm run lint && np
 
 - Create the two Supabase projects, two B2 buckets (with CORS), Clerk dev and production instances, and the two Vercel projects. Gather the env values from doc 12.
 - Configure the production email domain and sender, then validate non-production email behavior with local or preview configuration (doc 20).
-- Choose `UPLOAD_MODE` (recommended `admin` at first) and the licence.
+- Upload access is open to all signed-in accounts; retain upload limits and rights safeguards.
 - Create the GitHub environments, variable, and token from doc 16.

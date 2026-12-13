@@ -33,7 +33,7 @@ Anything marked later: remote play, paid plans, analytics beyond doc 18.
 
 ## Milestone C: public-launch candidate
 
-Only now consider `UPLOAD_MODE=approved` or `anyone`.
+Current policy allows uploads for any signed-in account, with existing upload and copyright safeguards.
 
 ## Your decisions and accounts
 

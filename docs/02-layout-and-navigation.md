@@ -39,7 +39,7 @@ Content max width inside the main column: 1200 px, left aligned, never centered 
 | Bottom edge | 1 px `line`, appears only after the page has scrolled |
 | Offline | A 28 px coral strip under the bar: "You're offline. Saved songs still play." |
 
-**Account menu** (bottom sheet on phone, popover on desktop). Rows with icons: Profile (user), Upload a song (upload-simple; shown if allowed), Settings (gear), Language (translate) with current value at right, Admin (shield; admins only), About Geet, Sign out (text in `danger`). Header of the sheet: avatar 48, display name, @username.
+**Account menu** (bottom sheet on phone, popover on desktop). Rows with icons: Profile (user), Upload a song (upload-simple; signed-in users), Settings (gear), Language (translate) with current value at right, Admin (shield; admins only), About Geet, Sign out (text in `danger`). Header of the sheet: avatar 48, display name, @username.
 
 ### Mini player (64 px)
 Appears once any song is queued. Hidden on the full player and when nothing has played.
@@ -153,7 +153,7 @@ Layout (desktop: four columns; phone: stacked, 24 px gaps, 1 px line on top, 48 
 | Column | Content |
 |---|---|
 | Brand | `geet-wordmark-white-bars.png` 22 px high. Under it: "Music sounds better together." with "Better Together" in yellow. Nothing else |
-| Listen | Home, Search, Install the app (hidden if not installable), Upload a song (if allowed) |
+| Listen | Home, Search, Install the app (hidden if not installable), Upload a song (signed-in users) |
 | Help | Report a song (explains the Report button), Copyright and takedowns, Contact (mailto), Status (link to the GitHub Pages or Vercel status page if one exists, otherwise omitted) |
 | Legal and open source | Terms, Privacy, Open source (GitHub repo), Licence |
 
@@ -178,7 +178,7 @@ Footer text: Meta size, `text-2`; links underline on hover only.
 | `/chat`, `/chat/[id]` | Messages | gate |
 | `/jam`, `/jam/[id]`, `/j/[code]` | Jam hub, room, join link | gate |
 | `/assistant` | Ask Geet | gate |
-| `/upload` | Upload | by `UPLOAD_MODE` |
+| `/upload` | Upload | signed-in users |
 | `/profile`, `/settings` | Profile and settings (same page, two sections) | gate |
 | `/onboarding` | First-run setup | signed in, once |
 | `/sign-in`, `/sign-up` | Clerk | public |

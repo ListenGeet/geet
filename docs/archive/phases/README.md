@@ -37,4 +37,4 @@ This archive preserves the historical eight-phase build plan. It is reference ma
 - No new paid service. No new dependency without a one-line reason in the PR.
 - Authorize on the server first, then use the service-role client.
 - Keep the reply short: what changed, verify result, anything blocked.
-- **Do not open uploads to other people (`UPLOAD_MODE` other than `admin`) before Phase 6 is accepted.**
+- **Historical launch gate (superseded):** uploads were initially admin-only. Current policy allows any signed-in user, with existing size, daily, rate, and copyright safeguards.

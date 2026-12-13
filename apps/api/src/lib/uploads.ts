@@ -21,13 +21,8 @@ export function row<T>(
   return result.data as T;
 }
 
-export function mayUpload(profile: ProfileRow): boolean {
-  const mode = process.env.UPLOAD_MODE ?? 'admin';
-  return (
-    mode === 'anyone' ||
-    (mode === 'approved' && profile.role !== 'user') ||
-    (mode === 'admin' && profile.role === 'admin')
-  );
+export function mayUpload(profile: Pick<ProfileRow, 'role'>): boolean {
+  return profile.role === 'user' || profile.role === 'uploader' || profile.role === 'admin';
 }
 
 export async function createUpload(

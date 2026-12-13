@@ -11,7 +11,8 @@ export const dynamic = 'force-dynamic';
 export const POST = withUser(async (request, { profile }) => {
   const throttle = await limited(request, `upload:${profile.id}`, 10, 60);
   if (throttle) return throttle;
-  if (!mayUpload(profile)) return fail(request, 'forbidden', 'Uploads are limited right now.');
+  if (!mayUpload(profile))
+    return fail(request, 'forbidden', 'Uploads are not available for this account.');
   const read = await readJson(request);
   if ('response' in read) return read.response;
   const body = read.body as Record<string, unknown>;
