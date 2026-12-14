@@ -78,20 +78,18 @@ export default async function Page({ params }: { params: Promise<RouteParams> })
   };
 
   return (
-    <div className="geet-docs-page">
+    <DocsPage toc={data.toc} className="geet-docs-page" footer={{ enabled: false }}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
         }}
       />
-      <DocsPage toc={data.toc}>
-        <DocsTitle>{page.data.title}</DocsTitle>
-        {page.data.description ? <DocsDescription>{page.data.description}</DocsDescription> : null}
-        <DocsBody>
-          <MDXContent components={getMDXComponents()} />
-        </DocsBody>
-      </DocsPage>
+      <DocsTitle>{page.data.title}</DocsTitle>
+      {page.data.description ? <DocsDescription>{page.data.description}</DocsDescription> : null}
+      <DocsBody>
+        <MDXContent components={getMDXComponents()} />
+      </DocsBody>
 
       {(previous || next) && (
         <nav aria-label="Page navigation" className="geet-doc-footer">
@@ -112,6 +110,6 @@ export default async function Page({ params }: { params: Promise<RouteParams> })
       <a className="geet-edit-link" href={editUrl} rel="noreferrer" target="_blank">
         Edit this page on GitHub
       </a>
-    </div>
+    </DocsPage>
   );
 }

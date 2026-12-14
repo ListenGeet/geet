@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -47,4 +47,11 @@ test('discovery guide explains the refreshed, language-filtered Home section', (
   const content = readFileSync(path.join(docsDir, 'search-and-discovery.mdx'), 'utf8');
   assert.match(content, /\*\*Discover\*\* section with a fresh random selection/);
   assert.match(content, /Home language filter also applies to Discover/);
+});
+
+test('docs pages do not repeat the title rendered by DocsTitle', () => {
+  for (const file of readdirSync(docsDir).filter((name) => name.endsWith('.mdx'))) {
+    const content = readFileSync(path.join(docsDir, file), 'utf8');
+    assert.doesNotMatch(content, /^# /m, `${file} contains a duplicate page title`);
+  }
 });
