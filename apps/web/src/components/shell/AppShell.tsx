@@ -7,6 +7,7 @@ import {
   Books,
   Bell,
   ChatCircleDots,
+  DotsThree,
   FacebookLogo,
   House,
   GithubLogo,
@@ -219,6 +220,30 @@ function NavItems({
           </Link>
         );
       })}
+      {mode === 'bottom' ? (
+        <details className="mobile-more">
+          <summary className="nav-item">
+            <span className="tab-icon">
+              <Icon icon={DotsThree} />
+            </span>
+            <span className="nav-label">More</span>
+          </summary>
+          <div className="mobile-more-menu" role="group" aria-label="More links">
+            <a href="https://docs.listengeet.com" target="_blank" rel="noopener noreferrer">
+              Docs
+            </a>
+            <a href="https://github.com/ListenGeet/geet" target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+            <a href="https://docs.listengeet.com/faq" target="_blank" rel="noopener noreferrer">
+              FAQ
+            </a>
+            <a href="https://docs.listengeet.com" target="_blank" rel="noopener noreferrer">
+              Help
+            </a>
+          </div>
+        </details>
+      ) : null}
     </nav>
   );
 }
@@ -274,12 +299,25 @@ function Footer() {
         </div>
         <div>
           <h2>Help</h2>
+          <a href="https://docs.listengeet.com/faq" target="_blank" rel="noopener noreferrer">
+            FAQ
+          </a>
+          <a href="https://docs.listengeet.com" target="_blank" rel="noopener noreferrer">
+            Help
+          </a>
           <Link href="/copyright">Report a song</Link>
           <Link href="/copyright">Copyright and takedowns</Link>
           <a href="mailto:hello@listengeet.com">Contact</a>
         </div>
         <div>
-          <h2>Legal and open source</h2>
+          <h2>About and open source</h2>
+          <Link href="/about">About Geet</Link>
+          <a href="https://docs.listengeet.com" target="_blank" rel="noopener noreferrer">
+            Docs
+          </a>
+          <a href="https://github.com/ListenGeet/geet" target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/copyright">Licence</Link>
@@ -564,7 +602,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     pathname === '/' ||
     pathname.startsWith('/t/') ||
     pathname.startsWith('/u/') ||
-    ['/terms', '/privacy', '/copyright'].includes(pathname);
+    ['/about', '/terms', '/privacy', '/copyright'].includes(pathname);
 
   useEffect(() => {
     if (status !== 'ready' || adminPage) return;

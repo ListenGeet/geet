@@ -44,7 +44,6 @@ const config: NextConfig = {
         '/onboarding/:path*',
         '/offline',
         '/offline.html',
-        '/playlist/:path*',
         '/profile/:path*',
         '/reports/:path*',
         '/sign-in/:path*',

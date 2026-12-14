@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getSeoCatalogPage, SEO_SITE, SEO_SITEMAP_PAGE_SIZE } from '@/lib/seo-sitemap';
 
-const staticPaths = ['/', '/search', '/terms', '/privacy', '/copyright'];
+const staticPaths = ['/', '/about', '/search', '/terms', '/privacy', '/copyright'];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = staticPaths.map((path) => ({

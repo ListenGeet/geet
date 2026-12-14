@@ -13,7 +13,7 @@ Discover music, share songs, build playlists and listen together.
 [![Node](https://img.shields.io/badge/node-%3E%3D22.12-339933)](.nvmrc)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-**[Listen at listengeet.com](https://listengeet.com)** · [Run locally](#run-locally) · [Documentation](#documentation) · [Contribute](#contributing)
+**[Listen at listengeet.com](https://listengeet.com)** · [User docs](https://docs.listengeet.com) · [Run locally](#run-locally) · [Documentation](#documentation) · [Contribute](#contributing)
 
 </div>
 
@@ -27,16 +27,15 @@ Browsing is open to everyone. A free account lets you hear full songs, build pla
 
 ## Features
 
-| Feature                      | What you can do                                                      |
-| ---------------------------- | -------------------------------------------------------------------- |
-| **Listen together**          | Join synchronized listening sessions with friends and shared queues  |
-| **Share songs**              | Send a link to a song page showing artist, album, language and genre |
-| **Playlists and favourites** | Save songs and collect them around an artist, mood or occasion       |
-| **History and daily mixes**  | Return to what you played and get fresh mixes                        |
-| **Search and discovery**     | Find songs by title or artist; browse new, popular and artist pages  |
-| **Installable app**          | Add the web app to your phone's home screen                          |
-
-Offline listening is part of the product plan.
+| Feature                      | What you can do                                                         |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| **Listen together**          | Join synchronized listening sessions with friends and shared queues     |
+| **Share songs**              | Send a link to a song page showing artist, album, language and genre    |
+| **Playlists and favourites** | Save songs and collect them around an artist, mood or occasion          |
+| **History and daily mixes**  | Return to what you played and get fresh mixes                           |
+| **Search and discovery**     | Find songs by title or artist; browse new, popular and artist pages     |
+| **Offline listening**        | Save songs to your library and play them without an internet connection |
+| **Installable app**          | Add the web app to your phone's home screen                             |
 
 ## Tech stack
 
@@ -109,6 +108,7 @@ npm run dev --workspace=@geet/api   # http://localhost:3001/api/health
 
 | Topic          | Document                                                                       |
 | -------------- | ------------------------------------------------------------------------------ |
+| User guides    | [Geet user docs](https://docs.listengeet.com)                                  |
 | Product scope  | [Product brief](docs/00-product-brief.md)                                      |
 | Design         | [Brand and design system](docs/01-brand-and-design-system.md)                  |
 | Infrastructure | [Architecture, hosting and DNS](docs/12-architecture-hosting-dns.md)           |
@@ -122,6 +122,8 @@ npm run dev --workspace=@geet/api   # http://localhost:3001/api/health
 | Licensing      | [Third-party license list](THIRD_PARTY_LICENSES.md)                            |
 
 ## FAQ
+
+For help using Geet, see the [online FAQ](https://docs.listengeet.com/faq).
 
 ### Is Geet free?
 
@@ -141,7 +143,7 @@ Yes. The source code is licensed under AGPL-3.0-only. The Geet name and brand as
 
 ### Can artists add their music?
 
-Artist uploads are opening soon. Email [hello@listengeet.com](mailto:hello@listengeet.com).
+Yes. Sign in, open **Upload a song**, and upload music you made or have permission to share. Uploads are checked before they become playable.
 
 ### How do I report a song?
 
