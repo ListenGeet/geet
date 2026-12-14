@@ -1,7 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/docs/page';
+import {
+  DocsBody,
+  DocsDescription,
+  DocsPage,
+  DocsTitle,
+  MarkdownCopyButton,
+  ViewOptionsPopover,
+} from 'fumadocs-ui/layouts/docs/page';
 import { getMDXComponents } from '@/mdx-components';
 import { source } from '@/lib/source';
 
@@ -57,6 +64,8 @@ export default async function Page({ params }: { params: Promise<RouteParams> })
   const previous = currentIndex > 0 ? allPages[currentIndex - 1] : undefined;
   const next = currentIndex >= 0 ? allPages[currentIndex + 1] : undefined;
   const editUrl = `https://github.com/listengeet/geet/edit/main/apps/docs/content/docs/${route.slug.join('/')}.mdx`;
+  const sourceUrl = `https://github.com/listengeet/geet/blob/main/apps/docs/content/docs/${route.slug.join('/')}.mdx`;
+  const markdownUrl = `${page.url.replace(/^\/docs/, '')}.md`;
   const MDXContent = data.body;
   const structuredData = {
     '@context': 'https://schema.org',
@@ -87,6 +96,16 @@ export default async function Page({ params }: { params: Promise<RouteParams> })
       />
       <DocsTitle>{page.data.title}</DocsTitle>
       {page.data.description ? <DocsDescription>{page.data.description}</DocsDescription> : null}
+      <div className="flex flex-wrap gap-2">
+        <MarkdownCopyButton markdownUrl={markdownUrl}>Copy Markdown</MarkdownCopyButton>
+        <ViewOptionsPopover
+          markdownUrl={markdownUrl}
+          githubUrl={sourceUrl}
+          pageUrl={`https://docs.listengeet.com${page.url}`}
+        >
+          View options
+        </ViewOptionsPopover>
+      </div>
       <DocsBody>
         <MDXContent components={getMDXComponents()} />
       </DocsBody>
