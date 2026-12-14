@@ -22,7 +22,7 @@ test('new how-to pages are listed in docs navigation', () => {
 
 test('guides include the requested user actions', () => {
   const sections = [
-    ['getting-started.mdx', 'Sign up on Android', 'Sign in on Android'],
+    ['index.mdx', 'Sign up on Android', 'Sign in on Android'],
     ['account-privacy.mdx', 'Change your username', 'Delete your account'],
     ['playlists.mdx', 'Create a playlist', 'Add a song', 'Share a playlist'],
     ['offline-listening.mdx', 'Save a song for offline listening'],
@@ -40,6 +40,15 @@ test('guides include the requested user actions', () => {
       assert.ok(content.includes(`## ${heading}`), `${heading} is missing from ${file}`);
     }
     assert.doesNotMatch(content, /\biOS\b/i, `${file} must not describe iOS`);
+  }
+});
+
+test('getting started is the root page and documentation links use root paths', () => {
+  assert.equal(meta.pages[0], 'index');
+  for (const file of readdirSync(docsDir).filter((name) => name.endsWith('.mdx'))) {
+    const content = readFileSync(path.join(docsDir, file), 'utf8');
+    assert.doesNotMatch(content, /\]\(\/docs\//, `${file} has a legacy /docs link`);
+    assert.doesNotMatch(content, /\]\(\/help\//, `${file} has a legacy /help link`);
   }
 });
 

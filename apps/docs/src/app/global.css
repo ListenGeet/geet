@@ -114,254 +114,73 @@ html:not(.dark) .geet-wordmark-light {
   display: block;
 }
 
-.geet-home {
-  width: min(100% - 40px, 1120px);
+.geet-not-found {
+  width: min(100% - 32px, 42rem);
   margin-inline: auto;
-  padding: clamp(48px, 9vw, 108px) 0 64px;
+  padding: clamp(64px, 12vh, 112px) 0;
 }
 
-.geet-home-hero {
-  max-width: 760px;
-  margin-bottom: 64px;
-}
-
-.geet-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--color-fd-muted-foreground);
-  font-size: 0.75rem;
-  font-weight: 650;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.geet-eyebrow::before {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--geet-accent);
-  content: '';
-}
-
-.geet-home h1 {
-  max-width: 760px;
-  margin: 20px 0 18px;
-  font-size: clamp(2.75rem, 7vw, 5.5rem);
-  font-weight: 720;
-  letter-spacing: -0.065em;
-  line-height: 0.99;
-}
-
-.geet-home h1 span {
+.geet-not-found-code {
+  margin: 0 0 12px;
   color: var(--geet-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
 }
 
-.geet-home-lede {
-  max-width: 620px;
+.geet-not-found h1 {
+  max-width: 18ch;
+  margin: 0;
+  font-size: clamp(2.25rem, 8vw, 4rem);
+  font-weight: 720;
+  letter-spacing: -0.06em;
+  line-height: 1.02;
+}
+
+.geet-not-found-description {
+  max-width: 42ch;
+  margin: 18px 0 28px;
   color: var(--color-fd-muted-foreground);
-  font-size: clamp(1.05rem, 2vw, 1.2rem);
-  line-height: 1.75;
+  line-height: 1.7;
 }
 
-.geet-home-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 28px;
+.geet-not-found-actions {
+  display: grid;
+  gap: 10px;
+  max-width: 24rem;
 }
 
-.geet-button {
+.geet-not-found-action {
   display: inline-flex;
-  min-height: 46px;
+  min-height: 48px;
   align-items: center;
   justify-content: center;
-  gap: 9px;
   border: 1px solid var(--color-fd-border);
   border-radius: 8px;
-  padding: 0 17px;
+  background: var(--color-fd-card);
+  padding: 10px 16px;
   color: var(--color-fd-foreground);
-  font-size: 0.92rem;
-  font-weight: 620;
+  font: inherit;
+  font-weight: 600;
   text-decoration: none;
   transition:
     border-color 140ms ease,
-    background-color 140ms ease,
-    transform 140ms ease;
+    background-color 140ms ease;
 }
 
-.geet-button:hover {
+.geet-not-found-action:hover {
   border-color: var(--geet-accent);
-  transform: translateY(-1px);
+  background: var(--color-fd-muted);
 }
 
-.geet-button-primary {
+.geet-not-found-action-primary {
   border-color: var(--geet-accent);
   background: var(--geet-accent);
   color: #111;
 }
 
-.geet-command {
-  display: flex;
-  width: min(100%, 570px);
-  min-height: 56px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 18px;
-  border: 1px solid var(--color-fd-border);
-  border-radius: 9px;
-  background: var(--color-fd-card);
-  padding: 8px 10px 8px 16px;
-}
-
-.geet-command code {
-  min-width: 0;
-  flex: 1 1 auto;
-  overflow: auto;
-  color: var(--color-fd-foreground);
-  font-size: 0.85rem;
-  white-space: nowrap;
-}
-
-.geet-command button {
-  flex: 0 0 auto;
-  min-height: 44px;
-  min-width: 48px;
-  border: 1px solid var(--color-fd-border);
-  border-radius: 6px;
-  background: transparent;
-  padding: 7px 10px;
-  color: var(--color-fd-muted-foreground);
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.8rem;
-}
-
-.geet-section-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 18px;
-}
-
-.geet-section-heading h2 {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-
-.geet-section-heading p {
-  margin: 0;
-  color: var(--color-fd-muted-foreground);
-  font-size: 0.9rem;
-}
-
-.geet-guide-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.geet-guide-card {
-  position: relative;
-  min-height: 150px;
-  border: 1px solid var(--color-fd-border);
-  border-radius: 10px;
-  background: var(--color-fd-card);
-  padding: 22px;
-  color: inherit;
-  text-decoration: none;
-  transition:
-    border-color 140ms ease,
-    background-color 140ms ease,
-    transform 140ms ease;
-}
-
-.geet-guide-card:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--geet-accent) 60%, var(--color-fd-border));
-  background: var(--color-fd-muted);
-}
-
-.geet-guide-card h3 {
-  margin: 14px 0 7px;
-  font-size: 1rem;
-  font-weight: 650;
-}
-
-.geet-guide-card p {
-  max-width: 44ch;
-  margin: 0;
-  color: var(--color-fd-muted-foreground);
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
-
-.geet-home-about {
-  max-width: 760px;
-  margin-top: 64px;
-}
-
-.geet-home-about h2 {
-  margin: 0 0 16px;
-  font-size: clamp(1.35rem, 2.5vw, 1.65rem);
-  font-weight: 660;
-  letter-spacing: -0.03em;
-}
-
-.geet-home-about p {
-  margin: 0 0 14px;
-  color: var(--color-fd-muted-foreground);
-  font-size: 0.98rem;
-  line-height: 1.8;
-}
-
-.geet-home-about a {
-  color: var(--color-fd-foreground);
-  text-decoration-color: var(--geet-accent);
-  text-underline-offset: 3px;
-}
-
-.geet-home-about a:hover {
-  color: var(--geet-accent);
-}
-
-.geet-card-mark {
-  display: inline-flex;
-  width: 32px;
-  height: 32px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--geet-accent) 15%, var(--color-fd-card));
-  color: var(--geet-accent);
-}
-
-.geet-card-arrow {
-  position: absolute;
-  top: 22px;
-  right: 22px;
-  color: var(--color-fd-muted-foreground);
-}
-
-.geet-home-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 56px;
-  border-top: 1px solid var(--color-fd-border);
-  padding-top: 20px;
-  color: var(--color-fd-muted-foreground);
-  font-size: 0.84rem;
-}
-
-.geet-home-footer a {
-  color: inherit;
-  text-underline-offset: 3px;
+.geet-not-found-action-primary:hover {
+  background: color-mix(in srgb, var(--geet-accent) 88%, white);
 }
 
 .geet-docs-page {
@@ -505,56 +324,12 @@ html:not(.dark) .geet-wordmark-light {
     --fd-nav-height: 56px;
   }
 
-  .geet-home {
-    width: min(100% - 32px, 1120px);
-    padding-top: 44px;
-  }
-
-  .geet-home-hero {
-    margin-bottom: 48px;
-  }
-
-  .geet-home-about {
-    margin-top: 48px;
-  }
-
-  .geet-section-heading {
-    display: block;
-  }
-
-  .geet-section-heading p {
-    margin-top: 6px;
-  }
-
-  .geet-guide-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .geet-guide-card {
-    min-height: 132px;
-    padding: 18px;
-  }
-
-  .geet-command {
-    gap: 8px;
-    padding-left: 12px;
-  }
-
-  .geet-command code {
-    font-size: 0.76rem;
-  }
-
   .geet-docs-page article {
     max-width: calc(100vw - 32px);
   }
 
   .geet-docs-page :is(pre, figure, table) {
     max-width: calc(100vw - 32px);
-  }
-
-  .geet-card-arrow {
-    top: 18px;
-    right: 18px;
   }
 
   .geet-doc-footer {

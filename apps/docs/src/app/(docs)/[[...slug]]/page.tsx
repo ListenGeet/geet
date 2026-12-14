@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import {
   DocsBody,
   DocsDescription,
@@ -15,8 +15,7 @@ import { source } from '@/lib/source';
 type RouteParams = { slug?: string[] };
 
 function getPage(params: RouteParams) {
-  if (!params.slug?.length) return undefined;
-  return source.getPage(params.slug);
+  return source.getPage(params.slug ?? []);
 }
 
 export async function generateMetadata({
@@ -53,19 +52,18 @@ export async function generateMetadata({
 
 export default async function Page({ params }: { params: Promise<RouteParams> }) {
   const route = await params;
-  if (!route.slug?.length) redirect('/docs/getting-started');
-
   const page = getPage(route);
   if (!page) notFound();
 
   const data = await page.data.load();
+  const slug = route.slug?.length ? route.slug.join('/') : 'index';
   const allPages = source.getPages();
   const currentIndex = allPages.findIndex((item) => item.url === page.url);
   const previous = currentIndex > 0 ? allPages[currentIndex - 1] : undefined;
   const next = currentIndex >= 0 ? allPages[currentIndex + 1] : undefined;
-  const editUrl = `https://github.com/listengeet/geet/edit/main/apps/docs/content/docs/${route.slug.join('/')}.mdx`;
-  const sourceUrl = `https://github.com/listengeet/geet/blob/main/apps/docs/content/docs/${route.slug.join('/')}.mdx`;
-  const markdownUrl = `${page.url.replace(/^\/docs/, '')}.md`;
+  const editUrl = `https://github.com/listengeet/geet/edit/main/apps/docs/content/docs/${slug}.mdx`;
+  const sourceUrl = `https://github.com/listengeet/geet/blob/main/apps/docs/content/docs/${slug}.mdx`;
+  const markdownUrl = page.url === '/' ? '/index.md' : `${page.url}.md`;
   const MDXContent = data.body;
   const structuredData = {
     '@context': 'https://schema.org',
