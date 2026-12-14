@@ -195,6 +195,71 @@ export async function uploadedTrackIds(id: string): Promise<string[]> {
   return (rows ?? []).map((r) => r.id);
 }
 
+export interface StorageCleanupJob {
+  id: string;
+  track_id: string;
+  paths: string[];
+}
+
+export async function trackStatus(trackId: string): Promise<string | null> {
+  const row = check<{ status: string }>(
+    await db().from('tracks').select('status').eq('id', trackId).maybeSingle(),
+    'track status',
+  );
+  return row?.status ?? null;
+}
+
+export async function pendingStorageCleanup(profileId: string): Promise<StorageCleanupJob[]> {
+  const rows = check<StorageCleanupJob[]>(
+    await db()
+      .from('account_storage_cleanup')
+      .select('id,track_id,paths')
+      .eq('profile_id', profileId)
+      .order('created_at', { ascending: true }),
+    'storage cleanup read',
+  );
+  return rows ?? [];
+}
+
+export async function createStorageCleanup(
+  profileId: string,
+  trackId: string,
+  paths: string[],
+): Promise<StorageCleanupJob> {
+  const row = check<StorageCleanupJob>(
+    await db()
+      .from('account_storage_cleanup')
+      .insert({ profile_id: profileId, track_id: trackId, paths })
+      .select('id,track_id,paths')
+      .single(),
+    'storage cleanup create',
+  );
+  if (!row) throw new Error('storage cleanup create returned no row');
+  return row;
+}
+
+export async function updateStorageCleanup(
+  id: string,
+  profileId: string,
+  paths: string[],
+): Promise<void> {
+  check(
+    await db()
+      .from('account_storage_cleanup')
+      .update({ paths })
+      .eq('id', id)
+      .eq('profile_id', profileId),
+    'storage cleanup update',
+  );
+}
+
+export async function deleteStorageCleanup(id: string, profileId: string): Promise<void> {
+  check(
+    await db().from('account_storage_cleanup').delete().eq('id', id).eq('profile_id', profileId),
+    'storage cleanup delete',
+  );
+}
+
 export async function removeTrack(trackId: string, adminId: string | null): Promise<string[]> {
   const paths = check<string[]>(
     await db().rpc('remove_track', { p_track: trackId, p_admin: adminId }),

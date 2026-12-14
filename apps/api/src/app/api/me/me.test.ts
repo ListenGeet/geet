@@ -10,12 +10,22 @@ const repo = vi.hoisted(() => ({
   deleteProfile: vi.fn(),
   uploadedTrackIds: vi.fn(),
   removeTrack: vi.fn(),
+  trackStatus: vi.fn(),
+  pendingStorageCleanup: vi.fn(),
+  createStorageCleanup: vi.fn(),
+  updateStorageCleanup: vi.fn(),
+  deleteStorageCleanup: vi.fn(),
   writeUsername: vi.fn(),
   usernameOwner: vi.fn(),
 }));
 const deleteUser = vi.hoisted(() => vi.fn());
+const trackStorage = vi.hoisted(() => ({
+  trackStoragePaths: vi.fn(),
+  removeStoredTrackPathsWithRetry: vi.fn(),
+}));
 vi.mock('@/lib/auth', () => ({ authenticate }));
 vi.mock('@/lib/repo', () => repo);
+vi.mock('@/lib/track-storage', () => trackStorage);
 vi.mock('@/lib/clerk', async (orig) => ({
   ...(await orig<typeof import('@/lib/clerk')>()),
   clerk: () => ({ users: { deleteUser } }),
@@ -63,6 +73,22 @@ beforeEach(() => {
   repo.rateLimitHit.mockResolvedValue(true);
   repo.profileBySubject.mockResolvedValue(profile);
   repo.counts.mockResolvedValue({ favourites: 0, playlists: 0, friends: 0 });
+  repo.uploadedTrackIds.mockResolvedValue([]);
+  repo.removeTrack.mockResolvedValue([]);
+  repo.pendingStorageCleanup.mockResolvedValue([]);
+  repo.trackStatus.mockResolvedValue('ready');
+  repo.createStorageCleanup.mockImplementation(
+    async (profileId: string, trackId: string, paths: string[]) => ({
+      id: `cleanup-${trackId}`,
+      track_id: trackId,
+      paths,
+      profile_id: profileId,
+    }),
+  );
+  repo.updateStorageCleanup.mockResolvedValue(undefined);
+  repo.deleteStorageCleanup.mockResolvedValue(undefined);
+  trackStorage.trackStoragePaths.mockResolvedValue([]);
+  trackStorage.removeStoredTrackPathsWithRetry.mockResolvedValue(undefined);
   process.env.CORS_ORIGINS = 'http://localhost:3000';
 });
 
@@ -183,12 +209,61 @@ describe('DELETE /api/me', () => {
     expect(repo.deleteProfile).toHaveBeenCalledWith('p1');
     expect(deleteUser).toHaveBeenCalledWith('user_1');
   });
-  it('removes the person’s uploads when they choose to', async () => {
-    repo.uploadedTrackIds.mockResolvedValue(['t1', 't2']);
-    repo.removeTrack.mockResolvedValue([]);
-    await DELETE(call('DELETE', { confirm: 'DELETE', deleteUploads: true }));
-    expect(repo.removeTrack).toHaveBeenCalledTimes(2);
+  it('removes uploaded storage paths and retains a retry record until storage succeeds', async () => {
+    repo.uploadedTrackIds.mockResolvedValue(['t1']);
+    trackStorage.trackStoragePaths.mockResolvedValue(['tracks/t1/full.m4a']);
+    repo.removeTrack.mockResolvedValue(['tracks/t1/custom.m4a']);
+
+    const res = await DELETE(call('DELETE', { confirm: 'DELETE', deleteUploads: true }));
+
+    expect(res.status).toBe(200);
+    expect(repo.createStorageCleanup).toHaveBeenCalledWith('p1', 't1', ['tracks/t1/full.m4a']);
+    expect(repo.updateStorageCleanup).toHaveBeenCalledWith('cleanup-t1', 'p1', [
+      'tracks/t1/full.m4a',
+      'tracks/t1/custom.m4a',
+    ]);
+    expect(trackStorage.removeStoredTrackPathsWithRetry).toHaveBeenCalledWith([
+      'tracks/t1/full.m4a',
+      'tracks/t1/custom.m4a',
+    ]);
+    expect(repo.deleteStorageCleanup).toHaveBeenCalledWith('cleanup-t1', 'p1');
     expect(repo.deleteProfile).toHaveBeenCalled();
+  });
+  it('retries saved storage cleanup before deleting the account even if uploads are now kept', async () => {
+    repo.pendingStorageCleanup.mockResolvedValue([
+      { id: 'cleanup-old', track_id: 't-old', paths: ['tracks/t-old/full.m4a'] },
+    ]);
+    repo.trackStatus.mockResolvedValue('removed');
+    repo.uploadedTrackIds.mockResolvedValue([]);
+
+    const res = await DELETE(call('DELETE', { confirm: 'DELETE', deleteUploads: false }));
+
+    expect(res.status).toBe(200);
+    expect(repo.removeTrack).not.toHaveBeenCalled();
+    expect(trackStorage.removeStoredTrackPathsWithRetry).toHaveBeenCalledWith([
+      'tracks/t-old/full.m4a',
+    ]);
+    expect(repo.deleteStorageCleanup).toHaveBeenCalledWith('cleanup-old', 'p1');
+    expect(repo.deleteProfile).toHaveBeenCalled();
+  });
+  it('keeps the saved paths and account when storage deletion still fails after retry', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      repo.uploadedTrackIds.mockResolvedValue(['t1']);
+      trackStorage.trackStoragePaths.mockResolvedValue(['tracks/t1/full.m4a']);
+      repo.removeTrack.mockResolvedValue(['tracks/t1/custom.m4a']);
+      trackStorage.removeStoredTrackPathsWithRetry.mockRejectedValue(new Error('storage offline'));
+
+      const res = await DELETE(call('DELETE', { confirm: 'DELETE', deleteUploads: true }));
+
+      expect(res.status).toBe(500);
+      expect(repo.createStorageCleanup).toHaveBeenCalled();
+      expect(repo.deleteStorageCleanup).not.toHaveBeenCalled();
+      expect(repo.deleteProfile).not.toHaveBeenCalled();
+      expect(deleteUser).not.toHaveBeenCalled();
+    } finally {
+      err.mockRestore();
+    }
   });
   it('reports a failure when Clerk cannot delete, so the person can retry', async () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});

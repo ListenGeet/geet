@@ -1,8 +1,7 @@
-import { coverKey, incomingKey, trackFileKey } from '@geet/shared';
 import { db } from '@/lib/db';
 import { fail, ok, readJson } from '@/lib/http';
-import { removeTrack } from '@/lib/repo';
 import { storage } from '@/lib/storage';
+import { removeTrackObjects } from '@/lib/track-storage';
 import { dispatchTranscode } from '@/lib/uploads';
 import { fetchPerson } from '@/lib/clerk';
 import { sendTemplate } from '@/lib/email/send';
@@ -151,26 +150,7 @@ function validPromo(body: Record<string, unknown>) {
 }
 
 async function removeObjects(trackId: string, adminId: string) {
-  const { data: track, error: trackError } = await db()
-    .from('tracks')
-    .select('uploader_id')
-    .eq('id', trackId)
-    .maybeSingle();
-  if (trackError) throw new Error(`admin track owner: ${trackError.message}`);
-  const { data: files, error } = await db()
-    .from('track_files')
-    .select('path')
-    .eq('track_id', trackId);
-  if (error) throw new Error(`admin track files: ${error.message}`);
-  const paths = [
-    trackFileKey(trackId, 'full'),
-    trackFileKey(trackId, 'preview'),
-    coverKey(trackId),
-    ...(track?.uploader_id ? [incomingKey(track.uploader_id, trackId)] : []),
-    ...(files ?? []).map((file) => file.path),
-  ];
-  const storedPaths = await removeTrack(trackId, adminId);
-  await storage().remove([...new Set([...paths, ...storedPaths])]);
+  await removeTrackObjects(trackId, adminId);
 }
 
 export const GET = withUser(

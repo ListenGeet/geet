@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useMe } from '@/components/auth/MeProvider';
 import { useLocale } from '@/lib/locale';
+import { ApiError } from '@/lib/api';
 import { offlineUsage, readOffline, removeOffline } from '@/lib/offline';
 import type { SignInDeviceItem, UserSummary } from '@geet/shared';
 
@@ -30,6 +31,7 @@ export default function ProfilePage() {
   const { language, setLanguage } = useLocale();
   const [message, setMessage] = useState('');
   const [working, setWorking] = useState(false);
+  const [username, setUsername] = useState('');
   const [downloadBytes, setDownloadBytes] = useState(0);
   const [canUpload, setCanUpload] = useState(false);
   const [uploadRows, setUploadRows] = useState<
@@ -50,6 +52,10 @@ export default function ProfilePage() {
   useEffect(() => {
     void offlineUsage().then(setDownloadBytes);
   }, []);
+
+  useEffect(() => {
+    setUsername(me?.username ?? '');
+  }, [me?.username]);
 
   const loadDevices = async () => {
     if (status !== 'ready') return;
@@ -125,6 +131,26 @@ export default function ProfilePage() {
       setMessage('Settings saved.');
     } catch {
       setMessage('Could not save this setting.');
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  async function changeUsername() {
+    setWorking(true);
+    setMessage('');
+    try {
+      const result = await api<{ username: string }>('/api/me/username', {
+        method: 'PUT',
+        body: { username },
+      });
+      setUsername(result.username);
+      await refresh();
+      setMessage('Username changed.');
+    } catch (error) {
+      setMessage(
+        error instanceof ApiError ? error.message : 'Could not change your username. Try again.',
+      );
     } finally {
       setWorking(false);
     }
@@ -273,6 +299,30 @@ export default function ProfilePage() {
           {message}
         </p>
       ) : null}
+
+      <section className="settings-section">
+        <h2>Username</h2>
+        <label className="field">
+          <span className="field-label">Username</span>
+          <input
+            autoComplete="username"
+            autoCapitalize="none"
+            maxLength={20}
+            value={username}
+            disabled={working}
+            onChange={(event) => setUsername(event.target.value)}
+          />
+        </label>
+        <p className="hint-text">You can change your username once every 30 days.</p>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          disabled={working || !username.trim() || username === me.username}
+          onClick={() => void changeUsername()}
+        >
+          Change username
+        </button>
+      </section>
 
       <section className="settings-section">
         <h2>Language</h2>

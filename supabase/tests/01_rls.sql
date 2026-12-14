@@ -55,6 +55,11 @@ insert into email_campaigns (template, subject) values ('marketing-announcement'
 select t.assert(
   not exists (select 1 from pg_tables where schemaname = 'public' and not rowsecurity),
   'RLS is enabled on every table in public');
+select t.assert(
+  not has_table_privilege('anon', 'public.account_storage_cleanup', 'SELECT')
+    and not has_table_privilege('authenticated', 'public.account_storage_cleanup', 'SELECT')
+    and has_table_privilege('service_role', 'public.account_storage_cleanup', 'INSERT'),
+  'account storage cleanup is server-only');
 
 -- Another user cannot read favourites, playlists, history.
 select t.as_user('user_b');

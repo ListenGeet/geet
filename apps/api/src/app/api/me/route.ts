@@ -3,6 +3,7 @@ import { clerk } from '@/lib/clerk';
 import { fail, ok, readJson } from '@/lib/http';
 import { patchToColumns, toMe } from '@/lib/me';
 import * as repo from '@/lib/repo';
+import { removeStoredTrackPathsWithRetry, trackStoragePaths } from '@/lib/track-storage';
 import { preflight } from '@/lib/cors';
 import { serverError, withUser } from '@/lib/route';
 
@@ -27,6 +28,33 @@ export const PATCH = withUser(async (request, { profile }) => {
   return ok(request, toMe(next, await repo.counts(profile.id)));
 });
 
+async function finishStorageCleanup(
+  job: repo.StorageCleanupJob,
+  profileId: string,
+  returnedPaths: string[],
+) {
+  const paths = [...new Set([...job.paths, ...returnedPaths])];
+  await repo.updateStorageCleanup(job.id, profileId, paths);
+  await removeStoredTrackPathsWithRetry(paths);
+  await repo.deleteStorageCleanup(job.id, profileId);
+}
+
+async function retryPendingStorageCleanup(profileId: string) {
+  for (const job of await repo.pendingStorageCleanup(profileId)) {
+    const status = await repo.trackStatus(job.track_id);
+    const returnedPaths =
+      status && status !== 'removed' ? await repo.removeTrack(job.track_id, profileId) : [];
+    await finishStorageCleanup(job, profileId, returnedPaths);
+  }
+}
+
+async function removeUploadedTrack(trackId: string, profileId: string) {
+  const paths = await trackStoragePaths(trackId, profileId);
+  const job = await repo.createStorageCleanup(profileId, trackId, paths);
+  const returnedPaths = await repo.removeTrack(trackId, profileId);
+  await finishStorageCleanup(job, profileId, returnedPaths);
+}
+
 /** Deletes the account and personal data (docs/05, docs/15). Body: { confirm: "DELETE", deleteUploads: bool }. */
 export const DELETE = withUser(
   async (request, { sub, profile }) => {
@@ -38,10 +66,10 @@ export const DELETE = withUser(
       return fail(request, 'invalid', 'deleteUploads must be true or false.');
     }
 
+    await retryPendingStorageCleanup(profile.id);
     if (body.deleteUploads === true) {
-      // The rows go now. Their storage objects are removed by the storage layer in Phase 2.
       for (const id of await repo.uploadedTrackIds(profile.id))
-        await repo.removeTrack(id, profile.id);
+        await removeUploadedTrack(id, profile.id);
     }
     await repo.deleteProfile(profile.id);
 
