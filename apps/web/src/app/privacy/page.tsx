@@ -33,6 +33,13 @@ export default function PrivacyPage() {
         months, messages, device details, and push tokens when you choose to enable notifications.
         We do not show private listening history or email on public profiles.
       </p>
+      <h2>Reports and email logs</h2>
+      <p>
+        Copyright reports keep the contact email and claim details you submit, even after you delete
+        your account. Reports are not automatically deleted. Email delivery logs are kept for up to
+        90 days. They contain no email address or message body, and the account link is removed when
+        you delete your account.
+      </p>
       <h2>Service providers</h2>
       <p>
         Geet uses Clerk for sign-in, Supabase for account and catalogue data, Backblaze for audio
@@ -42,8 +49,8 @@ export default function PrivacyPage() {
       <h2>Your choices</h2>
       <p>
         You can change profile details and notification preferences in your account. Contact Geet to
-        request account and data deletion. Deleted accounts remove associated personal data, subject
-        to limited operational and legal retention.
+        request account and data deletion. You can ask us to delete a copyright report by emailing
+        privacy@listengeet.com. Some reports may need to be kept for legal reasons.
       </p>
       <h2>Children</h2>
       <p>Geet is not for children under 13.</p>
