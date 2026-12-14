@@ -46,6 +46,21 @@ select t.assert((select count(*) from search_tracks('arijt singh', null, 10, 0))
 select t.assert((select count(*) from search_tracks('hidden', null, 10, 0)) = 0, 'search never returns tracks that are not ready');
 select t.assert((select count(*) from search_tracks('100%', null, 10, 0)) = 0, 'wildcards in the query are escaped');
 select t.assert((select title from popular_tracks(null, 30, 1)) = 'Lover', 'popular_tracks orders by plays');
+insert into tracks (title, artist, status, language)
+  select 'Random cap ' || i, 'Random test', 'ready', 'random-test' from generate_series(1, 105) i;
+insert into tracks (title, artist, status, language)
+  values ('Random hidden', 'Random test', 'hidden', 'random-test');
+select t.assert((select count(*) from random_tracks('random-test', 101)) = 100,
+  'random_tracks caps the limit at 100');
+select t.assert(not exists (
+    select 1 from random_tracks('random-test', 100)
+    where status <> 'ready' or language is distinct from 'random-test'
+  ),
+  'random_tracks returns ready tracks matching the language filter');
+select t.assert(not has_function_privilege('anon', 'public.random_tracks(text,integer)', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.random_tracks(text,integer)', 'EXECUTE')
+  and has_function_privilege('service_role', 'public.random_tracks(text,integer)', 'EXECUTE'),
+  'random_tracks is executable by service_role only');
 select public.record_track_play('00000000-0000-0000-0000-000000000001');
 select t.assert((select plays from tracks where id = '00000000-0000-0000-0000-000000000001') = 6,
   'record_track_play increments the ready track count atomically');

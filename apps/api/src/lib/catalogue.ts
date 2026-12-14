@@ -83,6 +83,14 @@ export async function popularTracks(limit = 10, language?: string) {
   });
 }
 
+export async function randomTracks(limit = 30, language?: string) {
+  const { data, error } = await db().rpc('random_tracks', {
+    p_language: language ?? null,
+    p_limit: limit,
+  });
+  return rows<TrackRow>(data, error, 'random tracks').map(toTrackDto);
+}
+
 export async function searchTrackRows(query: string, limit = 30, language?: string) {
   const boundedLimit = Math.min(Math.max(limit, 1), 100);
   return cachedRead(`catalogue:search:${boundedLimit}:${language ?? ''}:${query}`, async () => {

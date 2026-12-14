@@ -26,6 +26,7 @@ type Key =
   | 'nothing'
   | 'songsSoon'
   | 'newOnGeet'
+  | 'discover'
   | 'popularWeek'
   | 'popularArtists'
   | 'searchPlaceholder'
@@ -48,6 +49,7 @@ const copy: Record<Language, Record<Key, string>> = {
     nothing: 'Nothing here yet',
     songsSoon: 'Songs will appear here soon.',
     newOnGeet: 'New on Geet',
+    discover: 'Discover',
     popularWeek: 'Popular this week',
     popularArtists: 'Popular artists',
     searchPlaceholder: 'Songs, artists',
@@ -69,6 +71,7 @@ const copy: Record<Language, Record<Key, string>> = {
     nothing: 'ਹਾਲੇ ਇੱਥੇ ਕੁਝ ਨਹੀਂ',
     songsSoon: 'ਗੀਤ ਜਲਦੀ ਇੱਥੇ ਆਉਣਗੇ।',
     newOnGeet: 'Geet ਉੱਤੇ ਨਵੇਂ',
+    discover: 'ਖੋਜੋ',
     popularWeek: 'ਇਸ ਹਫ਼ਤੇ ਦੇ ਪ੍ਰਸਿੱਧ',
     popularArtists: 'ਪ੍ਰਸਿੱਧ ਕਲਾਕਾਰ',
     searchPlaceholder: 'ਗੀਤ, ਕਲਾਕਾਰ',
@@ -90,6 +93,7 @@ const copy: Record<Language, Record<Key, string>> = {
     nothing: 'यहाँ अभी कुछ नहीं है',
     songsSoon: 'गीत जल्द यहाँ दिखेंगे।',
     newOnGeet: 'Geet पर नए',
+    discover: 'खोजें',
     popularWeek: 'इस हफ़्ते लोकप्रिय',
     popularArtists: 'लोकप्रिय कलाकार',
     searchPlaceholder: 'गीत, कलाकार',

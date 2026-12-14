@@ -57,6 +57,10 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(initialData === null);
   const [reload, setReload] = useState(0);
+  const [discoverTracks, setDiscoverTracks] = useState<Track[]>([]);
+  const [discoverLoading, setDiscoverLoading] = useState(true);
+  const [discoverError, setDiscoverError] = useState(false);
+  const [discoverReload, setDiscoverReload] = useState(0);
   useEffect(() => {
     try {
       setLanguage(localStorage.getItem('geet-home-language') ?? '');
@@ -73,6 +77,28 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
       /* storage can be unavailable */
     }
   }, [language, languageReady]);
+  useEffect(() => {
+    if (!languageReady || status === 'loading') return;
+    let active = true;
+    const query = new URLSearchParams({ sort: 'random', limit: '10' });
+    if (language) query.set('language', language);
+    setDiscoverLoading(true);
+    setDiscoverError(false);
+    const path = `/api/tracks?${query.toString()}`;
+    (status === 'ready' ? api<{ items: Track[] }>(path) : callApi<{ items: Track[] }>(path))
+      .then(({ items }) => {
+        if (active) setDiscoverTracks(items);
+      })
+      .catch(() => {
+        if (active) setDiscoverError(true);
+      })
+      .finally(() => {
+        if (active) setDiscoverLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [api, discoverReload, language, languageReady, status]);
   useEffect(() => {
     if (!languageReady || status === 'loading') return;
     if (initialData && language === '' && reload === 0 && !filterSelected) return;
@@ -121,6 +147,29 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
         ))}
       </div>
       {!loading && !error && data?.promos?.length ? <PromoBanner promos={data.promos} /> : null}
+      <Section title={t('discover')}>
+        {discoverLoading ? (
+          <LoadingRows />
+        ) : discoverError ? (
+          <div role="status" className="empty-state">
+            <p>Couldn't load this. Check your connection and try again.</p>
+            <button
+              className="btn btn-secondary"
+              onClick={() => setDiscoverReload((value) => value + 1)}
+            >
+              {t('tryAgain')}
+            </button>
+          </div>
+        ) : discoverTracks.length ? (
+          <div className="cover-cards">
+            {discoverTracks.map((track) => (
+              <CoverCard key={track.id} track={track} list={discoverTracks} source="Discover" />
+            ))}
+          </div>
+        ) : (
+          <p>{t('songsSoon')}</p>
+        )}
+      </Section>
       {loading ? (
         <>
           <Section title={t('newOnGeet')}>

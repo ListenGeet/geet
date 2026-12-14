@@ -346,7 +346,7 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["new", "popular"]
+              "enum": ["new", "popular", "random"]
             },
             "required": false,
             "name": "sort",

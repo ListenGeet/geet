@@ -101,7 +101,7 @@ get('/api/health', 'Check API and database health', Health);
 get('/api/time', 'Read the server time in milliseconds', z.object({ now: z.number() }));
 get('/api/tracks', 'List ready tracks', TrackList, {
   query: z.object({
-    sort: z.enum(['new', 'popular']).optional(),
+    sort: z.enum(['new', 'popular', 'random']).optional(),
     limit: z.coerce.number().int().min(1).max(100).optional(),
     language: z.string().optional(),
     genre: z.string().optional(),

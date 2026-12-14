@@ -1,5 +1,5 @@
 import { ok, clientIp } from '@/lib/http';
-import { latestTracks, popularTracks } from '@/lib/catalogue';
+import { latestTracks, popularTracks, randomTracks } from '@/lib/catalogue';
 import { limited, serverError } from '@/lib/route';
 import { preflight } from '@/lib/cors';
 
@@ -12,13 +12,16 @@ export async function GET(request: Request) {
     const url = new URL(request.url);
     const sort = url.searchParams.get('sort') ?? 'new';
     const limit = Math.min(Math.max(Number(url.searchParams.get('limit') ?? 30) || 30, 1), 100);
+    const language = url.searchParams.get('language') ?? undefined;
     const items =
-      sort === 'popular'
-        ? await popularTracks(limit, url.searchParams.get('language') ?? undefined)
-        : await latestTracks(limit, {
-            language: url.searchParams.get('language') ?? undefined,
-            genre: url.searchParams.get('genre') ?? undefined,
-          });
+      sort === 'random'
+        ? await randomTracks(limit, language)
+        : sort === 'popular'
+          ? await popularTracks(limit, language)
+          : await latestTracks(limit, {
+              language,
+              genre: url.searchParams.get('genre') ?? undefined,
+            });
     return ok(request, { items, next: null });
   } catch (error) {
     return serverError(request, error);
