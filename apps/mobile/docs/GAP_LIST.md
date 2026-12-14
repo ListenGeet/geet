@@ -49,4 +49,40 @@ Handlers for friends, chat, jams, uploads, downloads, lyrics, history and AI cha
 | 25 | The API's cover fallback is now `https://cdn.listengeet.com/illustrations/cover-fallback.svg` | Treated as "no cover": the duotone fallback is drawn instead of loading an SVG |
 | 26 | `GET /api/albums/{slug}`, slug = `album--artist` (NFKC, trimmed, lower case) and a web `/album/{slug}` page | Album screen, "Go to album" in the track menu, `/album/{slug}` deep link and share URL |
 
-Open question: add the onboarding screens (username, music languages, favourite artists) to Phase 4 with Profile?
+Open question (still open): add the onboarding screens (username, music languages, favourite artists) to Phase 4 with Profile?
+
+## Added in Phases 4 and 5 (social, jams, Ask Geet)
+
+| # | Docs say | Code does | Followed |
+|---|---|---|---|
+| 27 | Chat Realtime delivers message objects | `postgres_changes` sends raw **snake_case** table rows (`sender_id`, `created_at`). The web chat casts them to camelCase, so a live message from the other person has no `senderId` there | Mobile maps rows (`src/realtime/rows.ts`) and refetches page 1 for track and jam cards |
+| 28 | Messages shown oldest first | `GET /api/conversations/{id}/messages` returns **newest first**, cursor = oldest `created_at` of the page | Screen keeps oldest-first state and renders an inverted list; older pages prepend |
+| 29 | Jam end of song: the first member to reach the end advances (docs/07) | Web advances from the **host only** | Host advances immediately. In "everyone controls" rooms a member waits 1.5 to 2.5 s and advances only if the room version has not moved (the API's `expectedVersion` makes a second attempt fail). **Not tested with real devices** |
+| 30 | Version conflict is a 409 | `POST /api/jams/{id}/state` answers a stale `expectedVersion` with **429 `rate_limited`** | `isVersionConflict()` treats 429 + `rate_limited` as a conflict: toast, reload the snapshot |
+| 31 | Assistant writes through `PUT /api/ai/playlist` (docs/15) | `POST /api/ai/confirm` with `{action: create or add, name or playlistId, trackIds}` | Code |
+| 32 | Assistant streams tokens | SSE (`cards`, `text` chunks of about 48 characters, `done {remaining}`), but the server finishes the model call first and writes the stream afterwards | Incremental parser over `expo/fetch` (streams natively), UTF-8 safe across chunks. No artificial typing delay |
+| 33 | "Listening now" shows friends' songs | Web **never calls** `POST /api/presence`, and the API stores the device as `kind='web'` | Mobile sends presence on song change, every 60 s while playing, and `null` when playback stops (server throttles to 20 s and applies the person's privacy setting) |
+| 34 | "Seen" updates live | `conversation_reads` is not in the Realtime publication | Thread refetches page 1 every 20 s while open (also returns `otherReadAt`) |
+| 35 | Public profile can offer chat and ids | `GET /api/users/{username}` returns only username, displayName, avatarUrl | Add friend by username (`POST /api/friends/requests`). Result `ignored` is shown as "Request sent" so blocks and privacy settings do not leak |
+| 36 | Jam invite notification links to the jam | `referenceId` is the jam **code** | Opens `/jam/join/{code}` (a Join button, never auto-join) |
+| 37 | Requests have their own endpoint | `GET /api/friends` returns `{friends, requests (incoming), outgoing}` | One query feeds the list, the requests tab and the badge |
+| 38 | Close Realtime channels when the app backgrounds | A jam needs live state while the screen is off and music keeps playing | Chat and list channels close in the background. The jam channel stays open **only while audio is playing**; otherwise it closes and re-opens with a snapshot reload on return |
+| 39 | Remove queue item: host or the person who added it | `removeJamQueueItem()` has **no authorization check** | UI offers remove to controllers and the adder. Backend fix listed in `docs/BACKEND_CHANGES.md` |
+| 40 | Report a song needs sign-in | `POST /api/reports` is public | Guests may report a song; the sheet does not gate it |
+| 41 | `/t/{id}` opens a track | The link map routed to `/track/{id}`, which had no screen | **Done in Phase 6:** `app/track/[id].tsx` (cover, title, play, menu; guests get the preview) |
+| 42 | Friends page badge | Unread badge = unread messages + incoming requests, polled every 60 s in the foreground | TanStack Query wired to AppState and NetInfo (`src/lib/queryWiring.ts`) |
+
+Not in Phases 4 and 5 (still open): onboarding screens, Profile (username, avatar, devices, notification prefs, language switcher), blocked-users list screen, push notifications, deep-link verification.
+
+## Added in Phase 6 (release)
+
+| # | Docs say | Code does | Followed |
+|---|---|---|---|
+| 43 | Sign the release build (brief, section 4) | The Expo template signs `release` with the **debug** keystore | `plugins/with-release-signing.ts` swaps in our key, and a Gradle guard aborts a release task when the keystore or passwords are missing. The workflow also fails if `apksigner` reports the debug certificate |
+| 44 | `assetlinks.json` on listengeet.com | `apps/web/public/.well-known/assetlinks.json` exists but is `[]` | Template in `docs/release/assetlinks.json`; fill with the release certificate fingerprint (backend change 7) |
+| 45 | Android push token (brief, section 6) | `push_tokens.kind` already allows `'fcm'`, but `/api/push/subscribe` demands web-push keys and `sendPush()` only does web push | Client written and switched off by default; the server change is item 5 |
+| 46 | Push URLs | The API sends web paths (`/chat/ID`, `/j/CODE`, `/friends?tab=requests`, `/notifications`); `/chat` and `/notifications` were not in the link map | Added to `routeForWebPath` with tests; `/notifications` opens Friends with the bell sheet |
+| 47 | App Links for `/album/` (native-intent comment) | The intent filter listed five paths and not `/album/` | Added |
+| 48 | Existing `mobile-apk.yml` builds a debug APK on `main` | Debug-signed, arm64 only, kept as is | New `android-release.yml` (tags) and `android-ci.yml` (PRs) use the same action versions, SDK packages and Gradle flags |
+| 49 | Release APK permissions | Template adds `SYSTEM_ALERT_WINDOW` (dev overlay) and `expo-notifications` adds `RECEIVE_BOOT_COMPLETED` | Release builds (`GEET_RELEASE=true`) remove both; debug builds are unchanged |
+| 50 | Play data-safety and account deletion | Privacy page says "contact Geet"; no in-app deletion | Documented as the Play blocker (`RELEASE.md` section 5, backend change 8) |

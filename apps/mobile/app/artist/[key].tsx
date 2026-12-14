@@ -5,7 +5,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { catalogueApi, ApiError } from '@/api';
 import { useSession } from '@/auth';
 import { OfflineBanner } from '@/components/Banners';
-import { MiniPlayer } from '@/components/MiniPlayer';
 import { Button } from '@/components/Button';
 import { Cover } from '@/components/Cover';
 import { EmptyState } from '@/components/EmptyState';
@@ -117,7 +116,6 @@ export default function ArtistScreen() {
           )}
         />
       )}
-      <MiniPlayer />
     </View>
   );
 }

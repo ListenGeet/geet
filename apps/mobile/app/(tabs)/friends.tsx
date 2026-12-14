@@ -1,11 +1,5 @@
-import { useSession } from '@/auth';
-import { GateScreen } from '@/components/GateScreen';
-import { useLocale } from '@/i18n';
+import { FriendsScreen } from '@/screens/Friends';
 
 export default function Friends() {
-  const { status } = useSession();
-  const { t } = useLocale();
-  return (
-    <GateScreen title={t('nav.friends')} gateKey="gate.friends" signedIn={status === 'ready'} />
-  );
+  return <FriendsScreen />;
 }

@@ -3,6 +3,7 @@ import { Animated, Dimensions, Easing, Modal, PanResponder, Pressable, View } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, motion, radii } from '@/theme';
 import { useReduceMotion } from '@/lib/useReduceMotion';
+import { ToastHost } from './Toast';
 
 /**
  * Bottom sheet (doc 03): `surface`, 20 px top radius, 36x4 handle, scrim rgba(0,0,0,.6).
@@ -107,6 +108,8 @@ export function Sheet({
         </View>
         {children}
       </Animated.View>
+      {/* A modal covers the root toast, so errors raised from a sheet are repeated here. */}
+      <ToastHost />
     </Modal>
   );
 }

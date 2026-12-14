@@ -1,9 +1,13 @@
+import { enRelease, hiRelease, paRelease } from './strings.release';
+import { enSocial, hiSocial, paSocial } from './strings.social';
 /**
  * UI strings. English, Punjabi, Hindi. Source: docs/11 core strings and apps/web/src/lib/locale.tsx
  * (the code wins where they differ, e.g. the guest strip). Keys marked DRAFT are not in doc 11 and
  * need the native review that doc 11 already asks for. Brand name stays "Geet" in Latin script.
  */
 export const en = {
+  ...enSocial,
+  ...enRelease,
   'nav.home': 'Home',
   'nav.search': 'Search',
   'nav.library': 'Library',
@@ -97,6 +101,12 @@ export const en = {
   'auth.codeSent': 'We sent a code to {email}.',
   'auth.verify': 'Continue',
   'auth.google': 'Continue with Google',
+  'auth.signingIn': 'Signing you in…',
+  'auth.googleIncomplete': "Google sign-in didn't finish",
+  'auth.googleTryAgain': 'Try again. If it keeps happening, use the email code instead.',
+  'auth.googleMissing':
+    'This account needs more details than the app can ask for yet. Use the email code instead.',
+  'auth.googleWaiting': 'Finishing sign-in…',
   'auth.or': 'or',
   'auth.legal': 'By continuing you agree to the Terms and Privacy.',
   'auth.guest': 'Keep browsing as a guest',
@@ -214,6 +224,8 @@ export type StringKey = keyof typeof en;
 type Dict = Partial<Record<StringKey, string>>;
 
 export const pa: Dict = {
+  ...paSocial,
+  ...paRelease,
   'nav.home': 'ਮੁੱਖ ਪੰਨਾ',
   'nav.search': 'ਖੋਜ',
   'nav.library': 'ਲਾਇਬ੍ਰੇਰੀ',
@@ -241,6 +253,8 @@ export const pa: Dict = {
 };
 
 export const hi: Dict = {
+  ...hiSocial,
+  ...hiRelease,
   'nav.home': 'होम',
   'nav.search': 'खोजें',
   'nav.library': 'लाइब्रेरी',

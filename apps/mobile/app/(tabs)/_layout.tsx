@@ -1,10 +1,10 @@
 import { Tabs } from 'expo-router';
-import { TabBar } from '@/components/TabBar';
 
 export default function TabsLayout() {
   return (
     <Tabs
-      tabBar={(props) => <TabBar {...props} />}
+      // The bottom nav is drawn by the root layout so it also shows outside the tabs.
+      tabBar={() => null}
       screenOptions={{ headerShown: false, lazy: true, sceneStyle: { backgroundColor: '#000000' } }}
     >
       <Tabs.Screen name="index" />

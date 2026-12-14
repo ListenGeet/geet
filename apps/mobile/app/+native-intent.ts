@@ -1,10 +1,10 @@
-import { routeForWebPath } from '@/lib/links';
+import { routeForWebPath, ssoCallbackPath } from '@/lib/links';
 
 /**
- * Rewrites incoming links before Expo Router matches them, so https://listengeet.com/t/{id},
- * /j/{code}, /u/{username}, /playlist/{id}, /artist/{name} and geet://... open the in-app screens.
- * Unknown paths fall through unchanged.
+ * Rewrites incoming links before Expo Router matches them: the Google sign-in return link
+ * (geet://sso-callback), https://listengeet.com/t/{id}, /j/{code}, /u/{username}, /playlist/{id},
+ * /artist/{name}, /album/{slug}. Unknown paths fall through unchanged.
  */
 export function redirectSystemPath({ path }: { path: string; initial: boolean }): string {
-  return routeForWebPath(path) ?? path;
+  return ssoCallbackPath(path) ?? routeForWebPath(path) ?? path;
 }

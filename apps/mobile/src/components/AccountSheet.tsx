@@ -8,6 +8,8 @@ import { colors } from '@/theme';
 import { Avatar } from './Avatar';
 import { Chip } from './Chip';
 import { Icon } from './Icon';
+import { NotificationSettings } from './NotificationSettings';
+import { unregisterBeforeSignOut } from '@/push/usePush';
 import { Sheet } from './Sheet';
 import { T } from './Text';
 import { toast } from './Toast';
@@ -21,7 +23,7 @@ export const useAccountSheet = create<{ open: boolean; show: () => void; hide: (
 );
 
 /**
- * Account menu (doc 02). Phase 1: identity header, language switcher, sign out.
+ * Account menu (doc 02): identity header, language switcher, push settings (when the build has push), sign out.
  * Profile, Upload, Settings and Admin rows arrive with Profile and Library phases.
  */
 export function AccountSheetHost() {
@@ -72,11 +74,13 @@ export function AccountSheetHost() {
             ))}
           </View>
         </View>
+        {status === 'ready' ? <NotificationSettings /> : null}
         <Pressable
           accessibilityRole="button"
           onPress={() => {
             hide();
-            void signOut();
+            // Stop this phone's notifications for the account first: the token call needs the session.
+            void unregisterBeforeSignOut(api).finally(() => void signOut());
           }}
           style={({ pressed }) => ({
             height: 48,

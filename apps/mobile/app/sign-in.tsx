@@ -1,11 +1,12 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native';
 import * as AuthSession from 'expo-auth-session';
 import * as WebBrowser from 'expo-web-browser';
-import { isClerkAPIResponseError, useSignIn, useSignUp, useSSO } from '@clerk/clerk-expo';
+import { isClerkAPIResponseError, useAuth, useSignIn, useSignUp, useSSO } from '@clerk/clerk-expo';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { hasClerk } from '@/auth';
+import { runSso, SSO_CALLBACK_WAIT_MS } from '@/auth/sso';
 import { Button } from '@/components/Button';
 import { T } from '@/components/Text';
 import { useLocale } from '@/i18n';
@@ -85,10 +86,26 @@ function Form({ insetsTop, insetsBottom }: { insetsTop: number; insetsBottom: nu
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const done = useCallback(
-    () => (router.canGoBack() ? router.back() : router.replace('/')),
-    [router],
-  );
+  const done = useCallback(() => {
+    if (router.canDismiss()) router.dismissAll();
+    else if (router.canGoBack()) router.back();
+    else router.replace('/');
+  }, [router]);
+  const { isSignedIn } = useAuth();
+  const signedInRef = useRef(false);
+  signedInRef.current = !!isSignedIn;
+
+  // Signed in by any path (this screen, or the sso-callback route): close the sign-in screen.
+  useEffect(() => {
+    if (isSignedIn) done();
+  }, [isSignedIn, done]);
+
+  // Android: bind to Chrome Custom Tabs ahead of time so the Google page opens quickly.
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    void WebBrowser.warmUpAsync().catch(() => undefined);
+    return () => void WebBrowser.coolDownAsync().catch(() => undefined);
+  }, []);
   const messageOf = (err: unknown): string =>
     isClerkAPIResponseError(err)
       ? (err.errors[0]?.longMessage ?? err.errors[0]?.message ?? t('auth.badCode'))
@@ -154,21 +171,53 @@ function Form({ insetsTop, insetsBottom }: { insetsTop: number; insetsBottom: nu
   };
 
   const google = async () => {
+    if (!signInLoaded || !signUpLoaded) return;
     setBusy(true);
     setError(null);
+    let waiting = false;
     try {
-      const { createdSessionId, setActive } = await startSSOFlow({
+      const result = await startSSOFlow({
         strategy: 'oauth_google',
         redirectUrl: AuthSession.makeRedirectUri({ scheme: 'geet', path: 'sso-callback' }),
       });
-      if (createdSessionId && setActive) {
-        await setActive({ session: createdSessionId });
+      if (__DEV__)
+        console.log(
+          '[sso] startSSOFlow',
+          result.authSessionResult?.type,
+          !!result.createdSessionId,
+        );
+      if (result.createdSessionId && result.setActive) {
+        await result.setActive({ session: result.createdSessionId });
         done();
+        return;
       }
+      if (result.authSessionResult?.type === 'success') {
+        // Clerk read the redirect but produced no session: finish it ourselves (first-time accounts etc.).
+        const outcome = await runSso(
+          { isSignedIn: false, signIn, signUp, setActive: (p) => setSignInActive(p) },
+          {},
+        );
+        if (outcome.ok) done();
+        else
+          setError(
+            outcome.reason === 'missing_fields'
+              ? t('auth.googleMissing')
+              : (outcome.message ?? t('auth.googleTryAgain')),
+          );
+        return;
+      }
+      // Android: the browser closed before the redirect event (dismiss or cancel). The return link
+      // geet://sso-callback normally arrives next and the sso-callback route finishes the sign-in.
+      waiting = true;
+      setTimeout(() => {
+        if (signedInRef.current) return;
+        setBusy(false);
+        setError(t('auth.googleTryAgain'));
+      }, SSO_CALLBACK_WAIT_MS);
     } catch (err) {
       setError(messageOf(err));
     } finally {
-      setBusy(false);
+      if (!waiting) setBusy(false);
     }
   };
 

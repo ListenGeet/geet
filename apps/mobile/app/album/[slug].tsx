@@ -9,7 +9,6 @@ import { Button } from '@/components/Button';
 import { Cover } from '@/components/Cover';
 import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
-import { MiniPlayer } from '@/components/MiniPlayer';
 import { LoadingRows } from '@/components/Skeleton';
 import { T } from '@/components/Text';
 import { TopBar } from '@/components/TopBar';
@@ -110,7 +109,6 @@ export default function AlbumScreen() {
           )}
         />
       )}
-      <MiniPlayer />
     </View>
   );
 }

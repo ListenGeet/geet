@@ -7,3 +7,5 @@ android/
 .env
 .env.local
 expo-env.d.ts
+# Firebase config for push (CI decodes it from a secret)
+google-services.json
