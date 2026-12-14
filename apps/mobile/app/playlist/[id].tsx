@@ -22,7 +22,6 @@ import { useConfirm, useNamePrompt } from '@/components/Dialogs';
 import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/IconButton';
-import { MiniPlayer } from '@/components/MiniPlayer';
 import { PlaylistCover } from '@/components/PlaylistCover';
 import { ReorderRow } from '@/components/ReorderRow';
 import { Sheet } from '@/components/Sheet';
@@ -277,7 +276,6 @@ export default function PlaylistScreen() {
           )}
         </ScrollView>
       )}
-      <MiniPlayer />
       <Sheet open={menu} onClose={() => setMenu(false)} label={t('player.menu')}>
         {editable ? row(PencilSimple, t('lib.rename'), rename) : null}
         {editable && tracks.length > 1

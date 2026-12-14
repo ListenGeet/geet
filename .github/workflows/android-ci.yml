@@ -1,0 +1,70 @@
+name: Android CI
+
+# Pull requests that touch the mobile app: typecheck, lint, unit tests, and a prebuild dry run that
+# proves the release-signing plugin still matches the Expo template. No signing, no secrets.
+on:
+  pull_request:
+    paths:
+      - apps/mobile/**
+      - packages/shared/**
+      - package-lock.json
+      - .github/workflows/android-ci.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  APP_DIR: apps/mobile
+
+jobs:
+  check:
+    name: Typecheck, lint, test, prebuild
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install mobile workspace dependencies
+        run: npm ci --workspace=apps/mobile --include-workspace-root=false
+
+      - name: Typecheck
+        working-directory: ${{ env.APP_DIR }}
+        run: npm run typecheck
+
+      - name: Lint
+        working-directory: ${{ env.APP_DIR }}
+        run: npm run lint
+
+      - name: Unit tests
+        working-directory: ${{ env.APP_DIR }}
+        run: npm test
+
+      - name: Prebuild dry run (no signing)
+        working-directory: ${{ env.APP_DIR }}
+        env:
+          # Placeholders: prebuild only reads the config, nothing is bundled or sent anywhere.
+          EXPO_PUBLIC_API_URL: https://api.example.invalid
+          EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_placeholder
+          EXPO_PUBLIC_SUPABASE_URL: https://example.invalid
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: placeholder
+        run: npx expo prebuild --platform android --no-install
+
+      - name: The release build type uses our signing config, not the debug key
+        working-directory: ${{ env.APP_DIR }}/android/app
+        run: |
+          grep -q "geet-release-signing" build.gradle
+          # Exactly one `signingConfigs.debug` assignment must remain: the debug build type.
+          test "$(grep -c 'signingConfig signingConfigs.debug' build.gradle)" = "1"
+          grep -q "signingConfig signingConfigs.release" build.gradle

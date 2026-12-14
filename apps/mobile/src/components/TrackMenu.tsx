@@ -5,12 +5,15 @@ import {
   CheckCircle,
   Heart,
   VinylRecord,
+  Flag,
   ListPlus,
   MinusCircle,
+  PaperPlaneTilt,
   PlaylistIcon,
   ShareNetwork,
   SkipForward,
   User,
+  Waveform,
 } from 'phosphor-react-native';
 import { create } from 'zustand';
 import { useRouter } from 'expo-router';
@@ -21,13 +24,17 @@ import { useRequireAuth } from '@/auth/gate';
 import { useLocale } from '@/i18n';
 import { albumSlug } from '@/lib/album';
 import { shareUrl } from '@/lib/links';
+import { useJamActions } from '@/jam/actions';
+import { selectInJam, useJamStore } from '@/jam/store';
 import { useDownload } from '@/offline/useDownload';
 import * as engine from '@/player/engine';
 import { useFavourite } from '@/player/useFavourite';
 import { colors } from '@/theme';
 import { Icon } from './Icon';
 import { usePlaylistPicker } from './PlaylistPicker';
+import { useReportSheet } from './ReportSheet';
 import { Sheet } from './Sheet';
+import { useSuggestSheet } from './SuggestSheet';
 import { T } from './Text';
 import { toast } from './Toast';
 
@@ -86,7 +93,7 @@ function Row({
 /**
  * Track menu (doc 03). Items: Add to queue, Play next, Add to playlist, Favourite, Download,
  * Go to artist, Share, and Remove from this playlist when opened inside a playlist.
- * Account-only items open the sign-in gate for guests. Suggest, Jam and Report arrive in Phases 4 and 5.
+ * Suggest, Add to jam (only while in a jam) and Report. Account-only items open the sign-in gate for guests.
  */
 export function TrackMenuHost() {
   const { track, playlistId, close } = useTrackMenu();
@@ -94,6 +101,10 @@ export function TrackMenuHost() {
   const router = useRouter();
   const { api } = useSession();
   const queryClient = useQueryClient();
+  const inJam = useJamStore(selectInJam);
+  const jams = useJamActions();
+  const suggest = useSuggestSheet((s) => s.show);
+  const report = useReportSheet((s) => s.show);
   const requireAuth = useRequireAuth();
   const openPicker = usePlaylistPicker((s) => s.open);
   const fav = useFavourite(track);
@@ -190,6 +201,37 @@ export function TrackMenuHost() {
                 void Share.share({
                   message: `${track.title} · ${track.artist}\n${shareUrl.track(track.id)}`,
                 });
+              }}
+            />
+            <Row
+              icon={PaperPlaneTilt}
+              label={t('menu.suggest')}
+              onPress={() => {
+                close();
+                if (requireAuth('friends')) suggest(track);
+              }}
+            />
+            {inJam ? (
+              <Row
+                icon={Waveform}
+                label={t('menu.addToJam')}
+                onPress={async () => {
+                  close();
+                  try {
+                    await jams.addSong(track);
+                    toast(t('jam.addedToQueue'));
+                  } catch (err) {
+                    toast(errorMessage(err));
+                  }
+                }}
+              />
+            ) : null}
+            <Row
+              icon={Flag}
+              label={t('menu.report')}
+              onPress={() => {
+                close();
+                report(track);
               }}
             />
             {playlistId ? (

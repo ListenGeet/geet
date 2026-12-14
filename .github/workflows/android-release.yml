@@ -1,0 +1,155 @@
+name: Android release
+
+# Push a tag like v0.2.0 to build a signed APK and publish it as a GitHub Release.
+# Bump the version first:  cd apps/mobile && npm run version:bump -- patch   (see apps/mobile/docs/RELEASE.md)
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write # attach the APK to the release
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Standalone repo instead of the monorepo? Set APP_DIR to "." and change the install step to `npm ci`.
+  APP_DIR: apps/mobile
+  # Phones: arm64 (nearly all) and armeabi-v7a (older). Add x86_64 only for emulators.
+  ABIS: arm64-v8a,armeabi-v7a
+
+jobs:
+  release:
+    name: Build signed release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GEET_RELEASE: 'true' # app.config.ts drops dev-only permissions
+      # Public values only. Never put a service key, B2, Resend, AI, cron or worker secret here.
+      EXPO_PUBLIC_API_URL: ${{ secrets.EXPO_PUBLIC_API_URL }}
+      EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      # Push is on only when the repo variable PUSH_ENABLED is "true" AND the Firebase secret exists.
+      EXPO_PUBLIC_PUSH_ENABLED: ${{ vars.PUSH_ENABLED == 'true' && secrets.GOOGLE_SERVICES_JSON_BASE64 != '' && 'true' || 'false' }}
+      # Read by the signing plugin (plugins/with-release-signing.ts) inside Gradle.
+      GEET_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      GEET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      GEET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Check the tag matches app.config.ts
+        # A tag that disagrees with VERSION would publish a mislabelled build.
+        run: node "$APP_DIR/scripts/bump-version.mjs" --check "$GITHUB_REF_NAME"
+
+      - name: Check signing secrets exist
+        run: |
+          missing=""
+          for v in GEET_KEYSTORE_PASSWORD GEET_KEY_ALIAS GEET_KEY_PASSWORD EXPO_PUBLIC_API_URL EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_ANON_KEY; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          [ -n "${{ secrets.KEYSTORE_BASE64 }}" ] || missing="$missing KEYSTORE_BASE64"
+          if [ -n "$missing" ]; then echo "::error::Missing GitHub secrets:$missing"; exit 1; fi
+
+      - name: Install mobile workspace dependencies
+        run: npm ci --workspace=apps/mobile --include-workspace-root=false
+
+      - name: Typecheck, lint and test
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+
+      - name: Add Firebase config (push)
+        if: env.EXPO_PUBLIC_PUSH_ENABLED == 'true'
+        run: echo "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | base64 -d > "$APP_DIR/google-services.json"
+
+      - name: Generate Android project
+        working-directory: ${{ env.APP_DIR }}
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Decode signing keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$APP_DIR/android/app/geet.keystore"
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-37.0 build-tools;37.0.0 ndk;27.1.12297006 cmake;3.22.1
+
+      - name: Assemble signed release APK
+        working-directory: ${{ env.APP_DIR }}/android
+        run: ./gradlew assembleRelease -PreactNativeArchitectures="$ABIS" --max-workers=2 --no-daemon
+
+      - name: Verify the signature and name the files
+        id: apk
+        run: |
+          set -euo pipefail
+          src=$(ls "$APP_DIR"/android/app/build/outputs/apk/release/*.apk | head -n 1)
+          out="geet-${GITHUB_REF_NAME}.apk"
+          cp "$src" "$out"
+          # Stable name so the website can always link .../releases/latest/download/geet-android.apk
+          cp "$src" geet-android.apk
+          apksigner="$ANDROID_HOME/build-tools/37.0.0/apksigner"
+          "$apksigner" verify --verbose --print-certs "$out" | tee signature.txt
+          # Debug-signed builds must never ship: the debug certificate says "Android Debug".
+          if grep -qi "CN=Android Debug" signature.txt; then echo "::error::APK is signed with the debug key"; exit 1; fi
+          sha256sum "$out" > "$out.sha256"
+          {
+            echo "### Signed ${out}"
+            echo ""
+            echo "Signing certificate SHA-256 (put this in assetlinks.json, with colons):"
+            echo '```'
+            grep -i "certificate SHA-256 digest" signature.txt
+            echo '```'
+            echo ""
+            echo "File SHA-256:"
+            echo '```'
+            cat "$out.sha256"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "file=$out" >> "$GITHUB_OUTPUT"
+
+      - name: Assemble Play Store bundle (optional)
+        # Set the repo variable BUILD_AAB to "true" when you start publishing on Google Play.
+        if: vars.BUILD_AAB == 'true'
+        working-directory: ${{ env.APP_DIR }}/android
+        run: ./gradlew bundleRelease -PreactNativeArchitectures="$ABIS" --max-workers=2 --no-daemon
+
+      - name: Keep the Play Store bundle
+        if: vars.BUILD_AAB == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: geet-play-bundle-${{ github.ref_name }}
+          path: ${{ env.APP_DIR }}/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ steps.apk.outputs.file }}
+            ${{ steps.apk.outputs.file }}.sha256
+            geet-android.apk
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          fail_on_unmatched_files: true

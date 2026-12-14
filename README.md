@@ -1,60 +1,93 @@
 <div align="center">
-  <img src="https://cdn.listengeet.com/og/geet-default.jpg" alt="Geet — Music sounds better together" width="720" />
 
-  <h1>Geet</h1>
+<img src="https://cdn.listengeet.com/og/geet-default.jpg" alt="Geet, a free social music app for Punjabi, Hindi and English songs" width="720" />
+
+# Geet: free music to share with friends
 
 **Music sounds better together.**
 
-A free, mobile-first music app built around sharing songs and listening with friends.
+An open-source, mobile-first music app for Punjabi (ਪੰਜਾਬੀ), Hindi (हिन्दी) and English songs.<br />
+Discover music, share songs, build playlists and listen together.
 
-[Listen at listengeet.com](https://listengeet.com) · [Explore the architecture](docs/12-architecture-hosting-dns.md) · [Contribute](CONTRIBUTING.md)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D22.12-339933)](.nvmrc)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
+
+**[Listen at listengeet.com](https://listengeet.com)** · [Run locally](#run-locally) · [Documentation](#documentation) · [Contribute](#contributing)
+
 </div>
 
 ---
 
-## About
+## What is Geet?
 
-Geet is an independent music project for sharing songs with the people you care about. The product is designed for a Punjabi, Hindi and English catalogue, with a phone-first interface and an installable web app.
+Geet is an independent, open-source music streaming project built around sharing. It runs in the browser as an installable progressive web app (PWA), and this repository also holds its Expo Android app, API and audio transcoding worker.
 
-The build phase is complete. Hosted verification and owner-only follow-up remain separate operational work. See [`docs/00-product-brief.md`](docs/00-product-brief.md) for product scope.
+Browsing is open to everyone. A free account lets you hear full songs, build playlists and listen with friends. There are no ads.
 
-## Product direction
+## Features
 
-- **Listen together:** synchronized listening sessions, shared queues and song sharing.
-- **Make it yours:** favourites, playlists, listening history and daily mixes.
-- **Keep music close:** an installable PWA designed for mobile, with offline listening in the product plan.
-- **Built for its catalogue:** Punjabi, Hindi and English are the initial focus.
+| Feature | What you can do |
+| --- | --- |
+| **Listen together** | Join synchronized listening sessions with friends and shared queues |
+| **Share songs** | Send a link to a song page showing artist, album, language and genre |
+| **Playlists and favourites** | Save songs and collect them around an artist, mood or occasion |
+| **History and daily mixes** | Return to what you played and get fresh mixes |
+| **Search and discovery** | Find songs by title or artist; browse new, popular and artist pages |
+| **Installable app** | Add the web app to your phone's home screen |
 
-Archived phase briefs describe historical implementation scope. Current public documentation is listed below.
+Offline listening is part of the product plan.
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Web app | Next.js (PWA), TypeScript |
+| Android app | Expo (React Native) |
+| API | Next.js |
+| Audio processing | Transcoding worker |
+| Database | Supabase (PostgreSQL) with row-level security |
+| Authentication | Clerk |
+| Email | Resend |
+| Media storage | Backblaze B2 |
 
 ## Project structure
 
-| Path                                           | Purpose                                             |
-| ---------------------------------------------- | --------------------------------------------------- |
-| [`apps/web/`](apps/web/)                       | Next.js progressive web app                         |
-| [`apps/mobile/`](apps/mobile/)                 | Expo Android app                                    |
-| [`apps/api/`](apps/api/)                       | Next.js API service                                 |
-| [`apps/worker/`](apps/worker/)                 | Audio transcoding worker                            |
-| [`packages/shared/`](packages/shared/)         | Shared types and server helpers                     |
-| [`packages/config/`](packages/config/)         | Shared TypeScript, ESLint, and design-token config  |
-| [`supabase/`](supabase/)                       | Database migrations and SQL tests                   |
-| [`docs/`](docs/)                               | Product, design, architecture and API documentation |
-| [`docs/archive/phases/`](docs/archive/phases/) | Archived build plan and phase notes                 |
+| Path | Purpose |
+| --- | --- |
+| [`apps/web/`](apps/web/) | Next.js progressive web app |
+| [`apps/mobile/`](apps/mobile/) | Expo Android app |
+| [`apps/api/`](apps/api/) | Next.js API service |
+| [`apps/worker/`](apps/worker/) | Audio transcoding worker |
+| [`packages/shared/`](packages/shared/) | Shared types and server helpers |
+| [`packages/config/`](packages/config/) | Shared TypeScript, ESLint and design-token config |
+| [`supabase/`](supabase/) | Database migrations and SQL tests |
+| [`docs/`](docs/) | Product, design, architecture and API documentation |
+| [`docs/archive/phases/`](docs/archive/phases/) | Archived build plan and phase notes |
 
 ## Run locally
 
-**Requirements:** Node.js `22.12` or newer and npm. The repository pins the Node major in [`.nvmrc`](.nvmrc).
+**Requirements:** Node.js `22.12` or newer and npm. The Node major is pinned in [`.nvmrc`](.nvmrc).
 
 ```sh
+git clone https://github.com/listengeet/geet.git
+cd geet
 nvm use
 npm ci
 cp .env.example apps/web/.env.local
 cp .env.example apps/api/.env.local
 ```
 
-Review [`.env.example`](.env.example) and the [hosting and environment guide](docs/12-architecture-hosting-dns.md) before starting the services. `apps/web/.env.local` should contain only browser-safe `NEXT_PUBLIC_*` settings (including the Supabase anon key); keep service-role, Clerk, Resend, B2, cron, worker, and unsubscribe secrets in `apps/api/.env.local`. Set `REQUIRE_ENV=1` to make missing required variables fail the build. The checked-in example contains placeholders, not working credentials.
+Before starting, edit both files using [`.env.example`](.env.example) and the [hosting and environment guide](docs/12-architecture-hosting-dns.md). The example holds placeholders, not working credentials.
 
-In separate terminals:
+| File | What belongs in it |
+| --- | --- |
+| `apps/web/.env.local` | Only browser-safe `NEXT_PUBLIC_*` settings, including the Supabase anon key |
+| `apps/api/.env.local` | Service-role, Clerk, Resend, B2, cron, worker and unsubscribe secrets |
+
+Set `REQUIRE_ENV=1` to make the build fail when required variables are missing.
+
+Start each service in its own terminal:
 
 ```sh
 npm run dev --workspace=@geet/web   # http://localhost:3000
@@ -63,41 +96,73 @@ npm run dev --workspace=@geet/api   # http://localhost:3001/api/health
 
 ## Development commands
 
-```sh
-npm run typecheck
-npm run lint
-npm run format:check
-npm test
-npm run test:sql
-npm run build
-```
-
-SQL integration checks require a local PostgreSQL service. Historical build and acceptance notes are in [`docs/archive/phases/`](docs/archive/phases/).
+| Command | Purpose |
+| --- | --- |
+| `npm run typecheck` | Check TypeScript types |
+| `npm run lint` | Lint the code |
+| `npm run format:check` | Check formatting |
+| `npm test` | Run tests |
+| `npm run test:sql` | Run SQL integration checks (needs local PostgreSQL) |
+| `npm run build` | Build for production |
 
 ## Documentation
 
-- [Product brief](docs/00-product-brief.md)
-- [Brand and design system](docs/01-brand-and-design-system.md)
-- [Architecture and hosting](docs/12-architecture-hosting-dns.md)
-- [Data model and row-level security](docs/13-data-model-rls.md)
-- [API reference](docs/15-api-reference.md)
-- [CI and open-source setup](docs/16-ci-and-open-source.md)
-- [Build order](docs/17-build-order-for-claude-code.md)
-- [Accessibility, performance and SEO](docs/18-accessibility-performance-seo.md)
-- [Spec and implementation changes](docs/CHANGES.md)
-- [Free-tier limit runbook](docs/free-tier-limits.md)
-- [Third-party license list](THIRD_PARTY_LICENSES.md)
+| Topic | Document |
+| --- | --- |
+| Product scope | [Product brief](docs/00-product-brief.md) |
+| Design | [Brand and design system](docs/01-brand-and-design-system.md) |
+| Infrastructure | [Architecture, hosting and DNS](docs/12-architecture-hosting-dns.md) |
+| Database | [Data model and row-level security](docs/13-data-model-rls.md) |
+| API | [API reference](docs/15-api-reference.md) |
+| CI | [CI and open-source setup](docs/16-ci-and-open-source.md) |
+| Build | [Build order](docs/17-build-order-for-claude-code.md) |
+| Quality | [Accessibility, performance and SEO](docs/18-accessibility-performance-seo.md) |
+| History | [Spec and implementation changes](docs/CHANGES.md) |
+| Operations | [Free-tier limit runbook](docs/free-tier-limits.md) |
+| Licensing | [Third-party license list](THIRD_PARTY_LICENSES.md) |
+
+## FAQ
+
+### Is Geet free?
+
+Yes. Geet is free to use and has no ads.
+
+### Do I need an account?
+
+You can browse without one. Full songs, playlists and listening with friends need a free sign-in.
+
+### Which languages does Geet support?
+
+The catalogue focuses on Punjabi, Hindi and English music.
+
+### Is Geet open source?
+
+Yes. The source code is licensed under AGPL-3.0-only. The Geet name and brand assets are reserved.
+
+### Can artists add their music?
+
+Artist uploads are opening soon. Email [hello@listengeet.com](mailto:hello@listengeet.com).
+
+### How do I report a song?
+
+Use the [copyright and takedown page](https://listengeet.com/copyright).
 
 ## Contributing
 
-Issues and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. For security concerns, use the private reporting instructions in [SECURITY.md](SECURITY.md).
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. For security concerns, use the private reporting instructions in [SECURITY.md](SECURITY.md).
+
+## Community
+
+[Website](https://listengeet.com) · [Reddit](https://www.reddit.com/r/listengeet/) · [Instagram](https://www.instagram.com/listengeet.official) · [YouTube](https://www.youtube.com/@listengeet.official) · [X](https://x.com/listengeet)
 
 ## License and brand
 
-The source code is licensed under [AGPL-3.0-only](LICENSE). The Geet name, logo, wordmark and specified media assets are reserved and are not covered by that license; see [TRADEMARKS.md](TRADEMARKS.md) before redistributing or deploying a fork.
+The source code is licensed under [AGPL-3.0-only](LICENSE). The Geet name, logo, wordmark and specified media assets are reserved and are not covered by that license. See [TRADEMARKS.md](TRADEMARKS.md) before redistributing or deploying a fork.
 
 ---
 
 <div align="center">
-  <a href="https://listengeet.com">listengeet.com</a>
+
+**Geet** · Music sounds better together · [listengeet.com](https://listengeet.com)
+
 </div>

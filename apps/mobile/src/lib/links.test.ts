@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { routeForWebPath, shareUrl } from './links';
+import { routeForWebPath, shareUrl, ssoCallbackPath } from './links';
 
 describe('routeForWebPath', () => {
   it('maps the five deep-link shapes', () => {
@@ -23,5 +23,35 @@ describe('routeForWebPath', () => {
   it('builds the same share URLs as the web app', () => {
     expect(shareUrl.track('abc')).toBe('https://listengeet.com/t/abc');
     expect(shareUrl.artist('a b')).toBe('https://listengeet.com/artist/a%20b');
+  });
+});
+
+
+describe('routeForWebPath: push notification links (what apps/api sends)', () => {
+  it('maps every url the API puts in a push', () => {
+    expect(routeForWebPath('/friends')).toBe('/friends');
+    expect(routeForWebPath('/friends?tab=requests')).toBe('/friends?tab=requests');
+    expect(routeForWebPath('/notifications')).toBe('/friends?bell=1');
+    expect(routeForWebPath('/chat/3f2b9c1e-0000-4000-8000-000000000000')).toBe(
+      '/chat/3f2b9c1e-0000-4000-8000-000000000000',
+    );
+    expect(routeForWebPath('/j/K7M2QX')).toBe('/jam/join/K7M2QX');
+  });
+  it('maps album links the intent filter now catches', () => {
+    expect(routeForWebPath('https://listengeet.com/album/some-album')).toBe('/album/some-album');
+  });
+});
+
+describe('ssoCallbackPath', () => {
+  it('maps the Google sign-in return link and keeps its query', () => {
+    expect(
+      ssoCallbackPath('geet://sso-callback?rotating_token_nonce=abc&created_session_id=sess_1'),
+    ).toBe('/sso-callback?rotating_token_nonce=abc&created_session_id=sess_1');
+    expect(ssoCallbackPath('geet://sso-callback')).toBe('/sso-callback');
+    expect(ssoCallbackPath('/sso-callback?x=1')).toBe('/sso-callback?x=1');
+  });
+  it('ignores everything else', () => {
+    expect(ssoCallbackPath('geet://t/abc')).toBeNull();
+    expect(ssoCallbackPath('https://listengeet.com/sso-callback')).toBeNull();
   });
 });

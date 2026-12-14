@@ -41,8 +41,15 @@ export function routeForWebPath(input: string): AppHref | null {
     case 'search':
       return search ? `/search?${search}` : '/search';
     case 'library':
+      return '/library';
     case 'friends':
-      return `/${first}`;
+      // Push links use `/friends?tab=requests`; the Friends screen reads `tab`.
+      return search ? `/friends?${search}` : '/friends';
+    case 'chat':
+      return rest ? `/chat/${enc(rest)}` : '/chat';
+    case 'notifications':
+      // The API's suggestion push links here: open the Friends tab with the bell sheet.
+      return '/friends?bell=1';
     case 'assistant':
       return '/assistant';
     default:
@@ -59,3 +66,12 @@ export const shareUrl = {
   user: (username: string) => `${WEB_ORIGIN}/u/${encodeURIComponent(username)}`,
   jam: (code: string) => `${WEB_ORIGIN}/j/${code}`,
 };
+
+/**
+ * `geet://sso-callback?rotating_token_nonce=...&created_session_id=...` (the Google sign-in return
+ * link) becomes the in-app `/sso-callback?...` route. Returns null for any other link.
+ */
+export function ssoCallbackPath(input: string): string | null {
+  const m = /^(?:geet:\/\/|\/)?sso-callback(\?.*)?$/i.exec(input.trim());
+  return m ? `/sso-callback${m[1] ?? ''}` : null;
+}

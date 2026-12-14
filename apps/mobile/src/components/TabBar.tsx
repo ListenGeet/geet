@@ -1,18 +1,19 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { Books, House, MagnifyingGlass, Users } from 'phosphor-react-native';
-import { Tabs } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocale, type StringKey } from '@/i18n';
+import { activeTab, hidesBottomNav, isTabRoot, TAB_HREFS, type TabName } from '@/lib/nav';
 import { colors, layout, radii } from '@/theme';
 import { AskGlyph, Icon } from './Icon';
+import { useUnreadBadge } from '@/social/hooks';
+import { JamStrip } from './JamStrip';
 import { MiniPlayer } from './MiniPlayer';
 import { T } from './Text';
 
-type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
-
 const TABS: {
-  name: string;
+  name: TabName;
   label: StringKey;
   icon: (active: boolean, color: string) => ReactNode;
 }[] = [
@@ -35,20 +36,31 @@ const TABS: {
   { name: 'assistant', label: 'nav.ask', icon: (a, c) => <AskGlyph color={c} active={a} /> },
 ];
 
-/** Friends unread count is wired in the social phase (messages + pending requests). */
-export const useFriendsBadge = (): number => 0;
-
 /**
  * Bottom nav, 56 + safe area (doc 02). Active: filled icon, white label, 3x16 yellow pill above
- * the icon. Inactive: text-2. Guests still see all five tabs.
+ * the icon. Inactive: text-2. Guests still see all five tabs. Rendered once at the root, below the
+ * stack, so it stays on detail pages too and keeps their controls above the system nav bar.
  */
-export function TabBar({ state, navigateToTab }: TabBarProps) {
+export function TabBar() {
   const insets = useSafeAreaInsets();
   const { t } = useLocale();
-  const badge = useFriendsBadge();
+  const badge = useUnreadBadge();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [last, setLast] = useState<TabName>('index');
+  const current = activeTab(pathname, last);
+  if (current !== last) setLast(current);
+  if (hidesBottomNav(pathname)) return null;
+  // The jam room has its own transport, so the strip and mini player would only repeat it.
+  const inJamRoom = pathname.startsWith('/jam/') && !pathname.startsWith('/jam/join/');
   return (
     <View>
-      <MiniPlayer />
+      {inJamRoom ? null : (
+        <>
+          <JamStrip />
+          <MiniPlayer />
+        </>
+      )}
       <View
         style={{
           flexDirection: 'row',
@@ -59,13 +71,14 @@ export function TabBar({ state, navigateToTab }: TabBarProps) {
         }}
       >
         {TABS.map((tab) => {
-          const index = state.routes.findIndex((r) => r.name === tab.name);
-          const route = state.routes[index];
-          if (!route) return null;
-          const active = state.index === index;
+          const active = current === tab.name;
           const color = active ? colors.text : colors.text2;
           const onPress = () => {
-            if (!active) navigateToTab(route.key);
+            const href = TAB_HREFS[tab.name];
+            if (pathname === href) return;
+            // From a detail page, close back down to the tabs instead of stacking another copy.
+            if (isTabRoot(pathname)) router.navigate(href);
+            else router.dismissTo(href);
           };
           return (
             <Pressable
