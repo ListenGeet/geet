@@ -51,6 +51,20 @@ describe('callApi', () => {
     expect(err).toBeInstanceOf(ApiError);
     expect(err).toMatchObject({ status: 422, code: 'invalid', message: '@hardeep is taken.' });
   });
+  it('preserves Retry-After on rate-limited responses', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ error: { code: 'rate_limited', message: 'Try again.' } }), {
+          status: 429,
+          headers: { 'Retry-After': '60' },
+        }),
+      ),
+    );
+    const err = await callApi('/x').catch((e) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err).toMatchObject({ status: 429, retryAfterSeconds: 60 });
+  });
   it('says so plainly when the network fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('failed')));
     expect(await callApi('/x').catch((e) => e)).toMatchObject({

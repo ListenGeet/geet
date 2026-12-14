@@ -79,9 +79,9 @@ describe('cors', () => {
     expect(allowed).toEqual(['https://listengeet.com', 'http://localhost:3000']);
   });
   it('allows a listed origin', () => {
-    expect(corsHeaders('http://localhost:3000', allowed)?.['Access-Control-Allow-Origin']).toBe(
-      'http://localhost:3000',
-    );
+    const headers = corsHeaders('http://localhost:3000', allowed);
+    expect(headers?.['Access-Control-Allow-Origin']).toBe('http://localhost:3000');
+    expect(headers?.['Access-Control-Expose-Headers']).toBe('Retry-After');
   });
   it('blocks an unlisted or missing origin', () => {
     expect(corsHeaders('https://evil.example.com', allowed)).toBeNull();

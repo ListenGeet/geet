@@ -4,6 +4,7 @@ export class ApiError extends Error {
     public readonly status: number,
     public readonly code: string,
     message: string,
+    public readonly retryAfterSeconds?: number,
   ) {
     super(message);
   }
@@ -49,11 +50,17 @@ export async function callApi<T>(
   const data = (await res.json().catch(() => null)) as {
     error?: { code?: string; message?: string };
   } | null;
-  if (!res.ok)
+  if (!res.ok) {
+    const retryAfterHeader = res.headers.get('Retry-After');
+    const retryAfterSeconds = retryAfterHeader === null ? undefined : Number(retryAfterHeader);
     throw new ApiError(
       res.status,
       data?.error?.code ?? 'server_error',
       data?.error?.message ?? 'Something went wrong. Try again.',
+      retryAfterSeconds !== undefined && Number.isFinite(retryAfterSeconds)
+        ? retryAfterSeconds
+        : undefined,
     );
+  }
   return data as T;
 }

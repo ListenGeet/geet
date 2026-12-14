@@ -8,6 +8,7 @@ import { track as trackEvent } from '@vercel/analytics';
 import { Button } from '@/components/Button';
 import { useMe } from '@/components/auth/MeProvider';
 import Link from 'next/link';
+import { ApiError } from '@/lib/api';
 
 type Created = {
   trackId: string;
@@ -127,18 +128,35 @@ export default function UploadPage() {
       await crypto.subtle.digest('SHA-256', await selected.arrayBuffer()),
     );
     const sourceSha256 = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
-    const created = await api<Created>('/api/uploads', {
-      method: 'POST',
-      body: {
-        fileName: selected.name,
-        size: selected.size,
-        sourceSha256,
-        contentType: selected.type || 'application/octet-stream',
-        title: details.title,
-        artist: details.artist,
-        ...(details.album ? { album: details.album } : {}),
-      },
-    });
+    let created: Created;
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        created = await api<Created>('/api/uploads', {
+          method: 'POST',
+          body: {
+            fileName: selected.name,
+            size: selected.size,
+            sourceSha256,
+            contentType: selected.type || 'application/octet-stream',
+            title: details.title,
+            artist: details.artist,
+            ...(details.album ? { album: details.album } : {}),
+          },
+        });
+        break;
+      } catch (error) {
+        if (
+          !(error instanceof ApiError) ||
+          error.status !== 429 ||
+          error.retryAfterSeconds === undefined ||
+          attempt >= 3
+        )
+          throw error;
+        const delaySeconds = Math.max(1, Math.ceil(error.retryAfterSeconds));
+        setMessage(`Upload limit reached. Retrying ${selected.name} in ${delaySeconds}s…`);
+        await new Promise((resolve) => setTimeout(resolve, delaySeconds * 1000));
+      }
+    }
     if (created.duplicate) {
       setMessage(
         `Duplicate file · “${created.title ?? details.title}” is already ${created.status === 'ready' ? 'uploaded' : 'processing'}. Skipped.`,
