@@ -301,6 +301,7 @@ Generated from `package-lock.json`. Check each package license before changing o
 | @ramka/react                                         | 0.1.1         | MIT                              |
 | @react-native-async-storage/async-storage            | 1.24.0        | MIT                              |
 | @react-native-community/netinfo                      | 12.0.1        | MIT                              |
+| @react-native/asset-utils                            | 0.88.1        | MIT                              |
 | @react-native/asset-utils                            | 0.88.2        | MIT                              |
 | @react-native/babel-plugin-codegen                   | 0.88.2        | MIT                              |
 | @react-native/babel-preset                           | 0.88.2        | MIT                              |
@@ -561,6 +562,7 @@ Generated from `package-lock.json`. Check each package license before changing o
 | 2g                                                   | 1.0.1         | MIT                              |
 | abitype                                              | 1.2.3         | MIT                              |
 | abitype                                              | 1.3.0         | MIT                              |
+| abort-controller                                     | 3.0.0         | MIT                              |
 | accepts                                              | 1.3.9         | MIT                              |
 | accepts                                              | 2.0.0         | MIT                              |
 | accepts                                              | 2.0.0         | MIT                              |
@@ -585,6 +587,7 @@ Generated from `package-lock.json`. Check each package license before changing o
 | ansi-styles                                          | 4.3.0         | MIT                              |
 | ansi-styles                                          | 4.3.0         | MIT                              |
 | ansi-styles                                          | 5.2.0         | MIT                              |
+| arg                                                  | 4.1.3         | MIT                              |
 | arg                                                  | 5.0.2         | MIT                              |
 | argparse                                             | 2.0.1         | Python-2.0                       |
 | aria-query                                           | 5.3.0         | Apache-2.0                       |
@@ -612,6 +615,7 @@ Generated from `package-lock.json`. Check each package license before changing o
 | babel-plugin-syntax-hermes-parser                    | 0.36.1        | MIT                              |
 | babel-plugin-transform-flow-enums                    | 0.0.2         | MIT                              |
 | babel-preset-expo                                    | 58.0.29       | MIT                              |
+| badgin                                               | 1.2.3         | MIT                              |
 | bail                                                 | 2.0.2         | MIT                              |
 | balanced-match                                       | 1.0.2         | MIT                              |
 | balanced-match                                       | 1.0.2         | MIT                              |
@@ -830,6 +834,7 @@ Generated from `package-lock.json`. Check each package license before changing o
 | estree-walker                                        | 3.0.3         | MIT                              |
 | esutils                                              | 2.0.3         | BSD-2-Clause                     |
 | etag                                                 | 1.8.1         | MIT                              |
+| event-target-shim                                    | 5.0.1         | MIT                              |
 | eventemitter3                                        | 5.0.1         | MIT                              |
 | expect-type                                          | 1.4.0         | Apache-2.0                       |
 | expo                                                 | 58.1.2        | MIT                              |
@@ -845,6 +850,7 @@ Generated from `package-lock.json`. Check each package license before changing o
 | expo-dev-menu                                        | 58.0.13       | MIT                              |
 | expo-dev-menu-interface                              | 58.0.2        | MIT                              |
 | expo-document-picker                                 | 58.0.5        | MIT                              |
+| expo-eas-client                                      | 58.0.2        | MIT                              |
 | expo-file-system                                     | 58.0.17       | MIT                              |
 | expo-font                                            | 58.0.12       | MIT                              |
 | expo-glass-effect                                    | 58.0.6        | MIT                              |
@@ -860,13 +866,16 @@ Generated from `package-lock.json`. Check each package license before changing o
 | expo-modules-core                                    | 58.2.1        | MIT                              |
 | expo-modules-jsi                                     | 58.0.24       | MIT                              |
 | expo-modules-macros                                  | 0.33.0        | MIT                              |
+| expo-notifications                                   | 58.1.11       | MIT                              |
 | expo-router                                          | 58.0.35       | MIT                              |
 | expo-secure-store                                    | 58.0.4        | MIT                              |
 | expo-server                                          | 58.1.1        | MIT                              |
 | expo-splash-screen                                   | 58.0.15       | MIT                              |
 | expo-sqlite                                          | 58.0.18       | MIT                              |
 | expo-status-bar                                      | 58.0.6        | MIT                              |
+| expo-structured-headers                              | 58.0.1        | MIT                              |
 | expo-system-ui                                       | 58.0.7        | MIT                              |
+| expo-updates                                         | 58.0.23       | MIT                              |
 | expo-updates-interface                               | 58.0.1        | MIT                              |
 | expo-web-browser                                     | 58.1.0        | MIT                              |
 | exponential-backoff                                  | 3.1.3         | Apache-2.0                       |
