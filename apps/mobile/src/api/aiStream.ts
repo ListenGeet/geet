@@ -38,8 +38,14 @@ export async function askGeet(
     throw new ApiError(0, 'network', NETWORK_MESSAGE);
   }
   if (!res.ok) {
-    const data = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
-    throw new ApiError(res.status, data?.error?.code ?? 'server_error', data?.error?.message ?? AI_BUSY_MESSAGE);
+    const data = (await res.json().catch(() => null)) as {
+      error?: { code?: string; message?: string };
+    } | null;
+    throw new ApiError(
+      res.status,
+      data?.error?.code ?? 'server_error',
+      data?.error?.message ?? AI_BUSY_MESSAGE,
+    );
   }
   let buffer = '';
   const feed = (text: string) => {

@@ -44,7 +44,15 @@ import type { JamSnapshot } from '@/shared/social';
 import { useFriends } from '@/social/hooks';
 import { colors, layout } from '@/theme';
 
-function InviteSheet({ jam, open, onClose }: { jam: JamSnapshot; open: boolean; onClose: () => void }) {
+function InviteSheet({
+  jam,
+  open,
+  onClose,
+}: {
+  jam: JamSnapshot;
+  open: boolean;
+  onClose: () => void;
+}) {
   const { t } = useLocale();
   const jams = useJamActions();
   const friends = useFriends();
@@ -84,7 +92,9 @@ function InviteSheet({ jam, open, onClose }: { jam: JamSnapshot; open: boolean; 
                   key={f.id}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: on }}
-                  onPress={() => setPicked((cur) => (on ? cur.filter((x) => x !== f.id) : [...cur, f.id]))}
+                  onPress={() =>
+                    setPicked((cur) => (on ? cur.filter((x) => x !== f.id) : [...cur, f.id]))
+                  }
                 >
                   <UserRow
                     user={f}
@@ -107,7 +117,12 @@ function InviteSheet({ jam, open, onClose }: { jam: JamSnapshot; open: boolean; 
           )}
         </ScrollView>
         <View style={{ paddingHorizontal: 24 }}>
-          <Button label={t('jam.sendInvites')} onPress={() => void send()} loading={busy} disabled={picked.length === 0} />
+          <Button
+            label={t('jam.sendInvites')}
+            onPress={() => void send()}
+            loading={busy}
+            disabled={picked.length === 0}
+          />
         </View>
       </View>
     </Sheet>
@@ -161,7 +176,11 @@ export function JamRoomScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <TopBar back title={t('jam.title')} />
-        <EmptyState title={t('jam.ended')} sentence={t('jam.endedBody')} action={<Button label={t('action.done')} onPress={done} />} />
+        <EmptyState
+          title={t('jam.ended')}
+          sentence={t('jam.endedBody')}
+          action={<Button label={t('action.done')} onPress={done} />}
+        />
       </View>
     );
   if (!jam)
@@ -173,7 +192,12 @@ export function JamRoomScreen() {
             image="error"
             title={t('error.title')}
             sentence={error ?? undefined}
-            action={<Button label={t('action.retry')} onPress={() => useJamStore.getState().begin(jamId)} />}
+            action={
+              <Button
+                label={t('action.retry')}
+                onPress={() => useJamStore.getState().begin(jamId)}
+              />
+            }
           />
         ) : (
           <View style={{ alignItems: 'center', paddingTop: 96 }}>
@@ -206,7 +230,12 @@ export function JamRoomScreen() {
       />
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
         {connection === 'reconnecting' ? (
-          <T variant="meta" color={colors.danger} accessibilityRole="alert" style={{ textAlign: 'center', paddingVertical: 6 }}>
+          <T
+            variant="meta"
+            color={colors.danger}
+            accessibilityRole="alert"
+            style={{ textAlign: 'center', paddingVertical: 6 }}
+          >
             {t('jam.reconnecting')}
           </T>
         ) : null}
@@ -232,12 +261,31 @@ export function JamRoomScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('jam.members', { n: jam.members.length, max: JAM_MEMBER_CAP })}
           onPress={() => setMembers(true)}
-          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12 }}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            paddingVertical: 12,
+          }}
         >
           <View style={{ flexDirection: 'row' }}>
             {jam.members.slice(0, 5).map((m, i) => (
-              <View key={m.profileId} style={{ marginLeft: i === 0 ? 0 : -10, borderRadius: 20, borderWidth: 2, borderColor: colors.bg }}>
-                <Avatar uri={m.user.avatarUrl} name={personName(m.user, '?')} id={m.profileId} size={32} />
+              <View
+                key={m.profileId}
+                style={{
+                  marginLeft: i === 0 ? 0 : -10,
+                  borderRadius: 20,
+                  borderWidth: 2,
+                  borderColor: colors.bg,
+                }}
+              >
+                <Avatar
+                  uri={m.user.avatarUrl}
+                  name={personName(m.user, '?')}
+                  id={m.profileId}
+                  size={32}
+                />
               </View>
             ))}
           </View>
@@ -271,7 +319,12 @@ export function JamRoomScreen() {
             </View>
           ) : null}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 24 }}>
-            <IconButton icon={SkipBack} label={t('player.previous')} onPress={() => void engine.previous()} size={32} />
+            <IconButton
+              icon={SkipBack}
+              label={t('player.previous')}
+              onPress={() => void engine.previous()}
+              size={32}
+            />
             <PlayButton
               size={64}
               playing={jam.isPlaying && playing}
@@ -279,7 +332,12 @@ export function JamRoomScreen() {
               label={jam.isPlaying ? t('action.pause') : t('action.play')}
               onPress={() => void engine.toggle()}
             />
-            <IconButton icon={SkipForward} label={t('player.next')} onPress={() => void engine.next()} size={32} />
+            <IconButton
+              icon={SkipForward}
+              label={t('player.next')}
+              onPress={() => void engine.next()}
+              size={32}
+            />
           </View>
           {!mayControl ? (
             <T variant="meta" color={colors.text3} style={{ textAlign: 'center' }}>
@@ -289,7 +347,14 @@ export function JamRoomScreen() {
         </View>
 
         <View style={{ paddingTop: 24 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: layout.gutter, justifyContent: 'space-between' }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              paddingHorizontal: layout.gutter,
+              justifyContent: 'space-between',
+            }}
+          >
             <T variant="h2" accessibilityRole="header">
               {t('jam.upNext')}
             </T>
@@ -318,14 +383,25 @@ export function JamRoomScreen() {
             queue.map((item, i) => {
               const canRemove = mayControl || item.addedBy?.id === me?.id;
               const row = (
-                <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: layout.gutter, paddingRight: 4 }}>
+                <View
+                  style={{
+                    height: 56,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 12,
+                    paddingLeft: layout.gutter,
+                    paddingRight: 4,
+                  }}
+                >
                   <Cover uri={item.track.coverUrl} title={item.track.title} size={40} />
                   <View style={{ flex: 1 }}>
                     <T variant="rowTitle" numberOfLines={1}>
                       {item.track.title}
                     </T>
                     <T variant="meta" color={colors.text2} numberOfLines={1}>
-                      {item.addedBy ? t('jam.addedBy', { name: personName(item.addedBy, t('user.someone')) }) : item.track.artist}
+                      {item.addedBy
+                        ? t('jam.addedBy', { name: personName(item.addedBy, t('user.someone')) })
+                        : item.track.artist}
                     </T>
                   </View>
                   {canRemove ? (
@@ -338,7 +414,13 @@ export function JamRoomScreen() {
                 </View>
               );
               return mayControl ? (
-                <ReorderRow key={item.id} index={i} count={queue.length} label={item.track.title} onMove={(to) => move(i, to)}>
+                <ReorderRow
+                  key={item.id}
+                  index={i}
+                  count={queue.length}
+                  label={item.track.title}
+                  onMove={(to) => move(i, to)}
+                >
                   {row}
                 </ReorderRow>
               ) : (
@@ -351,7 +433,11 @@ export function JamRoomScreen() {
 
       <Sheet open={menu} onClose={() => setMenu(false)} label={t('jam.menu')}>
         <Menu>
-          <MenuRow icon={UserPlus} label={t('jam.invite')} onPress={() => (setMenu(false), setInvite(true))} />
+          <MenuRow
+            icon={UserPlus}
+            label={t('jam.invite')}
+            onPress={() => (setMenu(false), setInvite(true))}
+          />
           <MenuRow
             icon={ShareNetwork}
             label={t('jam.shareLink')}
@@ -369,11 +455,17 @@ export function JamRoomScreen() {
               toast(t('jam.linkCopied'));
             }}
           />
-          <MenuRow icon={UsersThree} label={t('jam.membersTitle')} onPress={() => (setMenu(false), setMembers(true))} />
+          <MenuRow
+            icon={UsersThree}
+            label={t('jam.membersTitle')}
+            onPress={() => (setMenu(false), setMembers(true))}
+          />
           {host ? (
             <MenuRow
               icon={UsersThree}
-              label={jam.controls === 'host' ? t('jam.everyoneControls') : t('jam.onlyHostControls')}
+              label={
+                jam.controls === 'host' ? t('jam.everyoneControls') : t('jam.onlyHostControls')
+              }
               onPress={() => {
                 setMenu(false);
                 run(async () => {
@@ -408,10 +500,11 @@ export function JamRoomScreen() {
                 confirm({
                   title: t('jam.endConfirm'),
                   confirmLabel: t('jam.end'),
-                  run: () => run(async () => {
-                    await jams.end();
-                    router.replace('/');
-                  }),
+                  run: () =>
+                    run(async () => {
+                      await jams.end();
+                      router.replace('/');
+                    }),
                 });
               }}
             />
@@ -430,7 +523,11 @@ export function JamRoomScreen() {
             ))}
           </ScrollView>
           <View style={{ paddingHorizontal: 24, paddingTop: 8 }}>
-            <Button kind="secondary" label={t('jam.invite')} onPress={() => (setMembers(false), setInvite(true))} />
+            <Button
+              kind="secondary"
+              label={t('jam.invite')}
+              onPress={() => (setMembers(false), setInvite(true))}
+            />
           </View>
         </View>
       </Sheet>

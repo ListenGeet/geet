@@ -21,7 +21,11 @@ interface PickerState {
   /** Keep the sheet open after a pick (adding several songs to a jam). */
   multi: boolean;
   onPick: ((track: Track) => void | Promise<void>) | null;
-  show: (o: { title: string; multi?: boolean; onPick: (track: Track) => void | Promise<void> }) => void;
+  show: (o: {
+    title: string;
+    multi?: boolean;
+    onPick: (track: Track) => void | Promise<void>;
+  }) => void;
   close: () => void;
 }
 export const useSongPicker = create<PickerState>((set) => ({
@@ -60,7 +64,9 @@ export function SongPickerHost() {
   const favourites = useQuery({
     queryKey: ['picker', 'favourites'],
     queryFn: async () =>
-      (await libraryApi(api).favourites()).items.map((i) => i.tracks).filter((x): x is Track => !!x),
+      (await libraryApi(api).favourites()).items
+        .map((i) => i.tracks)
+        .filter((x): x is Track => !!x),
     enabled: open && tab === 'favourites',
   });
   const search = useQuery({
@@ -74,8 +80,15 @@ export function SongPickerHost() {
     await onPick?.(track);
   };
   const rows: Track[] =
-    tab === 'now' ? (current ? [current] : []) : tab === 'favourites' ? (favourites.data ?? []) : (search.data?.songs ?? []);
-  const loading = (tab === 'favourites' && favourites.isLoading) || (tab === 'search' && search.isFetching);
+    tab === 'now'
+      ? current
+        ? [current]
+        : []
+      : tab === 'favourites'
+        ? (favourites.data ?? [])
+        : (search.data?.songs ?? []);
+  const loading =
+    (tab === 'favourites' && favourites.isLoading) || (tab === 'search' && search.isFetching);
 
   return (
     <Sheet open={open} onClose={close} label={title}>
@@ -84,9 +97,23 @@ export function SongPickerHost() {
           {title}
         </T>
         <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 24 }}>
-          {current ? <Chip label={t('picker.nowPlaying')} selected={tab === 'now'} onPress={() => setTab('now')} /> : null}
-          <Chip label={t('picker.favourites')} selected={tab === 'favourites'} onPress={() => setTab('favourites')} />
-          <Chip label={t('picker.search')} selected={tab === 'search'} onPress={() => setTab('search')} />
+          {current ? (
+            <Chip
+              label={t('picker.nowPlaying')}
+              selected={tab === 'now'}
+              onPress={() => setTab('now')}
+            />
+          ) : null}
+          <Chip
+            label={t('picker.favourites')}
+            selected={tab === 'favourites'}
+            onPress={() => setTab('favourites')}
+          />
+          <Chip
+            label={t('picker.search')}
+            selected={tab === 'search'}
+            onPress={() => setTab('search')}
+          />
         </View>
         {tab === 'search' ? (
           <TextInput

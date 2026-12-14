@@ -18,7 +18,9 @@ try {
     const next = applyBump(source, arg);
     writeFileSync(file, next.source);
     console.log(`Version ${next.version}, versionCode ${next.versionCode}.`);
-    console.log(`Next: git commit -am "Release ${next.version}" && git tag v${next.version} && git push --follow-tags`);
+    console.log(
+      `Next: git commit -am "Release ${next.version}" && git tag v${next.version} && git push --follow-tags`,
+    );
   } else {
     console.error('Usage: bump-version.mjs patch|minor|major|x.y.z  |  --check vX.Y.Z');
     process.exit(2);

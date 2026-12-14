@@ -10,7 +10,8 @@ import type { Api } from './client';
  * calls it when the build sets EXPO_PUBLIC_PUSH_ENABLED=true.
  */
 export const pushApi = (api: Api) => ({
-  status: () => api<{ subscribed: boolean; prefs: Partial<PushPrefs> | null }>('/api/push/subscribe'),
+  status: () =>
+    api<{ subscribed: boolean; prefs: Partial<PushPrefs> | null }>('/api/push/subscribe'),
   register: (token: string, prefs: PushPrefs) =>
     api<{ ok: boolean; subscribed: boolean }>('/api/push/subscribe', {
       method: 'POST',

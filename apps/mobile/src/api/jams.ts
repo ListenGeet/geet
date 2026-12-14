@@ -13,7 +13,10 @@ export const jamsApi = (api: Api) => ({
   create: (trackId?: string) =>
     api<JamSnapshot>('/api/jams', { method: 'POST', body: trackId ? { trackId } : {} }),
   join: (code: string) =>
-    api<JamSnapshot>('/api/jams/join', { method: 'POST', body: { code: code.trim().toUpperCase() } }),
+    api<JamSnapshot>('/api/jams/join', {
+      method: 'POST',
+      body: { code: code.trim().toUpperCase() },
+    }),
   get: (id: string) => api<JamSnapshot>(`/api/jams/${id}`),
   /** A stale `expectedVersion` fails with 429 `rate_limited` ("Playback state changed on another device"). */
   setState: (id: string, body: JamStateBody) =>
@@ -29,7 +32,10 @@ export const jamsApi = (api: Api) => ({
   leave: (id: string) => api<{ ok: boolean }>(`/api/jams/${id}/leave`, { method: 'POST' }),
   end: (id: string) => api<{ ok: boolean }>(`/api/jams/${id}/end`, { method: 'POST' }),
   invite: (id: string, toIds: string[]) =>
-    api<{ ok: boolean; invited: number }>(`/api/jams/${id}/invite`, { method: 'POST', body: { toIds } }),
+    api<{ ok: boolean; invited: number }>(`/api/jams/${id}/invite`, {
+      method: 'POST',
+      body: { toIds },
+    }),
   time: () => api<{ now: number }>('/api/time'),
 });
 

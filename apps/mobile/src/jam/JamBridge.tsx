@@ -38,10 +38,13 @@ export function JamBridge() {
 
   const store = useJamStore;
 
-  const accept = useCallback((snap: JamSnapshot) => {
-    store.getState().setJam((cur) => (cur && snap.version < cur.version ? cur : snap));
-    if (snap.endedAt) store.getState().setPhase('ended');
-  }, [store]);
+  const accept = useCallback(
+    (snap: JamSnapshot) => {
+      store.getState().setJam((cur) => (cur && snap.version < cur.version ? cur : snap));
+      if (snap.endedAt) store.getState().setPhase('ended');
+    },
+    [store],
+  );
 
   const reload = useCallback(async () => {
     const id = store.getState().jamId;
@@ -75,7 +78,8 @@ export function JamBridge() {
         if (engine.isPlayingLocally()) await engine.pauseLocal();
         return;
       }
-      const target = () => sync.computeTargetPositionMs(jam.positionMs, jam.isPlaying, jam.updatedAt);
+      const target = () =>
+        sync.computeTargetPositionMs(jam.positionMs, jam.isPlaying, jam.updatedAt);
       const localId = usePlayerStore.getState().queue.current?.id;
       if (localId !== jam.trackId) {
         let track: Track | null = jam.currentTrack;
@@ -92,11 +96,13 @@ export function JamBridge() {
         if (stale() || !jam.isPlaying) return;
         // Loading took a moment: the room moved on, catch up once.
         const again = target();
-        if (Math.abs(again - engine.localPositionMs()) > DRIFT_SEEK_THRESHOLD_MS) await engine.seekLocal(again);
+        if (Math.abs(again - engine.localPositionMs()) > DRIFT_SEEK_THRESHOLD_MS)
+          await engine.seekLocal(again);
         return;
       }
       const want = target();
-      if (Math.abs(want - engine.localPositionMs()) > DRIFT_NUDGE_LOW_MS) await engine.seekLocal(want);
+      if (Math.abs(want - engine.localPositionMs()) > DRIFT_NUDGE_LOW_MS)
+        await engine.seekLocal(want);
       if (stale()) return;
       if (jam.isPlaying && !engine.isPlayingLocally()) await engine.resumeLocal();
       else if (!jam.isPlaying && engine.isPlayingLocally()) await engine.pauseLocal();
@@ -139,7 +145,11 @@ export function JamBridge() {
 
   const stopRoom = useCallback(
     async (jam: JamSnapshot, positionMs: number) => {
-      store.getState().setJam((cur) => (cur && cur.trackId === jam.trackId ? { ...cur, isPlaying: false, positionMs } : cur));
+      store
+        .getState()
+        .setJam((cur) =>
+          cur && cur.trackId === jam.trackId ? { ...cur, isPlaying: false, positionMs } : cur,
+        );
       try {
         accept(
           await endpoints.setState(jam.id, {
@@ -190,7 +200,12 @@ export function JamBridge() {
       const plan = planControl(
         intent,
         jam,
-        { myId, localPlaying: ps.playing, localTrackId: ps.queue.current?.id, localPositionMs: ps.positionMs },
+        {
+          myId,
+          localPlaying: ps.playing,
+          localTrackId: ps.queue.current?.id,
+          localPositionMs: ps.positionMs,
+        },
         ms,
       );
       switch (plan.kind) {
@@ -210,10 +225,13 @@ export function JamBridge() {
           return;
         case 'post': {
           if (plan.local === 'pause') await engine.pauseLocal();
-          else if (plan.local === 'play' && ps.queue.current?.id === plan.body.trackId) await engine.resumeLocal();
+          else if (plan.local === 'play' && ps.queue.current?.id === plan.body.trackId)
+            await engine.resumeLocal();
           else if (plan.local === 'seek') await engine.seekLocal(plan.body.positionMs);
           try {
-            accept(await endpoints.setState(jam.id, { ...plan.body, expectedVersion: jam.version }));
+            accept(
+              await endpoints.setState(jam.id, { ...plan.body, expectedVersion: jam.version }),
+            );
           } catch (err) {
             failed(err);
           }
@@ -269,17 +287,30 @@ export function JamBridge() {
     keepInBackground: () => usePlayerStore.getState().playing,
     setup: (channel) => {
       channel
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'jams', filter: `id=eq.${jamId}` }, (p) => {
-          if (p.eventType === 'DELETE') return;
-          const cur = store.getState().jam;
-          if (!cur) return void scheduleReload();
-          const next = applyJamRow(cur, p.new as JamRow);
-          if (next === 'ended') return void store.getState().setPhase('ended');
-          if (next !== cur) store.getState().setJam(next);
-          if (next.trackId !== cur.trackId || (next.trackId && !next.currentTrack)) scheduleReload();
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'jam_queue', filter: `jam_id=eq.${jamId}` }, scheduleReload)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'jam_members', filter: `jam_id=eq.${jamId}` }, scheduleReload);
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'jams', filter: `id=eq.${jamId}` },
+          (p) => {
+            if (p.eventType === 'DELETE') return;
+            const cur = store.getState().jam;
+            if (!cur) return void scheduleReload();
+            const next = applyJamRow(cur, p.new as JamRow);
+            if (next === 'ended') return void store.getState().setPhase('ended');
+            if (next !== cur) store.getState().setJam(next);
+            if (next.trackId !== cur.trackId || (next.trackId && !next.currentTrack))
+              scheduleReload();
+          },
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'jam_queue', filter: `jam_id=eq.${jamId}` },
+          scheduleReload,
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'jam_members', filter: `jam_id=eq.${jamId}` },
+          scheduleReload,
+        );
     },
     onResync: () => {
       void reload();

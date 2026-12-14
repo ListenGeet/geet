@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { pushApi } from '@/api';
 import { useSession } from '@/auth';
-import { forgetToken, getFcmToken, permissionState, requestPermission, saveToken, savedToken, type PermissionState } from './notifications';
+import {
+  forgetToken,
+  getFcmToken,
+  permissionState,
+  requestPermission,
+  saveToken,
+  savedToken,
+  type PermissionState,
+} from './notifications';
 import { DEFAULT_PREFS, normalizePrefs, pushEnabledFlag, type PushPrefs } from './logic';
 
-export const pushEnabled = (): boolean =>
-  pushEnabledFlag(process.env.EXPO_PUBLIC_PUSH_ENABLED);
+export const pushEnabled = (): boolean => pushEnabledFlag(process.env.EXPO_PUBLIC_PUSH_ENABLED);
 
 export type PushResult = 'on' | 'blocked' | 'unavailable' | 'error';
 
@@ -83,14 +90,28 @@ export function usePush() {
     }
   }, [endpoints]);
 
-  return { available: pushEnabled(), permission, registered, prefs, busy, enable, disable, savePrefs, refresh };
+  return {
+    available: pushEnabled(),
+    permission,
+    registered,
+    prefs,
+    busy,
+    enable,
+    disable,
+    savePrefs,
+    refresh,
+  };
 }
 
 /** Called before sign-out so this device stops receiving the account's notifications. */
-export async function unregisterBeforeSignOut(api: ReturnType<typeof useSession>['api']): Promise<void> {
+export async function unregisterBeforeSignOut(
+  api: ReturnType<typeof useSession>['api'],
+): Promise<void> {
   if (!pushEnabled()) return;
   const token = await savedToken();
   if (!token) return;
-  await pushApi(api).unregister(token).catch(() => undefined);
+  await pushApi(api)
+    .unregister(token)
+    .catch(() => undefined);
   await forgetToken();
 }

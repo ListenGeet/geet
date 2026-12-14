@@ -31,7 +31,12 @@ type Tab = 'friends' | 'requests';
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <T variant="meta" color={colors.text2} accessibilityRole="header" style={{ paddingHorizontal: layout.gutter, paddingTop: 20, paddingBottom: 4 }}>
+    <T
+      variant="meta"
+      color={colors.text2}
+      accessibilityRole="header"
+      style={{ paddingHorizontal: layout.gutter, paddingTop: 20, paddingBottom: 4 }}
+    >
       {children}
     </T>
   );
@@ -112,13 +117,25 @@ export function FriendsScreen() {
     <View>
       <IconButton
         icon={ChatCircle}
-        label={unreadMessages > 0 ? `${t('chat.title')}, ${t('a11y.unread', { n: unreadMessages })}` : t('chat.title')}
+        label={
+          unreadMessages > 0
+            ? `${t('chat.title')}, ${t('a11y.unread', { n: unreadMessages })}`
+            : t('chat.title')
+        }
         onPress={() => router.push('/chat')}
       />
       {unreadMessages > 0 ? (
         <View
           pointerEvents="none"
-          style={{ position: 'absolute', top: 8, right: 8, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent }}
+          style={{
+            position: 'absolute',
+            top: 8,
+            right: 8,
+            width: 10,
+            height: 10,
+            borderRadius: 5,
+            backgroundColor: colors.accent,
+          }}
         />
       ) : null}
     </View>
@@ -136,17 +153,38 @@ export function FriendsScreen() {
         }
       />
       <OfflineBanner />
-      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: layout.gutter, paddingVertical: 8 }}>
-        <Chip label={t('friends.tabFriends')} selected={tab === 'friends'} onPress={() => setTab('friends')} />
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: 8,
+          paddingHorizontal: layout.gutter,
+          paddingVertical: 8,
+        }}
+      >
         <Chip
-          label={incoming.length > 0 ? `${t('friends.tabRequests')} · ${incoming.length}` : t('friends.tabRequests')}
+          label={t('friends.tabFriends')}
+          selected={tab === 'friends'}
+          onPress={() => setTab('friends')}
+        />
+        <Chip
+          label={
+            incoming.length > 0
+              ? `${t('friends.tabRequests')} · ${incoming.length}`
+              : t('friends.tabRequests')
+          }
           selected={tab === 'requests'}
           onPress={() => setTab('requests')}
         />
       </View>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 24 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.accent} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void refresh()}
+            tintColor={colors.accent}
+          />
+        }
       >
         {friends.isLoading ? (
           <LoadingRows count={5} />
@@ -181,7 +219,11 @@ export function FriendsScreen() {
                       })}
                       right={
                         <T variant="caption" color={colors.text3}>
-                          {t('time.min', { n: listeningAgo(f.listening?.listeningSince ?? new Date().toISOString()) })}
+                          {t('time.min', {
+                            n: listeningAgo(
+                              f.listening?.listeningSince ?? new Date().toISOString(),
+                            ),
+                          })}
                         </T>
                       }
                     />
@@ -205,11 +247,22 @@ export function FriendsScreen() {
                 user={r.user}
                 right={
                   <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <Button small label={t('friends.accept')} onPress={() => void respond(r.id, 'accept')} />
-                    <Button small kind="secondary" label={t('friends.decline')} onPress={() => void respond(r.id, 'decline')} />
+                    <Button
+                      small
+                      label={t('friends.accept')}
+                      onPress={() => void respond(r.id, 'accept')}
+                    />
+                    <Button
+                      small
+                      kind="secondary"
+                      label={t('friends.decline')}
+                      onPress={() => void respond(r.id, 'decline')}
+                    />
                   </View>
                 }
-                onPress={r.user.username ? () => router.push(`/user/${r.user.username}`) : undefined}
+                onPress={
+                  r.user.username ? () => router.push(`/user/${r.user.username}`) : undefined
+                }
               />
             ))}
             {outgoing.length > 0 ? <SectionTitle>{t('friends.sent')}</SectionTitle> : null}
@@ -218,7 +271,14 @@ export function FriendsScreen() {
                 key={r.id}
                 user={r.user}
                 subtitle={t('friends.pending')}
-                right={<Button small kind="text" label={t('action.cancel')} onPress={() => void respond(r.id, 'cancel')} />}
+                right={
+                  <Button
+                    small
+                    kind="text"
+                    label={t('action.cancel')}
+                    onPress={() => void respond(r.id, 'cancel')}
+                  />
+                }
               />
             ))}
           </>

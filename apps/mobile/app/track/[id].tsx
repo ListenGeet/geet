@@ -30,7 +30,8 @@ export default function TrackScreen() {
   const openMenu = useTrackMenu((s) => s.open);
   const query = useQuery({
     queryKey: ['track', id],
-    queryFn: async () => (await api<{ track: Track }>(`/api/tracks/${encodeURIComponent(String(id))}`)).track,
+    queryFn: async () =>
+      (await api<{ track: Track }>(`/api/tracks/${encodeURIComponent(String(id))}`)).track,
     enabled: !!id,
     retry: (count, err) => !(err instanceof ApiError && err.status === 404) && count < 1,
   });
@@ -56,10 +57,23 @@ export default function TrackScreen() {
           image="error"
           title={t('err.generic')}
           sentence={t('err.help')}
-          action={<Button kind="secondary" label={t('action.retry')} onPress={() => void query.refetch()} />}
+          action={
+            <Button
+              kind="secondary"
+              label={t('action.retry')}
+              onPress={() => void query.refetch()}
+            />
+          }
         />
       ) : (
-        <View style={{ alignItems: 'center', gap: 12, paddingHorizontal: layout.gutter, paddingTop: 16 }}>
+        <View
+          style={{
+            alignItems: 'center',
+            gap: 12,
+            paddingHorizontal: layout.gutter,
+            paddingTop: 16,
+          }}
+        >
           <Cover uri={track.coverUrl} title={track.title} size={256} />
           <T variant="display" accessibilityRole="header" style={{ textAlign: 'center' }}>
             {track.title}
@@ -68,8 +82,15 @@ export default function TrackScreen() {
             {track.artist}
           </T>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 8 }}>
-            <Button label={t('action.play')} onPress={() => void playTrack(track, [track], 'Share')} />
-            <IconButton icon={DotsThree} label={t('a11y.openMenu', { title: track.title })} onPress={() => openMenu(track)} />
+            <Button
+              label={t('action.play')}
+              onPress={() => void playTrack(track, [track], 'Share')}
+            />
+            <IconButton
+              icon={DotsThree}
+              label={t('a11y.openMenu', { title: track.title })}
+              onPress={() => openMenu(track)}
+            />
           </View>
         </View>
       )}

@@ -121,7 +121,12 @@ export function dispatchFrame(frame: SseFrame, h: AiStreamHandlers): void {
   if (frame.event === 'cards' && Array.isArray(value)) h.onCards(value as AiCard[]);
   else if (frame.event === 'text' && typeof value === 'string') h.onText(value);
   else if (frame.event === 'done')
-    h.onDone({ remaining: typeof (value as { remaining?: unknown })?.remaining === 'number' ? (value as { remaining: number }).remaining : null });
+    h.onDone({
+      remaining:
+        typeof (value as { remaining?: unknown })?.remaining === 'number'
+          ? (value as { remaining: number }).remaining
+          : null,
+    });
   else if (frame.event === 'error')
     throw new ApiError(503, 'capped', (value as { message?: string })?.message ?? AI_BUSY_MESSAGE);
 }
@@ -132,7 +137,8 @@ export function classifyAiError(err: unknown): { kind: AiFailure; message: strin
   if (err instanceof ApiError) {
     if (err.code === 'network') return { kind: 'network', message: NETWORK_MESSAGE };
     if (/back tomorrow/i.test(err.message)) return { kind: 'daily', message: err.message };
-    if (err.status === 429 || err.code === 'capped') return { kind: 'busy', message: err.message || AI_BUSY_MESSAGE };
+    if (err.status === 429 || err.code === 'capped')
+      return { kind: 'busy', message: err.message || AI_BUSY_MESSAGE };
     return { kind: 'other', message: err.message || GENERIC_MESSAGE };
   }
   return { kind: 'other', message: GENERIC_MESSAGE };
@@ -144,11 +150,19 @@ export function trimHistory(messages: AiMessage[]): AiMessage[] {
 
 /** The API takes `{role, content}` only (<= 20 turns, <= 500 chars each, last one from the user). */
 export const toWireMessages = (messages: AiMessage[]) =>
-  trimHistory(messages).map(({ role, content }) => ({ role, content: content.slice(0, AI_INPUT_MAX) }));
+  trimHistory(messages).map(({ role, content }) => ({
+    role,
+    content: content.slice(0, AI_INPUT_MAX),
+  }));
 
 export const aiApi = (api: Api) => ({
   /** Confirm a proposal. `create` needs name + trackIds; `add` needs playlistId + trackIds. */
-  confirm: (body: { action: 'create' | 'add'; name?: string; playlistId?: string; trackIds: string[] }) =>
+  confirm: (body: {
+    action: 'create' | 'add';
+    name?: string;
+    playlistId?: string;
+    trackIds: string[];
+  }) =>
     api<{ playlist: { id: string; name: string; count: number } }>('/api/ai/confirm', {
       method: 'POST',
       body,

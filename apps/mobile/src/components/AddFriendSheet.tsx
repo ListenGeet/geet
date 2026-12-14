@@ -28,7 +28,11 @@ export const useAddFriend = create<State>((set) => ({
 
 /** Toast copy for the result of sending a request. `ignored` reads as sent so nothing about blocks or privacy leaks. */
 export const requestResultKey = (status: FriendRequestStatus) =>
-  status === 'already_friends' ? 'friends.alreadyFriends' : status === 'pending' ? 'friends.alreadyPending' : 'friends.requestSent';
+  status === 'already_friends'
+    ? 'friends.alreadyFriends'
+    : status === 'pending'
+      ? 'friends.alreadyPending'
+      : 'friends.requestSent';
 
 /** Add friend by username, plus my QR code and link (doc 07). */
 export function AddFriendHost() {
@@ -92,7 +96,12 @@ export function AddFriendHost() {
               {error}
             </T>
           ) : null}
-          <Button label={t('friends.sendRequest')} onPress={() => void send()} loading={busy} disabled={!name.trim()} />
+          <Button
+            label={t('friends.sendRequest')}
+            onPress={() => void send()}
+            loading={busy}
+            disabled={!name.trim()}
+          />
         </View>
         {me?.username ? (
           <View style={{ alignItems: 'center', gap: 12, paddingTop: 8 }}>

@@ -26,9 +26,7 @@ export async function ensureChannels(name: (c: PushCategory) => string): Promise
       Notifications.setNotificationChannelAsync(c, {
         name: name(c),
         importance:
-          CHANNEL_IMPORTANCE[c] === 'high'
-            ? AndroidImportance.HIGH
-            : AndroidImportance.DEFAULT,
+          CHANNEL_IMPORTANCE[c] === 'high' ? AndroidImportance.HIGH : AndroidImportance.DEFAULT,
         lightColor: '#FFDC00',
       }),
     ),
@@ -38,7 +36,11 @@ export async function ensureChannels(name: (c: PushCategory) => string): Promise
 export async function permissionState(): Promise<{ state: PermissionState; canAskAgain: boolean }> {
   const p = await Notifications.getPermissionsAsync();
   return {
-    state: p.granted ? 'granted' : p.canAskAgain && p.status === 'undetermined' ? 'undetermined' : 'denied',
+    state: p.granted
+      ? 'granted'
+      : p.canAskAgain && p.status === 'undetermined'
+        ? 'undetermined'
+        : 'denied',
     canAskAgain: p.canAskAgain,
   };
 }

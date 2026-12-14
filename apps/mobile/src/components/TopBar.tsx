@@ -83,7 +83,11 @@ export function TopBar({
           <View>
             <IconButton
               icon={Bell}
-              label={bell > 0 ? `${t('notif.title')}, ${t('a11y.unread', { n: bell })}` : t('notif.title')}
+              label={
+                bell > 0
+                  ? `${t('notif.title')}, ${t('a11y.unread', { n: bell })}`
+                  : t('notif.title')
+              }
               onPress={showBell}
             />
             {bell > 0 ? (
@@ -102,7 +106,11 @@ export function TopBar({
                   justifyContent: 'center',
                 }}
               >
-                <T variant="caption" color={colors.onAccent} style={{ fontFamily: 'Inter-700', fontSize: 10, lineHeight: 12 }}>
+                <T
+                  variant="caption"
+                  color={colors.onAccent}
+                  style={{ fontFamily: 'Inter-700', fontSize: 10, lineHeight: 12 }}
+                >
                   {bell > 9 ? '9+' : String(bell)}
                 </T>
               </View>

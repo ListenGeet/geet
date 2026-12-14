@@ -40,7 +40,12 @@ export function JamStrip() {
     >
       <Icon as={Waveform} size={18} color={colors.accent} />
       <View style={{ flex: 1 }}>
-        <T variant="meta" color={colors.accent} numberOfLines={1} style={{ fontFamily: 'Inter-600' }}>
+        <T
+          variant="meta"
+          color={colors.accent}
+          numberOfLines={1}
+          style={{ fontFamily: 'Inter-600' }}
+        >
           {reconnecting ? t('jam.reconnecting') : label}
         </T>
       </View>

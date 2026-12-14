@@ -99,7 +99,9 @@ describe('helpers', () => {
       isPlaying: true,
       expectedVersion: 4,
     });
-    expect(stateBody(jam(), { positionMs: -5, isPlaying: false, trackId: 't2' }).positionMs).toBe(0);
+    expect(stateBody(jam(), { positionMs: -5, isPlaying: false, trackId: 't2' }).positionMs).toBe(
+      0,
+    );
     expect(stateBody(jam(), { positionMs: 0, isPlaying: false, trackId: 't2' }).trackId).toBe('t2');
   });
 });

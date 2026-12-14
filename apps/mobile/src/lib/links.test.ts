@@ -26,7 +26,6 @@ describe('routeForWebPath', () => {
   });
 });
 
-
 describe('routeForWebPath: push notification links (what apps/api sends)', () => {
   it('maps every url the API puts in a push', () => {
     expect(routeForWebPath('/friends')).toBe('/friends');

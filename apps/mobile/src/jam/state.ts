@@ -19,8 +19,10 @@ export interface JamRow {
   ended_at?: string | null;
 }
 
-export const isHost = (jam: Pick<JamSnapshot, 'hostId'>, myId: string | null | undefined): boolean =>
-  !!myId && jam.hostId === myId;
+export const isHost = (
+  jam: Pick<JamSnapshot, 'hostId'>,
+  myId: string | null | undefined,
+): boolean => !!myId && jam.hostId === myId;
 
 /** Host always; everyone when the host switched the room to "everyone controls playback". */
 export const canControl = (

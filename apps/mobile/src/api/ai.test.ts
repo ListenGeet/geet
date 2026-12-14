@@ -12,7 +12,8 @@ import {
   type AiMessage,
 } from './ai';
 
-const frame = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+const frame = (event: string, data: unknown) =>
+  `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 
 describe('parseSseBuffer', () => {
   it('splits complete frames and keeps the unfinished tail', () => {
@@ -44,7 +45,11 @@ describe('dispatchFrame', () => {
   };
   it('routes cards, text and done like the web screen', () => {
     const { out, h } = collect();
-    const buf = frame('cards', [{ tracks: [{ id: 't1' }] }]) + frame('text', 'ਸਤ ਸ੍ਰੀ ') + frame('text', 'ਅਕਾਲ') + frame('done', { remaining: 4 });
+    const buf =
+      frame('cards', [{ tracks: [{ id: 't1' }] }]) +
+      frame('text', 'ਸਤ ਸ੍ਰੀ ') +
+      frame('text', 'ਅਕਾਲ') +
+      frame('done', { remaining: 4 });
     for (const f of parseSseBuffer(buf).frames) dispatchFrame(f, h);
     expect(out.cards).toEqual([{ tracks: [{ id: 't1' }] }]);
     expect(out.text).toBe('ਸਤ ਸ੍ਰੀ ਅਕਾਲ');
@@ -58,7 +63,12 @@ describe('dispatchFrame', () => {
   });
   it('turns an error event into an ApiError', () => {
     const { h } = collect();
-    expect(() => dispatchFrame({ event: 'error', data: '{"message":"Ask Geet is busy. Try again in a minute."}' }, h)).toThrow(ApiError);
+    expect(() =>
+      dispatchFrame(
+        { event: 'error', data: '{"message":"Ask Geet is busy. Try again in a minute."}' },
+        h,
+      ),
+    ).toThrow(ApiError);
   });
 });
 
@@ -93,9 +103,17 @@ describe('history and errors', () => {
     expect(wire).toEqual([{ role: 'user', content: 'x'.repeat(500) }]);
   });
   it('classifies the server failures', () => {
-    expect(classifyAiError(new ApiError(503, 'capped', "You've used today's questions. Back tomorrow.")).kind).toBe('daily');
-    expect(classifyAiError(new ApiError(429, 'rate_limited', 'Ask Geet is busy. Try again in a minute.')).kind).toBe('busy');
-    expect(classifyAiError(new ApiError(503, 'capped', 'Ask Geet is busy. Try again in a minute.')).kind).toBe('busy');
+    expect(
+      classifyAiError(new ApiError(503, 'capped', "You've used today's questions. Back tomorrow."))
+        .kind,
+    ).toBe('daily');
+    expect(
+      classifyAiError(new ApiError(429, 'rate_limited', 'Ask Geet is busy. Try again in a minute.'))
+        .kind,
+    ).toBe('busy');
+    expect(
+      classifyAiError(new ApiError(503, 'capped', 'Ask Geet is busy. Try again in a minute.')).kind,
+    ).toBe('busy');
     expect(classifyAiError(new ApiError(0, 'network', 'x')).kind).toBe('network');
     expect(classifyAiError(new Error('boom')).kind).toBe('other');
   });
@@ -104,9 +122,14 @@ describe('history and errors', () => {
 describe('history and limit helpers', () => {
   it('drops malformed saved turns and keeps the last 20', () => {
     expect(sanitizeHistory('nope')).toEqual([]);
-    expect(sanitizeHistory([{ role: 'system', content: 'x' }, { role: 'user' }, null, { role: 'user', content: 'hi' }])).toEqual([
-      { role: 'user', content: 'hi' },
-    ]);
+    expect(
+      sanitizeHistory([
+        { role: 'system', content: 'x' },
+        { role: 'user' },
+        null,
+        { role: 'user', content: 'hi' },
+      ]),
+    ).toEqual([{ role: 'user', content: 'hi' }]);
     const many = Array.from({ length: 30 }, (_, i) => ({ role: 'user', content: String(i) }));
     expect(sanitizeHistory(many)).toHaveLength(20);
   });

@@ -5,7 +5,14 @@ import { pushApi } from '@/api';
 import { useSession } from '@/auth';
 import { useLocale, type StringKey } from '@/i18n';
 import { normalizePrefs, routeFromPushData, type PushCategory } from './logic';
-import { configureForeground, ensureChannels, getFcmToken, permissionState, saveToken, savedToken } from './notifications';
+import {
+  configureForeground,
+  ensureChannels,
+  getFcmToken,
+  permissionState,
+  saveToken,
+  savedToken,
+} from './notifications';
 import { pushEnabled } from './usePush';
 
 const CHANNEL_LABEL: Record<PushCategory, StringKey> = {
@@ -47,13 +54,16 @@ export function PushBridge() {
       if ((await savedToken()) === token) return;
       if (!(await savedToken())) return; // never registered on this device: nothing to refresh
       const prefs = normalizePrefs((await endpoints.status().catch(() => null))?.prefs);
-      await endpoints.register(token, prefs).then(() => saveToken(token)).catch(() => undefined);
+      await endpoints
+        .register(token, prefs)
+        .then(() => saveToken(token))
+        .catch(() => undefined);
     };
     void (async () => {
       if ((await permissionState()).state === 'granted') await sync(await getFcmToken());
     })();
-    const sub = Notifications.addPushTokenListener((token) =>
-      void sync(typeof token.data === 'string' ? token.data : null),
+    const sub = Notifications.addPushTokenListener(
+      (token) => void sync(typeof token.data === 'string' ? token.data : null),
     );
     return () => {
       cancelled = true;

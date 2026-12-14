@@ -128,15 +128,30 @@ export function NotificationsHost() {
                     </T>
                     {n.kind === 'friend_request' && n.referenceId ? (
                       <View style={{ flexDirection: 'row', gap: 8, paddingTop: 4 }}>
-                        <Button small label={t('friends.accept')} onPress={() => void respond(n, 'accept')} />
-                        <Button small kind="secondary" label={t('friends.decline')} onPress={() => void respond(n, 'decline')} />
+                        <Button
+                          small
+                          label={t('friends.accept')}
+                          onPress={() => void respond(n, 'accept')}
+                        />
+                        <Button
+                          small
+                          kind="secondary"
+                          label={t('friends.decline')}
+                          onPress={() => void respond(n, 'decline')}
+                        />
                       </View>
                     ) : null}
                   </View>
                   {unreadItem ? (
                     <View
                       accessibilityLabel={t('notif.unread')}
-                      style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent, marginTop: 6 }}
+                      style={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: 4,
+                        backgroundColor: colors.accent,
+                        marginTop: 6,
+                      }}
                     />
                   ) : null}
                 </Pressable>

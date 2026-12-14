@@ -24,8 +24,12 @@ describe('applyReleaseSigning', () => {
   it('points only the release build type at the release config', () => {
     const types = out.slice(out.indexOf('buildTypes {'));
     const release = types.slice(types.indexOf('release {'));
-    expect(release.slice(0, release.indexOf('proguardFiles'))).toContain('signingConfig signingConfigs.release');
-    expect(release.slice(0, release.indexOf('proguardFiles'))).not.toContain('signingConfigs.debug');
+    expect(release.slice(0, release.indexOf('proguardFiles'))).toContain(
+      'signingConfig signingConfigs.release',
+    );
+    expect(release.slice(0, release.indexOf('proguardFiles'))).not.toContain(
+      'signingConfigs.debug',
+    );
     expect((out.match(/signingConfig signingConfigs\.debug/g) ?? []).length).toBe(1);
   });
 
@@ -36,7 +40,9 @@ describe('applyReleaseSigning', () => {
 
   it('is idempotent', () => {
     expect(applyReleaseSigning(out)).toBe(out);
-    expect(out.split(SIGNING_MARKER).length - 1).toBe(applyReleaseSigning(out).split(SIGNING_MARKER).length - 1);
+    expect(out.split(SIGNING_MARKER).length - 1).toBe(
+      applyReleaseSigning(out).split(SIGNING_MARKER).length - 1,
+    );
   });
 
   it('leaves braces balanced', () => {
@@ -47,7 +53,9 @@ describe('applyReleaseSigning', () => {
   it('throws when the template changes shape instead of silently shipping a debug-signed build', () => {
     expect(() => applyReleaseSigning('android { }')).toThrow(/signingConfigs/);
     expect(() =>
-      applyReleaseSigning('android {\n signingConfigs { debug { } }\n buildTypes { release { minifyEnabled true } }\n}'),
+      applyReleaseSigning(
+        'android {\n signingConfigs { debug { } }\n buildTypes { release { minifyEnabled true } }\n}',
+      ),
     ).toThrow(/signingConfigs\.debug/);
   });
 });

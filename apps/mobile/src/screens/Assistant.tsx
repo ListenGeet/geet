@@ -2,7 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, TextInput, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowUp, NotePencil } from 'phosphor-react-native';
-import { aiApi, AI_INPUT_MAX, classifyAiError, errorMessage, limitState, sanitizeHistory, type AiCard, type AiMessage, type AiProposal } from '@/api';
+import {
+  aiApi,
+  AI_INPUT_MAX,
+  classifyAiError,
+  errorMessage,
+  limitState,
+  sanitizeHistory,
+  type AiCard,
+  type AiMessage,
+  type AiProposal,
+} from '@/api';
 import { askGeet } from '@/api/aiStream';
 import { useSession } from '@/auth';
 import { OfflineBanner } from '@/components/Banners';
@@ -100,7 +110,9 @@ export function AssistantScreen() {
         // Drop the empty assistant bubble; keep what was streamed so far if any.
         setMessages((cur) => {
           const last = cur[cur.length - 1];
-          return last && last.role === 'assistant' && !last.content && !(last.cards?.length ?? 0) ? cur.slice(0, -1) : cur;
+          return last && last.role === 'assistant' && !last.content && !(last.cards?.length ?? 0)
+            ? cur.slice(0, -1)
+            : cur;
         });
       } finally {
         if (abort.current === controller) setBusy(false);
@@ -128,9 +140,20 @@ export function AssistantScreen() {
         trackIds: proposal.tracks.map((x) => x.id),
       });
       void queryClient.invalidateQueries({ queryKey: ['playlists'] });
-      toast(proposal.action === 'create' ? t('ask.created', { name: res.playlist.name }) : t('ask.added', { name: res.playlist.name }));
+      toast(
+        proposal.action === 'create'
+          ? t('ask.created', { name: res.playlist.name })
+          : t('ask.added', { name: res.playlist.name }),
+      );
       setMessages((cur) =>
-        [...cur, { role: 'assistant' as const, content: t('ask.playlistDone', { name: res.playlist.name }), cards: [] }].slice(-20),
+        [
+          ...cur,
+          {
+            role: 'assistant' as const,
+            content: t('ask.playlistDone', { name: res.playlist.name }),
+            cards: [],
+          },
+        ].slice(-20),
       );
     } catch (err) {
       toast(errorMessage(err));
@@ -144,7 +167,15 @@ export function AssistantScreen() {
       const id = `${mi}-${ci}`;
       const tracks = card.tracks ?? card.play ?? card.proposal?.tracks ?? [];
       return (
-        <View key={id} style={{ marginTop: 8, backgroundColor: colors.surface, borderRadius: radii.input, overflow: 'hidden' }}>
+        <View
+          key={id}
+          style={{
+            marginTop: 8,
+            backgroundColor: colors.surface,
+            borderRadius: radii.input,
+            overflow: 'hidden',
+          }}
+        >
           {card.proposal ? (
             <View style={{ padding: 12, gap: 4 }}>
               <T variant="rowTitle">
@@ -169,12 +200,18 @@ export function AssistantScreen() {
           ))}
           <View style={{ flexDirection: 'row', gap: 8, padding: 12 }}>
             {tracks.length > 0 && !card.proposal ? (
-              <Button small label={t('ask.playAll')} onPress={() => void playTrack(tracks[0]!, tracks, 'Ask Geet')} />
+              <Button
+                small
+                label={t('ask.playAll')}
+                onPress={() => void playTrack(tracks[0]!, tracks, 'Ask Geet')}
+              />
             ) : null}
             {card.proposal ? (
               <Button
                 small
-                label={card.proposal.action === 'create' ? t('ask.createPlaylist') : t('ask.addSongs')}
+                label={
+                  card.proposal.action === 'create' ? t('ask.createPlaylist') : t('ask.addSongs')
+                }
                 loading={confirming === id}
                 onPress={() => void confirm(card.proposal!, id)}
               />
@@ -192,7 +229,11 @@ export function AssistantScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <TopBar
         title={t('nav.ask')}
-        right={messages.length > 0 ? <IconButton icon={NotePencil} label={t('ask.newChat')} onPress={newChat} /> : undefined}
+        right={
+          messages.length > 0 ? (
+            <IconButton icon={NotePencil} label={t('ask.newChat')} onPress={newChat} />
+          ) : undefined
+        }
       />
       <OfflineBanner />
       {/* Android draws edge to edge, so the window does not resize for the keyboard. */}
@@ -223,7 +264,15 @@ export function AssistantScreen() {
           renderItem={({ item, index }) =>
             item.role === 'user' ? (
               <View style={{ alignItems: 'flex-end' }}>
-                <View style={{ maxWidth: '85%', backgroundColor: colors.accent, borderRadius: radii.sheet, paddingHorizontal: 14, paddingVertical: 9 }}>
+                <View
+                  style={{
+                    maxWidth: '85%',
+                    backgroundColor: colors.accent,
+                    borderRadius: radii.sheet,
+                    paddingHorizontal: 14,
+                    paddingVertical: 9,
+                  }}
+                >
                   <T variant="body" color={colors.onAccent}>
                     {item.content}
                   </T>
@@ -232,7 +281,15 @@ export function AssistantScreen() {
             ) : (
               <View style={{ alignItems: 'flex-start', gap: 4 }}>
                 {item.content ? (
-                  <View style={{ maxWidth: '92%', backgroundColor: colors.raised, borderRadius: radii.sheet, paddingHorizontal: 14, paddingVertical: 9 }}>
+                  <View
+                    style={{
+                      maxWidth: '92%',
+                      backgroundColor: colors.raised,
+                      borderRadius: radii.sheet,
+                      paddingHorizontal: 14,
+                      paddingVertical: 9,
+                    }}
+                  >
                     <T variant="body" selectable>
                       {item.content}
                     </T>
@@ -244,7 +301,10 @@ export function AssistantScreen() {
           }
           ListFooterComponent={
             busy && !lastIsAssistantWithContent(messages) ? (
-              <View accessibilityLabel={t('ask.thinking')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 4 }}>
+              <View
+                accessibilityLabel={t('ask.thinking')}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 4 }}
+              >
                 <Equalizer size={20} />
                 <T variant="meta" color={colors.text2}>
                   {t('ask.thinking')}
@@ -258,16 +318,34 @@ export function AssistantScreen() {
           }
         />
         {limit === 'low' && remaining !== null ? (
-          <T variant="caption" color={colors.text2} style={{ textAlign: 'center', paddingVertical: 4 }}>
+          <T
+            variant="caption"
+            color={colors.text2}
+            style={{ textAlign: 'center', paddingVertical: 4 }}
+          >
             {t('ask.left', { n: remaining })}
           </T>
         ) : null}
         {limit === 'none' ? (
-          <T variant="meta" color={colors.text2} style={{ textAlign: 'center', paddingVertical: 8 }}>
+          <T
+            variant="meta"
+            color={colors.text2}
+            style={{ textAlign: 'center', paddingVertical: 8 }}
+          >
             {t('ask.limit')}
           </T>
         ) : null}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.line }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'flex-end',
+            gap: 8,
+            paddingHorizontal: 12,
+            paddingTop: 8,
+            borderTopWidth: 1,
+            borderTopColor: colors.line,
+          }}
+        >
           <TextInput
             value={input}
             onChangeText={(v) => setInput(v.slice(0, AI_INPUT_MAX))}
@@ -297,7 +375,11 @@ export function AssistantScreen() {
             color={colors.accent}
           />
         </View>
-        <T variant="caption" color={colors.text3} style={{ textAlign: 'center', paddingHorizontal: 16, paddingVertical: 6 }}>
+        <T
+          variant="caption"
+          color={colors.text3}
+          style={{ textAlign: 'center', paddingHorizontal: 16, paddingVertical: 6 }}
+        >
           {t('ask.disclaimer')}
         </T>
       </KeyboardAvoidingView>

@@ -33,7 +33,14 @@ export function QRCode({ value, size = 168 }: { value: string; size?: number }) 
     <Svg width={size} height={size} viewBox={`0 0 ${total} ${total}`} accessibilityLabel="QR code">
       <Rect width={total} height={total} fill="#ffffff" />
       {runs.out.map((r) => (
-        <Rect key={`${r.x}-${r.y}`} x={r.x + quiet} y={r.y + quiet} width={r.w} height={1} fill="#000000" />
+        <Rect
+          key={`${r.x}-${r.y}`}
+          x={r.x + quiet}
+          y={r.y + quiet}
+          width={r.w}
+          height={1}
+          fill="#000000"
+        />
       ))}
     </Svg>
   );

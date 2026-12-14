@@ -30,7 +30,8 @@ export function threadRows(messages: ChatMessageItem[]): ThreadRow[] {
       message,
       startsGroup: !prev || !close(prev, message),
       endsGroup: !next || !close(message, next),
-      dayStart: !prev || dayKey(prev.createdAt) !== dayKey(message.createdAt) ? message.createdAt : null,
+      dayStart:
+        !prev || dayKey(prev.createdAt) !== dayKey(message.createdAt) ? message.createdAt : null,
     };
   });
 }

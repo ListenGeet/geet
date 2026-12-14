@@ -57,7 +57,10 @@ function matchBrace(src: string, open: number): number {
 function blockStart(src: string, header: RegExp, from = 0): { open: number; close: number } {
   const slice = src.slice(from);
   const m = header.exec(slice);
-  if (!m) throw new Error(`with-release-signing: ${header} not found in build.gradle (Expo template changed?)`);
+  if (!m)
+    throw new Error(
+      `with-release-signing: ${header} not found in build.gradle (Expo template changed?)`,
+    );
   const open = from + m.index + m[0].length - 1;
   return { open, close: matchBrace(src, open) };
 }
@@ -67,14 +70,17 @@ export function applyReleaseSigning(src: string): string {
 
   // 1. add `release { ... }` inside `signingConfigs { ... }`
   const signing = blockStart(src, /signingConfigs\s*\{/);
-  let out = src.slice(0, signing.close) + RELEASE_SIGNING_CONFIG + '\n    ' + src.slice(signing.close);
+  let out =
+    src.slice(0, signing.close) + RELEASE_SIGNING_CONFIG + '\n    ' + src.slice(signing.close);
 
   // 2. the release build type must use it
   const types = blockStart(out, /buildTypes\s*\{/);
   const release = blockStart(out, /\brelease\s*\{/, types.open);
   const body = out.slice(release.open, release.close);
   if (!/signingConfig\s+signingConfigs\.debug/.test(body))
-    throw new Error('with-release-signing: release build type does not use signingConfigs.debug (template changed?)');
+    throw new Error(
+      'with-release-signing: release build type does not use signingConfigs.debug (template changed?)',
+    );
   out =
     out.slice(0, release.open) +
     body.replace(/signingConfig\s+signingConfigs\.debug/, 'signingConfig signingConfigs.release') +

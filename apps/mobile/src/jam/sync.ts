@@ -26,9 +26,7 @@ export const CLOCK_RESYNC_MS = 5 * 60 * 1000;
 export const DRIFT_CHECK_MS = 5000;
 
 export type DriftAction =
-  | { kind: 'none' }
-  | { kind: 'seek'; targetMs: number }
-  | { kind: 'nudge'; rate: number };
+  { kind: 'none' } | { kind: 'seek'; targetMs: number } | { kind: 'nudge'; rate: number };
 
 /** One clock sample: how far the server clock is ahead of the midpoint of the round trip. */
 export const clockSample = (t0: number, t1: number, serverNow: number): number =>

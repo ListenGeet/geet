@@ -36,11 +36,7 @@ export interface MessagesPage {
 }
 
 export type ReportReason =
-  | 'Copyright'
-  | 'Wrong or misleading info'
-  | 'Offensive or hateful'
-  | 'Spam'
-  | 'Other';
+  'Copyright' | 'Wrong or misleading info' | 'Offensive or hateful' | 'Spam' | 'Other';
 /** Fixed list from docs/11 and apps/api/.../reports/route.ts. */
 export const REPORT_REASONS: readonly ReportReason[] = [
   'Copyright',
@@ -60,12 +56,16 @@ export const socialApi = (api: Api) => ({
       body: { username },
     }),
   respond: (requestId: string, action: 'accept' | 'decline' | 'cancel') =>
-    api<{ ok: boolean }>(`/api/friends/requests/${requestId}`, { method: 'PATCH', body: { action } }),
+    api<{ ok: boolean }>(`/api/friends/requests/${requestId}`, {
+      method: 'PATCH',
+      body: { action },
+    }),
   removeFriend: (profileId: string) =>
     api<{ ok: boolean }>(`/api/friends/${profileId}`, { method: 'DELETE' }),
 
   blocks: () => api<{ items: UserSummary[] }>('/api/blocks'),
-  block: (profileId: string) => api<{ ok: boolean }>(`/api/blocks/${profileId}`, { method: 'POST' }),
+  block: (profileId: string) =>
+    api<{ ok: boolean }>(`/api/blocks/${profileId}`, { method: 'POST' }),
   unblock: (profileId: string) =>
     api<{ ok: boolean }>(`/api/blocks/${profileId}`, { method: 'DELETE' }),
 
@@ -109,7 +109,10 @@ export const socialApi = (api: Api) => ({
 
   /** Server throttles this to once per 20 s per user and answers `{throttled: true}`. */
   presence: (trackId: string | null) =>
-    api<{ ok: boolean; throttled?: boolean }>('/api/presence', { method: 'POST', body: { trackId } }),
+    api<{ ok: boolean; throttled?: boolean }>('/api/presence', {
+      method: 'POST',
+      body: { trackId },
+    }),
 
   /** Songs only (kind `song`). The copyright form with claimant details is a profile-phase screen. */
   reportSong: (input: { trackId: string; reason: ReportReason; note?: string }) =>

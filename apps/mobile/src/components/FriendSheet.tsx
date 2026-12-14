@@ -55,7 +55,11 @@ export function FriendSheetHost() {
           <View style={{ alignItems: 'center', gap: 8, paddingBottom: 8 }}>
             <Avatar uri={friend.avatarUrl} name={name} id={friend.id} size={64} />
             <T variant="h2">{name}</T>
-            {friend.username ? <T variant="meta" color="#b3b3b3">@{friend.username}</T> : null}
+            {friend.username ? (
+              <T variant="meta" color="#b3b3b3">
+                @{friend.username}
+              </T>
+            ) : null}
           </View>
           <Menu>
             <MenuRow

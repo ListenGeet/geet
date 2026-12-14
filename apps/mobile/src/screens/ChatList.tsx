@@ -29,8 +29,10 @@ export function ChatListScreen() {
   useChannel({
     name: 'chat-list',
     setup: (channel) => {
-      channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () =>
-        void queryClient.invalidateQueries({ queryKey: qk.conversations }),
+      channel.on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages' },
+        () => void queryClient.invalidateQueries({ queryKey: qk.conversations }),
       );
     },
     onResync: () => void queryClient.invalidateQueries({ queryKey: qk.conversations }),
@@ -42,7 +44,11 @@ export function ChatListScreen() {
     return r.unit === 'now' ? t('time.now') : t(`time.${r.unit}` as StringKey, { n: r.n });
   };
   const items = list.data?.items ?? [];
-  const labels = { jamInvite: t('chat.jamInvite'), deleted: t('chat.deleted'), song: t('chat.song') };
+  const labels = {
+    jamInvite: t('chat.jamInvite'),
+    deleted: t('chat.deleted'),
+    song: t('chat.song'),
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -76,7 +82,9 @@ export function ChatListScreen() {
             <EmptyState
               title={t('chat.empty')}
               sentence={t('chat.emptyBody')}
-              action={<Button label={t('chat.findFriends')} onPress={() => router.replace('/friends')} />}
+              action={
+                <Button label={t('chat.findFriends')} onPress={() => router.replace('/friends')} />
+              }
             />
           }
           renderItem={({ item }) => {
@@ -109,7 +117,11 @@ export function ChatListScreen() {
                           justifyContent: 'center',
                         }}
                       >
-                        <T variant="caption" color={colors.onAccent} style={{ fontFamily: 'Inter-700' }}>
+                        <T
+                          variant="caption"
+                          color={colors.onAccent}
+                          style={{ fontFamily: 'Inter-700' }}
+                        >
                           {item.unreadCount > 99 ? '99+' : String(item.unreadCount)}
                         </T>
                       </View>

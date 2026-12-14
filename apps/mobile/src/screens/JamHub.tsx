@@ -60,7 +60,10 @@ export function JamHubScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <TopBar back title={t('jam.title')} />
-      <ScrollView contentContainerStyle={{ padding: 24, gap: 24 }} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={{ padding: 24, gap: 24 }}
+        keyboardShouldPersistTaps="handled"
+      >
         <T variant="body" color={colors.text2}>
           {t('jam.intro', { n: MAX_JAM_MEMBERS })}
         </T>

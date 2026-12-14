@@ -22,7 +22,9 @@ import { colors } from '@/theme';
 /** /u/{username} (docs/04): avatar, name, Add friend, share link and QR. No private data. */
 export function PublicProfileScreen() {
   const { username: raw } = useLocalSearchParams<{ username: string }>();
-  const username = String(raw ?? '').replace(/^@/, '').toLowerCase();
+  const username = String(raw ?? '')
+    .replace(/^@/, '')
+    .toLowerCase();
   const { t } = useLocale();
   const { me, status } = useSession();
   const requireAuth = useRequireAuth();
@@ -57,7 +59,11 @@ export function PublicProfileScreen() {
           image={missing ? 'no-results' : 'error'}
           title={missing ? t('profile.notFound') : t('error.title')}
           sentence={missing ? undefined : errorMessage(profile.error)}
-          action={missing ? undefined : <Button label={t('action.retry')} onPress={() => void profile.refetch()} />}
+          action={
+            missing ? undefined : (
+              <Button label={t('action.retry')} onPress={() => void profile.refetch()} />
+            )
+          }
         />
       </View>
     );
@@ -90,7 +96,9 @@ export function PublicProfileScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <TopBar back />
-      <ScrollView contentContainerStyle={{ alignItems: 'center', gap: 12, padding: 24, paddingBottom: 48 }}>
+      <ScrollView
+        contentContainerStyle={{ alignItems: 'center', gap: 12, padding: 24, paddingBottom: 48 }}
+      >
         <Avatar uri={p.avatarUrl} name={name} id={p.username} size={96} />
         <T variant="h1" accessibilityRole="header" style={{ textAlign: 'center' }}>
           {name}
@@ -120,7 +128,11 @@ export function PublicProfileScreen() {
             label={t('profile.share')}
             onPress={() => void Share.share({ message: `${name}\n${profileUrl(p.username)}` })}
           />
-          <Button kind="text" label={showQr ? t('profile.hideQr') : t('profile.showQr')} onPress={() => setShowQr((v) => !v)} />
+          <Button
+            kind="text"
+            label={showQr ? t('profile.hideQr') : t('profile.showQr')}
+            onPress={() => setShowQr((v) => !v)}
+          />
         </View>
         {showQr ? <QRCode value={profileUrl(p.username)} /> : null}
       </ScrollView>

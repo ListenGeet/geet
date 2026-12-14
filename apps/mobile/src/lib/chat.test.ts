@@ -1,8 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import type { ChatMessageItem } from '@/shared/social';
-import { conversationPreview, dayLabel, seenMessageId, threadRows, totalUnread, trackIdFromGeetLink } from './chat';
+import {
+  conversationPreview,
+  dayLabel,
+  seenMessageId,
+  threadRows,
+  totalUnread,
+  trackIdFromGeetLink,
+} from './chat';
 
-const msg = (id: string, senderId: string, createdAt: string, over: Partial<ChatMessageItem> = {}): ChatMessageItem => ({
+const msg = (
+  id: string,
+  senderId: string,
+  createdAt: string,
+  over: Partial<ChatMessageItem> = {},
+): ChatMessageItem => ({
   id,
   conversationId: 'c',
   senderId,
@@ -29,7 +41,10 @@ describe('threadRows', () => {
     ]);
   });
   it('a different sender always starts a new group', () => {
-    const rows = threadRows([msg('a', 'me', '2026-01-01T10:00:00Z'), msg('b', 'them', '2026-01-01T10:00:10Z')]);
+    const rows = threadRows([
+      msg('a', 'me', '2026-01-01T10:00:00Z'),
+      msg('b', 'them', '2026-01-01T10:00:10Z'),
+    ]);
     expect(rows[1]?.startsGroup).toBe(true);
     expect(rows[0]?.endsGroup).toBe(true);
   });
@@ -44,7 +59,11 @@ describe('threadRows', () => {
 });
 
 describe('seen', () => {
-  const list = [msg('a', 'me', '2026-01-01T10:00:00Z'), msg('b', 'them', '2026-01-01T10:01:00Z'), msg('c', 'me', '2026-01-01T10:02:00Z')];
+  const list = [
+    msg('a', 'me', '2026-01-01T10:00:00Z'),
+    msg('b', 'them', '2026-01-01T10:01:00Z'),
+    msg('c', 'me', '2026-01-01T10:02:00Z'),
+  ];
   it('sits under my last message once the other person read up to it', () => {
     expect(seenMessageId(list, 'me', '2026-01-01T10:03:00Z')).toBe('c');
   });
@@ -67,7 +86,9 @@ describe('labels', () => {
   it('conversation preview per kind', () => {
     const base = { id: 'x', senderId: 'u', createdAt: '' };
     expect(conversationPreview({ ...base, kind: 'text', body: 'hey' }, labels)).toBe('hey');
-    expect(conversationPreview({ ...base, kind: 'track', body: null, trackTitle: 'Tu' }, labels)).toBe('♪ Tu');
+    expect(
+      conversationPreview({ ...base, kind: 'track', body: null, trackTitle: 'Tu' }, labels),
+    ).toBe('♪ Tu');
     expect(conversationPreview({ ...base, kind: 'jam', body: null }, labels)).toBe('Jam invite');
     expect(conversationPreview(null, labels)).toBe('');
   });

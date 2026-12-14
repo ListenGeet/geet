@@ -44,7 +44,14 @@ const config: ExpoConfig = {
   android: {
     package: 'com.listengeet.app',
     versionCode: VERSION_CODE,
-    ...(RELEASE_BUILD ? { blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW', 'android.permission.RECEIVE_BOOT_COMPLETED'] } : {}),
+    ...(RELEASE_BUILD
+      ? {
+          blockedPermissions: [
+            'android.permission.SYSTEM_ALERT_WINDOW',
+            'android.permission.RECEIVE_BOOT_COMPLETED',
+          ],
+        }
+      : {}),
     permissions: ['POST_NOTIFICATIONS'],
     adaptiveIcon: {
       foregroundImage: './assets/icons/adaptive-icon.png',

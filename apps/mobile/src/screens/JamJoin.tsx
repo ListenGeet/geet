@@ -58,11 +58,21 @@ export function JamJoinScreen() {
           {code}
         </T>
         {error ? (
-          <T variant="body" color={colors.danger} accessibilityRole="alert" style={{ textAlign: 'center' }}>
+          <T
+            variant="body"
+            color={colors.danger}
+            accessibilityRole="alert"
+            style={{ textAlign: 'center' }}
+          >
             {error}
           </T>
         ) : null}
-        <Button label={t('jam.join')} onPress={() => void join()} loading={busy} style={{ alignSelf: 'stretch' }} />
+        <Button
+          label={t('jam.join')}
+          onPress={() => void join()}
+          loading={busy}
+          style={{ alignSelf: 'stretch' }}
+        />
       </View>
     </View>
   );

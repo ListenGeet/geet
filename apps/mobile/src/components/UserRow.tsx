@@ -43,7 +43,13 @@ export function UserRow({
       {right}
     </>
   );
-  const style = { minHeight: 64, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, paddingHorizontal: layout.gutter };
+  const style = {
+    minHeight: 64,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 12,
+    paddingHorizontal: layout.gutter,
+  };
   if (!onPress) return <View style={style}>{body}</View>;
   return (
     <Pressable

@@ -44,14 +44,22 @@ export function SuggestSheetHost() {
 
   const toggle = (id: string) =>
     setPicked((cur) =>
-      cur.includes(id) ? cur.filter((x) => x !== id) : cur.length >= MAX_SUGGESTION_RECIPIENTS ? cur : [...cur, id],
+      cur.includes(id)
+        ? cur.filter((x) => x !== id)
+        : cur.length >= MAX_SUGGESTION_RECIPIENTS
+          ? cur
+          : [...cur, id],
     );
 
   const send = async () => {
     if (!track || picked.length === 0) return;
     setBusy(true);
     try {
-      const res = await social.suggest({ toIds: picked, trackId: track.id, note: note.trim() || undefined });
+      const res = await social.suggest({
+        toIds: picked,
+        trackId: track.id,
+        note: note.trim() || undefined,
+      });
       toast(t('suggest.sent', { n: res.sentCount }));
       close();
     } catch (err) {

@@ -697,17 +697,25 @@ export function setJamHooks(hooks: JamHooks | null): void {
 }
 export const isJamActive = (): boolean => jam !== null;
 
-export const resume = (): Promise<void> => (jam ? (jam.control('play'), Promise.resolve()) : resumeLocal());
-export const pause = (): Promise<void> => (jam ? (jam.control('pause'), Promise.resolve()) : pauseLocal());
-export const toggle = (): Promise<void> => (jam ? (jam.control('toggle'), Promise.resolve()) : toggleLocal());
-export const next = (): Promise<void> => (jam ? (jam.control('next'), Promise.resolve()) : nextLocal());
+export const resume = (): Promise<void> =>
+  jam ? (jam.control('play'), Promise.resolve()) : resumeLocal();
+export const pause = (): Promise<void> =>
+  jam ? (jam.control('pause'), Promise.resolve()) : pauseLocal();
+export const toggle = (): Promise<void> =>
+  jam ? (jam.control('toggle'), Promise.resolve()) : toggleLocal();
+export const next = (): Promise<void> =>
+  jam ? (jam.control('next'), Promise.resolve()) : nextLocal();
 export const previous = (): Promise<void> =>
   jam ? (jam.control('previous'), Promise.resolve()) : previousLocal();
 export const seek = (ms: number): Promise<void> =>
   jam ? (jam.control('seek', ms), Promise.resolve()) : seekLocal(ms);
 
 /** Loads the room's song at `startMs` as a one-song queue. Never previews: jams are signed-in only. */
-export async function playJamTrack(track: Track, startMs: number, autoplay: boolean): Promise<void> {
+export async function playJamTrack(
+  track: Track,
+  startMs: number,
+  autoplay: boolean,
+): Promise<void> {
   const cur = get().queue.current;
   if (cur && cur.id !== track.id) logPlay('skipped');
   retried = false;

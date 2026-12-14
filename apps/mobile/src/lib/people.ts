@@ -16,7 +16,10 @@ export function listeningAgo(sinceIso: string, now = Date.now()): number {
 }
 
 /** Relative time for notifications and requests: a number plus a unit key the caller translates. */
-export function relativeTime(iso: string, now = Date.now()): { unit: 'now' | 'min' | 'hour' | 'day'; n: number } {
+export function relativeTime(
+  iso: string,
+  now = Date.now(),
+): { unit: 'now' | 'min' | 'hour' | 'day'; n: number } {
   const mins = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60_000));
   if (mins < 1) return { unit: 'now', n: 0 };
   if (mins < 60) return { unit: 'min', n: mins };

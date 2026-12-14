@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { friendsBadge, mapMessageRow, mergeMessage, shouldSendTyping, type MessageRow } from './rows';
+import {
+  friendsBadge,
+  mapMessageRow,
+  mergeMessage,
+  shouldSendTyping,
+  type MessageRow,
+} from './rows';
 
 const row = (over: Partial<MessageRow> = {}): MessageRow => ({
   id: 'm1',
@@ -37,13 +43,23 @@ describe('mergeMessage', () => {
     expect(mergeMessage(first, 'INSERT', row()).list).toHaveLength(1);
   });
   it('asks for a refetch for track and jam cards', () => {
-    expect(mergeMessage([], 'INSERT', row({ kind: 'track', track_id: 't', body: null })).needsRefetch).toBe(true);
-    expect(mergeMessage([], 'INSERT', row({ kind: 'jam', jam_id: 'j', body: null })).needsRefetch).toBe(true);
+    expect(
+      mergeMessage([], 'INSERT', row({ kind: 'track', track_id: 't', body: null })).needsRefetch,
+    ).toBe(true);
+    expect(
+      mergeMessage([], 'INSERT', row({ kind: 'jam', jam_id: 'j', body: null })).needsRefetch,
+    ).toBe(true);
   });
   it('soft delete patches in place and keeps the enriched card', () => {
     const base = mergeMessage([], 'INSERT', row({ kind: 'track', track_id: 't', body: null })).list;
-    const withCard = [{ ...base[0]!, track: { id: 't', title: 'T', artist: 'A', durationMs: 1, coverUrl: '' } }];
-    const { list } = mergeMessage(withCard, 'UPDATE', row({ kind: 'track', track_id: 't', deleted_at: '2026-01-01T12:00:00Z' }));
+    const withCard = [
+      { ...base[0]!, track: { id: 't', title: 'T', artist: 'A', durationMs: 1, coverUrl: '' } },
+    ];
+    const { list } = mergeMessage(
+      withCard,
+      'UPDATE',
+      row({ kind: 'track', track_id: 't', deleted_at: '2026-01-01T12:00:00Z' }),
+    );
     expect(list[0]?.deletedAt).toBe('2026-01-01T12:00:00Z');
     expect(list[0]?.body).toBe('Message deleted');
     expect(list[0]?.track?.title).toBe('T');

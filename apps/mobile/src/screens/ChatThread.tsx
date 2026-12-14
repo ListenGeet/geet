@@ -20,18 +20,38 @@ import { toast } from '@/components/Toast';
 import { TopBar } from '@/components/TopBar';
 import { useJamActions } from '@/jam/actions';
 import { useLocale } from '@/i18n';
-import { seenMessageId, threadRows, trackIdFromGeetLink, type ThreadRow, dayLabel } from '@/lib/chat';
+import {
+  seenMessageId,
+  threadRows,
+  trackIdFromGeetLink,
+  type ThreadRow,
+  dayLabel,
+} from '@/lib/chat';
 import { personName } from '@/lib/people';
 import { usePlayerActions } from '@/player/actions';
-import { mergeMessage, shouldSendTyping, TYPING_SHOW_MS, type MessageRow, useChannel } from '@/realtime';
-import { MAX_MESSAGE_CHARS, MESSAGE_COUNTER_THRESHOLD, type ChatMessageItem } from '@/shared/social';
+import {
+  mergeMessage,
+  shouldSendTyping,
+  TYPING_SHOW_MS,
+  type MessageRow,
+  useChannel,
+} from '@/realtime';
+import {
+  MAX_MESSAGE_CHARS,
+  MESSAGE_COUNTER_THRESHOLD,
+  type ChatMessageItem,
+} from '@/shared/social';
 import { qk, useConversations, useSocialApi } from '@/social/hooks';
 import { colors, radii } from '@/theme';
 
 const SEEN_POLL_MS = 20_000;
 
 const clock = (iso: string, lang: string) =>
-  new Intl.DateTimeFormat(`${lang}-u-nu-latn`, { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
+  new Intl.DateTimeFormat(`${lang}-u-nu-latn`, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date(iso));
 
 export function ChatThreadScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -81,7 +101,9 @@ export function ChatThreadScreen() {
         setMessages((cur) => {
           if (!quiet) return fresh;
           const ids = new Set(fresh.map((m) => m.id));
-          const older = cur.filter((m) => !ids.has(m.id) && m.createdAt < (fresh[0]?.createdAt ?? ''));
+          const older = cur.filter(
+            (m) => !ids.has(m.id) && m.createdAt < (fresh[0]?.createdAt ?? ''),
+          );
           return [...older, ...fresh];
         });
         if (!quiet) setCursor(page.nextCursor);
@@ -126,7 +148,12 @@ export function ChatThreadScreen() {
       channel
         .on(
           'postgres_changes',
-          { event: '*', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
+          {
+            event: '*',
+            schema: 'public',
+            table: 'messages',
+            filter: `conversation_id=eq.${conversationId}`,
+          },
           (payload) => {
             const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as MessageRow;
             if (!row?.id) return;
@@ -167,7 +194,11 @@ export function ChatThreadScreen() {
     const now = Date.now();
     if (v.length > 0 && shouldSendTyping(lastTypingSent.current, now) && connection === 'live') {
       lastTypingSent.current = now;
-      void channelRef.current?.send({ type: 'broadcast', event: 'typing', payload: { senderId: me?.id } });
+      void channelRef.current?.send({
+        type: 'broadcast',
+        event: 'typing',
+        payload: { senderId: me?.id },
+      });
     }
   };
 
@@ -212,7 +243,15 @@ export function ChatThreadScreen() {
       run: () =>
         void social
           .deleteMessage(m.id)
-          .then(() => setMessages((cur) => cur.map((x) => (x.id === m.id ? { ...x, deletedAt: new Date().toISOString(), body: 'Message deleted' } : x))))
+          .then(() =>
+            setMessages((cur) =>
+              cur.map((x) =>
+                x.id === m.id
+                  ? { ...x, deletedAt: new Date().toISOString(), body: 'Message deleted' }
+                  : x,
+              ),
+            ),
+          )
           .catch((err) => toast(errorMessage(err))),
     });
 
@@ -226,7 +265,10 @@ export function ChatThreadScreen() {
   };
 
   const rows = useMemo(() => threadRows(messages), [messages]);
-  const seenId = useMemo(() => seenMessageId(messages, me?.id, otherReadAt), [messages, me?.id, otherReadAt]);
+  const seenId = useMemo(
+    () => seenMessageId(messages, me?.id, otherReadAt),
+    [messages, me?.id, otherReadAt],
+  );
   const data = useMemo(() => [...rows].reverse(), [rows]);
 
   const label = (d: ReturnType<typeof dayLabel>) =>
@@ -234,7 +276,10 @@ export function ChatThreadScreen() {
       ? t('time.today')
       : d.kind === 'yesterday'
         ? t('time.yesterday')
-        : new Intl.DateTimeFormat(`${language}-u-nu-latn`, { day: 'numeric', month: 'short' }).format(d.date);
+        : new Intl.DateTimeFormat(`${language}-u-nu-latn`, {
+            day: 'numeric',
+            month: 'short',
+          }).format(d.date);
 
   const renderRow = ({ item: row }: { item: ThreadRow }) => {
     const m = row.message;
@@ -244,11 +289,21 @@ export function ChatThreadScreen() {
     return (
       <View>
         {row.dayStart ? (
-          <T variant="caption" color={colors.text3} style={{ textAlign: 'center', paddingVertical: 12 }}>
+          <T
+            variant="caption"
+            color={colors.text3}
+            style={{ textAlign: 'center', paddingVertical: 12 }}
+          >
             {label(dayLabel(row.dayStart))}
           </T>
         ) : null}
-        <View style={{ paddingHorizontal: 16, paddingTop: row.startsGroup ? 10 : 2, alignItems: mine ? 'flex-end' : 'flex-start' }}>
+        <View
+          style={{
+            paddingHorizontal: 16,
+            paddingTop: row.startsGroup ? 10 : 2,
+            alignItems: mine ? 'flex-end' : 'flex-start',
+          }}
+        >
           <Pressable
             onLongPress={mine && !deleted ? () => remove(m) : undefined}
             accessibilityHint={mine && !deleted ? t('chat.deleteHint') : undefined}
@@ -264,24 +319,39 @@ export function ChatThreadScreen() {
             }}
           >
             {deleted ? (
-              <T variant="body" color={mine ? colors.onAccent : colors.text2} style={{ fontStyle: 'italic' }}>
+              <T
+                variant="body"
+                color={mine ? colors.onAccent : colors.text2}
+                style={{ fontStyle: 'italic' }}
+              >
                 {t('chat.deleted')}
               </T>
             ) : m.kind === 'track' ? (
               m.track ? (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={t('a11y.playTrack', { title: m.track.title, artist: m.track.artist })}
+                  accessibilityLabel={t('a11y.playTrack', {
+                    title: m.track.title,
+                    artist: m.track.artist,
+                  })}
                   onPress={() => void playCard(m.track!.id)}
                   disabled={m.track.status !== undefined && m.track.status !== 'ready'}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minWidth: 200 }}
                 >
                   <Cover uri={m.track.coverUrl} title={m.track.title} size={48} />
                   <View style={{ flex: 1 }}>
-                    <T variant="rowTitle" color={mine ? colors.onAccent : colors.text} numberOfLines={1}>
+                    <T
+                      variant="rowTitle"
+                      color={mine ? colors.onAccent : colors.text}
+                      numberOfLines={1}
+                    >
                       {m.track.title}
                     </T>
-                    <T variant="meta" color={mine ? colors.onAccent : colors.text2} numberOfLines={1}>
+                    <T
+                      variant="meta"
+                      color={mine ? colors.onAccent : colors.text2}
+                      numberOfLines={1}
+                    >
                       {m.track.artist}
                     </T>
                   </View>
@@ -319,7 +389,12 @@ export function ChatThreadScreen() {
                   {m.body}
                 </T>
                 {linkedTrackId ? (
-                  <Button small kind="secondary" label={t('chat.playSong')} onPress={() => void playCard(linkedTrackId)} />
+                  <Button
+                    small
+                    kind="secondary"
+                    label={t('chat.playSong')}
+                    onPress={() => void playCard(linkedTrackId)}
+                  />
                 ) : null}
               </View>
             )}
@@ -363,8 +438,18 @@ export function ChatThreadScreen() {
             keyboardShouldPersistTaps="handled"
             ListHeaderComponent={
               typing ? (
-                <View accessibilityLabel={t('chat.typing', { name: otherName })} style={{ paddingHorizontal: 16, paddingVertical: 8, alignItems: 'flex-start' }}>
-                  <View style={{ backgroundColor: colors.raised, borderRadius: radii.sheet, paddingHorizontal: 14, paddingVertical: 10 }}>
+                <View
+                  accessibilityLabel={t('chat.typing', { name: otherName })}
+                  style={{ paddingHorizontal: 16, paddingVertical: 8, alignItems: 'flex-start' }}
+                >
+                  <View
+                    style={{
+                      backgroundColor: colors.raised,
+                      borderRadius: radii.sheet,
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
+                    }}
+                  >
                     <Equalizer size={14} />
                   </View>
                 </View>
@@ -372,12 +457,26 @@ export function ChatThreadScreen() {
             }
             ListEmptyComponent={
               <View style={{ transform: [{ scaleY: -1 }] }}>
-                <EmptyState title={t('chat.threadEmpty', { name: otherName })} sentence={t('chat.threadEmptyBody')} />
+                <EmptyState
+                  title={t('chat.threadEmpty', { name: otherName })}
+                  sentence={t('chat.threadEmptyBody')}
+                />
               </View>
             }
           />
         )}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingHorizontal: 8, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.bg }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'flex-end',
+            gap: 4,
+            paddingHorizontal: 8,
+            paddingVertical: 8,
+            borderTopWidth: 1,
+            borderTopColor: colors.line,
+            backgroundColor: colors.bg,
+          }}
+        >
           <IconButton
             icon={Plus}
             label={t('chat.attach')}
@@ -410,13 +509,23 @@ export function ChatThreadScreen() {
               }}
             />
             {text.length >= MESSAGE_COUNTER_THRESHOLD ? (
-              <T variant="caption" color={colors.text3} style={{ textAlign: 'right', paddingRight: 8 }}>
+              <T
+                variant="caption"
+                color={colors.text3}
+                style={{ textAlign: 'right', paddingRight: 8 }}
+              >
                 {text.length}/{MAX_MESSAGE_CHARS}
               </T>
             ) : null}
           </View>
           {text.trim() ? (
-            <IconButton icon={PaperPlaneRight} label={t('chat.send')} onPress={() => void sendText()} disabled={sending} color={colors.accent} />
+            <IconButton
+              icon={PaperPlaneRight}
+              label={t('chat.send')}
+              onPress={() => void sendText()}
+              disabled={sending}
+              color={colors.accent}
+            />
           ) : (
             <IconButton icon={Waveform} label={t('chat.startJam')} onPress={() => void sendJam()} />
           )}

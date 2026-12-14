@@ -12,13 +12,17 @@ const CODE_RE = /^(\s*const VERSION_CODE = )(\d+)(;)/m;
 export function readVersion(source) {
   const v = VERSION_RE.exec(source);
   const c = CODE_RE.exec(source);
-  if (!v || !c) throw new Error("app.config.ts must declare `const VERSION = 'x.y.z';` and `const VERSION_CODE = n;`");
+  if (!v || !c)
+    throw new Error(
+      "app.config.ts must declare `const VERSION = 'x.y.z';` and `const VERSION_CODE = n;`",
+    );
   return { version: v[2], versionCode: Number(c[2]) };
 }
 
 export function nextVersion(current, bump) {
   if (/^\d+\.\d+\.\d+$/.test(bump)) {
-    if (compare(bump, current) <= 0) throw new Error(`New version ${bump} must be higher than ${current}`);
+    if (compare(bump, current) <= 0)
+      throw new Error(`New version ${bump} must be higher than ${current}`);
     return bump;
   }
   const [maj, min, pat] = current.split('.').map(Number);
@@ -49,6 +53,9 @@ export function applyBump(source, bump) {
 /** A tag `v1.2.3` must match VERSION exactly, or the release would ship a mislabelled build. */
 export function checkTag(source, tag) {
   const { version } = readVersion(source);
-  if (tag !== `v${version}`) throw new Error(`Tag ${tag} does not match app.config.ts VERSION ${version} (expected v${version}).`);
+  if (tag !== `v${version}`)
+    throw new Error(
+      `Tag ${tag} does not match app.config.ts VERSION ${version} (expected v${version}).`,
+    );
   return version;
 }

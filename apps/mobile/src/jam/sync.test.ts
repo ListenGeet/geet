@@ -60,7 +60,9 @@ describe('targetPositionMs', () => {
   });
 });
 
-function harness(over: Partial<{ position: number; localPlaying: boolean; serverTimes: number[] }> = {}) {
+function harness(
+  over: Partial<{ position: number; localPlaying: boolean; serverTimes: number[] }> = {},
+) {
   let now = 1_000_000;
   const intervals = new Map<number, { fn: () => void; ms: number }>();
   const timeouts = new Map<number, { fn: () => void; at: number }>();
@@ -93,7 +95,15 @@ function harness(over: Partial<{ position: number; localPlaying: boolean; server
       t.fn();
     }
   };
-  return { engine, calls, intervals, timeouts, fetchTime, advance, setNow: (n: number) => (now = n) };
+  return {
+    engine,
+    calls,
+    intervals,
+    timeouts,
+    fetchTime,
+    advance,
+    setNow: (n: number) => (now = n),
+  };
 }
 
 describe('JamSyncEngine', () => {
@@ -117,15 +127,23 @@ describe('JamSyncEngine', () => {
     const h = harness();
     await h.engine.start();
     expect([...h.intervals.values()].map((i) => i.ms)).toEqual([5 * 60 * 1000]);
-    h.engine.startDriftCorrection(() => 0, () => true);
-    expect([...h.intervals.values()].map((i) => i.ms).sort((a, b) => a - b)).toEqual([5000, 300000]);
+    h.engine.startDriftCorrection(
+      () => 0,
+      () => true,
+    );
+    expect([...h.intervals.values()].map((i) => i.ms).sort((a, b) => a - b)).toEqual([
+      5000, 300000,
+    ]);
     h.engine.stop();
     expect(h.intervals.size).toBe(0);
   });
 
   it('hard seeks when more than 300 ms off, and clears the rate', () => {
     const h = harness({ position: 10_000 });
-    const action = h.engine.checkDrift(() => 10_500, () => true);
+    const action = h.engine.checkDrift(
+      () => 10_500,
+      () => true,
+    );
     expect(action).toEqual({ kind: 'seek', targetMs: 10_500 });
     expect(h.calls.seek).toEqual([10_500]);
     expect(h.calls.rate).toEqual([1]);
@@ -133,7 +151,10 @@ describe('JamSyncEngine', () => {
 
   it('nudges the rate for 3 s and then returns it to 1', () => {
     const h = harness({ position: 10_000 });
-    h.engine.checkDrift(() => 10_150, () => true);
+    h.engine.checkDrift(
+      () => 10_150,
+      () => true,
+    );
     expect(h.calls.rate).toEqual([1.03]);
     h.advance(2_999);
     expect(h.calls.rate).toEqual([1.03]);
@@ -143,24 +164,43 @@ describe('JamSyncEngine', () => {
 
   it('a new nudge replaces the pending one instead of stacking timers', () => {
     const h = harness({ position: 10_000 });
-    h.engine.checkDrift(() => 10_150, () => true);
-    h.engine.checkDrift(() => 9_850, () => true);
+    h.engine.checkDrift(
+      () => 10_150,
+      () => true,
+    );
+    h.engine.checkDrift(
+      () => 9_850,
+      () => true,
+    );
     expect(h.timeouts.size).toBe(1);
     expect(h.calls.rate).toEqual([1.03, 0.97]);
   });
 
   it('does nothing when the room is paused or this device is not playing', () => {
     const paused = harness({ position: 10_000 });
-    expect(paused.engine.checkDrift(() => 20_000, () => false)).toEqual({ kind: 'none' });
+    expect(
+      paused.engine.checkDrift(
+        () => 20_000,
+        () => false,
+      ),
+    ).toEqual({ kind: 'none' });
     const idle = harness({ position: 10_000, localPlaying: false });
-    expect(idle.engine.checkDrift(() => 20_000, () => true)).toEqual({ kind: 'none' });
+    expect(
+      idle.engine.checkDrift(
+        () => 20_000,
+        () => true,
+      ),
+    ).toEqual({ kind: 'none' });
     expect(paused.calls.seek).toEqual([]);
     expect(idle.calls.seek).toEqual([]);
   });
 
   it('stop() during a nudge resets the rate to 1', () => {
     const h = harness({ position: 10_000 });
-    h.engine.checkDrift(() => 10_150, () => true);
+    h.engine.checkDrift(
+      () => 10_150,
+      () => true,
+    );
     h.engine.stop();
     expect(h.calls.rate).toEqual([1.03, 1]);
     expect(h.timeouts.size).toBe(0);

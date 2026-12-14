@@ -29,7 +29,12 @@ function useSignedIn(): boolean {
 export function useFriends() {
   const social = useSocialApi();
   const enabled = useSignedIn();
-  return useQuery({ queryKey: qk.friends, queryFn: social.friends, enabled, refetchInterval: POLL_MS });
+  return useQuery({
+    queryKey: qk.friends,
+    queryFn: social.friends,
+    enabled,
+    refetchInterval: POLL_MS,
+  });
 }
 
 export function useActivity(enabled = true) {
@@ -65,7 +70,9 @@ export function useNotifications() {
   });
 }
 
-export function useBlocks(enabled = true): UseQueryResult<{ items: import('@/shared/social').UserSummary[] }> {
+export function useBlocks(
+  enabled = true,
+): UseQueryResult<{ items: import('@/shared/social').UserSummary[] }> {
   const social = useSocialApi();
   const signedIn = useSignedIn();
   return useQuery({ queryKey: qk.blocks, queryFn: social.blocks, enabled: signedIn && enabled });

@@ -14,7 +14,8 @@ export const DEFAULT_PREFS: PushPrefs = {
 };
 
 /** Push is opt-in per build: it needs google-services.json and the API change in docs/BACKEND_CHANGES.md. */
-export const pushEnabledFlag = (value: string | undefined): boolean => value === 'true' || value === '1';
+export const pushEnabledFlag = (value: string | undefined): boolean =>
+  value === 'true' || value === '1';
 
 /** The API treats a missing key as on, so only an explicit `false` turns a category off. */
 export function normalizePrefs(raw: unknown): PushPrefs {

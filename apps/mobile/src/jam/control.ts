@@ -55,7 +55,11 @@ export function planControl(
     if (!jam.trackId) return { kind: 'noop' };
     return {
       kind: 'post',
-      body: { trackId: jam.trackId, positionMs: Math.max(0, Math.round(seekMs ?? 0)), isPlaying: jam.isPlaying },
+      body: {
+        trackId: jam.trackId,
+        positionMs: Math.max(0, Math.round(seekMs ?? 0)),
+        isPlaying: jam.isPlaying,
+      },
       local: 'seek',
     };
   }
@@ -66,7 +70,8 @@ export function planControl(
   if (!mayControl && !resumingLocally) return { kind: 'blocked' };
   if (resumingLocally) return { kind: 'resumeLocal' };
 
-  const nextIsPlaying = intent === 'play' ? true : intent === 'pause' ? false : recovering || !jam.isPlaying;
+  const nextIsPlaying =
+    intent === 'play' ? true : intent === 'pause' ? false : recovering || !jam.isPlaying;
   if (nextIsPlaying === jam.isPlaying && !recovering) return { kind: 'noop' };
   const trackId = jam.trackId ?? queued?.trackId;
   if (nextIsPlaying && !trackId) return { kind: 'toast', key: 'jam.addSongFirst' };

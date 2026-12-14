@@ -12,6 +12,8 @@ export function wireQueryManagers(): void {
     return () => sub.remove();
   });
   onlineManager.setEventListener((setOnline) =>
-    NetInfo.addEventListener((s) => setOnline(s.isConnected !== false && s.isInternetReachable !== false)),
+    NetInfo.addEventListener((s) =>
+      setOnline(s.isConnected !== false && s.isInternetReachable !== false),
+    ),
   );
 }

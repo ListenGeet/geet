@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { create } from 'zustand';
-import { errorMessage, REPORT_NOTE_MAX, REPORT_REASONS, type ReportReason, type Track } from '@/api';
+import {
+  errorMessage,
+  REPORT_NOTE_MAX,
+  REPORT_REASONS,
+  type ReportReason,
+  type Track,
+} from '@/api';
 import { useLocale, type StringKey } from '@/i18n';
 import { useSocialApi } from '@/social/hooks';
 import { colors, radii } from '@/theme';
@@ -96,7 +102,16 @@ export function ReportSheetHost() {
                   justifyContent: 'center',
                 }}
               >
-                {reason === r ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent }} /> : null}
+                {reason === r ? (
+                  <View
+                    style={{
+                      width: 10,
+                      height: 10,
+                      borderRadius: 5,
+                      backgroundColor: colors.accent,
+                    }}
+                  />
+                ) : null}
               </View>
               <T variant="body">{t(REASON_KEYS[r])}</T>
             </Pressable>
@@ -126,7 +141,12 @@ export function ReportSheetHost() {
           </View>
         </ScrollView>
         <View style={{ paddingHorizontal: 24 }}>
-          <Button label={t('report.submit')} onPress={() => void submit()} loading={busy} disabled={!reason} />
+          <Button
+            label={t('report.submit')}
+            onPress={() => void submit()}
+            loading={busy}
+            disabled={!reason}
+          />
         </View>
       </View>
     </Sheet>
