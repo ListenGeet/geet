@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { escapeHtml } from './email/render';
+import { mediaUrl } from '@geet/shared';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -107,7 +108,7 @@ export function marketingVariables(
       typeof track.language === 'string' ? track.language : 'English';
     vars[`track${number}_url`] = id ? absoluteAppUrl(`/t/${id}`) : absoluteAppUrl('/');
     vars[`track${number}_cover`] = id
-      ? absoluteAppUrl(`/api/cover/${id}`)
+      ? mediaUrl(`covers/${id}.jpg`)
       : 'https://cdn.listengeet.com/og/geet-default.jpg';
   }
   return vars;

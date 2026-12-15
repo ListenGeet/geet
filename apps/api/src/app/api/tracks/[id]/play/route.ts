@@ -6,6 +6,7 @@ import { loadOrCreateProfile } from '@/lib/me';
 import { storage } from '@/lib/storage';
 import { limited } from '@/lib/route';
 import { preflight } from '@/lib/cors';
+import { mediaKey, mediaUrl } from '@geet/shared';
 
 export const dynamic = 'force-dynamic';
 type Params = { params: Promise<{ id: string }> };
@@ -58,7 +59,10 @@ export async function GET(request: Request, { params }: Params) {
     }
     const file = files?.find((candidate) => candidate.kind === kind);
     if (!file) return fail(request, 'not_found', 'That song is not available.');
-    const url = await storage().signDownload(file.path, 7200);
+    const url =
+      kind === 'preview'
+        ? mediaUrl(mediaKey(file.path))
+        : await storage().signDownload(file.path, 7200);
     after(async () => {
       try {
         const counters = [

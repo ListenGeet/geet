@@ -75,7 +75,7 @@ Read embedded tags locally in the browser with the exact `music-metadata@12.3.5`
 1. **Uploading** with percentage and an equalizer. The file goes straight from the browser to storage using a signed URL (doc 14), not through the server.
 2. **Queued** → **Processing** → **Ready**. Ready rows show a small Play button and "View".
 3. **Failed**: reason in plain words ("We couldn't read this file", "Longer than 15 minutes") with **Retry** and **Remove**.
-When a new upload reaches Ready, show an upload-complete banner with its title, artist, and cover image from `/api/cover/{id}`; use the standard cover fallback when no cover exists.
+When a new upload reaches Ready, show an upload-complete banner with its title, artist, and cover image from `https://media.listengeet.com/covers/{id}.jpg`; use the standard cover fallback when no cover exists.
 Uploads continue if the user navigates within the app. On refresh, status is restored from the server.
 
 **Your uploads:** a list at the bottom (also in Profile): status chip, title, date, **Delete** (own tracks only; confirm "This deletes the song from Geet for everyone").

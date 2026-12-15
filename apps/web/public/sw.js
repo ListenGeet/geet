@@ -8,6 +8,7 @@ const DATA = 'geet-data-v2';         // small public catalogue responses and lyr
 const DATA_LIMIT = 100;
 const KEEP = [AUDIO, COVERS, SHELL, PAGES, DATA];
 const CDN = 'https://cdn.listengeet.com';
+const MEDIA = 'https://media.listengeet.com';
 const SHARED_ASSETS = [
   '/brand/geet-wordmark-white.png', '/brand/geet-wordmark-white-bars.png',
   '/brand/geet-wordmark-black.png', '/brand/geet-wordmark-black-bars.png',
@@ -111,11 +112,24 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   const isSharedCdnAsset = url.origin === CDN && SHARED_ASSETS.includes(url.pathname);
-  if (req.method !== 'GET' || (url.origin !== self.location.origin && !isSharedCdnAsset)) return;
+  const isMediaCover = url.origin === MEDIA && url.pathname.startsWith('/covers/');
+  if (req.method !== 'GET' || (url.origin !== self.location.origin && !isSharedCdnAsset && !isMediaCover)) return;
 
   // Shared design files are cross-origin and must be fetched with CORS enabled by the CDN.
   if (isSharedCdnAsset) {
     e.respondWith(caches.open(SHELL).then(async (cache) => {
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      const response = await fetch(new Request(req.url, { mode: 'cors', credentials: 'omit' }));
+      if (response.ok && !response.redirected && response.type !== 'opaque')
+        await cache.put(req, response.clone());
+      return response;
+    }));
+    return;
+  }
+
+  if (isMediaCover) {
+    e.respondWith(caches.open(COVERS).then(async (cache) => {
       const hit = await cache.match(req);
       if (hit) return hit;
       const response = await fetch(new Request(req.url, { mode: 'cors', credentials: 'omit' }));

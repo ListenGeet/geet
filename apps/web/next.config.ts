@@ -13,6 +13,9 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ['@geet/shared'],
+  images: {
+    remotePatterns: [{ protocol: 'https', hostname: 'media.listengeet.com' }],
+  },
   async headers() {
     return [
       {

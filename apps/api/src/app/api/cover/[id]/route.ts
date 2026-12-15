@@ -1,7 +1,7 @@
 import { db } from '@/lib/db';
-import { storage } from '@/lib/storage';
 import { fail } from '@/lib/http';
 import { corsFor } from '@/lib/cors';
+import { mediaKey, mediaUrl } from '@geet/shared';
 
 export const dynamic = 'force-dynamic';
 type Params = { params: Promise<{ id: string }> };
@@ -19,7 +19,7 @@ export async function GET(request: Request, { params }: Params) {
   return new Response(null, {
     status: 302,
     headers: {
-      Location: await storage().signDownload(file.path, 259200),
+      Location: mediaUrl(mediaKey(file.path)),
       'Cache-Control': 'public, max-age=86400',
       ...corsFor(request),
     },

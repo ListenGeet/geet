@@ -1,6 +1,7 @@
 import { db } from './db';
 import * as repo from './repo';
 import { cachedRead } from './read-cache';
+import { coverKey, mediaUrl } from '@geet/shared';
 
 export interface TrackRow {
   id: string;
@@ -39,7 +40,7 @@ export function toTrackDto(track: TrackRow): TrackDto {
     genre: track.genre,
     durationMs: track.duration_ms,
     waveform: track.waveform,
-    coverUrl: `/api/cover/${track.id}`,
+    coverUrl: mediaUrl(coverKey(track.id)),
   };
 }
 
@@ -170,7 +171,7 @@ export async function popularArtistCards(languages: string[], limit = 12) {
     const covers = new Map<string, string>();
     for (const row of (data ?? []) as { artist_keys: string[]; id: string }[])
       for (const key of row.artist_keys ?? [])
-        if (!covers.has(key)) covers.set(key, `/api/cover/${row.id}`);
+        if (!covers.has(key)) covers.set(key, mediaUrl(coverKey(row.id)));
     const { data: images, error: imageError } = await db()
       .from('artist_images')
       .select('artist_key,version')

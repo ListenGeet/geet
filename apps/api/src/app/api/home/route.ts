@@ -7,6 +7,7 @@ import { loadOrCreateProfile } from '@/lib/me';
 import { db } from '@/lib/db';
 import { toTrackDto, type TrackRow } from '@/lib/catalogue';
 import { storage } from '@/lib/storage';
+import { coverKey, mediaUrl } from '@geet/shared';
 
 export const dynamic = 'force-dynamic';
 
@@ -120,7 +121,7 @@ export async function GET(request: Request) {
           artistMap.set(t.artist_key, {
             artist: t.artist,
             artistKey: t.artist_key,
-            coverUrl: `/api/cover/${t.id}`,
+            coverUrl: mediaUrl(coverKey(t.id)),
           });
       }
       for (const name of profile.favourite_artists) {

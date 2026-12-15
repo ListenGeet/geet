@@ -3,6 +3,7 @@ import { apiEnv, assertEnv, corsHeaders, parseOrigins, validateEnv, webEnv } fro
 
 const fullApiEnv = {
   NEXT_PUBLIC_APP_URL: 'https://a.example.com',
+  NEXT_PUBLIC_MEDIA_URL: 'https://media.listengeet.com',
   CORS_ORIGINS: 'https://a.example.com, http://localhost:3000',
   CLERK_SECRET_KEY: 'sk_test_0123456789',
   CLERK_WEBHOOK_SECRET: 'whsec_0123456789abcdef',
@@ -56,6 +57,7 @@ describe('validateEnv', () => {
       validateEnv(webEnv, {
         NEXT_PUBLIC_APP_URL: 'https://a.example.com',
         NEXT_PUBLIC_API_URL: 'https://api.example.com',
+        NEXT_PUBLIC_MEDIA_URL: 'https://media.listengeet.com',
         NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: 'pk_test_example',
         NEXT_PUBLIC_SUPABASE_URL: 'https://x.supabase.co',
         NEXT_PUBLIC_SUPABASE_ANON_KEY: 'anon-example-key',
@@ -112,6 +114,15 @@ describe('security headers', () => {
     expect(csp).not.toContain('fonts.googleapis.com');
     expect(csp).not.toContain('unsafe-eval');
     expect(csp).toContain('wss://*.supabase.co');
+    const directives = Object.fromEntries(
+      csp.split('; ').map((directive) => {
+        const [name, ...sources] = directive.split(' ');
+        return [name, sources];
+      }),
+    );
+    expect(directives['img-src']).toContain('https://media.listengeet.com');
+    expect(directives['media-src']).toContain('https://media.listengeet.com');
+    expect(directives['connect-src']).toContain('https://media.listengeet.com');
   });
   it('web CSP allows eval only in dev', () => {
     expect(webCsp({ dev: true })).toContain("'unsafe-eval'");

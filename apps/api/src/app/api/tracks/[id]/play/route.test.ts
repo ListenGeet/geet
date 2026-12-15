@@ -10,7 +10,11 @@ const state = vi.hoisted(() => ({
   track: { id: 'track-id', status: 'ready' } as { id: string; status: string } | null,
   files: [
     { kind: 'full', path: 'tracks/full.m4a', size_bytes: 123 },
-    { kind: 'preview', path: 'tracks/preview.m4a', size_bytes: 45 },
+    {
+      kind: 'preview',
+      path: 'tracks/123e4567-e89b-42d3-a456-426614174000/preview.m4a',
+      size_bytes: 45,
+    },
   ] as { kind: string; path: string; size_bytes: number }[],
   trackError: null as { message: string } | null,
   filesError: null as { message: string } | null,
@@ -74,12 +78,13 @@ beforeEach(() => {
   state.track = { id: trackId, status: 'ready' };
   state.files = [
     { kind: 'full', path: 'tracks/full.m4a', size_bytes: 123 },
-    { kind: 'preview', path: 'tracks/preview.m4a', size_bytes: 45 },
+    { kind: 'preview', path: `tracks/${trackId}/preview.m4a`, size_bytes: 45 },
   ];
   state.trackError = null;
   state.filesError = null;
   state.blocked = null;
   process.env.CORS_ORIGINS = 'https://app.example.test';
+  process.env.NEXT_PUBLIC_MEDIA_URL = 'https://media.listengeet.com';
   process.env.STORAGE_PROVIDER = 'supabase';
 });
 
@@ -89,21 +94,37 @@ describe('GET /api/tracks/{id}/play', () => {
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(body).toMatchObject({
-      url: 'https://storage.example.test/signed',
+      url: `https://media.listengeet.com/tracks/${trackId}/preview.m4a`,
       preview: true,
       expiresAt: expect.any(String),
     });
     expect(Object.keys(body)).toEqual(['url', 'expiresAt', 'preview']);
     expect(response.headers.get('cache-control')).toBe('no-store');
-    expect(state.signDownload).toHaveBeenCalledWith('tracks/preview.m4a', 7200);
+    expect(state.signDownload).not.toHaveBeenCalled();
     expect(state.afterCallbacks).toHaveLength(1);
+  });
+
+  it('uses the media key when the preview path is a legacy storage URL', async () => {
+    state.files[1] = {
+      kind: 'preview',
+      path: 'https://project.supabase.co/storage/v1/object/sign/audio/tracks/track-id/preview.m4a?token=old',
+      size_bytes: 45,
+    };
+    const response = await GET(call(), params);
+    expect(await response.json()).toMatchObject({
+      url: 'https://media.listengeet.com/tracks/track-id/preview.m4a',
+      preview: true,
+    });
   });
 
   it('gives signed-in callers the full file', async () => {
     state.authenticate.mockResolvedValue({ sub: 'clerk-user' });
     const response = await GET(call(), params);
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ preview: false });
+    expect(await response.json()).toMatchObject({
+      url: 'https://storage.example.test/signed',
+      preview: false,
+    });
     expect(state.loadProfile).toHaveBeenCalledWith('clerk-user');
     expect(state.signDownload).toHaveBeenCalledWith('tracks/full.m4a', 7200);
   });
@@ -113,8 +134,12 @@ describe('GET /api/tracks/{id}/play', () => {
     state.egressRows = [{ bytes: 5 * 1024 ** 3 }];
     const response = await GET(call(), params);
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ preview: true, egressLimited: true });
-    expect(state.signDownload).toHaveBeenCalledWith('tracks/preview.m4a', 7200);
+    expect(await response.json()).toMatchObject({
+      url: `https://media.listengeet.com/tracks/${trackId}/preview.m4a`,
+      preview: true,
+      egressLimited: true,
+    });
+    expect(state.signDownload).not.toHaveBeenCalled();
   });
 
   it('never gives guests a full file, even if there is no preview', async () => {

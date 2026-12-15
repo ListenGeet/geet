@@ -5,7 +5,7 @@ Conventions
 - **Auth:** `Authorization: Bearer <Clerk session token>`. Levels: **public** (no token), **user**, **admin**, **cron** (`Authorization: Bearer <CRON_SECRET>`), **worker** (`Bearer <WORKER_SECRET>`).
 - Pagination: `?limit=` (default 30, max 100) and `?cursor=`; responses `{ items, next }`.
 - Every user endpoint is rate limited through `rate_limit_hit`. The server authorizes first, then uses the service-role client.
-- All track lists exclude non-`ready` tracks. A track object: `{ id, title, artist, album, language, genre, durationMs, waveform, coverUrl: "/api/cover/{id}", favourite?, downloaded? }`.
+- All track lists exclude non-`ready` tracks. A track object: `{ id, title, artist, album, language, genre, durationMs, waveform, coverUrl: "https://media.listengeet.com/covers/{id}.jpg", favourite?, downloaded? }`.
 
 ## System
 | Method and path | Auth | Purpose |
@@ -44,8 +44,8 @@ Conventions
 |---|---|---|
 | `GET /api/tracks` | public | List: `?sort=new|popular&language=&genre=&artist=` |
 | `GET /api/tracks/{id}` | public | One track |
-| `GET /api/tracks/{id}/play` | public | `{ url, expiresAt, preview: bool }`. Guests get the preview URL; signed-in users get full. Records egress. Honors the egress cap |
-| `GET /api/cover/{id}` | public | 302 to signed cover URL, cacheable |
+| `GET /api/tracks/{id}/play` | public | `{ url, expiresAt, preview: bool }`. Guests get the public media URL for the preview; signed-in users get a signed full URL. Records egress. Honors the egress cap |
+| `GET /api/cover/{id}` | public | 302 to the public media cover URL, cacheable (compatibility route) |
 | `GET /api/lyrics/{id}` | public | `{ lyrics: { plain, synced, source } }` or `{ lyrics: null }`; source is `lrclib`, `lyrics_ovh`, or `uploader` |
 | `GET /api/search?q=&type=all|songs|artists&language=` | public | Search. Returns `{ top, songs, artists }` |
 | `GET /api/artists/{key}` | public | Artist header, popular, all songs |

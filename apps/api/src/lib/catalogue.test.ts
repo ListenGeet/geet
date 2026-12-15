@@ -1,14 +1,18 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { randomTracks, toTrackDto } from './catalogue';
 
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock('./db', () => ({ db: () => ({ rpc }) }));
 
+beforeEach(() => {
+  process.env.NEXT_PUBLIC_MEDIA_URL = 'https://media.listengeet.com';
+});
+
 describe('public catalogue track mapping', () => {
   it('returns app fields without exposing database columns', () => {
     expect(
       toTrackDto({
-        id: 'track-id',
+        id: '00000000-0000-4000-8000-000000000001',
         title: 'Morning Loop',
         artist: 'Geet Tone Lab',
         album: 'Generated Tones',
@@ -21,7 +25,7 @@ describe('public catalogue track mapping', () => {
         status: 'ready',
       }),
     ).toEqual({
-      id: 'track-id',
+      id: '00000000-0000-4000-8000-000000000001',
       title: 'Morning Loop',
       artist: 'Geet Tone Lab',
       album: 'Generated Tones',
@@ -29,7 +33,7 @@ describe('public catalogue track mapping', () => {
       genre: 'Ambient',
       durationMs: 45_000,
       waveform: Array.from({ length: 64 }, () => 12),
-      coverUrl: '/api/cover/track-id',
+      coverUrl: 'https://media.listengeet.com/covers/00000000-0000-4000-8000-000000000001.jpg',
     });
   });
 
@@ -38,7 +42,7 @@ describe('public catalogue track mapping', () => {
       rpc.mockResolvedValue({
         data: [
           {
-            id: 'random-id',
+            id: '00000000-0000-4000-8000-000000000002',
             title: 'Random song',
             artist: 'Random artist',
             album: null,
@@ -58,9 +62,9 @@ describe('public catalogue track mapping', () => {
       expect(rpc).toHaveBeenCalledWith('random_tracks', { p_language: 'pa', p_limit: 10 });
       expect(first).toEqual(second);
       expect(first[0]).toMatchObject({
-        id: 'random-id',
+        id: '00000000-0000-4000-8000-000000000002',
         title: 'Random song',
-        coverUrl: '/api/cover/random-id',
+        coverUrl: 'https://media.listengeet.com/covers/00000000-0000-4000-8000-000000000002.jpg',
       });
     });
   });

@@ -2,7 +2,7 @@ import type { MeDto } from '@/shared/profile';
 
 export type { MeDto };
 
-/** Track object (docs/15). `coverUrl` is `/api/cover/{id}`; resolve with assetUrl(). */
+/** Track object (docs/15). `coverUrl` is a public media URL; resolve with assetUrl(). */
 export interface Track {
   id: string;
   title: string;

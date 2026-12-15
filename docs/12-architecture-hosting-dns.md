@@ -71,7 +71,7 @@ Free Supabase gives **2 active projects**, exactly production and non-production
 Reason for DNS only on Vercel records: Vercel terminates TLS and has its own CDN; proxying through Cloudflare adds a second layer with caching and SSL-mode pitfalls. Cloudflare is used here for DNS, and (optionally) for the free B2 egress path.
 
 ### CORS
-API allows only the production origin and explicitly configured preview/local origins (list in env `CORS_ORIGINS`). Methods GET POST PATCH PUT DELETE OPTIONS; headers Authorization, Content-Type; no cookies are used so credentials mode is off. Preflight cached 1 day.
+API allows only the production origin and explicitly configured preview/local origins (list in env `CORS_ORIGINS`). Methods GET POST PATCH PUT DELETE OPTIONS; headers Authorization, Content-Type; no cookies are used so credentials mode is off. Preflight cached 1 day. The media host must allow cross-origin GETs from the web app so covers can be cached for offline use.
 
 ### Auth
 - Clerk handles sign-in on the web app. The web app obtains a **session token** and sends it as `Authorization: Bearer` to the API.
@@ -87,6 +87,7 @@ API allows only the production origin and explicitly configured preview/local or
 |---|---|---|---|
 | `NEXT_PUBLIC_APP_URL` | ✔ | ✔ | e.g. `https://listengeet.com` |
 | `NEXT_PUBLIC_API_URL` | ✔ | | `https://api.listengeet.com` |
+| `NEXT_PUBLIC_MEDIA_URL` | ✔ | ✔ | `https://media.listengeet.com`; public covers and guest previews |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | ✔ | ✔ | |
 | `CLERK_SECRET_KEY` | ✔ | ✔ | Server only |
 | `NEXT_PUBLIC_SUPABASE_URL` | ✔ | ✔ | |

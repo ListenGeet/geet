@@ -18,7 +18,7 @@ interface Storage {
 | Bucket | Private bucket named `audio` (override `STORAGE_BUCKET`) | `B2_BUCKET` is the **bucket name**, not the id |
 | API | Supabase Storage signed URLs | B2's S3-compatible API: `B2_KEY_ID`, `B2_APPLICATION_KEY`, `B2_ENDPOINT`, signed `PUT` and `GET` |
 | Access control | Signed URLs; RLS applies to Storage objects (not used since the bucket is private and server-signed) | **Credentials are the access control. Supabase RLS does not apply to B2 objects** |
-| Browser CORS | Handled by Supabase | **Must set bucket CORS**: allow production and approved Vercel preview origins; methods GET, HEAD, PUT; headers `*`; expose `ETag`, `Content-Length`, `Content-Range`, `Accept-Ranges`; max age 3600 |
+| Browser CORS | Handled by Supabase | **Must set bucket CORS**: allow production and approved Vercel preview origins; methods GET, HEAD, PUT; headers `*`; expose `ETag`, `Content-Length`, `Content-Range`, `Accept-Ranges`; max age 3600. The media host must also allow cross-origin GETs from the web app. |
 
 **Signed URL lifetimes**
 | Kind | Lifetime |
@@ -94,7 +94,7 @@ All calls carry `Authorization: Bearer <WORKER_SECRET>`.
 The worker is any process that can call the four endpoints and run ffmpeg. It can later move to a small free VM or a home server (you already run a home lab) with no changes to the API.
 
 ## Covers, promos, and lyrics
-- **Cover URL for the app:** `GET /api/cover/{trackId}` returns a `302` to a signed cover URL with `Cache-Control: public, max-age=86400` so the browser and the service worker cache it. The web app rewrites `/api/cover/*` to the API so it stays same-origin for `sw.js` (doc 06).
+- **Cover URL for the app:** `NEXT_PUBLIC_MEDIA_URL` points to `https://media.listengeet.com`; cover keys such as `covers/<track-id>.jpg` are served directly from that host. `GET /api/cover/{trackId}` remains a compatibility redirect to the media URL.
 - **Promo images:** admin uploads via signed URL to `promos/<id>.jpg`; the promos list endpoint returns signed image URLs valid 3 days, cached 1 hour.
 - **Lyrics lookup:** once a track is ready, the API looks up lyrics in LRCLIB by title and artist, preferring its timestamped LRC response when available. If LRCLIB has no match or is unavailable, it tries `GET https://api.lyrics.ovh/v1/{artist}/{title}`. Both lookups are best-effort: no match or provider failure leaves the track ready and preserves any existing lyrics. The API stores timestamped lines as `{t_ms, line}` in `track_lyrics.synced` and records the source as `lrclib` or `lyrics_ovh` in `track_lyrics.source`.
 - **Lyrics API:** `GET /api/lyrics/{trackId}` returns `{lyrics: {plain, synced, source}}` or `{lyrics: null}`, public for ready tracks, cached (the service worker keeps a copy). `source` is `lrclib`, `lyrics_ovh`, or `uploader` for existing manually supplied lyrics.

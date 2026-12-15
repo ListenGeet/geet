@@ -2,7 +2,7 @@
 
 ## Engine
 - One HTML audio element owned by a single player store; every surface (mini player, bar, full player, jam room) reads and controls the same store.
-- Source per track: signed URL from `GET /api/tracks/{id}/play`. Signed-in users get `full.m4a`; guests get `preview.m4a`. Signed URLs expire (audio 2 h), so the player requests a fresh URL when the old one is within 5 minutes of expiry or on a 403.
+- Source per track: URL from `GET /api/tracks/{id}/play`. Signed-in users get a signed `full.m4a` URL that expires after 2 h; guests get the public media URL for `preview.m4a`. The player requests a fresh full URL when it is within 5 minutes of expiry or on a 403.
 - **Preloading:** when 20 s remain, request the next track's URL and set `preload="auto"` on a second hidden audio element for gapless-ish transitions.
 - **Media Session API:** title, artist, cover (96/320/600), play, pause, previous, next, seek; so lock screen and headphone buttons work.
 - **Background play on phones:** works while the screen is off if the PWA is installed or the tab stays alive; nothing special beyond Media Session.
@@ -59,12 +59,12 @@ Sheet (phone), right panel tab (desktop).
 | Item | Value |
 |---|---|
 | Audio cache | `geet-audio-v1`; key `/offline-audio/{trackId}` stores the full m4a. The worker serves it with HTTP Range support, MIME `audio/mp4` |
-| Cover cache | `geet-covers-v1`; key `/api/cover/{trackId}` |
+| Cover cache | `geet-covers-v1`; key `https://media.listengeet.com/covers/{trackId}.jpg` |
 | App shell | `geet-shell-v4`; pages `geet-pages-v2`; lyrics `geet-data-v1` |
 | Metadata for the offline page | `localStorage.lg_offline` = JSON `{ "<trackId>": { "title": "...", "artist": "..." } }`, read by `offline.html` |
 | Offline playback URL | `<audio src="/offline-audio/{trackId}">` when the id is saved and the device is offline (or always, when saved, to save data) |
 
-**Same-origin requirement:** the service worker ignores other origins. Because the API lives at `api.listengeet.com`, the web app must **rewrite** `/api/cover/*` and `/api/lyrics/*` to the API so the browser sees them as same-origin (a `rewrites()` entry in the web app's Next config). All other API calls go cross-origin with a bearer token and do not need the worker.
+**Same-origin requirement:** the service worker rewrites `/api/lyrics/*` to the API so the browser sees lyrics as same-origin (a `rewrites()` entry in the web app's Next config). Public media covers are fetched and cached directly from `media.listengeet.com` with CORS; `/api/cover/{id}` remains a compatibility redirect. All other API calls go cross-origin with a bearer token and do not need the worker.
 
 **Saving a song:** fetch a fresh signed full-audio URL, download with progress, store in `geet-audio-v1`, store the cover in `geet-covers-v1`, write `lg_offline`. Show the progress ring. Saved size is added to the Downloads meter.
 - **Rights:** only signed-in users can download. Downloads are tied to the account: signing out or deleting the account clears the audio cache.

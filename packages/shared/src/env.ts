@@ -28,6 +28,7 @@ const origins = (v: string) => {
 export const webEnv: EnvRule[] = [
   { name: 'NEXT_PUBLIC_APP_URL', check: isUrl },
   { name: 'NEXT_PUBLIC_API_URL', check: isUrl },
+  { name: 'NEXT_PUBLIC_MEDIA_URL', check: isUrl },
   {
     name: 'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
     check: (v) => (v.startsWith('pk_') ? null : 'must start with pk_'),
@@ -41,6 +42,7 @@ const emailFrom = (v: string) =>
 
 export const apiEnv: EnvRule[] = [
   { name: 'NEXT_PUBLIC_APP_URL', check: isUrl },
+  { name: 'NEXT_PUBLIC_MEDIA_URL', check: isUrl },
   { name: 'CORS_ORIGINS', check: origins },
   { name: 'CLERK_SECRET_KEY', minLength: 8 },
   { name: 'CLERK_WEBHOOK_SECRET', minLength: 16 },

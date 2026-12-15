@@ -19,7 +19,11 @@ interface WebOptions {
 export function webCsp({ dev = false, extraConnect = [] }: WebOptions = {}): string {
   const clerk = ['https://*.clerk.accounts.dev', 'https://clerk.listengeet.com'];
   const supabase = ['https://*.supabase.co', 'wss://*.supabase.co'];
-  const storage = ['https://*.backblazeb2.com', 'https://cdn.listengeet.com'];
+  const storage = [
+    'https://*.backblazeb2.com',
+    'https://cdn.listengeet.com',
+    'https://media.listengeet.com',
+  ];
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
     'script-src': [

@@ -5,6 +5,8 @@ import { sendTemplate } from './email/send';
 import { sendPush } from './push';
 import {
   generateJamCode,
+  coverKey,
+  mediaUrl,
   type FriendItem,
   type FriendRequestItem,
   type SuggestionItem,
@@ -464,7 +466,7 @@ export async function getSuggestions(profileId: string): Promise<SuggestionItem[
             title: track.title,
             artist: track.artist,
             durationMs: track.duration_ms ?? 0,
-            coverUrl: `/api/cover/${track.id}`,
+            coverUrl: mediaUrl(coverKey(track.id)),
           }
         : null,
     };
@@ -755,7 +757,7 @@ export async function getMessages(
             title: t.status === 'ready' ? t.title : 'Song removed',
             artist: t.status === 'ready' ? t.artist : '',
             durationMs: t.duration_ms ?? 0,
-            coverUrl: `/api/cover/${t.id}`,
+            coverUrl: mediaUrl(coverKey(t.id)),
             status: t.status,
           }
         : null;
@@ -1060,7 +1062,7 @@ export async function getJamSnapshot(
         title: t?.title ?? 'Unknown song',
         artist: t?.artist ?? 'Unknown artist',
         durationMs: t?.duration_ms ?? 0,
-        coverUrl: `/api/cover/${q.track_id}`,
+        coverUrl: mediaUrl(coverKey(q.track_id)),
       },
     };
   });
@@ -1075,7 +1077,7 @@ export async function getJamSnapshot(
         artist: ct.artist,
         durationMs: ct.duration_ms ?? 0,
         waveform: ct.waveform ?? [],
-        coverUrl: `/api/cover/${ct.id}`,
+        coverUrl: mediaUrl(coverKey(ct.id)),
       };
     }
   }
@@ -1302,7 +1304,7 @@ export async function getNotifications(profileId: string): Promise<NotificationI
             id: track.id,
             title: track.title,
             artist: track.artist,
-            coverUrl: `/api/cover/${track.id}`,
+            coverUrl: mediaUrl(coverKey(track.id)),
           }
         : null,
       readAt: r.read_at,

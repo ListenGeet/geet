@@ -83,7 +83,7 @@ export const isNetworkError = (err: unknown): boolean =>
 
 /**
  * Turns an API-relative asset path into a loadable URL.
- * The API returns `/api/cover/{id}` style paths; `/illustrations/...` paths are web-only assets,
+ * The API returns absolute media URLs for covers and `/illustrations/...` paths are web-only assets,
  * so they map to null and the caller draws the duotone fallback cover.
  */
 export function assetUrl(path: string | null | undefined): string | null {
