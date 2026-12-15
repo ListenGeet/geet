@@ -2,6 +2,7 @@ import { incomingKey, trackFileKey, coverKey } from '@geet/shared';
 import { db } from './db';
 import { storage } from './storage';
 import type { ProfileRow } from './repo';
+import type { StoredLyrics } from './lyrics';
 
 export type UploadTrack = {
   id: string;
@@ -35,6 +36,7 @@ export async function createUpload(
     album?: string;
     translit?: string;
     sourceSha256?: string;
+    lyrics?: Omit<StoredLyrics, 'source'> | null;
   },
 ) {
   const max = Math.min(Number(process.env.MAX_TRACK_MB ?? 50), 50) * 1024 * 1024;
@@ -71,6 +73,16 @@ export async function createUpload(
     'track create',
   );
   try {
+    if (input.lyrics) {
+      const { error: lyricsError } = await db()
+        .from('track_lyrics')
+        .insert({
+          track_id: track.id,
+          ...input.lyrics,
+          source: 'uploader',
+        });
+      if (lyricsError) throw lyricsError;
+    }
     row(
       await db().from('upload_jobs').insert({
         track_id: track.id,

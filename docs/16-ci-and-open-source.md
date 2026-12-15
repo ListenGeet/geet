@@ -24,11 +24,13 @@
 
 | File | Trigger | What it does | Changed from yours |
 |---|---|---|---|
-| `ci.yml` | push to main/master, every PR | Postgres 16 service, install, typecheck, lint, format check, unit tests, SQL tests, build with **dummy** environment (`REQUIRE_ENV=1`), npm audit (fails on high or critical issues) | Added `permissions: contents: read`, a worker syntax check, and dummy values for the new variables (`NEXT_PUBLIC_API_URL`, `CORS_ORIGINS`, `WORKER_SECRET`) |
+| `ci.yml` | push to main and feature/fix branches, every PR | Path-filtered web, API, worker, docs, SQL, and `@geet/mobile` checks; common install, formatting, licence, public-env and dependency-audit checks | Mobile runs root `npm ci`, then typecheck, lint, and tests; no Android SDK or Gradle job |
 | `transcode.yml` | `repository_dispatch` (instant), every 15 min, manual | Drains the upload queue with ffmpeg (doc 14) | **New** |
 | `keepalive.yml` | daily | Pings the API's keepalive and health endpoints so free Supabase never pauses | Runs for **production and dev**; guarded for forks; uses GitHub Environments for secrets |
 | `backup.yml` | weekly, manual | Exports catalog and config | **Encrypted** with AES-256 before upload; guarded for forks |
-| `dependabot.yml` | weekly | npm and GitHub Actions updates, grouped minor and patch | Unchanged |
+| `mobile-update.yml` | matching app/shared/lockfile changes pushed to `main`, or manual | Tests the mobile workspace and publishes an EAS OTA update to `production` | Requires `EXPO_TOKEN` and public Expo environment secrets |
+| `mobile-apk.yml` | manual only | Builds a native Android APK with EAS and uploads `geet.apk` to the stable `android-latest` release | Use for native changes; EAS manages signing |
+| `dependabot.yml` | weekly | npm updates for the root and mobile workspace, plus GitHub Actions updates | No Gradle ecosystem |
 
 ### Why the backup had to change
 Your original comment said "Keep this repository PRIVATE: the artifact contains your catalog data." You now want the repo public. On a public repo, workflow artifacts can be downloaded by any signed-in GitHub user, so an unencrypted export would be public. The new workflow encrypts it with `BACKUP_PASSPHRASE` (symmetric, AES-256). To restore: `gpg --decrypt geet-backup.tgz.gpg | tar xz`. Keep the passphrase in your password manager as well as in GitHub.
@@ -46,6 +48,7 @@ Scheduled runs are gated by `RUN_SCHEDULED=true`; repository dispatches and manu
 5. Settings → Code security: enable **Dependabot alerts**, **secret scanning**, and **push protection** (free on public repos). Enable **private vulnerability reporting**.
 6. Branch protection on `main`: require CI to pass, require a pull request, no force pushes.
 7. Vercel: connect the repo to two projects (web, api). Set production branch `main`; assign the `dev` branch to the dev domains. **Turn off** "Automatically expose system environment variables" if unneeded, and never put production secrets into Preview environment variables that fork PRs could reach (Vercel does not build fork PRs with secrets by default; keep it that way).
+8. For mobile releases, add `EXPO_TOKEN`, `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`, `EXPO_PUBLIC_SUPABASE_URL`, and `EXPO_PUBLIC_SUPABASE_ANON_KEY` as Actions secrets. Set the `PUSH_ENABLED` Actions variable only when push notifications are configured; when enabled, add `GOOGLE_SERVICES_JSON_BASE64` as an Actions secret. Upload the existing Android release keystore to EAS credentials so current installs remain updateable.
 
 ## Public-repo hygiene
 

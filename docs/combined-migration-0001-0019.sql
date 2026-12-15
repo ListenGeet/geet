@@ -1495,9 +1495,6 @@ alter table public.artist_images enable row level security;
 revoke all on public.artist_images from public, anon, authenticated;
 grant select, insert, update, delete on public.artist_images to service_role;
 
--- ============================================================================
--- Source: 0018_playlist_visibility.sql
--- ============================================================================
 -- User playlists are private unless their owner explicitly shares them.
 alter table public.playlists
   add column if not exists visibility text not null default 'private'

@@ -98,7 +98,7 @@ Public landing for a shared link; the page a friend opens from a chat or message
 - **Guest:** yellow **Play 40-second preview** button, below it text "Sign in to hear the full song" and a secondary "Sign in". 
 - **Signed in:** yellow **Play**, secondary **Add to playlist**, **Open in Geet** if on the share domain.
 - Text link "Report this song". Footer.
-- **Social preview** (Open Graph / Twitter): 1200×630, navy `midnight` background, cover at left 360 px, "Geet" wordmark small top right, title and artist at right, tagline at the bottom. Generated server-side. Fallback: `og/geet-default.jpg`.
+- **Social preview** (Open Graph / Twitter): 1200×630, navy `midnight` background, cover at left 500 px, "GEET" label above the title, artist or playlist owner below it, and tagline at the bottom. Generated server-side. Fallback: `og/geet-default-v2.jpg`.
 - Removed or hidden track: "This song isn't on Geet anymore" with a Search button; HTTP 410.
 
 ---

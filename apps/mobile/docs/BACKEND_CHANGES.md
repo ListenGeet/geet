@@ -10,7 +10,7 @@ Final list after Phase 6. Items 1 to 3 fix gaps the code review found; 5 and 7 a
 | 4 | Optional: answer a stale jam `expectedVersion` with 409 `conflict` instead of 429 `rate_limited` | Clearer for clients; the app handles both | `POST /api/jams/{id}/state` |
 | 5 | **Android push.** `POST /api/push/subscribe` accepts `{ kind: 'fcm', endpoint: <FCM token>, prefs }` without `keys`; `sendPush()` sends `kind='fcm'` rows through FCM HTTP v1 | See below. Switch the app on with `PUSH_ENABLED=true` once deployed | `apps/api/.../push/subscribe/route.ts`, `lib/push.ts`, `savePushSubscription()` |
 | 6 | Optional: `savePushSubscription()` updates `prefs` only `where kind = 'webpush'` for the other rows | Per-category switches then also apply to a person's other Android tokens. The token being registered always gets its own prefs through the upsert | `social-repo.ts` ~line 1553 |
-| 7 | **Web repo:** replace `apps/web/public/.well-known/assetlinks.json` (now `[]`) with the statement in `apps/mobile/docs/release/assetlinks.json` and your release certificate's SHA-256; add the download link | Verified App Links, see `RELEASE.md` section 3 | `apps/web` |
+| 7 | **Web repo:** replace `apps/web/public/.well-known/assetlinks.json` (now `[]`) with the statement in `apps/mobile/docs/release/assetlinks.json` and your release certificate's SHA-256; add the download link | Verified App Links; download URL is documented in `RELEASE.md` | `apps/web` |
 | 8 | Account deletion: a web URL and an in-app option | Required by Google Play for apps with accounts. Not needed for the GitHub download | web `/privacy`, new API route |
 
 ## Details for item 5

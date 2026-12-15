@@ -37,6 +37,7 @@
     "test:sql": "node scripts/test-sql.mjs",
     "test:supabase": "node scripts/test-supabase.mjs",
     "lyrics:backfill": "node scripts/backfill-synced-lyrics.mjs",
+    "tracks:purge": "tsx scripts/purge-all-tracks.ts",
     "build": "npm run build --workspaces --if-present",
     "storage:migrate": "node scripts/storage-migrate.mjs",
     "seed:tones": "node scripts/seed-tones.mjs",
@@ -49,8 +50,8 @@
     "openapi:check": "npm run openapi:check --workspace=@geet/api"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "eslint": "^10.15.0",
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
     "globals": "^16.0.0",
     "prettier": "^3.10.1",
     "tsx": "^4.23.15",

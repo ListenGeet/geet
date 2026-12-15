@@ -27,6 +27,7 @@ import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { AccountMenu } from '@/components/auth/AccountMenu';
+import { AndroidAppBanner } from '@/components/AndroidAppBanner';
 import { Icon } from '@/components/Icon';
 import { useMe } from '@/components/auth/MeProvider';
 import { usePlayer } from '@/components/player/PlayerProvider';
@@ -602,7 +603,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     pathname === '/' ||
     pathname.startsWith('/t/') ||
     pathname.startsWith('/u/') ||
-    ['/about', '/terms', '/privacy', '/copyright'].includes(pathname);
+    ['/about', '/download', '/terms', '/privacy', '/copyright'].includes(pathname);
 
   useEffect(() => {
     if (status !== 'ready' || adminPage) return;
@@ -726,6 +727,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         </div>
       </header>
+      <AndroidAppBanner />
       {offline ? (
         <div className="offline-banner" role="status">
           You’re offline · Downloads are available in Your Library

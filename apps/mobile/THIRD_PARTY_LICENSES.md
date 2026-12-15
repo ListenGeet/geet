@@ -1,4 +1,4 @@
-# Third-party licences (geet-mobile)
+# Third-party licences (@geet/mobile)
 
 Geet is AGPL-3.0. Every direct dependency is open source. Check `npm ls --all` for the full tree.
 
@@ -20,5 +20,5 @@ Outfit, Inter, Noto Sans Gurmukhi, Noto Sans Devanagari.
 Added in Phase 2: react-native-track-player (Apache-2.0), expo-audio, expo-sqlite, expo-keep-awake, expo-clipboard (MIT).
 Added in Phase 3: expo-file-system, expo-document-picker (MIT).
 Added in Phases 4 and 5: @supabase/supabase-js (MIT, Realtime only), qrcode (MIT, the pure-JS encoder, drawn with react-native-svg), react-native-url-polyfill (MIT).
-Added in Phase 6: expo-notifications (MIT, FCM push). Build and CI only (not shipped in the app): softprops/action-gh-release (MIT), android-actions/setup-android (MIT), actions/* (MIT).
+Added in Phase 6: expo-notifications (MIT, FCM push). Build and CI only (not shipped in the app): expo/expo-github-action (MIT), actions/* (MIT).
 Firebase Cloud Messaging is a free Google service used through `google-services.json`; the Firebase and Google Play services client libraries pulled in by `expo-notifications` are Apache-2.0 / proprietary-binary (Google Play services) and only present when a build includes `google-services.json`.

@@ -51,6 +51,12 @@ changed files a new filename and update the references in the same commit. Keep 
 offline HTML in `apps/web/public`; keep mobile fonts and the local copies of app icons, adaptive icon,
 and splash image in `apps/mobile/assets` for native packaging.
 
+The Android client is an npm workspace (`@geet/mobile`) and uses Expo Application Services (EAS)
+for OTA updates and native APK builds. Matching mobile/shared changes pushed to `main` publish an
+update to the `production` branch; native changes use the manual `mobile-apk.yml` workflow and
+replace `https://github.com/listengeet/geet/releases/download/android-latest/geet.apk`. EAS holds
+the Android signing credentials; CI does not set up the Android SDK or build native projects.
+
 | Environment | Web | API | Branch | Supabase | Bucket | Clerk |
 |---|---|---|---|---|---|---|
 | Production | `listengeet.com` (`www` redirects to apex) | `api.listengeet.com` | `main` | `geet-prod` | `geet-prod-audio` | Production instance |

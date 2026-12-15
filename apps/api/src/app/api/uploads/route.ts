@@ -5,6 +5,7 @@ import { createUpload, mayUpload } from '@/lib/uploads';
 import { preflight } from '@/lib/cors';
 import { db } from '@/lib/db';
 import { romanizeIndic } from '@geet/shared';
+import { normalizeLyrics } from '@/lib/lyrics';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,10 +30,19 @@ export const POST = withUser(async (request, { profile }) => {
     body.artist.length > 120 ||
     (body.album !== undefined && (typeof body.album !== 'string' || body.album.length > 120)) ||
     (body.sourceSha256 !== undefined &&
-      (typeof body.sourceSha256 !== 'string' || !/^[0-9a-f]{64}$/.test(body.sourceSha256)))
+      (typeof body.sourceSha256 !== 'string' || !/^[0-9a-f]{64}$/.test(body.sourceSha256))) ||
+    (body.lyrics !== undefined && (typeof body.lyrics !== 'string' || body.lyrics.length > 30_000))
   )
     return fail(request, 'invalid', 'Check the song details and file.');
+  let uploaderLyrics = null;
   try {
+    if (typeof body.lyrics === 'string') {
+      try {
+        uploaderLyrics = normalizeLyrics(body.lyrics);
+      } catch {
+        return fail(request, 'invalid', 'The supplied lyrics could not be parsed.');
+      }
+    }
     if (typeof body.sourceSha256 === 'string') {
       const { data: duplicate, error: duplicateError } = await db()
         .from('tracks')
@@ -41,7 +51,15 @@ export const POST = withUser(async (request, { profile }) => {
         .eq('source_sha256', body.sourceSha256)
         .maybeSingle();
       if (duplicateError) throw new Error(`upload duplicate lookup: ${duplicateError.message}`);
-      if (duplicate)
+      if (duplicate) {
+        if (uploaderLyrics) {
+          await db()
+            .from('track_lyrics')
+            .upsert(
+              { track_id: duplicate.id, ...uploaderLyrics, source: 'uploader' },
+              { onConflict: 'track_id' },
+            );
+        }
         return ok(request, {
           duplicate: true,
           trackId: duplicate.id,
@@ -49,6 +67,7 @@ export const POST = withUser(async (request, { profile }) => {
           title: duplicate.title,
           artist: duplicate.artist,
         });
+      }
     }
     const { track, grant } = await createUpload(profile, {
       size: body.size,
@@ -58,6 +77,7 @@ export const POST = withUser(async (request, { profile }) => {
       album: body.album as string | undefined,
       translit: romanizeIndic(body.title.trim()) ?? undefined,
       sourceSha256: body.sourceSha256 as string | undefined,
+      lyrics: uploaderLyrics,
     });
     await bumpUsage(profile.id, 'uploads');
     return ok(
@@ -77,7 +97,15 @@ export const POST = withUser(async (request, { profile }) => {
         .eq('uploader_id', profile.id)
         .eq('source_sha256', body.sourceSha256)
         .maybeSingle();
-      if (duplicate)
+      if (duplicate) {
+        if (uploaderLyrics) {
+          await db()
+            .from('track_lyrics')
+            .upsert(
+              { track_id: duplicate.id, ...uploaderLyrics, source: 'uploader' },
+              { onConflict: 'track_id' },
+            );
+        }
         return ok(request, {
           duplicate: true,
           trackId: duplicate.id,
@@ -85,6 +113,7 @@ export const POST = withUser(async (request, { profile }) => {
           title: duplicate.title,
           artist: duplicate.artist,
         });
+      }
     }
     if (message === 'size') return fail(request, 'invalid', 'That file must be under 50 MB.');
     if (message === 'type') return fail(request, 'invalid', 'Choose an audio file.');

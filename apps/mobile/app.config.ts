@@ -2,23 +2,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { ExpoConfig } from 'expo/config';
 
-/**
- * Release version. Bump both with `npm run version:bump -- patch` (never by hand) and then tag
- * `v<VERSION>`; the release workflow refuses a tag that does not match. VERSION_CODE is Android's
- * integer: it must go up on every release and can never be reused.
- */
+/** Bump only for native changes; this is also the OTA runtime version. */
 const VERSION = '0.1.0';
-const VERSION_CODE = 1;
 
 /**
- * Firebase config for push (FCM, free). Never committed: CI decodes the GOOGLE_SERVICES_JSON_BASE64
- * secret to this path before `expo prebuild`. Without the file the app builds fine, but push is off.
+ * Firebase config for push (FCM, free). Never committed. Without the file the app builds fine,
+ * but push is off.
  */
 const GOOGLE_SERVICES = process.env.GOOGLE_SERVICES_JSON ?? './google-services.json';
 const hasGoogleServices = fs.existsSync(path.join(__dirname, GOOGLE_SERVICES));
 
 /**
- * Set by the release workflow. Release builds drop two permissions nothing in Geet uses:
+ * Set by EAS release builds. Release builds drop two permissions nothing in Geet uses:
  *  - SYSTEM_ALERT_WINDOW ("draw over other apps"): only React Native's dev overlay needs it;
  *  - RECEIVE_BOOT_COMPLETED: expo-notifications adds it to re-arm *scheduled local* notifications
  *    after a reboot. Geet only shows server pushes, which FCM delivers without it.
@@ -32,10 +27,16 @@ const RELEASE_BUILD = process.env.GEET_RELEASE === 'true';
 const config: ExpoConfig = {
   name: 'Geet',
   slug: 'geet',
+  owner: 'manpinder-singh',
   scheme: 'geet',
   version: VERSION,
   runtimeVersion: { policy: 'appVersion' },
-  updates: { url: 'https://u.expo.dev/d8024a49-ad44-44a2-92b1-bcfe1433bc72' },
+  updates: {
+    url: 'https://u.expo.dev/d8024a49-ad44-44a2-92b1-bcfe1433bc72',
+    requestHeaders: { 'expo-channel-name': 'production' },
+    checkAutomatically: 'ON_LOAD',
+    fallbackToCacheTimeout: 0,
+  },
   orientation: 'portrait',
   userInterfaceStyle: 'dark',
   backgroundColor: '#000000',
@@ -43,7 +44,6 @@ const config: ExpoConfig = {
   platforms: ['android'],
   android: {
     package: 'com.listengeet.app',
-    versionCode: VERSION_CODE,
     ...(RELEASE_BUILD
       ? {
           blockedPermissions: [
@@ -83,8 +83,6 @@ const config: ExpoConfig = {
     ],
     // Notification icon is the white five-bar glyph (Android draws only its alpha), tinted Geet yellow.
     ['expo-notifications', { icon: './assets/icons/notification-icon.png', color: '#FFDC00' }],
-    // Signs the release build with our keystore instead of the template's debug key.
-    './plugins/with-release-signing',
   ],
   experiments: { typedRoutes: false },
   extra: {

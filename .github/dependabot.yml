@@ -8,12 +8,11 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
-  - package-ecosystem: github-actions
-    directory: /
+  - package-ecosystem: npm
+    directory: /apps/mobile
     schedule:
       interval: weekly
-  # Android is introduced in W14; keep the planned Gradle update target ready.
-  - package-ecosystem: gradle
-    directory: /apps/android
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
       interval: weekly

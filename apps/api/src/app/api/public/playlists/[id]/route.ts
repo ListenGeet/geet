@@ -16,7 +16,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     if (!uuid.test(id)) return fail(request, 'not_found', 'Playlist not found.');
     const { data, error } = await db()
       .from('playlists')
-      .select('id,name,visibility,updated_at,playlist_tracks(track_id,position,tracks(*))')
+      .select('id,name,owner_id,visibility,updated_at,playlist_tracks(track_id,position,tracks(*))')
       .eq('id', id)
       .eq('kind', 'user')
       .in('visibility', ['public', 'unlisted'])
@@ -33,12 +33,23 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       ...toTrackDto(row.tracks),
       position: row.position,
     }));
+    let owner: { username: string | null; displayName: string | null } | null = null;
+    if (data.visibility === 'public') {
+      const { data: profile, error: profileError } = await db()
+        .from('profiles')
+        .select('username,display_name')
+        .eq('id', data.owner_id)
+        .maybeSingle();
+      if (profileError) throw new Error(`public playlist owner: ${profileError.message}`);
+      if (profile) owner = { username: profile.username, displayName: profile.display_name };
+    }
     return ok(request, {
       id: data.id,
       name: data.name,
       visibility: data.visibility,
       updatedAt: data.updated_at,
       tracks,
+      ...(data.visibility === 'public' ? { owner } : {}),
     });
   } catch (error) {
     return serverError(request, error);

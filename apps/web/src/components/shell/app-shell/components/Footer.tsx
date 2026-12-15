@@ -21,6 +21,7 @@ function Footer() {
           <h2>Listen</h2>
           <Link href="/">Home</Link>
           <Link href="/search">Search</Link>
+          <Link href="/download">Download Android app</Link>
           {me ? <Link href="/upload">Upload a song</Link> : null}
         </div>
         <div>

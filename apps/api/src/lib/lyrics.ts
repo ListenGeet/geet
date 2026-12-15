@@ -22,14 +22,47 @@ async function lookupLrclib(title: string, artist: string): Promise<string | nul
     },
     signal: AbortSignal.timeout(4_000),
   });
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`LRCLIB returned HTTP ${response.status}`);
+  let result: { plainLyrics?: unknown; syncedLyrics?: unknown } = {};
+  if (response.ok) {
+    const body: unknown = await response.json().catch(() => null);
+    if (body && typeof body === 'object') {
+      result = body as { plainLyrics?: unknown; syncedLyrics?: unknown };
+      if (typeof result.syncedLyrics === 'string' && result.syncedLyrics.trim())
+        return result.syncedLyrics;
+    }
+  } else if (response.status !== 404) {
+    throw new Error(`LRCLIB returned HTTP ${response.status}`);
+  }
 
-  const body: unknown = await response.json().catch(() => null);
-  if (!body || typeof body !== 'object') return null;
-  const result = body as { plainLyrics?: unknown; syncedLyrics?: unknown };
-  if (typeof result.syncedLyrics === 'string' && result.syncedLyrics.trim())
-    return result.syncedLyrics;
+  const search = new URLSearchParams({ track_name: title, artist_name: artist });
+  const searchResponse = await fetch(`https://lrclib.net/api/search?${search}`, {
+    headers: {
+      Accept: 'application/json',
+      'Lrclib-Client': LRCLIB_CLIENT,
+      'User-Agent': LRCLIB_CLIENT,
+    },
+    signal: AbortSignal.timeout(4_000),
+  });
+  if (!searchResponse.ok) return typeof result.plainLyrics === 'string' ? result.plainLyrics : null;
+
+  const matches: unknown = await searchResponse.json().catch(() => null);
+  if (!Array.isArray(matches))
+    return typeof result.plainLyrics === 'string' ? result.plainLyrics : null;
+  const cleanTitle = title.trim().toLowerCase();
+  const cleanArtist = artist.trim().toLowerCase();
+  const match = matches.find((candidate) => {
+    if (!candidate || typeof candidate !== 'object') return false;
+    const item = candidate as { trackName?: unknown; artistName?: unknown; syncedLyrics?: unknown };
+    return (
+      typeof item.syncedLyrics === 'string' &&
+      item.syncedLyrics.trim() &&
+      typeof item.trackName === 'string' &&
+      item.trackName.trim().toLowerCase() === cleanTitle &&
+      typeof item.artistName === 'string' &&
+      item.artistName.toLowerCase().includes(cleanArtist)
+    );
+  }) as { syncedLyrics: string } | undefined;
+  if (match) return match.syncedLyrics;
   return typeof result.plainLyrics === 'string' ? result.plainLyrics : null;
 }
 
@@ -116,6 +149,14 @@ export async function findLyrics(
 
 export async function fetchAndStoreLyrics(track: { id: string; title: string; artist: string }) {
   try {
+    const { data: existing, error: existingError } = await db()
+      .from('track_lyrics')
+      .select('source')
+      .eq('track_id', track.id)
+      .maybeSingle();
+    if (existingError) throw existingError;
+    if (existing?.source === 'uploader') return false;
+
     const lyrics = await findLyrics(track.title, track.artist);
     if (!lyrics) return false;
     const { error } = await db()

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { cdnAsset } from '@/lib/cdn';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -40,13 +39,13 @@ export async function generateMetadata({
       url: `https://listengeet.com/album/${encodeURIComponent(slug)}`,
       siteName: 'Geet',
       type: 'music.album',
-      images: [cdnAsset('/og/geet-default.jpg')],
+      images: [`/album/${encodeURIComponent(slug)}/opengraph-image`],
     },
     twitter: {
       card: 'summary_large_image',
       title: `${album.title} by ${album.artist}`,
       description: `Explore ${album.title} by ${album.artist} on Geet. Browse the complete track list, view artist details, and discover more music to listen to or share.`,
-      images: [cdnAsset('/og/geet-default.jpg')],
+      images: [`/album/${encodeURIComponent(slug)}/opengraph-image`],
     },
   };
 }

@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { OwnerPlaylistPage } from './OwnerPlaylistPage';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { Track } from '@/components/player/types';
-import { cdnAsset } from '@/lib/cdn';
 
 type SharedPlaylist = {
   id: string;
   name: string;
   visibility: 'public' | 'unlisted';
+  owner?: { username: string | null; displayName: string | null } | null;
   tracks: (Track & { position: number })[];
 };
 async function getShared(id: string): Promise<SharedPlaylist | null> {
@@ -32,7 +32,8 @@ export async function generateMetadata({
   if ((await searchParams).edit === '1')
     return { title: 'Edit playlist', robots: { index: false, follow: false } };
   const playlist = await getShared(id);
-  if (!playlist) return { title: 'Playlist', robots: { index: false, follow: false } };
+  if (!playlist || playlist.visibility !== 'public')
+    return { title: 'Playlist', robots: { index: false, follow: false } };
   return {
     title: playlist.name,
     description: `Listen to ${playlist.name} on Geet. Explore its song list, discover artists, and find music to play or share with friends.`,
@@ -49,13 +50,13 @@ export async function generateMetadata({
       url: `https://listengeet.com/playlist/${encodeURIComponent(id)}`,
       siteName: 'Geet',
       type: 'website',
-      images: [cdnAsset('/og/geet-default.jpg')],
+      images: [`/playlist/${encodeURIComponent(id)}/opengraph-image`],
     },
     twitter: {
       card: 'summary_large_image',
       title: playlist.name,
       description: `Listen to ${playlist.name} on Geet. Explore its song list, discover artists, and find music to play or share with friends.`,
-      images: [cdnAsset('/og/geet-default.jpg')],
+      images: [`/playlist/${encodeURIComponent(id)}/opengraph-image`],
     },
     robots:
       playlist.visibility === 'public'

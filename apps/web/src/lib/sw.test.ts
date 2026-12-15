@@ -44,7 +44,9 @@ describe('sw.js', () => {
     expect(cdnPrecaches.length).toBeGreaterThan(5);
     for (const path of cdnPrecaches)
       expect(existsSync(resolve(cdnRoot, path.slice(1))), path).toBe(true);
-    for (const path of listImageAssets(cdnRoot)) expect(cdnPrecaches).toContain(path);
+    for (const path of listImageAssets(cdnRoot)) {
+      if (path !== '/og/geet-default.jpg') expect(cdnPrecaches).toContain(path);
+    }
   });
 
   it('caches listed CDN image paths cache-first', () => {

@@ -61,7 +61,7 @@ export const libraryApi = (api: Api) => ({
     api(`/api/playlists/${id}/tracks`, { method: 'POST', body: { trackId } }),
   removeFromPlaylist: (id: string, trackId: string) =>
     api(`/api/playlists/${id}/tracks`, { method: 'DELETE', body: { trackId } }),
-  uploads: () => api<{ items: UploadItem[] }>('/api/uploads'),
+  uploads: () => api<{ items: UploadItem[]; canUpload: boolean }>('/api/uploads'),
   createUpload: (body: {
     fileName: string;
     size: number;

@@ -4,7 +4,6 @@ import { ArtistPage } from './ArtistPage';
 import type { Track } from '@/components/player/types';
 import { JsonLd } from '@/components/seo/JsonLd';
 import Link from 'next/link';
-import { cdnAsset } from '@/lib/cdn';
 
 function shortMeta(value: string, max: number) {
   return value.length <= max ? value : `${value.slice(0, max - 1).trimEnd()}…`;
@@ -56,7 +55,7 @@ export async function generateMetadata({
       url: `https://listengeet.com/artist/${encodeURIComponent(key)}`,
       siteName: 'Geet',
       type: 'website',
-      images: [cdnAsset('/og/geet-default.jpg')],
+      images: [`/artist/${encodeURIComponent(key)}/opengraph-image`],
     },
     twitter: {
       card: 'summary_large_image',
@@ -65,7 +64,7 @@ export async function generateMetadata({
         `Explore songs by ${artist.name} on Geet. Browse recordings, find related releases, and listen to more music from this artist.`,
         130,
       ),
-      images: [cdnAsset('/og/geet-default.jpg')],
+      images: [`/artist/${encodeURIComponent(key)}/opengraph-image`],
     },
   };
 }

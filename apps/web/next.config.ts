@@ -16,6 +16,15 @@ const config: NextConfig = {
   images: {
     remotePatterns: [{ protocol: 'https', hostname: 'media.listengeet.com' }],
   },
+  async redirects() {
+    return [
+      {
+        source: '/geet.apk',
+        destination: 'https://github.com/listengeet/geet/releases/download/android-latest/geet.apk',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

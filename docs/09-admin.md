@@ -56,7 +56,13 @@ Row panel:
 - **Remove** (same as above).
 - For Failed or stuck jobs: error text and **Retry processing** (resets the job to `queued` and triggers the worker).
 - Link: copy share link.
-**Bulk:** select rows → Hide, Remove (confirm with count). 
+Tracks are removed one at a time from the track details panel. There is no bulk-select action.
+
+### Permanently purge the entire catalogue
+
+The admin Remove action keeps track tombstones for audit history. For a permanent catalogue purge, run `npm run tracks:purge` from the repository root. It previews the number of tracks and storage objects by default. To proceed, run `npm run tracks:purge -- --apply` and type `DELETE ALL SONGS` at the prompt. Non-interactive runs must pass the same exact phrase as `--confirm="DELETE ALL SONGS"`. The command requires `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, plus the configured storage-provider credentials.
+
+The purge removes all track rows and their database-cascaded references, clears nullable track references, and removes known per-track storage objects. It does not remove copies in GitHub artifacts, backups, third-party platforms, CDN caches, or offline files already saved on users' devices.
 
 ## Promos
 List of promos (image thumbnail 120 px, title, dates, status chip Live / Scheduled / Ended / Off, order). **New promo** primary button.

@@ -9,6 +9,29 @@
   font-size: 0.875rem;
 }
 
+.android-app-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: #282828;
+  color: #fff;
+  font-size: 0.875rem;
+}
+
+.android-app-banner a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.android-app-banner .btn-icon {
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 auto;
+}
+
 .library-tools,
 .library-tabs,
 .page-heading,

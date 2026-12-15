@@ -17,14 +17,14 @@ export const metadata: Metadata = {
     url: '/',
     siteName: 'Geet',
     type: 'website',
-    images: [cdnAsset('/og/geet-default.jpg')],
+    images: [cdnAsset('/og/geet-default-v2.jpg')],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Free Music With Friends, Songs & Playlists | Geet',
     description:
       'Discover free music, share songs, and listen together with friends on Geet. Explore independent artists, new releases, and playlists made for every mood.',
-    images: [cdnAsset('/og/geet-default.jpg')],
+    images: [cdnAsset('/og/geet-default-v2.jpg')],
   },
 };
 

@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { errorMessage, libraryApi, type UploadItem } from '@/api';
-import { useRequireAuth, useSession } from '@/auth';
+import { useSession } from '@/auth';
 import { Button } from '@/components/Button';
 import { useConfirm } from '@/components/Dialogs';
 import { EmptyState } from '@/components/EmptyState';
@@ -77,12 +77,11 @@ function Field({
 /**
  * Upload (doc 05): choose a file, check details, then
  * `POST /api/uploads` -> PUT the file to the signed URL -> `POST /complete` -> poll the status every 2 s.
- * The API requires sign-in but allows every account. Tag reading and the SHA-256 duplicate check
+ * Gated by the API (`canUpload` follows UPLOAD_MODE). Tag reading and the SHA-256 duplicate check
  * from the web page are not ported (see README), so duplicates are caught only by the API's own checks.
  */
 export default function UploadScreen() {
   const { api } = useSession();
-  const requireAuth = useRequireAuth();
   const { t } = useLocale();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -101,7 +100,6 @@ export default function UploadScreen() {
   const uploads = useQuery({ queryKey: ['uploads'], queryFn: () => lib.uploads() });
 
   const choose = async () => {
-    if (!requireAuth('library')) return;
     const res = await DocumentPicker.getDocumentAsync({
       type: 'audio/*',
       copyToCacheDirectory: true,
@@ -187,6 +185,7 @@ export default function UploadScreen() {
     }
   }, [picked, lib, t, uploads]);
 
+  const canUpload = uploads.data?.canUpload;
   const retry = async (item: UploadItem) => {
     try {
       await lib.retryUpload(item.id);
@@ -226,6 +225,11 @@ export default function UploadScreen() {
       </View>
       {uploads.isLoading ? (
         <LoadingRows />
+      ) : canUpload === false ? (
+        <EmptyState
+          title={t('up.limited')}
+          action={<Button label={t('nav.home')} onPress={() => router.replace('/')} />}
+        />
       ) : (
         <ScrollView
           contentContainerStyle={{

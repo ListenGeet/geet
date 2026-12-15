@@ -9,9 +9,10 @@ vi.mock('@/lib/seo-sitemap', () => ({
 import sitemap from './sitemap';
 
 describe('sitemap', () => {
-  it('includes the About page when the catalogue is unavailable', async () => {
+  it('includes static pages when the catalogue is unavailable', async () => {
     const entries = await sitemap();
 
     expect(entries.some((entry) => entry.url === 'https://listengeet.com/about')).toBe(true);
+    expect(entries.some((entry) => entry.url === 'https://listengeet.com/download')).toBe(true);
   });
 });

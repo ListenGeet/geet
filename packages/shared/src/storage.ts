@@ -9,7 +9,9 @@ export function mediaUrl(key: string): string {
 export function mediaKey(value: string): string {
   let path = value;
   if (/^https?:\/\//i.test(value)) path = new URL(value).pathname;
-  const key = path.replace(/^\/+/, '').match(/(?:^|\/)(covers\/[^/]+|tracks\/[^/]+\/preview\.m4a)$/)?.[1];
+  const key = path
+    .replace(/^\/+/, '')
+    .match(/(?:^|\/)(covers\/[^/]+|tracks\/[^/]+\/preview\.m4a)$/)?.[1];
   if (!key) throw new Error('Invalid media key');
   return key;
 }

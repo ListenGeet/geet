@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'About Geet',
@@ -13,7 +14,8 @@ export default function AboutPage() {
       <h1>About Geet</h1>
       <p>
         Geet is a free music app for discovering songs, making playlists, and listening together
-        with friends. Browse Punjabi, Hindi, and English music on the web or Android.
+        with friends. Browse Punjabi, Hindi, and English music on the web or{' '}
+        <Link href="/download">Android</Link>.
       </p>
       <p>
         You can browse without an account. A free account adds full-song listening and social

@@ -44,7 +44,7 @@ Handlers for friends, chat, jams, uploads, downloads, lyrics, history and AI cha
 
 | # | What changed | What the app does |
 |---|---|---|
-| 23 | The app now lives in `apps/mobile` (npm workspace, package name `mobile`, Prettier config at the repo root) | Code is formatted with the repo's Prettier config; `sync:shared` defaults to `../../packages/shared/src` |
+| 23 | The app now lives in `apps/mobile` (npm workspace, package name `@geet/mobile`, Prettier config at the repo root) | Code is formatted with the repo's Prettier config; `sync:shared` defaults to `../../packages/shared/src` |
 | 24 | Brand art and illustrations moved to `apps/cdn-assets` (`https://cdn.listengeet.com`, override with `EXPO_PUBLIC_CDN_BASE_URL`); the committed app loads them through `src/shared/cdn.ts` | Logo, sign-in wordmark and the error, no-results and no-downloads illustrations load from the CDN. **The offline illustration stays bundled**, because it is shown exactly when the CDN cannot be reached |
 | 25 | The API's cover fallback is now `https://cdn.listengeet.com/illustrations/cover-fallback.svg` | Treated as "no cover": the duotone fallback is drawn instead of loading an SVG |
 | 26 | `GET /api/albums/{slug}`, slug = `album--artist` (NFKC, trimmed, lower case) and a web `/album/{slug}` page | Album screen, "Go to album" in the track menu, `/album/{slug}` deep link and share URL |
@@ -78,11 +78,11 @@ Not in Phases 4 and 5 (still open): onboarding screens, Profile (username, avata
 
 | # | Docs say | Code does | Followed |
 |---|---|---|---|
-| 43 | Sign the release build (brief, section 4) | The Expo template signs `release` with the **debug** keystore | `plugins/with-release-signing.ts` swaps in our key, and a Gradle guard aborts a release task when the keystore or passwords are missing. The workflow also fails if `apksigner` reports the debug certificate |
+| 43 | Sign the release build (brief, section 4) | EAS Build manages release signing and versionCode remotely | Upload the existing release keystore through `eas credentials` so installed users can install updates |
 | 44 | `assetlinks.json` on listengeet.com | `apps/web/public/.well-known/assetlinks.json` exists but is `[]` | Template in `docs/release/assetlinks.json`; fill with the release certificate fingerprint (backend change 7) |
 | 45 | Android push token (brief, section 6) | `push_tokens.kind` already allows `'fcm'`, but `/api/push/subscribe` demands web-push keys and `sendPush()` only does web push | Client written and switched off by default; the server change is item 5 |
 | 46 | Push URLs | The API sends web paths (`/chat/ID`, `/j/CODE`, `/friends?tab=requests`, `/notifications`); `/chat` and `/notifications` were not in the link map | Added to `routeForWebPath` with tests; `/notifications` opens Friends with the bell sheet |
 | 47 | App Links for `/album/` (native-intent comment) | The intent filter listed five paths and not `/album/` | Added |
-| 48 | Existing `mobile-apk.yml` builds a debug APK on `main` | Debug-signed, arm64 only, kept as is | New `android-release.yml` (tags) and `android-ci.yml` (PRs) use the same action versions, SDK packages and Gradle flags |
+| 48 | Mobile release workflow | `mobile-update.yml` publishes OTA updates for app/shared changes on `main`; `mobile-apk.yml` is manual for native changes | Both use EAS; CI does not run Gradle or the Android SDK |
 | 49 | Release APK permissions | Template adds `SYSTEM_ALERT_WINDOW` (dev overlay) and `expo-notifications` adds `RECEIVE_BOOT_COMPLETED` | Release builds (`GEET_RELEASE=true`) remove both; debug builds are unchanged |
-| 50 | Play data-safety and account deletion | Privacy page says "contact Geet"; no in-app deletion | Documented as the Play blocker (`RELEASE.md` section 5, backend change 8) |
+| 50 | Account deletion | The Android app has no in-app deletion control | The Android guide directs people to contact Geet; web account deletion remains available |

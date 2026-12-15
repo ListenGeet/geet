@@ -10,7 +10,7 @@ The checked-in web metadata, robots rules, and sitemap currently use `https://li
 
 ## Applying schema changes
 
-Apply Supabase migration `0018_playlist_visibility.sql` to each intended database using the normal reviewed migration workflow before enabling public playlist sharing. The migration defaults existing and new playlists to private.
+Apply Supabase migration `0018_artist_credits_and_images.sql` to each intended database using the normal reviewed migration workflow before enabling public playlist sharing. The migration defaults existing and new playlists to private.
 
 ## Before launch
 

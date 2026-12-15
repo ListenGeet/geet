@@ -147,14 +147,6 @@ class SupabaseStorage implements Storage {
 
 let instance: Storage | null = null;
 export function storage(): Storage {
-  console.log(
-    '[storage]',
-    JSON.stringify([
-      process.env.STORAGE_PROVIDER,
-      process.env.B2_ENDPOINT,
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-    ]),
-  );
   if (instance) return instance;
   instance = process.env.STORAGE_PROVIDER === 'b2' ? new B2Storage() : new SupabaseStorage();
   return instance;

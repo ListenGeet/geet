@@ -77,7 +77,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     return {
       title: 'Song',
       robots: { index: false, follow: false },
-      openGraph: { images: [cdnAsset('/og/geet-default.jpg')] },
+      openGraph: { images: [cdnAsset('/og/geet-default-v2.jpg')] },
     };
   }
 }

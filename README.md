@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://cdn.listengeet.com/og/geet-default.jpg" alt="Geet, a free social music app for Punjabi, Hindi and English songs" width="720" />
+<img src="https://cdn.listengeet.com/og/geet-default-v2.jpg" alt="Geet, a free social music app for Punjabi, Hindi and English songs" width="720" />
 
 # Geet: free music to share with friends
 
@@ -13,7 +13,7 @@ Discover music, share songs, build playlists and listen together.
 [![Node](https://img.shields.io/badge/node-%3E%3D22.12-339933)](.nvmrc)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-**[Listen at listengeet.com](https://listengeet.com)** · [User docs](https://docs.listengeet.com) · [Run locally](#run-locally) · [Documentation](#documentation) · [Contribute](#contributing)
+**[Listen at listengeet.com](https://listengeet.com)** · [Download Android app](https://listengeet.com/download) · [User docs](https://docs.listengeet.com) · [Run locally](#run-locally) · [Documentation](#documentation) · [Contribute](#contributing)
 
 </div>
 
@@ -21,7 +21,7 @@ Discover music, share songs, build playlists and listen together.
 
 ## What is Geet?
 
-Geet is an independent, open-source music streaming project built around sharing. It runs in the browser as an installable progressive web app (PWA), and this repository also holds its Expo Android app, API and audio transcoding worker.
+Geet is an independent, open-source music streaming project built around sharing. It runs in the browser as an installable progressive web app (PWA), and this repository also holds its Expo Android app, API and audio transcoding worker. [Download Geet for Android](https://listengeet.com/download).
 
 Browsing is open to everyone. A free account lets you hear full songs, build playlists and listen with friends. There are no ads.
 
@@ -35,7 +35,7 @@ Browsing is open to everyone. A free account lets you hear full songs, build pla
 | **History and daily mixes**  | Return to what you played and get fresh mixes                           |
 | **Search and discovery**     | Find songs by title or artist; browse new, popular and artist pages     |
 | **Offline listening**        | Save songs to your library and play them without an internet connection |
-| **Installable app**          | Add the web app to your phone's home screen                             |
+| **Installable app**          | Add the web app to your phone's home screen, or install the Android app |
 
 ## Tech stack
 
@@ -103,6 +103,10 @@ npm run dev --workspace=@geet/api   # http://localhost:3001/api/health
 | `npm test`             | Run tests                                           |
 | `npm run test:sql`     | Run SQL integration checks (needs local PostgreSQL) |
 | `npm run build`        | Build for production                                |
+
+The Android client is the `@geet/mobile` workspace. Root checks include mobile. EAS publishes OTA
+updates for matching mobile changes pushed to `main`; native APK builds are started manually from
+GitHub Actions. See [the mobile release guide](apps/mobile/docs/RELEASE.md).
 
 ## Documentation
 

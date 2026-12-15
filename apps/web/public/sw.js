@@ -17,7 +17,7 @@ const SHARED_ASSETS = [
   '/illustrations/no-downloads.svg', '/illustrations/no-results.svg', '/illustrations/offline.svg',
   '/illustrations/mobile/error.png', '/illustrations/mobile/no-downloads.png',
   '/illustrations/mobile/no-results.png', '/illustrations/mobile/offline.png',
-  '/favicon.svg', '/favicon.ico', '/og/geet-default.jpg',
+  '/favicon.svg', '/favicon.ico', '/og/geet-default-v2.jpg',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png',
   '/icons/shortcut-search-96.png', '/icons/shortcut-library-96.png', '/icons/shortcut-offline-96.png',
   '/icons/favicon-16.png', '/icons/favicon-32.png', '/icons/favicon-48.png',

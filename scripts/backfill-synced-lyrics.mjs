@@ -23,15 +23,60 @@ async function lookupLrclib(title, artist) {
     headers: { Accept: 'application/json', 'Lrclib-Client': clientName, 'User-Agent': clientName },
     signal: AbortSignal.timeout(4_000),
   });
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`LRCLIB returned HTTP ${response.status}`);
-
-  const body = await response.json().catch(() => null);
-  if (!body || typeof body !== 'object') return null;
-  const syncedRaw = typeof body.syncedLyrics === 'string' ? body.syncedLyrics.trim() : '';
-  const plainRaw = typeof body.plainLyrics === 'string' ? body.plainLyrics.trim() : '';
+  let body = null;
+  if (response.ok) {
+    body = await response.json().catch(() => null);
+  } else if (response.status !== 404) {
+    throw new Error(`LRCLIB returned HTTP ${response.status}`);
+  }
+  const syncedRaw = body && typeof body.syncedLyrics === 'string' ? body.syncedLyrics.trim() : '';
+  const plainRaw = body && typeof body.plainLyrics === 'string' ? body.plainLyrics.trim() : '';
   const raw = syncedRaw || plainRaw;
   if (!raw) return null;
+
+  if (!syncedRaw) {
+    const search = new URLSearchParams({ track_name: title, artist_name: artist });
+    const searchResponse = await fetch(`https://lrclib.net/api/search?${search}`, {
+      headers: {
+        Accept: 'application/json',
+        'Lrclib-Client': clientName,
+        'User-Agent': clientName,
+      },
+      signal: AbortSignal.timeout(4_000),
+    });
+    if (searchResponse.ok) {
+      const matches = await searchResponse.json().catch(() => null);
+      if (Array.isArray(matches)) {
+        const cleanTitle = title.trim().toLowerCase();
+        const cleanArtist = artist.trim().toLowerCase();
+        const match = matches.find(
+          (candidate) =>
+            candidate &&
+            typeof candidate === 'object' &&
+            typeof candidate.syncedLyrics === 'string' &&
+            candidate.syncedLyrics.trim() &&
+            typeof candidate.trackName === 'string' &&
+            candidate.trackName.trim().toLowerCase() === cleanTitle &&
+            typeof candidate.artistName === 'string' &&
+            candidate.artistName.toLowerCase().includes(cleanArtist),
+        );
+        if (match) {
+          const syncedRawMatch = match.syncedLyrics.trim();
+          const parsed = parseLyrics(syncedRawMatch.slice(0, 30_000));
+          const synced = parsed.synced?.flatMap(({ text, startTime }) =>
+            text.trim() && typeof startTime === 'number'
+              ? [{ t_ms: Math.max(0, Math.round(startTime)), line: text.trim() }]
+              : [],
+          );
+          return {
+            plain: plainRaw || synced?.map(({ line }) => line).join('\n') || syncedRawMatch,
+            synced: synced?.length ? synced : null,
+            source: 'lrclib',
+          };
+        }
+      }
+    }
+  }
 
   const parsed = parseLyrics(raw.slice(0, 30_000));
   const synced = parsed.synced?.flatMap(({ text, startTime }) =>
@@ -100,8 +145,12 @@ for (let offset = 0; ; offset += pageSize) {
   const lyricsById = new Map((rows ?? []).map((row) => [row.track_id, row]));
   const batch = tracks.flatMap((track) => {
     const row = lyricsById.get(track.id);
-    if (row && (row.source !== 'lrclib' || row.synced)) return [];
-    return [{ ...track, hasLyricsRow: !!row }];
+    if (!row) return [{ ...track, hasLyricsRow: false }];
+    if (row.source === 'uploader' || row.synced) return [];
+    if (row.source === 'lrclib' || row.source === 'lyrics_ovh') {
+      return [{ ...track, hasLyricsRow: true }];
+    }
+    return [];
   });
   candidates += batch.length;
 
@@ -112,13 +161,10 @@ for (let offset = 0; ; offset += pageSize) {
         if (!found?.synced?.length) {
           noSyncedMatch += 1;
         }
-        if (found && track.hasLyricsRow && found.synced?.length) {
+        if (found && track.hasLyricsRow) {
           const { error } = await db
             .from('track_lyrics')
-            .update({ synced: found.synced })
-            .eq('track_id', track.id)
-            .eq('source', 'lrclib')
-            .is('synced', null);
+            .upsert({ track_id: track.id, ...found }, { onConflict: 'track_id' });
           if (error) throw new Error(error.message);
           updated += 1;
         } else if (found && !track.hasLyricsRow) {

@@ -9,6 +9,9 @@
     "release": {
       "autoIncrement": true,
       "channel": "production",
+      "env": {
+        "GEET_RELEASE": "true"
+      },
       "android": { "buildType": "apk" }
     }
   }
