@@ -36,7 +36,7 @@ jobs:
       - run: npm run typecheck --workspace=@geet/mobile
       - run: npm run lint --workspace=@geet/mobile
       - run: npm run test --workspace=@geet/mobile
-      - uses: expo/expo-github-action@v8
+      - uses: expo/expo-github-action@v9
         with:
           token: ${{ secrets.EXPO_TOKEN }}
           eas-version: latest

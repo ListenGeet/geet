@@ -26,7 +26,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - uses: expo/expo-github-action@v8
+      - uses: expo/expo-github-action@v9
         with:
           token: ${{ secrets.EXPO_TOKEN }}
           eas-version: latest
