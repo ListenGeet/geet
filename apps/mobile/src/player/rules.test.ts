@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { clampSeek, previewPhase } from './preview';
 import { decideLog, enqueueHistory, isHistoryEntry } from './history';
-import { needsRefresh, shouldPreload } from './grant';
+import { isPlayableMediaUrl, needsRefresh, shouldPreload } from './grant';
 import { formatRemaining, sleepDeadline } from './sleepTimer';
 import { currentLyricIndex, lyricsFooter } from './lyrics';
 import { barHeights, BAR_COUNT } from './waveform';
+
+describe('play media URLs', () => {
+  it('accepts absolute HTTPS URLs returned by the API', () => {
+    expect(isPlayableMediaUrl('https://media.listengeet.com/tracks/id/full.m4a')).toBe(true);
+  });
+  it('rejects relative, HTTP and non-string media values', () => {
+    expect(isPlayableMediaUrl('/tracks/id/full.m4a')).toBe(false);
+    expect(isPlayableMediaUrl('http://media.listengeet.com/tracks/id/full.m4a')).toBe(false);
+    expect(isPlayableMediaUrl(null)).toBe(false);
+  });
+});
 
 describe('preview limits', () => {
   it('warns at 35 s and ends at 40 s', () => {

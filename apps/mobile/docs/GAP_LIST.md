@@ -86,3 +86,14 @@ Not in Phases 4 and 5 (still open): onboarding screens, Profile (username, avata
 | 48 | Mobile release workflow | `mobile-update.yml` publishes OTA updates for app/shared changes on `main`; `mobile-apk.yml` is manual for native changes | Both use EAS; CI does not run Gradle or the Android SDK |
 | 49 | Release APK permissions | Template adds `SYSTEM_ALERT_WINDOW` (dev overlay) and `expo-notifications` adds `RECEIVE_BOOT_COMPLETED` | Release builds (`GEET_RELEASE=true`) remove both; debug builds are unchanged |
 | 50 | Account deletion | The Android app has no in-app deletion control | The Android guide directs people to contact Geet; web account deletion remains available |
+
+## Added profile and discovery parity
+
+| # | Gap | Android implementation |
+|---|---|---|
+| 51 | Onboarding username, music languages and favourite artists | Native onboarding route, with username availability rules, language chips and top-artist selection |
+| 52 | Full profile and settings | Native profile screen for username, avatar, app/music language, privacy, listening preferences and notifications |
+| 53 | Devices and blocked users | `/api/devices`, `/api/devices/sign-out-others` and `/api/blocks` are wired into Profile |
+| 54 | Top artists and download validation | `/api/artists/top`, `/api/downloads/check` and browse language/genre calls are available in the mobile API layer |
+| 55 | Static pages | About, Privacy, Terms and Copyright open in the Android in-app browser |
+| 56 | Returned media URLs | Covers, player grants and downloads continue to use the absolute URLs returned by the API; offline downloads reject non-2xx responses |

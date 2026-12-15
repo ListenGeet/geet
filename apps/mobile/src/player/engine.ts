@@ -14,7 +14,7 @@ import type { GateReason } from '@/auth/gate';
 import type { StringKey } from '@/i18n';
 import { kv } from '@/lib/kv';
 import { localItem } from '@/offline/store';
-import { needsRefresh, shouldPreload, type PlayGrant } from './grant';
+import { isPlayableMediaUrl, needsRefresh, shouldPreload, type PlayGrant } from './grant';
 import {
   decideLog,
   enqueueHistory,
@@ -152,7 +152,9 @@ const isPreviewGrant = (g: PlayGrant): boolean => g.preview || !!g.egressLimited
 
 async function fetchGrant(trackId: string): Promise<PlayGrant> {
   if (!ctx) throw new Error('player not configured');
-  return ctx.api<PlayGrant>(`/api/tracks/${trackId}/play`);
+  const grant = await ctx.api<PlayGrant>(`/api/tracks/${trackId}/play`);
+  if (!isPlayableMediaUrl(grant.url)) throw new Error('The media URL is unavailable.');
+  return grant;
 }
 
 function setQueue(queue: Q.QueueState): void {

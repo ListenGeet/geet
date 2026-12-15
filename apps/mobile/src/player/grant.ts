@@ -8,6 +8,9 @@ export interface PlayGrant {
   egressLimited?: boolean;
 }
 
+export const isPlayableMediaUrl = (url: unknown): url is string =>
+  typeof url === 'string' && /^https:\/\//i.test(url);
+
 export function needsRefresh(expiresAt: string | number | Date, now = Date.now()): boolean {
   const t = new Date(expiresAt).getTime();
   return !Number.isFinite(t) || t - now <= REFRESH_WINDOW_MS;

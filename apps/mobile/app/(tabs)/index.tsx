@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Linking, RefreshControl, ScrollView, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import { catalogueApi, type HomeData } from '@/api';
+import { catalogueApi, type HomeData, type TopArtist } from '@/api';
 import { useSession } from '@/auth';
 import { ArtistCards } from '@/components/ArtistRow';
 import { GuestStrip, OfflineBanner } from '@/components/Banners';
@@ -55,6 +55,11 @@ export default function Home() {
   });
   const refresh = useCallback(() => void query.refetch(), [query]);
   const data = query.data;
+  const topArtists = useQuery<{ items: TopArtist[] }>({
+    queryKey: ['top-artists', language],
+    queryFn: () => catalogueApi(api).topArtists(language ? [language] : undefined, 24),
+    enabled: ready && status !== 'loading',
+  });
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -167,6 +172,19 @@ export default function Home() {
             {data.artists.length ? (
               <Section title={t('home.artists')}>
                 <ArtistCards artists={data.artists} />
+              </Section>
+            ) : null}
+            {topArtists.data?.items.length ? (
+              <Section title="Top artists">
+                <ArtistCards
+                  artists={topArtists.data.items.map((item) => ({
+                    artist: item.artist,
+                    artistKey: item.artistKey,
+                    coverUrl: item.coverUrl ?? item.imageUrl ?? undefined,
+                    imageUrl: item.imageUrl,
+                    plays: item.plays,
+                  }))}
+                />
               </Section>
             ) : null}
             <View style={{ marginTop: 32, marginHorizontal: layout.gutter, gap: 8 }}>
