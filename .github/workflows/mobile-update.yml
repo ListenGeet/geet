@@ -42,4 +42,4 @@ jobs:
           eas-version: latest
       - name: Publish production OTA update
         working-directory: apps/mobile
-        run: eas update --branch production --message "$UPDATE_MESSAGE" --non-interactive
+        run: eas update --branch production --platform android --message "$UPDATE_MESSAGE" --non-interactive

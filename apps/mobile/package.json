@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "update": "eas update",
+    "update": "eas update --platform android",
     "build:apk": "eas build --platform android --profile release",
     "sync:shared": "bash scripts/sync-shared.sh",
     "version:bump": "node scripts/bump-version.mjs"
