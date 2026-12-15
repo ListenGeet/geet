@@ -1,6 +1,8 @@
 import type { MeDto } from '@/shared/profile';
+import type { SignInDeviceItem, SuggestionItem, UserSummary } from '@/shared/social';
 
 export type { MeDto };
+export type { SignInDeviceItem, SuggestionItem, UserSummary };
 
 /** Track object (docs/15). `coverUrl` is a public media URL; resolve with assetUrl(). */
 export interface Track {
@@ -68,4 +70,16 @@ export interface SearchHistoryItem {
   id: string;
   query: string;
   created_at: string;
+}
+
+export interface TopArtist {
+  artist: string;
+  artistKey: string;
+  coverUrl: string | null;
+  imageUrl?: string | null;
+  plays: number;
+}
+
+export interface DownloadCheckData {
+  removed: string[];
 }

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { Stack } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import * as WebBrowser from 'expo-web-browser';
@@ -41,6 +41,13 @@ const queryClient = new QueryClient({
 
 function Shell() {
   const { me } = useSession();
+  const router = useRouter();
+  const segments = useSegments();
+  useEffect(() => {
+    if (me && !me.onboarded && segments[0] !== 'onboarding') {
+      router.replace('/onboarding');
+    }
+  }, [me, router, segments]);
   return (
     <LocaleProvider profileLanguage={me?.language}>
       <StatusBar style="light" />

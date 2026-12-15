@@ -10,6 +10,7 @@ export const qk = {
   activity: ['friends', 'activity'] as const,
   conversations: ['conversations'] as const,
   notifications: ['notifications'] as const,
+  suggestions: ['suggestions'] as const,
   blocks: ['blocks'] as const,
   messages: (id: string) => ['messages', id] as const,
   profile: (username: string) => ['profile', username] as const,
@@ -65,6 +66,17 @@ export function useNotifications() {
   return useQuery({
     queryKey: qk.notifications,
     queryFn: social.notifications,
+    enabled,
+    refetchInterval: POLL_MS,
+  });
+}
+
+export function useSuggestions() {
+  const social = useSocialApi();
+  const enabled = useSignedIn();
+  return useQuery({
+    queryKey: qk.suggestions,
+    queryFn: social.suggestions,
     enabled,
     refetchInterval: POLL_MS,
   });

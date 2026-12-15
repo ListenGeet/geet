@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { Pressable, View } from 'react-native';
-import { SignOut } from 'phosphor-react-native';
+import { SignOut, UserCircle } from 'phosphor-react-native';
+import { useRouter } from 'expo-router';
 import { useSession } from '@/auth';
 import { meApi } from '@/api';
 import { LANGUAGE_NAMES, useLocale, type Language } from '@/i18n';
@@ -30,6 +31,7 @@ export function AccountSheetHost() {
   const { open, hide } = useAccountSheet();
   const { me, api, status, signOut, setMe } = useSession();
   const { language, setLanguage, t } = useLocale();
+  const router = useRouter();
   const choose = (next: Language) => {
     setLanguage(next);
     if (status === 'ready')
@@ -74,6 +76,25 @@ export function AccountSheetHost() {
             ))}
           </View>
         </View>
+        {status === 'ready' ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              hide();
+              router.push('/profile');
+            }}
+            style={({ pressed }) => ({
+              height: 48,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 16,
+              backgroundColor: pressed ? colors.raised : 'transparent',
+            })}
+          >
+            <Icon as={UserCircle} color={colors.text} />
+            <T variant="rowTitle">Profile and settings</T>
+          </Pressable>
+        ) : null}
         {status === 'ready' ? <NotificationSettings /> : null}
         <Pressable
           accessibilityRole="button"

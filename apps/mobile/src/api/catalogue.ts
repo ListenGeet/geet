@@ -5,7 +5,9 @@ import type {
   HomeData,
   SearchData,
   SearchHistoryItem,
+  TopArtist,
   Track,
+  DownloadCheckData,
 } from './types';
 
 const qs = (params: Record<string, string | undefined>): string => {
@@ -36,6 +38,17 @@ export const catalogueApi = (api: Api) => ({
     ),
   browseLanguages: () => api<{ items: string[] }>('/api/browse/languages'),
   browseGenres: () => api<{ items: string[] }>('/api/browse/genres'),
+  topArtists: (languages?: string[], limit = 24) =>
+    api<{ items: TopArtist[] }>(
+      `/api/artists/top${qs({
+        languages: languages?.length ? languages.join(',') : undefined,
+        limit: String(limit),
+      })}`,
+    ),
+  checkDownloads: (ids: string[]) =>
+    api<DownloadCheckData>(
+      `/api/downloads/check?${ids.map((id) => `id=${encodeURIComponent(id)}`).join('&')}`,
+    ),
   artist: (key: string) => api<ArtistPageData>(`/api/artists/${encodeURIComponent(key)}`),
   album: (slug: string) => api<AlbumData>(`/api/albums/${encodeURIComponent(slug)}`),
   searchHistory: () => api<{ items: SearchHistoryItem[] }>('/api/search/history'),

@@ -1,8 +1,16 @@
 import * as FS from 'expo-file-system/legacy';
-import { ApiError, assetUrl, errorMessage, type Api, type Track } from '@/api';
-import { isNoSpaceError, nextToStart, removeItem, upsertItem, type OfflineItem } from './model';
+import { ApiError, assetUrl, catalogueApi, errorMessage, type Api, type Track } from '@/api';
+import {
+  isNoSpaceError,
+  isSuccessfulHttpStatus,
+  nextToStart,
+  removeItem,
+  upsertItem,
+  type OfflineItem,
+} from './model';
 import { offlineDb } from './db';
 import { useOfflineStore } from './store';
+import { isPlayableMediaUrl } from '@/player/grant';
 
 /**
  * Saves songs for offline listening (doc 06). Signed-in only. Flow per song:
@@ -45,6 +53,7 @@ export async function hydrate(): Promise<void> {
 async function saveOne(track: Track, api: Api): Promise<void> {
   await ensureDirs();
   const grant = await api<{ url: string }>(`/api/downloads/${track.id}`);
+  if (!isPlayableMediaUrl(grant.url)) throw new Error('The media URL is unavailable.');
   const audioUri = `${root()}audio/${track.id}.m4a`;
   const task = FS.createDownloadResumable(grant.url, audioUri, {}, (p) => {
     if (p.totalBytesExpectedToWrite > 0) {
@@ -58,7 +67,7 @@ async function saveOne(track: Track, api: Api): Promise<void> {
   resumables.set(track.id, task);
   const result = await task.downloadAsync();
   resumables.delete(track.id);
-  if (!result || result.status < 200 || result.status >= 300)
+  if (!result || !isSuccessfulHttpStatus(result.status))
     throw new Error('Could not save this song.');
   const info = await FS.getInfoAsync(audioUri);
   const bytes = info.exists ? info.size : 0;
@@ -70,7 +79,8 @@ async function saveOne(track: Track, api: Api): Promise<void> {
     try {
       const to = `${root()}covers/${track.id}.jpg`;
       const res = await FS.downloadAsync(coverUrl, to);
-      if (res.status >= 200 && res.status < 300) coverUri = to;
+      if (isSuccessfulHttpStatus(res.status)) coverUri = to;
+      else await FS.deleteAsync(to, { idempotent: true }).catch(() => undefined);
     } catch {
       /* optional */
     }
@@ -204,9 +214,8 @@ export async function purgeRemoved(api: Api): Promise<number> {
   let removed = 0;
   for (let i = 0; i < ids.length; i += 100) {
     const batch = ids.slice(i, i + 100);
-    const qs = batch.map((id) => `id=${encodeURIComponent(id)}`).join('&');
     try {
-      const res = await api<{ removed: string[] }>(`/api/downloads/check?${qs}`);
+      const res = await catalogueApi(api).checkDownloads(batch);
       for (const id of res.removed) {
         await removeDownload(id);
         removed++;

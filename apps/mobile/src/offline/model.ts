@@ -1,5 +1,7 @@
 import type { Track } from '@/api';
 
+export const isSuccessfulHttpStatus = (status: number): boolean => status >= 200 && status < 300;
+
 /** One saved song. Files live in the app's private storage; the row lives in SQLite. */
 export interface OfflineItem {
   id: string;

@@ -9,6 +9,8 @@ import type {
   FriendItem,
   FriendRequestItem,
   NotificationItem,
+  SignInDeviceItem,
+  SuggestionItem,
   UserSummary,
 } from '@/shared/social';
 import type { Api } from './client';
@@ -103,6 +105,12 @@ export const socialApi = (api: Api) => ({
   notifications: () =>
     api<{ items: NotificationItem[]; unreadCount: number }>('/api/notifications'),
   markNotificationsRead: () => api<{ ok: boolean }>('/api/notifications/read', { method: 'POST' }),
+  suggestions: () => api<{ items: SuggestionItem[] }>('/api/suggestions'),
+  devices: () => api<{ items: SignInDeviceItem[] }>('/api/devices'),
+  signOutOthers: () =>
+    api<{ ok: true; revokedCount: number }>('/api/devices/sign-out-others', {
+      method: 'POST',
+    }),
 
   suggest: (input: { toIds: string[]; trackId: string; note?: string }) =>
     api<{ ok: boolean; sentCount: number }>('/api/suggestions', { method: 'POST', body: input }),

@@ -3,6 +3,7 @@ import {
   filledBars,
   formatBytes,
   isNoSpaceError,
+  isSuccessfulHttpStatus,
   nextToStart,
   removeItem,
   sortByKey,
@@ -65,6 +66,12 @@ describe('offline index', () => {
   it('recognises out-of-space errors', () => {
     expect(isNoSpaceError(new Error('write failed: ENOSPC (No space left on device)'))).toBe(true);
     expect(isNoSpaceError(new Error('timeout'))).toBe(false);
+  });
+  it('only accepts successful HTTP download statuses', () => {
+    expect(isSuccessfulHttpStatus(200)).toBe(true);
+    expect(isSuccessfulHttpStatus(206)).toBe(true);
+    expect(isSuccessfulHttpStatus(302)).toBe(false);
+    expect(isSuccessfulHttpStatus(404)).toBe(false);
   });
   it('starts at most `limit` downloads at once', () => {
     expect(nextToStart(['a', 'b', 'c'], 1, 2)).toEqual(['a']);
