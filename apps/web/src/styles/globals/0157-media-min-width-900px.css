@@ -34,12 +34,17 @@
   .fullplayer-body {
     display: grid;
     grid-template-columns: minmax(260px, 0.85fr) minmax(360px, 1.15fr);
-    align-items: center;
+    align-items: start;
     gap: clamp(36px, 7vw, 112px);
     overflow: auto;
     width: min(100%, 1480px);
     margin: 0 auto;
     padding: 0 clamp(0px, 1vw, 14px);
+  }
+  .fullplayer-art {
+    position: sticky;
+    top: 0;
+    align-self: start;
   }
   .fullplayer-art .player-cover {
     width: min(100%, clamp(320px, 34vw, 500px));
