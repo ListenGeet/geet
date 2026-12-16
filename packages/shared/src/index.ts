@@ -5,3 +5,4 @@ export * from './media-pass';
 export * from './transliteration';
 export * from './social';
 export * from './catalogue';
+export * from './lyrics';

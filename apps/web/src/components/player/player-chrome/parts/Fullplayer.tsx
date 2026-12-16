@@ -36,7 +36,9 @@
             >
               Queue
             </button>
-            {me?.showLyrics !== false ? (
+            {track.hasLyrics === true &&
+            me?.showLyrics !== false &&
+            (!player.lyricsLoaded || !!player.lyrics?.plain || !!player.lyrics?.synced?.length) ? (
               <button
                 className="menu-item"
                 onClick={() => {
@@ -112,7 +114,9 @@
             onChange={(event) => player.setVolume(Number(event.target.value))}
           />
           <span>{Math.round(player.volume * 100)}%</span>
-          {me?.showLyrics !== false ? (
+          {track.hasLyrics === true &&
+          me?.showLyrics !== false &&
+          (!player.lyricsLoaded || !!player.lyrics?.plain || !!player.lyrics?.synced?.length) ? (
             <button
               className="btn-icon"
               aria-label="Lyrics"
@@ -123,7 +127,11 @@
           ) : null}
         </div>
         <div className="fullplayer-discovery">
-          {me?.showLyrics !== false ? <LyricsPreview /> : null}
+          {track.hasLyrics === true &&
+          me?.showLyrics !== false &&
+          (!player.lyricsLoaded || !!player.lyrics?.plain || !!player.lyrics?.synced?.length) ? (
+            <LyricsPreview />
+          ) : null}
           <UpNext />
         </div>
         {sleepMinutes !== null && sleepMinutes >= 0 && (

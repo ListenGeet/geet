@@ -39,6 +39,7 @@ interface PlayerState {
   lyricsOpen: boolean;
   lyrics: Lyrics | null;
   lyricsLoading: boolean;
+  lyricsLoaded: boolean;
   loadLyrics: () => Promise<Lyrics | null>;
   source: PlaybackSource;
   playTrack: (track: Track, list?: Track[], source?: PlaybackSource) => Promise<void>;
@@ -122,6 +123,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [lyricsOpen, setLyricsOpen] = useState(false);
   const [lyrics, setLyrics] = useState<Lyrics | null>(null);
   const [lyricsLoading, setLyricsLoading] = useState(false);
+  const [lyricsLoaded, setLyricsLoaded] = useState(false);
   const lyricsLoadedFor = useRef<string | null>(null);
   const [source, setSource] = useState<PlaybackSource>('Home');
 
@@ -254,6 +256,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setCurrentTime(resumeAt);
       setDuration((nextTrack.durationMs ?? 0) / 1000);
       setLyrics(null);
+      setLyricsLoaded(false);
       lyricsLoadedFor.current = null;
       setLyricsLoading(false);
       setLyricsOpen(false);
@@ -433,6 +436,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (currentRef.current?.id !== active.id) return null;
       lyricsLoadedFor.current = active.id;
       setLyrics(result.lyrics);
+      setLyricsLoaded(true);
       return result.lyrics;
     } catch {
       return null;
@@ -761,6 +765,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       lyricsOpen,
       lyrics,
       lyricsLoading,
+      lyricsLoaded,
       loadLyrics,
       source,
       playTrack,
@@ -798,6 +803,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       lyricsOpen,
       lyrics,
       lyricsLoading,
+      lyricsLoaded,
       source,
       playTrack,
       toggle,
