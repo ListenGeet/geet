@@ -2,7 +2,7 @@ import { db } from '@/lib/db';
 import { fail, ok, clientIp } from '@/lib/http';
 import { limited, serverError } from '@/lib/route';
 import { preflight } from '@/lib/cors';
-import { toTrackDto, type TrackRow } from '@/lib/catalogue';
+import { toTrackDtos, type TrackRow } from '@/lib/catalogue';
 
 export const dynamic = 'force-dynamic';
 const albumKey = (value: string) => value.normalize('NFKC').trim().toLocaleLowerCase('en');
@@ -33,7 +33,7 @@ export async function GET(request: Request, context: { params: Promise<{ slug: s
     return ok(request, {
       title: matches[0]!.album,
       artist: matches[0]!.artist,
-      tracks: matches.map(toTrackDto),
+      tracks: await toTrackDtos(matches),
     });
   } catch (error) {
     return serverError(request, error);

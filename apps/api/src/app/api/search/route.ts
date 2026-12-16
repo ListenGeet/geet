@@ -19,38 +19,48 @@ export async function GET(request: Request) {
       return fail(request, 'invalid', 'Choose songs, artists, or all results.');
     if (!query) return ok(request, { top: null, songs: [], artists: [] });
     const tracks = await searchTrackRows(query, type === 'songs' ? 30 : 100, language);
-    const groups = new Map<
-      string,
-      { key: string; name: string; coverUrl: string; plays: number }
-    >();
+    const groups = new Map<string, { id: string; key: string; name: string; coverUrl: string; plays: number }>();
     for (const track of tracks) {
-      for (const credit of track.artist
-        .split(',')
-        .map((part) => part.trim())
-        .filter(Boolean)) {
-        const key = credit.normalize('NFKC').trim().toLocaleLowerCase('en');
-        const previous = groups.get(key);
-        if (!previous) groups.set(key, { key, name: credit, coverUrl: track.coverUrl, plays: 1 });
+      for (const credit of track.artists) {
+        const key = credit.name.normalize('NFKC').trim().toLocaleLowerCase('en');
+        const previous = groups.get(credit.id);
+        if (!previous)
+          groups.set(credit.id, {
+            id: credit.id,
+            key,
+            name: credit.name,
+            coverUrl: track.coverUrl,
+            plays: 1,
+          });
         else previous.plays++;
       }
     }
     if (groups.size) {
+      const { data: artistKeys, error: artistKeysError } = await db()
+        .from('artists')
+        .select('id,key')
+        .in('id', [...groups.keys()]);
+      if (artistKeysError) throw new Error(`search artists: ${artistKeysError.message}`);
       const { data, error } = await db()
         .from('artist_images')
         .select('artist_key,version')
-        .in('artist_key', [...groups.keys()]);
+        .in(
+          'artist_key',
+          (artistKeys ?? []).map((artist) => artist.key),
+        );
       if (error) throw new Error(`search artist images: ${error.message}`);
+      const idByKey = new Map((artistKeys ?? []).map((artist) => [artist.key, artist.id]));
       for (const image of data ?? []) {
-        const artist = groups.get(image.artist_key);
+        const artist = groups.get(idByKey.get(image.artist_key) ?? '');
         if (artist)
-          artist.coverUrl = `/api/artists/${encodeURIComponent(image.artist_key)}/image?v=${image.version}`;
+          artist.coverUrl = `/api/artists/${encodeURIComponent(artist.id)}/image?v=${image.version}`;
       }
     }
     const artists = [...groups.values()].slice(0, 20);
     return ok(request, {
       top: type === 'all' ? (tracks[0] ?? null) : null,
       songs: type === 'artists' ? [] : tracks,
-      artists: type === 'songs' ? [] : artists,
+      artists: type === 'songs' ? [] : artists.map(({ id, name, coverUrl, plays }) => ({ id, name, coverUrl, plays })),
     });
   } catch (error) {
     return serverError(request, error);

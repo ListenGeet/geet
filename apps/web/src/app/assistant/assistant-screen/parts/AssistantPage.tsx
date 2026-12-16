@@ -66,7 +66,7 @@
                                 >
                                   {track.title}
                                 </button>
-                                <Link href={`/artist/${encodeURIComponent(track.artist)}`}>
+                                <Link href={`/artist/${encodeURIComponent(track.artists?.[0]?.id ?? track.artist)}`}>
                                   {track.artist}
                                 </Link>
                               </div>

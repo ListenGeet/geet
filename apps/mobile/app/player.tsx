@@ -131,12 +131,11 @@ export default function FullPlayer() {
         : t('player.repeatOne');
   const busy = s.buffering || s.loading;
   const sleepLeft = s.sleep.endsAt ? formatRemaining(s.sleep.endsAt - now) : null;
-  const firstArtist = track.artist.split(',')[0]?.trim() ?? track.artist;
   const goArtist = () => {
     setMenuOpen(false);
     router.replace({
-      pathname: '/artist/[key]',
-      params: { key: firstArtist.normalize('NFKC').toLocaleLowerCase('en') },
+      pathname: '/artist/[id]',
+      params: { id: track.artists?.[0]?.id ?? track.artist },
     });
   };
   const shareTrack = () =>

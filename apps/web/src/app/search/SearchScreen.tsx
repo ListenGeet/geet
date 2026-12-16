@@ -19,7 +19,7 @@ import type { Track } from '@/components/player/types';
 import { callApi } from '@/lib/api';
 import { useLocale } from '@/lib/locale';
 
-type ArtistHit = { key: string; name: string; coverUrl: string; plays: number };
+type ArtistHit = { id: string; name: string; coverUrl: string; plays: number };
 type SearchData = { top: Track | null; songs: Track[]; artists: ArtistHit[] };
 
 export function SearchScreen({
@@ -322,7 +322,7 @@ export function SearchScreen({
                 >
                   <ArtistCards
                     artists={data.artists.map((artist) => ({
-                      key: artist.key,
+                      id: artist.id,
                       artist: artist.name,
                       coverUrl: artist.coverUrl,
                     }))}

@@ -24,10 +24,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       );
       entries.push(
         ...catalog.artists.map((artist) => {
-          const key = typeof artist === 'string' ? artist : artist.key;
+          const id = typeof artist === 'string' ? artist : artist.id;
           const lastModified = typeof artist === 'string' ? undefined : artist.lastModified;
           return {
-            url: `${SEO_SITE}/artist/${encodeURIComponent(key)}`,
+            url: `${SEO_SITE}/artist/${encodeURIComponent(id)}`,
             ...(lastModified ? { lastModified } : {}),
             changeFrequency: 'weekly' as const,
             priority: 0.6,

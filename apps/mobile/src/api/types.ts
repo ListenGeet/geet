@@ -1,6 +1,7 @@
 import type { MeDto } from '@/shared/profile';
 import type { SignInDeviceItem, SuggestionItem, UserSummary } from '@/shared/social';
 import type { ArtistImageCredit } from '@geet/shared';
+import type { ArtistRef } from '@geet/shared';
 
 export type { MeDto };
 export type { SignInDeviceItem, SuggestionItem, UserSummary };
@@ -10,6 +11,7 @@ export interface Track {
   id: string;
   title: string;
   artist: string;
+  artists?: ArtistRef[];
   album?: string | null;
   language?: string | null;
   genre?: string | null;
@@ -23,6 +25,7 @@ export interface Track {
 export interface ArtistCard {
   artist: string;
   artistKey: string;
+  artistId: string;
   coverUrl?: string;
   imageUrl?: string | null;
   plays?: number;
@@ -56,7 +59,7 @@ export interface Promo {
 export interface SearchData {
   top: Track | null;
   songs: Track[];
-  artists: { key: string; name: string; coverUrl: string; plays: number }[];
+  artists: { id: string; name: string; coverUrl: string; plays: number }[];
 }
 
 export interface AlbumData {
@@ -66,6 +69,7 @@ export interface AlbumData {
 }
 
 export interface ArtistPageData {
+  id: string;
   name: string;
   imageUrl: string | null;
   imageCredit: ArtistImageCredit | null;
@@ -81,6 +85,7 @@ export interface SearchHistoryItem {
 export interface TopArtist {
   artist: string;
   artistKey: string;
+  artistId: string;
   coverUrl: string | null;
   imageUrl?: string | null;
   plays: number;

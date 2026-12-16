@@ -3,6 +3,7 @@ import { db } from './db';
 import { clerk, fetchPerson } from './clerk';
 import { sendTemplate } from './email/send';
 import { sendPush } from './push';
+import { toTrackDtos, type TrackRow } from './catalogue';
 import {
   generateJamCode,
   coverKey,
@@ -1016,7 +1017,7 @@ export async function getJamSnapshot(
     queueTrackIds.length
       ? db()
           .from('tracks')
-          .select('id, title, artist, duration_ms, waveform')
+          .select('id,title,artist,artist_keys,album,language,genre,duration_ms,waveform,status')
           .in('id', queueTrackIds)
       : Promise.resolve({ data: [] }),
   ]);
@@ -1040,6 +1041,8 @@ export async function getJamSnapshot(
 
   // Jam queue
   const tracksMap = new Map((tracks ?? []).map((t) => [t.id, t]));
+  const trackDtos = await toTrackDtos((tracks ?? []) as TrackRow[]);
+  const trackDtoMap = new Map(trackDtos.map((track) => [track.id, track]));
 
   const queueItems = (queueRows ?? []).map((q) => {
     const t = tracksMap.get(q.track_id);
@@ -1057,13 +1060,23 @@ export async function getJamSnapshot(
             avatarUrl: addedProf?.avatar_url ?? null,
           }
         : null,
-      track: {
-        id: q.track_id,
-        title: t?.title ?? 'Unknown song',
-        artist: t?.artist ?? 'Unknown artist',
-        durationMs: t?.duration_ms ?? 0,
-        coverUrl: mediaUrl(coverKey(q.track_id)),
-      },
+      track: t
+        ? {
+            id: q.track_id,
+            title: t.title,
+            artist: t.artist,
+            artists: trackDtoMap.get(q.track_id)?.artists ?? [],
+            durationMs: t.duration_ms ?? 0,
+            coverUrl: mediaUrl(coverKey(q.track_id)),
+          }
+        : {
+            id: q.track_id,
+            title: 'Unknown song',
+            artist: 'Unknown artist',
+            artists: [],
+            durationMs: 0,
+            coverUrl: mediaUrl(coverKey(q.track_id)),
+          },
     };
   });
 
@@ -1075,6 +1088,7 @@ export async function getJamSnapshot(
         id: ct.id,
         title: ct.title,
         artist: ct.artist,
+        artists: trackDtoMap.get(ct.id)?.artists ?? [],
         durationMs: ct.duration_ms ?? 0,
         waveform: ct.waveform ?? [],
         coverUrl: mediaUrl(coverKey(ct.id)),

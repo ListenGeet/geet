@@ -49,7 +49,7 @@ export const catalogueApi = (api: Api) => ({
     api<DownloadCheckData>(
       `/api/downloads/check?${ids.map((id) => `id=${encodeURIComponent(id)}`).join('&')}`,
     ),
-  artist: (key: string) => api<ArtistPageData>(`/api/artists/${encodeURIComponent(key)}`),
+  artist: (idOrKey: string) => api<ArtistPageData>(`/api/artists/${encodeURIComponent(idOrKey)}`),
   album: (slug: string) => api<AlbumData>(`/api/albums/${encodeURIComponent(slug)}`),
   searchHistory: () => api<{ items: SearchHistoryItem[] }>('/api/search/history'),
   saveSearch: (query: string) =>

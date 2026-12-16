@@ -1,16 +1,18 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { ArtistPage } from './ArtistPage';
 import type { Track } from '@/components/player/types';
 import { JsonLd } from '@/components/seo/JsonLd';
 import Link from 'next/link';
 import type { ArtistImageCredit } from '@geet/shared';
+import { legacyArtistRedirectPath } from '../artist-route';
 
 function shortMeta(value: string, max: number) {
   return value.length <= max ? value : `${value.slice(0, max - 1).trimEnd()}…`;
 }
 
 type ArtistData = {
+  id: string;
   name: string;
   imageUrl?: string | null;
   imageCredit?: ArtistImageCredit | null;
@@ -34,11 +36,11 @@ export async function generateMetadata({
   params: Promise<{ name: string }>;
 }): Promise<Metadata> {
   const { name } = await params;
-  const key = decodeURIComponent(name);
-  const result = await getArtist(key);
+  const result = await getArtist(name);
   if (!result || !('artist' in result) || result.artist.tracks.length === 0)
     return { title: 'Artist', robots: { index: false, follow: false } };
   const { artist } = result;
+  const canonicalPath = `/artist/${encodeURIComponent(artist.id)}`;
   return {
     title: shortMeta(`${artist.name} songs and albums`, 53),
     description: shortMeta(
@@ -46,10 +48,10 @@ export async function generateMetadata({
       130,
     ),
     alternates: {
-      canonical: `/artist/${encodeURIComponent(key)}`,
+      canonical: canonicalPath,
       languages: {
-        en: `/artist/${encodeURIComponent(key)}`,
-        'x-default': `/artist/${encodeURIComponent(key)}`,
+        en: canonicalPath,
+        'x-default': canonicalPath,
       },
     },
     openGraph: {
@@ -58,10 +60,10 @@ export async function generateMetadata({
         `Explore songs by ${artist.name} on Geet. Browse recordings, find related releases, and listen to more music from this artist.`,
         130,
       ),
-      url: `https://listengeet.com/artist/${encodeURIComponent(key)}`,
+      url: `https://listengeet.com${canonicalPath}`,
       siteName: 'Geet',
       type: 'website',
-      images: [`/artist/${encodeURIComponent(key)}/opengraph-image`],
+      images: [`${canonicalPath}/opengraph-image`],
     },
     twitter: {
       card: 'summary_large_image',
@@ -70,18 +72,20 @@ export async function generateMetadata({
         `Explore songs by ${artist.name} on Geet. Browse recordings, find related releases, and listen to more music from this artist.`,
         130,
       ),
-      images: [`/artist/${encodeURIComponent(key)}/opengraph-image`],
+      images: [`${canonicalPath}/opengraph-image`],
     },
   };
 }
 
 export default async function Page({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
-  const key = decodeURIComponent(name);
-  const result = await getArtist(key);
+  const result = await getArtist(name);
   if (result && 'status' in result && result.status === 404) notFound();
   const artist = result && 'artist' in result ? result.artist : null;
   if (artist && artist.tracks.length === 0) notFound();
+  const redirectPath = artist ? legacyArtistRedirectPath(name, artist.id) : null;
+  if (redirectPath) permanentRedirect(redirectPath);
+  const canonicalPath = artist ? `/artist/${encodeURIComponent(artist.id)}` : '';
   return (
     <>
       {artist ? (
@@ -90,7 +94,7 @@ export default async function Page({ params }: { params: Promise<{ name: string 
             '@context': 'https://schema.org',
             '@type': 'MusicGroup',
             name: artist.name,
-            url: `https://listengeet.com/artist/${encodeURIComponent(key)}`,
+            url: `https://listengeet.com${canonicalPath}`,
           }}
         />
       ) : null}
@@ -105,7 +109,7 @@ export default async function Page({ params }: { params: Promise<{ name: string 
                 '@type': 'ListItem',
                 position: 2,
                 name: artist.name,
-                item: `https://listengeet.com/artist/${encodeURIComponent(key)}`,
+                item: `https://listengeet.com${canonicalPath}`,
               },
             ],
           }}
@@ -121,7 +125,7 @@ export default async function Page({ params }: { params: Promise<{ name: string 
           </ol>
         </nav>
       ) : null}
-      <ArtistPage artistKey={key} initialData={artist} />
+      <ArtistPage artistKey={artist?.id ?? name} initialData={artist} />
     </>
   );
 }

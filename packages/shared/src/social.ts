@@ -1,4 +1,5 @@
 /** Social, chat and jam constants, validators and shared models. docs/07, docs/13, docs/15. */
+import type { ArtistRef } from './catalogue';
 
 export const JAM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const JAM_CODE_PATTERN = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
@@ -98,6 +99,7 @@ export interface SuggestionItem {
     id: string;
     title: string;
     artist: string;
+    artists?: ArtistRef[];
     durationMs: number;
     coverUrl: string;
   } | null;
@@ -132,6 +134,7 @@ export interface ChatMessageItem {
     id: string;
     title: string;
     artist: string;
+    artists?: ArtistRef[];
     durationMs: number;
     coverUrl: string;
     status?: string;

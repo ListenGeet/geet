@@ -135,7 +135,7 @@ export async function counts(
 export async function topArtists(
   languages: string[],
   limit: number,
-): Promise<{ artist: string; artistKey: string; plays: number }[]> {
+): Promise<{ artist: string; artistKey: string; artistId: string; plays: number }[]> {
   const rows = check<{ artist: string; artist_key: string; plays: number }[]>(
     await db().rpc('top_artists', {
       p_languages: languages.length ? languages : null,
@@ -143,11 +143,27 @@ export async function topArtists(
     }),
     'top_artists',
   );
-  return (rows ?? []).map((r) => ({
-    artist: r.artist,
-    artistKey: r.artist_key,
-    plays: Number(r.plays),
-  }));
+  const artists = rows ?? [];
+  if (!artists.length) return [];
+  const { data, error } = await db()
+    .from('artists')
+    .select('id,key')
+    .in(
+      'key',
+      artists.map((artist) => artist.artist_key),
+    );
+  if (error) throw new Error(`top artist ids: ${error.message}`);
+  const ids = new Map((data ?? []).map((artist) => [artist.key, artist.id]));
+  return artists.map((r) => {
+    const artistId = ids.get(r.artist_key);
+    if (!artistId) throw new Error(`Missing artist record for ${r.artist_key}`);
+    return {
+      artist: r.artist,
+      artistKey: r.artist_key,
+      artistId,
+      plays: Number(r.plays),
+    };
+  });
 }
 
 /** True when the call is allowed. A database error never blocks a person: it is logged and let through. */

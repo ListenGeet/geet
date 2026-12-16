@@ -45,7 +45,7 @@ export const GET = withUser(async (request, { profile }) => {
     .limit(limit);
   if (error) throw new Error(`play history: ${error.message}`);
   let previousTrackId: string | null = null;
-  const items = (
+  const rows = (
     (data ?? []) as unknown as { id: string; track_id: string; tracks: TrackRow | null }[]
   )
     .filter((item) => {
@@ -53,7 +53,12 @@ export const GET = withUser(async (request, { profile }) => {
       previousTrackId = item.track_id;
       return true;
     })
-    .map((item) => ({ ...item, tracks: item.tracks ? toTrackDto(item.tracks) : null }));
+  const items = await Promise.all(
+    rows.map(async (item) => ({
+      ...item,
+      tracks: item.tracks ? await toTrackDto(item.tracks) : null,
+    })),
+  );
   return ok(request, { items });
 });
 

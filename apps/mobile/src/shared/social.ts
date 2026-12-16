@@ -98,6 +98,7 @@ export interface SuggestionItem {
     id: string;
     title: string;
     artist: string;
+    artists?: { id: string; name: string }[];
     durationMs: number;
     coverUrl: string;
   } | null;
@@ -132,6 +133,7 @@ export interface ChatMessageItem {
     id: string;
     title: string;
     artist: string;
+    artists?: { id: string; name: string }[];
     durationMs: number;
     coverUrl: string;
     status?: string;

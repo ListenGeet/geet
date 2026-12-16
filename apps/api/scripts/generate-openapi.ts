@@ -14,6 +14,7 @@ const Track = z
     id: z.string().uuid(),
     title: z.string(),
     artist: z.string(),
+    artists: z.array(z.object({ id: z.string().regex(/^[a-z0-9]{12}$/), name: z.string() })),
     album: z.string().nullable(),
     language: z.string().nullable(),
     genre: z.string().nullable(),
@@ -40,6 +41,7 @@ const SharedPlaylist = z
   .openapi('SharedPlaylist');
 const Artist = z
   .object({
+    id: z.string().regex(/^[a-z0-9]{12}$/),
     name: z.string(),
     imageUrl: z.string().nullable().optional(),
     imageCredit: z
@@ -65,7 +67,7 @@ const Catalog = z
     count: z.number().int(),
     pageSize: z.number().int(),
     tracks: z.array(z.object({ id: z.string().uuid(), lastModified: z.string() })),
-    artists: z.array(z.object({ key: z.string(), lastModified: z.string() })),
+    artists: z.array(z.object({ id: z.string(), key: z.string(), lastModified: z.string() })),
     albums: z
       .array(
         z.object({
@@ -81,7 +83,7 @@ const Catalog = z
   .openapi('SeoCatalogPage');
 const idParam = z.object({ id: z.string().uuid() });
 const slugParam = z.object({ slug: z.string() });
-const keyParam = z.object({ key: z.string() });
+const idOrKeyParam = z.object({ idOrKey: z.string() });
 
 function get(
   path: string,
@@ -134,7 +136,22 @@ get('/api/tracks', 'List ready tracks', TrackList, {
   }),
 });
 get('/api/tracks/{id}', 'Read a ready track', z.object({ track: Track }), { params: idParam });
-get('/api/artists/{key}', 'Read an artist and ready tracks', Artist, { params: keyParam });
+get('/api/artists/{idOrKey}', 'Read an artist by random id or legacy key', Artist, {
+  params: idOrKeyParam,
+});
+registry.registerPath({
+  method: 'get',
+  path: '/api/artists/{idOrKey}/image',
+  summary: 'Redirect to an artist image by random id or legacy key',
+  request: { params: idOrKeyParam },
+  responses: {
+    302: { description: 'Redirect to the signed artist image URL' },
+    404: {
+      description: 'Artist image not found',
+      content: { 'application/json': { schema: ErrorResponse } },
+    },
+  },
+});
 get('/api/albums/{slug}', 'Read an album and ready tracks', Album, { params: slugParam });
 get('/api/public/playlists/{id}', 'Read a public or unlisted playlist', SharedPlaylist, {
   params: idParam,

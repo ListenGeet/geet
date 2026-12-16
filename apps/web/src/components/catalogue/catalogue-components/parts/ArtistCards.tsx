@@ -3,7 +3,7 @@
 <div className="artist-cards">
   {artists.map((artist) => {
     const name = artist.artist;
-    const key = artist.artistKey ?? artist.key ?? name;
+    const key = artist.artistId ?? artist.id ?? artist.artistKey ?? artist.key ?? name;
     return (
       <Link className="artist-card" href={`/artist/${encodeURIComponent(key)}`} key={key}>
         <Image

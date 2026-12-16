@@ -342,7 +342,8 @@ export default function Search() {
                     <ArtistCards
                       artists={data.artists.map((a) => ({
                         artist: a.name,
-                        artistKey: a.key,
+                        artistKey: a.id,
+                        artistId: a.id,
                         coverUrl: a.coverUrl,
                         plays: a.plays,
                       }))}

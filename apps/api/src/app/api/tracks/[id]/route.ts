@@ -21,7 +21,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     if (track.status === 'hidden' || track.status === 'removed')
       return fail(request, 'gone', "This song isn't on Geet anymore.");
     if (track.status !== 'ready') return fail(request, 'not_found', 'That song is not available.');
-    return ok(request, { track: toTrackDto(track) });
+    return ok(request, { track: await toTrackDto(track) });
   } catch (error) {
     console.error('[api] track lookup failed:', error instanceof Error ? error.message : 'unknown');
     return fail(request, 'server_error', 'That song could not be loaded right now.');

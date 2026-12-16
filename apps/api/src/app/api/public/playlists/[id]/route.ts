@@ -2,7 +2,7 @@ import { db } from '@/lib/db';
 import { fail, ok, clientIp } from '@/lib/http';
 import { limited, serverError } from '@/lib/route';
 import { preflight } from '@/lib/cors';
-import { toTrackDto, type TrackRow } from '@/lib/catalogue';
+import { toTrackDtos, type TrackRow } from '@/lib/catalogue';
 import { availablePlaylistTracks, canReadSharedPlaylist } from '@/lib/public-playlists';
 
 export const dynamic = 'force-dynamic';
@@ -29,8 +29,10 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       position: number;
       tracks: TrackRow | null;
     }[];
-    const tracks = availablePlaylistTracks(rows).map((row) => ({
-      ...toTrackDto(row.tracks),
+    const available = availablePlaylistTracks(rows);
+    const trackDtos = await toTrackDtos(available.map((row) => row.tracks));
+    const tracks = available.map((row, index) => ({
+      ...trackDtos[index]!,
       position: row.position,
     }));
     let owner: { username: string | null; displayName: string | null } | null = null;

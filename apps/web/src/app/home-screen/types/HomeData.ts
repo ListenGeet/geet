@@ -3,7 +3,7 @@
 export type HomeData = {
   newTracks: Track[];
   popular: Track[];
-  artists: { artist: string; artistKey: string; plays: number }[];
+  artists: { artist: string; artistKey: string; artistId: string; plays: number }[];
   promos?: {
     id: string;
     kicker: string;
@@ -15,5 +15,10 @@ export type HomeData = {
   personalized?: boolean;
   jumpBack?: Track[];
   dailyMixes?: { id: string; name: string; tracks: Track[] }[];
-  artistsYouLike?: { artist: string; artistKey: string; coverUrl: string }[];
+  artistsYouLike?: {
+    artist: string;
+    artistKey: string;
+    artistId: string;
+    coverUrl: string;
+  }[];
 };

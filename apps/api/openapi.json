@@ -59,6 +59,22 @@
           "artist": {
             "type": "string"
           },
+          "artists": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]{12}$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": ["id", "name"]
+            }
+          },
           "album": {
             "type": ["string", "null"]
           },
@@ -85,6 +101,7 @@
           "id",
           "title",
           "artist",
+          "artists",
           "album",
           "language",
           "genre",
@@ -96,6 +113,10 @@
       "Artist": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{12}$"
+          },
           "name": {
             "type": "string"
           },
@@ -125,7 +146,7 @@
             }
           }
         },
-        "required": ["name", "imageCredit", "tracks"]
+        "required": ["id", "name", "imageCredit", "tracks"]
       },
       "Album": {
         "type": "object",
@@ -229,6 +250,9 @@
             "items": {
               "type": "object",
               "properties": {
+                "id": {
+                  "type": "string"
+                },
                 "key": {
                   "type": "string"
                 },
@@ -236,7 +260,7 @@
                   "type": "string"
                 }
               },
-              "required": ["key", "lastModified"]
+              "required": ["id", "key", "lastModified"]
             }
           },
           "albums": {
@@ -492,7 +516,7 @@
         }
       }
     },
-    "/api/artists/{key}": {
+    "/api/artists/{idOrKey}": {
       "get": {
         "summary": "Read an artist and ready tracks",
         "parameters": [
@@ -501,7 +525,7 @@
               "type": "string"
             },
             "required": true,
-            "name": "key",
+            "name": "idOrKey",
             "in": "path"
           }
         ],
@@ -518,6 +542,36 @@
           },
           "404": {
             "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/artists/{idOrKey}/image": {
+      "get": {
+        "summary": "Redirect to an artist image by random id or legacy key",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "idOrKey",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to the signed artist image URL"
+          },
+          "404": {
+            "description": "Artist image not found",
             "content": {
               "application/json": {
                 "schema": {

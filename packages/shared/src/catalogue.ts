@@ -3,3 +3,8 @@ export interface ArtistImageCredit {
   license: string;
   url: string;
 }
+
+export interface ArtistRef {
+  id: string;
+  name: string;
+}
