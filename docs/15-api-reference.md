@@ -12,6 +12,7 @@ Conventions
 |---|---|---|
 | `GET /api/health` | public | `{ ok: true, version, db: "up" }`; used by the keepalive workflow |
 | `GET /api/time` | public | `{ now: <ms> }` for jam clock sync |
+| `GET /api/media-token` | user | `{ token, expiresAt }` (Unix seconds), valid for 30 minutes; `{ token: null, egressLimited: true }` when capped |
 | `GET /api/cron/keepalive` | cron | Touches the database |
 | `GET /api/cron/cleanup` | cron | Retention rules (doc 13) |
 | `GET /api/cron/daily-mix` | cron | Regenerates Daily Mix playlists |
@@ -44,11 +45,12 @@ Conventions
 |---|---|---|
 | `GET /api/tracks` | public | List: `?sort=new|popular&language=&genre=&artist=` |
 | `GET /api/tracks/{id}` | public | One track |
-| `GET /api/tracks/{id}/play` | public | `{ url, expiresAt, preview: bool }`. Guests get the public media URL for the preview; signed-in users get a signed full URL. Records egress. Honors the egress cap |
+| `GET /api/tracks/{id}/play` | public | Compatibility fallback for older clients; returns `{ url, expiresAt, preview: bool }`, records play and egress, and honors the egress cap |
+| `POST /api/tracks/{id}/play` | public | `204`; asynchronously records a play, file-size egress, and signed-in usage after playback begins |
 | `GET /api/cover/{id}` | public | 302 to the public media cover URL, cacheable (compatibility route) |
 | `GET /api/lyrics/{id}` | public | `{ lyrics: { plain, synced, source } }` or `{ lyrics: null }`; source is `lrclib`, `lyrics_ovh`, or `uploader` |
 | `GET /api/search?q=&type=all|songs|artists&language=` | public | Search. Returns `{ top, songs, artists }` |
-| `GET /api/artists/{key}` | public | Artist header, popular, all songs |
+| `GET /api/artists/{key}` | public | Artist header, popular, all songs, and `imageCredit: { author, license, url }` for Wikimedia photos (`null` otherwise) |
 | `GET /api/home` | public | Home feed (sections of doc 04), personalized if signed in |
 | `GET /api/browse/languages`, `/api/browse/genres` | public | Tiles that exist in the catalogue |
 | `GET /api/promos` | public | Active promos with signed image URLs |

@@ -44,8 +44,7 @@ const Artist = z
     imageUrl: z.string().nullable().optional(),
     imageCredit: z
       .object({ author: z.string(), license: z.string(), url: z.string().url() })
-      .nullable()
-      .optional(),
+      .nullable(),
     tracks: z.array(Track),
   })
   .openapi('Artist');

@@ -4,6 +4,7 @@ import { fail, ok, readJson } from '@/lib/http';
 import { storage } from '@/lib/storage';
 import { withUser } from '@/lib/route';
 import { db } from '@/lib/db';
+import { artistImageKey } from '@/lib/artist-image';
 
 export const dynamic = 'force-dynamic';
 const contentTypes: Record<string, string> = {
@@ -23,8 +24,7 @@ export const POST = withUser(
       return fail(request, 'invalid', 'Use a JPG, PNG or WebP image.');
     if (typeof body.size !== 'number' || body.size < 1 || body.size > 2 * 1024 * 1024)
       return fail(request, 'invalid', 'Artist images must be 2 MB or smaller.');
-    const name = body.artist.trim().normalize('NFKC');
-    const key = name.toLocaleLowerCase('en');
+    const key = artistImageKey(body.artist);
     const safe = createHash('sha256').update(key).digest('hex');
     const imagePath = `artists/${safe}.${contentTypes[body.contentType]}`;
     const { data: existing, error: lookupError } = await db()
@@ -38,6 +38,11 @@ export const POST = withUser(
       artist_key: key,
       image_path: imagePath,
       version,
+      source: 'admin',
+      source_url: null,
+      author: null,
+      license: null,
+      checked_at: null,
       updated_at: new Date().toISOString(),
     });
     if (error) throw new Error(`artist image save: ${error.message}`);

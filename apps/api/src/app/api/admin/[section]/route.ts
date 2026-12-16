@@ -9,6 +9,8 @@ import { marketingVariables } from '@/lib/marketing';
 import { randomUUID } from 'node:crypto';
 import { preflight } from '@/lib/cors';
 import { withUser } from '@/lib/route';
+import { after } from 'next/server';
+import { fetchArtistImagesForCredits } from '@/lib/artist-image';
 
 export const dynamic = 'force-dynamic';
 type Params = { params: Promise<{ section: string }> };
@@ -530,6 +532,20 @@ export const PATCH = withUser(
           .eq('id', body.trackId)
           .in('status', body.action === 'hide' ? ['ready', 'hidden'] : ['hidden']);
         if (error) throw new Error(`track visibility: ${error.message}`);
+        if (body.action === 'unhide') {
+          after(async () => {
+            const { data: track, error: trackError } = await db()
+              .from('tracks')
+              .select('artist')
+              .eq('id', body.trackId as string)
+              .maybeSingle();
+            if (trackError) {
+              console.error('[api] artist image track lookup failed:', trackError.message);
+              return;
+            }
+            if (track?.artist) await fetchArtistImagesForCredits(track.artist);
+          });
+        }
         await audit(
           profile.id,
           body.action === 'hide' ? 'hide_track' : 'unhide_track',

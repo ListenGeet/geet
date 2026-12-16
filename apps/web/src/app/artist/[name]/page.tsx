@@ -4,12 +4,18 @@ import { ArtistPage } from './ArtistPage';
 import type { Track } from '@/components/player/types';
 import { JsonLd } from '@/components/seo/JsonLd';
 import Link from 'next/link';
+import type { ArtistImageCredit } from '@geet/shared';
 
 function shortMeta(value: string, max: number) {
   return value.length <= max ? value : `${value.slice(0, max - 1).trimEnd()}…`;
 }
 
-type ArtistData = { name: string; imageUrl?: string | null; tracks: Track[] };
+type ArtistData = {
+  name: string;
+  imageUrl?: string | null;
+  imageCredit?: ArtistImageCredit | null;
+  tracks: Track[];
+};
 
 async function getArtist(key: string): Promise<{ artist: ArtistData } | { status: number } | null> {
   const api = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '');

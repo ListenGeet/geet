@@ -102,6 +102,22 @@
           "imageUrl": {
             "type": ["string", "null"]
           },
+          "imageCredit": {
+            "type": ["object", "null"],
+            "properties": {
+              "author": {
+                "type": "string"
+              },
+              "license": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": ["author", "license", "url"]
+          },
           "tracks": {
             "type": "array",
             "items": {
@@ -109,7 +125,7 @@
             }
           }
         },
-        "required": ["name", "tracks"]
+        "required": ["name", "imageCredit", "tracks"]
       },
       "Album": {
         "type": "object",
@@ -332,6 +348,35 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/media-token": {
+      "get": {
+        "summary": "Issue a short-lived signed full-track media pass",
+        "responses": {
+          "200": {
+            "description": "Media pass or egress limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": ["string", "null"]
+                    },
+                    "expiresAt": {
+                      "type": "number"
+                    },
+                    "egressLimited": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["token"]
                 }
               }
             }

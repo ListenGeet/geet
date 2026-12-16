@@ -10,9 +10,15 @@ import { TrackRows } from '@/components/catalogue/CatalogueComponents';
 import { Icon } from '@/components/Icon';
 import { usePlayer } from '@/components/player/PlayerProvider';
 import type { Track } from '@/components/player/types';
+import type { ArtistImageCredit } from '@geet/shared';
 import { callApi } from '@/lib/api';
 
-type ArtistData = { name: string; imageUrl?: string | null; tracks: Track[] };
+type ArtistData = {
+  name: string;
+  imageUrl?: string | null;
+  imageCredit?: ArtistImageCredit | null;
+  tracks: Track[];
+};
 
 export function ArtistPage({
   artistKey,
@@ -87,6 +93,15 @@ export function ArtistPage({
           <p>{data.tracks.length} songs</p>
         </div>
       </header>
+      {data.imageCredit ? (
+        <p className="artist-photo-credit">
+          <small>
+            <a href={data.imageCredit.url} target="_blank" rel="noopener noreferrer">
+              Photo: {data.imageCredit.author}, {data.imageCredit.license}, Wikimedia Commons
+            </a>
+          </small>
+        </p>
+      ) : null}
       <div className="artist-actions">
         <button
           className="play-control play-control-large"

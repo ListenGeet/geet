@@ -2,6 +2,7 @@ import { FlatList, Pressable, View } from 'react-native';
 import { Play } from 'phosphor-react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { catalogueApi, ApiError } from '@/api';
 import { useSession } from '@/auth';
 import { OfflineBanner } from '@/components/Banners';
@@ -16,6 +17,7 @@ import { TrackRows } from '@/components/TrackRows';
 import { useLocale } from '@/i18n';
 import { usePlayerActions } from '@/player/actions';
 import { colors, layout } from '@/theme';
+import { toast } from '@/components/Toast';
 
 /** Artist page (doc 04): header, play button, songs by popularity. */
 export default function ArtistScreen() {
@@ -61,59 +63,78 @@ export default function ArtistScreen() {
           data={[0]}
           keyExtractor={() => 'body'}
           contentContainerStyle={{ paddingBottom: 24 }}
-          renderItem={() => (
-            <View>
-              <View style={{ alignItems: 'center', gap: 8, paddingVertical: 16 }}>
-                <Cover
-                  uri={data.imageUrl ?? data.tracks[0]?.coverUrl}
-                  title={data.name}
-                  size={160}
-                  circle
-                />
+          renderItem={() => {
+            const imageCredit = data.imageCredit;
+            return (
+              <View>
+                <View style={{ alignItems: 'center', gap: 8, paddingVertical: 16 }}>
+                  <Cover
+                    uri={data.imageUrl ?? data.tracks[0]?.coverUrl}
+                    title={data.name}
+                    size={160}
+                    circle
+                  />
+                  <T
+                    variant="display"
+                    style={{ textAlign: 'center', paddingHorizontal: layout.gutter }}
+                  >
+                    {data.name}
+                  </T>
+                  <T variant="meta" color={colors.text2}>
+                    {t('home.songs', { n: data.tracks.length })}
+                  </T>
+                </View>
+                <View
+                  style={{
+                    paddingHorizontal: layout.gutter,
+                    paddingBottom: 8,
+                    alignItems: 'flex-start',
+                  }}
+                >
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('action.play')}
+                    onPress={() =>
+                      data.tracks[0] && playTrack(data.tracks[0], data.tracks, data.name)
+                    }
+                    style={({ pressed }) => ({
+                      width: 56,
+                      height: 56,
+                      borderRadius: 28,
+                      backgroundColor: pressed ? colors.accentPress : colors.accent,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    })}
+                  >
+                    <Icon as={Play} color={colors.onAccent} active size={26} />
+                  </Pressable>
+                </View>
+                {imageCredit ? (
+                  <Pressable
+                    accessibilityRole="link"
+                    accessibilityLabel={`Photo: ${imageCredit.author}, ${imageCredit.license}, Wikimedia Commons`}
+                    onPress={() => {
+                      void WebBrowser.openBrowserAsync(imageCredit.url).catch(() =>
+                        toast('Could not open the Wikimedia Commons source.'),
+                      );
+                    }}
+                    style={{ paddingHorizontal: layout.gutter, paddingVertical: 8 }}
+                  >
+                    <T variant="caption" color={colors.text2}>
+                      Photo: {imageCredit.author}, {imageCredit.license}, Wikimedia Commons
+                    </T>
+                  </Pressable>
+                ) : null}
                 <T
-                  variant="display"
-                  style={{ textAlign: 'center', paddingHorizontal: layout.gutter }}
+                  variant="h2"
+                  style={{ paddingHorizontal: layout.gutter, marginTop: 16, marginBottom: 8 }}
                 >
-                  {data.name}
+                  {t('artist.songs')}
                 </T>
-                <T variant="meta" color={colors.text2}>
-                  {t('home.songs', { n: data.tracks.length })}
-                </T>
+                <TrackRows tracks={data.tracks} source={data.name} />
               </View>
-              <View
-                style={{
-                  paddingHorizontal: layout.gutter,
-                  paddingBottom: 8,
-                  alignItems: 'flex-start',
-                }}
-              >
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('action.play')}
-                  onPress={() =>
-                    data.tracks[0] && playTrack(data.tracks[0], data.tracks, data.name)
-                  }
-                  style={({ pressed }) => ({
-                    width: 56,
-                    height: 56,
-                    borderRadius: 28,
-                    backgroundColor: pressed ? colors.accentPress : colors.accent,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  })}
-                >
-                  <Icon as={Play} color={colors.onAccent} active size={26} />
-                </Pressable>
-              </View>
-              <T
-                variant="h2"
-                style={{ paddingHorizontal: layout.gutter, marginTop: 16, marginBottom: 8 }}
-              >
-                {t('artist.songs')}
-              </T>
-              <TrackRows tracks={data.tracks} source={data.name} />
-            </View>
-          )}
+            );
+          }}
         />
       )}
     </View>
