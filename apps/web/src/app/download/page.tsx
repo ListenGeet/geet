@@ -77,7 +77,7 @@ export default async function DownloadPage() {
       <h1>Get Geet for Android</h1>
       <p>Geet for Android is available for Android devices.</p>
       <p>
-        <a className="btn btn-primary" href="/geet.apk">
+        <a className="btn btn-primary" href="/geet.apk" style={{ color: '#000000' }}>
           Download
         </a>
       </p>
