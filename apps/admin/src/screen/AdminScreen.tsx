@@ -2,23 +2,18 @@
 
 import { cdnAsset } from '@/lib/cdn';
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Image from 'next/image';
 import { useMe } from '@/components/MeProvider';
 import { PromoPreview, type Promo } from '@/components/PromoPreview';
 import { TrackPreview } from '@/components/TrackPreview';
 import { SITE_URL } from '@/lib/site';
+import { AdminShell, type Tab } from '@/components/AdminShell';
+import { DataTable } from '@/components/DataTable';
+import { TrackEditor } from '@/components/TrackEditor';
+import { UiProvider, useUi } from '@/components/Ui';
+import { UploadsAdmin } from './UploadsAdmin';
 
-type Tab = 'overview' | 'reports' | 'tracks' | 'artists' | 'promos' | 'emails' | 'usage';
-const tabs: { id: Tab; label: string }[] = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'reports', label: 'Reports' },
-  { id: 'tracks', label: 'Tracks' },
-  { id: 'artists', label: 'Artists' },
-  { id: 'promos', label: 'Promos' },
-  { id: 'emails', label: 'Emails' },
-  { id: 'usage', label: 'Usage' },
-];
 type Report = {
   id: string;
   track_id: string | null;
@@ -92,8 +87,23 @@ const dateInput = (value: string | null) =>
   value ? new Date(value).toISOString().slice(0, 16) : '';
 
 export default function AdminPage() {
+  return (
+    <UiProvider>
+      <AdminPageInner />
+    </UiProvider>
+  );
+}
+
+function AdminPageInner() {
   const { status, me, api } = useMe();
+  const { confirm, toast } = useUi();
+  const dirty = useRef(false);
+  const setDirty = useCallback((value: boolean) => {
+    dirty.current = value;
+  }, []);
+  const [openCount, setOpenCount] = useState(0);
   const [tab, setTab] = useState<Tab>('overview');
+  const [jumped, setJumped] = useState(false);
   const [data, setData] = useState<Record<string, unknown> | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -109,12 +119,23 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (status !== 'ready' || me?.role !== 'admin') return;
+    if (tab === 'uploads') {
+      setData({});
+      return;
+    }
     let active = true;
     setBusy(true);
     setError('');
     void api<Record<string, unknown>>(`/api/admin/${tab}`)
       .then((result) => {
-        if (active) setData(result);
+        if (active) {
+          setData(result);
+          if (tab === 'overview') setOpenCount(Number(result.openReports ?? 0));
+          if (tab === 'reports')
+            setOpenCount(
+              ((result.items ?? []) as Report[]).filter((r) => r.status === 'open').length,
+            );
+        }
       })
       .catch((cause: unknown) => {
         if (active)
@@ -129,6 +150,52 @@ export default function AdminPage() {
   }, [api, me?.role, refresh, status, tab]);
 
   const reload = useCallback(() => setRefresh((value) => value + 1), []);
+  async function guard(next: () => void) {
+    if (!dirty.current) return next();
+    const ok = await confirm({
+      title: 'Discard unsaved changes?',
+      body: 'Your edits on this screen will be lost.',
+      ok: 'Discard',
+      danger: true,
+    });
+    if (ok) {
+      dirty.current = false;
+      next();
+    }
+  }
+  const go = useCallback(
+    (next: Tab) =>
+      void guard(() => {
+        setTab(next);
+        setData(null);
+        setError('');
+        setPromoDraft(null);
+        setSelectedReport(null);
+        setSelectedTrack(null);
+        window.location.hash = next;
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+  useEffect(() => {
+    const read = () => {
+      const id = window.location.hash.slice(1) as Tab;
+      if (['overview', 'reports', 'tracks', 'uploads', 'artists', 'promos', 'emails', 'usage'].includes(id))
+        setTab(id);
+    };
+    read();
+    setJumped(true);
+    window.addEventListener('hashchange', read);
+    return () => window.removeEventListener('hashchange', read);
+  }, []);
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (dirty.current) e.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, []);
+
   async function post(path: string, method: 'POST' | 'PATCH' | 'DELETE', body: unknown) {
     await api(path, { method, body });
     setSelectedReport(null);
@@ -136,31 +203,60 @@ export default function AdminPage() {
     reload();
   }
 
-  async function actOnReport(action: 'dismiss' | 'hide' | 'remove') {
-    if (!selectedReport) return;
-    if (
-      action === 'remove' &&
-      !window.confirm(
-        `Remove “${selectedReport.tracks?.title ?? 'this song'}”? This deletes its audio and cover and hides it everywhere. This can't be undone.`,
-      )
-    )
-      return;
-    await post('/api/admin/reports', 'POST', { action, reportId: selectedReport.id });
-  }
-
-  async function actOnTrack(action: 'hide' | 'unhide' | 'remove' | 'retry') {
-    if (!selectedTrack) return;
-    if (
-      action === 'remove' &&
-      !window.confirm(
-        `Remove “${selectedTrack.title}”? This deletes its audio and cover and hides it everywhere. This can't be undone.`,
-      )
-    )
-      return;
-    await post('/api/admin/tracks', action === 'hide' || action === 'unhide' ? 'PATCH' : 'POST', {
-      action,
-      trackId: selectedTrack.id,
+  const trackCall = (action: 'hide' | 'unhide' | 'remove' | 'retry', trackId: string) =>
+    api('/api/admin/tracks', {
+      method: action === 'hide' || action === 'unhide' ? 'PATCH' : 'POST',
+      body: { action, trackId },
     });
+  async function run(work: () => Promise<unknown>) {
+    try {
+      await work();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'That action failed. Try again.');
+    }
+    setSelectedReport(null);
+    setSelectedTrack(null);
+    reload();
+  }
+  async function confirmRemove(title: string, count = 1) {
+    return confirm({
+      title: count > 1 ? `Remove ${count} songs?` : `Remove “${title}”?`,
+      body: "This deletes audio and cover files and hides them everywhere. This can't be undone.",
+      ok: 'Remove',
+      danger: true,
+    });
+  }
+  async function actOnReport(action: 'dismiss' | 'hide' | 'remove') {
+    const r = selectedReport;
+    if (!r) return;
+    if (action === 'remove' && !(await confirmRemove(r.tracks?.title ?? 'this song'))) return;
+    if (
+      action === 'dismiss' &&
+      !(await confirm({ title: 'Dismiss this report?', body: 'It moves to Dismissed.', ok: 'Dismiss' }))
+    )
+      return;
+    await run(() => api('/api/admin/reports', { method: 'POST', body: { action, reportId: r.id } }));
+    if (action === 'hide' && r.track_id) {
+      const id = r.track_id;
+      toast('Track hidden.', () => run(() => trackCall('unhide', id)));
+    }
+  }
+  async function actOnTrack(action: 'hide' | 'unhide' | 'remove' | 'retry') {
+    const t = selectedTrack;
+    if (!t) return;
+    if (action === 'remove' && !(await confirmRemove(t.title))) return;
+    await run(() => trackCall(action, t.id));
+    if (action === 'hide') toast('Track hidden.', () => run(() => trackCall('unhide', t.id)));
+    if (action === 'unhide') toast('Track unhidden.', () => run(() => trackCall('hide', t.id)));
+  }
+  async function bulkTracks(action: 'hide' | 'unhide' | 'retry' | 'remove', ids: string[]) {
+    const want = { hide: 'ready', unhide: 'hidden', retry: 'failed', remove: '' }[action];
+    const hit = tracks.filter((t) => ids.includes(t.id) && (!want || t.status === want));
+    if (!hit.length) return toast('No selected songs can take that action.');
+    if (action === 'remove' && !(await confirmRemove('', hit.length))) return;
+    await run(() => Promise.all(hit.map((t) => trackCall(action, t.id))));
+    const back = action === 'hide' ? 'unhide' : action === 'unhide' ? 'hide' : null;
+    toast(`${hit.length} songs updated.`, back ? () => run(() => Promise.all(hit.map((t) => trackCall(back, t.id)))) : undefined);
   }
 
   function newPromo() {
@@ -243,7 +339,15 @@ export default function AdminPage() {
   }
 
   async function deletePromo(promo: PromoRow) {
-    if (!window.confirm(`Delete the promo “${promo.title}”?`)) return;
+    if (
+      !(await confirm({
+        title: `Delete “${promo.title}”?`,
+        body: 'The promo is removed from the home page.',
+        ok: 'Delete',
+        danger: true,
+      }))
+    )
+      return;
     await post('/api/admin/promos', 'DELETE', { id: promo.id });
   }
 
@@ -284,34 +388,24 @@ export default function AdminPage() {
   const promos = (data?.items ?? []) as PromoRow[];
 
   return (
-    <main className="admin-page">
-      <nav className="admin-tabs" aria-label="Admin sections">
-        {tabs.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={tab === item.id ? 'admin-tab is-active' : 'admin-tab'}
-            aria-current={tab === item.id ? 'page' : undefined}
-            onClick={() => {
-              setTab(item.id);
-              setData(null);
-              setError('');
-              setPromoDraft(null);
-            }}
-          >
-            {item.label}
-          </button>
-        ))}
-      </nav>
+    <AdminShell tab={tab} onNavigate={go} openReports={openCount}>
       {error ? (
         <div className="admin-alert" role="alert">
           {error}
-          <button className="btn btn-secondary btn-sm" type="button" onClick={reload}>
+          <button className="ad-btn ad-sm" type="button" onClick={reload}>
             Try again
           </button>
         </div>
       ) : null}
-      {busy && !data ? <p className="text-2">Loading…</p> : null}
+      {busy && !data ? (
+        <div aria-busy="true" role="status">
+          <span className="ad-sr">Loading</span>
+          {[60, 72, 84, 96].map((w) => (
+            <div className="ad-skel" key={w} style={{ width: `${w}%` }} />
+          ))}
+        </div>
+      ) : null}
+      {tab === 'uploads' && jumped ? <UploadsAdmin onPublished={reload} /> : null}
 
       {tab === 'overview' && overview ? (
         <section aria-labelledby="admin-title">
@@ -363,7 +457,7 @@ export default function AdminPage() {
             <ul className="admin-attention">
               {overview.needsAttention.map((item) => (
                 <li key={item.id}>
-                  <button type="button" onClick={() => setTab('reports')}>
+                  <button type="button" onClick={() => go('reports')}>
                     {item.reason} · {new Date(item.created_at).toLocaleDateString()}
                   </button>
                 </li>
@@ -385,76 +479,76 @@ export default function AdminPage() {
       ) : null}
 
       {tab === 'reports' && data ? (
-        <section className="admin-workspace">
-          <div>
+        <section>
+          <div className="ad-head">
             <h1>Reports</h1>
-            <div className="admin-filters">
-              <select
-                aria-label="Filter reports by status"
-                onChange={(event) => {
-                  void api<{ items: Report[] }>(`/api/admin/reports?status=${event.target.value}`)
-                    .then(setData)
-                    .catch((cause) => setError(String(cause)));
-                }}
-              >
-                <option value="open">Open</option>
-                <option value="dismissed">Dismissed</option>
-                <option value="removed">Removed</option>
-              </select>
-              <select
-                aria-label="Filter reports by kind"
-                onChange={(event) => {
-                  void api<{ items: Report[] }>(`/api/admin/reports?kind=${event.target.value}`)
-                    .then(setData)
-                    .catch((cause) => setError(String(cause)));
-                }}
-              >
-                <option value="">All kinds</option>
-                <option value="song">Song report</option>
-                <option value="copyright">Copyright</option>
-              </select>
-            </div>
-            <div className="admin-table-wrap">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Song</th>
-                    <th>Reason</th>
-                    <th>Kind</th>
-                    <th>Date</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {reports.map((report) => (
-                    <tr key={report.id}>
-                      <td>
-                        <button
-                          type="button"
-                          className="admin-row-button"
-                          onClick={() => setSelectedReport(report)}
-                        >
-                          {report.tracks?.title ?? 'Song unavailable'}
-                          <small>{report.tracks?.artist ?? ''}</small>
-                        </button>
-                      </td>
-                      <td>{report.reason}</td>
-                      <td>{report.kind === 'copyright' ? 'Copyright' : 'Song'}</td>
-                      <td>{new Date(report.created_at).toLocaleDateString()}</td>
-                      <td>{report.status}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           </div>
+          <DataTable<Report>
+            label="reports"
+            rows={reports}
+            openId={selectedReport?.id}
+            onOpen={(id) => void guard(() => setSelectedReport(reports.find((r) => r.id === id) ?? null))}
+            search={(r) => `${r.reason} ${r.tracks?.title ?? ''} ${r.tracks?.artist ?? ''}`}
+            filters={[
+              {
+                key: 'status',
+                label: 'Status',
+                options: [['open', 'Open'], ['dismissed', 'Dismissed'], ['removed', 'Removed']],
+                test: (r, v) => r.status === v,
+              },
+              {
+                key: 'kind',
+                label: 'Kind',
+                options: [['song', 'Song report'], ['copyright', 'Copyright']],
+                test: (r, v) => r.kind === v,
+              },
+            ]}
+            bulk={[
+              {
+                label: 'Dismiss',
+                run: async (ids) => {
+                  if (!(await confirm({ title: `Dismiss ${ids.length} reports?`, body: 'They move to Dismissed.', ok: 'Dismiss' })))
+                    return;
+                  await run(() =>
+                    Promise.all(
+                      reports
+                        .filter((r) => ids.includes(r.id) && r.status === 'open')
+                        .map((r) => api('/api/admin/reports', { method: 'POST', body: { action: 'dismiss', reportId: r.id } })),
+                    ),
+                  );
+                },
+              },
+            ]}
+            empty="No reports. Nothing needs review."
+            cols={[
+              {
+                key: 'song',
+                label: 'Song',
+                sort: (r) => r.tracks?.title ?? '',
+                render: (r) => (
+                  <>
+                    {r.tracks?.title ?? 'Song unavailable'}
+                    <small>{r.tracks?.artist ?? ''}</small>
+                  </>
+                ),
+              },
+              { key: 'reason', label: 'Reason', sort: (r) => r.reason, render: (r) => r.reason },
+              { key: 'kind', label: 'Kind', hideSmall: true, sort: (r) => r.kind, render: (r) => (r.kind === 'copyright' ? 'Copyright' : 'Song') },
+              { key: 'date', label: 'Date', hideSmall: true, sort: (r) => r.created_at, render: (r) => new Date(r.created_at).toLocaleDateString() },
+              { key: 'status', label: 'Status', sort: (r) => r.status, render: (r) => <span className={`ad-chip ${r.status}`}>{r.status}</span> },
+            ]}
+          />
           {selectedReport ? (
-            <aside className="admin-review" aria-label="Report review">
-              <button className="admin-close" type="button" onClick={() => setSelectedReport(null)}>
-                Close
-              </button>
-              <h2>{selectedReport.tracks?.title ?? 'Song unavailable'}</h2>
-              <p>{selectedReport.tracks?.artist}</p>
+            <aside className="ad-drawer" role="dialog" aria-label="Report review">
+              <header>
+                <div>
+                  <h2>{selectedReport.tracks?.title ?? 'Song unavailable'}</h2>
+                  <span className="ad-mut">{selectedReport.tracks?.artist}</span>
+                </div>
+                <button className="ad-btn ad-sm" type="button" autoFocus onClick={() => setSelectedReport(null)}>
+                  Close
+                </button>
+              </header>
               <dl>
                 <dt>Reason</dt>
                 <dd>{selectedReport.reason}</dd>
@@ -476,30 +570,18 @@ export default function AdminPage() {
                 ) : null}
               </dl>
               {selectedReport.track_id ? (
-                <a href={`${SITE_URL}/t/${selectedReport.track_id}`} target="_blank" rel="noopener">
+                <a href={`${SITE_URL}/t/${selectedReport.track_id}`} target="_blank" rel="noreferrer">
                   Open song page
                 </a>
               ) : null}
-              <div className="admin-actions">
-                <button
-                  className="btn btn-secondary"
-                  type="button"
-                  onClick={() => void actOnReport('dismiss')}
-                >
+              <div className="ad-row" style={{ marginTop: 12 }}>
+                <button className="ad-btn" type="button" onClick={() => void actOnReport('dismiss')}>
                   Dismiss report
                 </button>
-                <button
-                  className="btn btn-secondary"
-                  type="button"
-                  onClick={() => void actOnReport('hide')}
-                >
+                <button className="ad-btn" type="button" onClick={() => void actOnReport('hide')}>
                   Hide track
                 </button>
-                <button
-                  className="btn btn-danger"
-                  type="button"
-                  onClick={() => void actOnReport('remove')}
-                >
+                <button className="ad-btn ad-danger" type="button" onClick={() => void actOnReport('remove')}>
                   Remove track
                 </button>
               </div>
@@ -509,130 +591,128 @@ export default function AdminPage() {
       ) : null}
 
       {tab === 'tracks' && data ? (
-        <section className="admin-workspace">
-          <div>
+        <section>
+          <div className="ad-head">
             <h1>Tracks</h1>
-            <div className="admin-table-wrap">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Song</th>
-                    <th>Language</th>
-                    <th>Status</th>
-                    <th>Plays</th>
-                    <th>File size</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tracks.map((track) => (
-                    <tr key={track.id}>
-                      <td>
-                        <button
-                          type="button"
-                          className="admin-row-button"
-                          onClick={() => setSelectedTrack(track)}
-                        >
-                          {track.title}
-                          <small>{track.artist}</small>
-                        </button>
-                      </td>
-                      <td>{track.language ?? '—'}</td>
-                      <td>{track.status}</td>
-                      <td>{fmt(track.plays)}</td>
-                      <td>
-                        {track.track_files?.reduce((n, item) => n + Number(item.size_bytes ?? 0), 0)
-                          ? size(
-                              track.track_files.reduce(
-                                (n, item) => n + Number(item.size_bytes ?? 0),
-                                0,
-                              ),
-                            )
-                          : '—'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <button className="ad-btn ad-primary" type="button" onClick={() => go('uploads')}>
+              Upload songs
+            </button>
           </div>
+          <DataTable<AdminTrack>
+            label="tracks"
+            rows={tracks}
+            openId={selectedTrack?.id}
+            onOpen={(id) => void guard(() => setSelectedTrack(tracks.find((t) => t.id === id) ?? null))}
+            search={(t) => `${t.title} ${t.artist} ${t.album ?? ''}`}
+            filters={[
+              {
+                key: 'status',
+                label: 'Status',
+                options: ['ready', 'processing', 'queued', 'failed', 'hidden'].map((x) => [x, x[0]!.toUpperCase() + x.slice(1)]),
+                test: (t, v) => t.status === v,
+              },
+              {
+                key: 'language',
+                label: 'Language',
+                options: [...new Set(tracks.map((t) => t.language).filter(Boolean))].map((x) => [x as string, x as string]),
+                test: (t, v) => t.language === v,
+              },
+            ]}
+            bulk={[
+              { label: 'Hide', run: (ids) => bulkTracks('hide', ids) },
+              { label: 'Unhide', run: (ids) => bulkTracks('unhide', ids) },
+              { label: 'Retry failed', run: (ids) => bulkTracks('retry', ids) },
+              { label: 'Remove', run: (ids) => bulkTracks('remove', ids) },
+            ]}
+            empty="No songs yet. Upload the first one."
+            cols={[
+              {
+                key: 'song',
+                label: 'Song',
+                sort: (t) => t.title,
+                render: (t) => (
+                  <>
+                    {t.title}
+                    <small>{t.artist}</small>
+                  </>
+                ),
+              },
+              { key: 'album', label: 'Album', hideSmall: true, sort: (t) => t.album ?? '', render: (t) => t.album ?? '—' },
+              { key: 'lang', label: 'Language', hideSmall: true, sort: (t) => t.language ?? '', render: (t) => t.language ?? '—' },
+              { key: 'status', label: 'Status', sort: (t) => t.status, render: (t) => <span className={`ad-chip ${t.status}`}>{t.status}</span> },
+              { key: 'plays', label: 'Plays', sort: (t) => t.plays, render: (t) => fmt(t.plays) },
+              {
+                key: 'size',
+                label: 'File size',
+                hideSmall: true,
+                sort: (t) => t.track_files?.reduce((n, f) => n + Number(f.size_bytes ?? 0), 0) ?? 0,
+                render: (t) => {
+                  const n = t.track_files?.reduce((a, f) => a + Number(f.size_bytes ?? 0), 0) ?? 0;
+                  return n ? `${fmt(n / 1024 ** 2)} MB` : '—';
+                },
+              },
+              { key: 'added', label: 'Added', hideSmall: true, sort: (t) => t.created_at, render: (t) => new Date(t.created_at).toLocaleDateString() },
+            ]}
+          />
           {selectedTrack ? (
-            <aside className="admin-review" aria-label="Track details">
-              <button className="admin-close" type="button" onClick={() => setSelectedTrack(null)}>
-                Close
-              </button>
-              <h2>{selectedTrack.title}</h2>
-              <p>
-                {selectedTrack.artist} · {selectedTrack.status} · {fmt(selectedTrack.plays)} plays
-              </p>
-              <TrackPreview key={selectedTrack.id} trackId={selectedTrack.id} />
-              <div className="admin-edit-fields">
-                <label>
-                  Title
-                  <input id="edit-title" defaultValue={selectedTrack.title} />
-                </label>
-                <label>
-                  Artist
-                  <input id="edit-artist" defaultValue={selectedTrack.artist} />
-                </label>
-                <label>
-                  Album
-                  <input id="edit-album" defaultValue={selectedTrack.album ?? ''} />
-                </label>
-                <label>
-                  Language
-                  <input id="edit-language" defaultValue={selectedTrack.language ?? ''} />
-                </label>
-                <label>
-                  Genre
-                  <input id="edit-genre" defaultValue={selectedTrack.genre ?? ''} />
-                </label>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => {
-                    const value = (id: string) =>
-                      (document.getElementById(id) as HTMLInputElement).value;
-                    void post('/api/admin/tracks', 'PATCH', {
-                      trackId: selectedTrack.id,
-                      title: value('edit-title'),
-                      artist: value('edit-artist'),
-                      album: value('edit-album') || null,
-                      language: value('edit-language') || null,
-                      genre: value('edit-genre') || null,
-                    });
-                  }}
-                >
-                  Save changes
+            <aside className="ad-drawer" role="dialog" aria-label="Track details">
+              <header>
+                <div>
+                  <h2>{selectedTrack.title}</h2>
+                  <span className="ad-mut">
+                    {selectedTrack.artist}, {selectedTrack.status}, {fmt(selectedTrack.plays)} plays
+                  </span>
+                </div>
+                <button className="ad-btn ad-sm" type="button" autoFocus onClick={() => void guard(() => setSelectedTrack(null))}>
+                  Close
                 </button>
-              </div>
-              <div className="admin-actions">
-                <button
-                  className="btn btn-secondary"
-                  type="button"
-                  onClick={() =>
-                    void actOnTrack(selectedTrack.status === 'hidden' ? 'unhide' : 'hide')
+              </header>
+              <TrackPreview key={selectedTrack.id} trackId={selectedTrack.id} />
+              {selectedTrack.error ? <p className="admin-alert">{selectedTrack.error}</p> : null}
+              <TrackEditor
+                key={selectedTrack.id}
+                onDirty={setDirty}
+                init={{
+                  title: selectedTrack.title,
+                  artist: selectedTrack.artist,
+                  album: selectedTrack.album ?? '',
+                  language: selectedTrack.language ?? '',
+                  genre: selectedTrack.genre ?? '',
+                }}
+                onSave={async (v) => {
+                  try {
+                    await api('/api/admin/tracks', {
+                      method: 'PATCH',
+                      body: {
+                        trackId: selectedTrack.id,
+                        title: v.title.trim(),
+                        artist: v.artist.trim(),
+                        album: v.album || null,
+                        language: v.language || null,
+                        genre: v.genre || null,
+                      },
+                    });
+                    toast('Saved.');
+                    setSelectedTrack({ ...selectedTrack, ...v, album: v.album || null, language: v.language || null, genre: v.genre || null });
+                    reload();
+                  } catch (cause) {
+                    setError(cause instanceof Error ? cause.message : 'Could not save.');
                   }
-                >
+                }}
+              />
+              <div className="ad-row" style={{ marginTop: 12 }}>
+                <button className="ad-btn" type="button" onClick={() => void actOnTrack(selectedTrack.status === 'hidden' ? 'unhide' : 'hide')}>
                   {selectedTrack.status === 'hidden' ? 'Unhide' : 'Hide'}
                 </button>
                 {selectedTrack.status === 'failed' ? (
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    onClick={() => void actOnTrack('retry')}
-                  >
+                  <button className="ad-btn" type="button" onClick={() => void actOnTrack('retry')}>
                     Retry processing
                   </button>
                 ) : null}
-                <button
-                  className="btn btn-danger"
-                  type="button"
-                  onClick={() => void actOnTrack('remove')}
-                >
+                <button className="ad-btn ad-danger" type="button" onClick={() => void actOnTrack('remove')}>
                   Remove
                 </button>
               </div>
-              {selectedTrack.error ? <p className="admin-alert">{selectedTrack.error}</p> : null}
             </aside>
           ) : null}
         </section>
@@ -863,7 +943,7 @@ export default function AdminPage() {
 
       {tab === 'emails' && data ? <EmailAdmin data={data} api={api} reload={reload} /> : null}
       {tab === 'usage' && data ? <UsageAdmin data={data} /> : null}
-    </main>
+    </AdminShell>
   );
 }
 
