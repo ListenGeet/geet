@@ -15,7 +15,9 @@ export type TrackFields = {
     music_director: string;
   };
 };
-const FIELDS: { k: keyof TrackFields; l: string; req?: boolean; max: number }[] = [
+type EditableTrackField = 'title' | 'artist' | 'album' | 'language' | 'genre';
+
+const FIELDS: { k: EditableTrackField; l: string; req?: boolean; max: number }[] = [
   { k: 'title', l: 'Title', req: true, max: 120 },
   { k: 'artist', l: 'Artist', req: true, max: 120 },
   { k: 'album', l: 'Album', max: 120 },
