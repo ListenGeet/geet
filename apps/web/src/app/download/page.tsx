@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { ANDROID_DOWNLOAD_URL } from '@geet/shared';
 
 export const metadata: Metadata = {
   title: 'Get Geet for Android',
@@ -26,7 +25,7 @@ type ReleaseDetails = {
 async function getReleaseDetails(): Promise<ReleaseDetails> {
   try {
     const releaseResponse = await fetch(
-      'https://api.github.com/repos/listengeet/geet/releases/tags/android-latest',
+      'https://api.github.com/repos/listengeet/geet/releases/latest',
       {
         headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Geet-Web' },
         next: { revalidate: 3600 },
@@ -72,7 +71,7 @@ export default async function DownloadPage() {
       <h1>Get Geet for Android</h1>
       <p>Geet for Android is available for Android devices.</p>
       <p>
-        <a className="btn btn-primary" href={ANDROID_DOWNLOAD_URL}>
+        <a className="btn btn-primary" href="/geet.apk">
           Download
         </a>
       </p>

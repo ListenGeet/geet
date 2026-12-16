@@ -45,9 +45,10 @@ change requires one.
 ## Native APK releases
 
 Use `.github/workflows/mobile-apk.yml` manually for native changes. It builds the `release` profile
-with EAS and uploads `geet.apk` to the stable GitHub Release:
+with EAS and uploads `geet.apk` to a uniquely tagged GitHub Release. The workflow uploads assets
+while the release is a draft, then publishes it and marks it latest:
 
-<https://github.com/listengeet/geet/releases/download/android-latest/geet.apk>
+<https://github.com/listengeet/geet/releases/latest/download/geet.apk>
 
 Before a native release, bump the app version because it is also the OTA runtime version:
 
@@ -70,5 +71,6 @@ changes. EAS manages Android `versionCode` remotely.
 | App config or API calls are missing values | Check the public Actions secrets and `PUSH_ENABLED` variable; no values should be committed to the repo. |
 | Native change is missing after OTA | OTA cannot change native code. Bump `VERSION` and run the manual APK workflow. |
 
-The website's `/download` page and the Android app documentation link to the stable APK. Publish a
-new native build to the same `android-latest` release to keep that URL unchanged.
+The website's `/download` page, `/geet.apk` redirect, and Android app documentation use GitHub's
+latest-release download URL. Each native build gets a unique release tag because published releases
+are immutable.

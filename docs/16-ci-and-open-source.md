@@ -29,7 +29,7 @@
 | `keepalive.yml` | daily | Pings the API's keepalive and health endpoints so free Supabase never pauses | Runs for **production and dev**; guarded for forks; uses GitHub Environments for secrets |
 | `backup.yml` | weekly, manual | Exports catalog and config | **Encrypted** with AES-256 before upload; guarded for forks |
 | `mobile-update.yml` | matching app/shared/lockfile changes pushed to `main`, or manual | Tests the mobile workspace and publishes an EAS OTA update to `production` | Requires `EXPO_TOKEN` and public Expo environment secrets |
-| `mobile-apk.yml` | manual only | Builds a native Android APK with EAS and uploads `geet.apk` to the stable `android-latest` release | Use for native changes; EAS manages signing |
+| `mobile-apk.yml` | manual only | Builds a native Android APK with EAS, uploads it to a uniquely tagged draft release, then publishes it as latest | Use for native changes; EAS manages signing |
 | `dependabot.yml` | weekly | npm updates for the root and mobile workspace, plus GitHub Actions updates | No Gradle ecosystem |
 
 ### Why the backup had to change

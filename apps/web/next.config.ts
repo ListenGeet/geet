@@ -20,7 +20,7 @@ const config: NextConfig = {
     return [
       {
         source: '/geet.apk',
-        destination: 'https://github.com/listengeet/geet/releases/download/android-latest/geet.apk',
+        destination: 'https://github.com/listengeet/geet/releases/latest/download/geet.apk',
         permanent: false,
       },
     ];

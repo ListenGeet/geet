@@ -54,7 +54,7 @@ and splash image in `apps/mobile/assets` for native packaging.
 The Android client is an npm workspace (`@geet/mobile`) and uses Expo Application Services (EAS)
 for OTA updates and native APK builds. Matching mobile/shared changes pushed to `main` publish an
 update to the `production` branch; native changes use the manual `mobile-apk.yml` workflow and
-replace `https://github.com/listengeet/geet/releases/download/android-latest/geet.apk`. EAS holds
+replace `https://github.com/listengeet/geet/releases/latest/download/geet.apk`. EAS holds
 the Android signing credentials; CI does not set up the Android SDK or build native projects.
 
 | Environment | Web | API | Branch | Supabase | Bucket | Clerk |
