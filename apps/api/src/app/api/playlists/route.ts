@@ -17,15 +17,21 @@ export const GET = withUser(async (request, { profile }) => {
     .eq('owner_id', profile.id)
     .order('updated_at', { ascending: false });
   if (error) throw new Error(`playlists: ${error.message}`);
-  const items = (
-    (data ?? []) as unknown as { id: string; playlist_tracks: { tracks: TrackRow | null }[] }[]
-  ).map((item) => ({
-    ...item,
-    playlist_tracks: (item.playlist_tracks ?? []).map((row) => ({
-      ...row,
-      tracks: row.tracks ? toTrackDto(row.tracks) : null,
+  const rows = (data ?? []) as unknown as {
+    id: string;
+    playlist_tracks: { tracks: TrackRow | null }[];
+  }[];
+  const items = await Promise.all(
+    rows.map(async (item) => ({
+      ...item,
+      playlist_tracks: await Promise.all(
+        (item.playlist_tracks ?? []).map(async (row) => ({
+          ...row,
+          tracks: row.tracks ? await toTrackDto(row.tracks) : null,
+        })),
+      ),
     })),
-  }));
+  );
   return ok(request, { items });
 });
 

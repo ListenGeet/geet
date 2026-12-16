@@ -8,6 +8,12 @@ export type TrackFields = {
   album: string;
   language: string;
   genre: string;
+  credits: {
+    composer: string;
+    lyricist: string;
+    producer: string;
+    music_director: string;
+  };
 };
 const FIELDS: { k: keyof TrackFields; l: string; req?: boolean; max: number }[] = [
   { k: 'title', l: 'Title', req: true, max: 120 },
@@ -69,6 +75,23 @@ export function TrackEditor({
           <span className="ad-err" id={`te-${f.k}-e`} role="alert">
             {err(f)}
           </span>
+        </div>
+      ))}
+      {(
+        [
+          ['composer', 'Composer'],
+          ['lyricist', 'Lyricist'],
+          ['producer', 'Producer'],
+          ['music_director', 'Music director'],
+        ] as const
+      ).map(([key, label]) => (
+        <div className="ad-fld" key={key}>
+          <label htmlFor={`te-${key}`}>{label}</label>
+          <input
+            id={`te-${key}`}
+            value={v.credits[key]}
+            onChange={(e) => setV({ ...v, credits: { ...v.credits, [key]: e.target.value } })}
+          />
         </div>
       ))}
       <button type="submit" className="ad-btn ad-primary" disabled={!dirty}>

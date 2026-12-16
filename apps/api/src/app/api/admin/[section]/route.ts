@@ -10,7 +10,13 @@ import { randomUUID } from 'node:crypto';
 import { preflight } from '@/lib/cors';
 import { withUser } from '@/lib/route';
 import { after } from 'next/server';
-import { fetchArtistImagesForCredits } from '@/lib/artist-image';
+import { maybeFetchArtistImagesForCredits } from '@/lib/artist-image';
+import {
+  EXTRA_CREDIT_ROLES,
+  isCreditFields,
+  replaceExtraCredits,
+  type CreditFields,
+} from '@/lib/track-credits';
 
 export const dynamic = 'force-dynamic';
 type Params = { params: Promise<{ section: string }> };
@@ -187,7 +193,46 @@ export const GET = withUser(
         .order('created_at', { ascending: false })
         .limit(100);
       if (error) throw new Error(`admin tracks: ${error.message}`);
-      return ok(request, { items: data ?? [] });
+      const tracks = data ?? [];
+      const trackIds = tracks.map((track) => track.id);
+      const { data: creditRows, error: creditsError } = trackIds.length
+        ? await db()
+            .from('track_credits')
+            .select('track_id,artist_id,role,position')
+            .in('track_id', trackIds)
+            .in('role', EXTRA_CREDIT_ROLES)
+            .order('position')
+        : { data: [], error: null };
+      if (creditsError) throw new Error(`admin track credits: ${creditsError.message}`);
+      const artistIds = [...new Set((creditRows ?? []).map((credit) => credit.artist_id))];
+      const { data: artists, error: artistsError } = artistIds.length
+        ? await db().from('artists').select('id,name').in('id', artistIds)
+        : { data: [], error: null };
+      if (artistsError) throw new Error(`admin credit artists: ${artistsError.message}`);
+      const names = new Map((artists ?? []).map((artist) => [artist.id, artist.name]));
+      const fieldsByTrack = new Map<string, CreditFields>();
+      for (const track of tracks) {
+        fieldsByTrack.set(track.id, {
+          composer: '',
+          lyricist: '',
+          producer: '',
+          music_director: '',
+        });
+      }
+      for (const credit of creditRows ?? []) {
+        const fields = fieldsByTrack.get(credit.track_id);
+        const name = names.get(credit.artist_id);
+        const role = EXTRA_CREDIT_ROLES.find((candidate) => candidate === credit.role);
+        if (!fields || !name || !role) continue;
+        const current = fields[role];
+        fields[role] = current ? `${current}, ${name}` : name;
+      }
+      return ok(request, {
+        items: tracks.map((track) => ({
+          ...track,
+          credits: fieldsByTrack.get(track.id),
+        })),
+      });
     }
     if (section === 'promos') {
       const { data, error } = await db()
@@ -543,7 +588,7 @@ export const PATCH = withUser(
               console.error('[api] artist image track lookup failed:', trackError.message);
               return;
             }
-            if (track?.artist) await fetchArtistImagesForCredits(track.artist);
+            if (track?.artist) await maybeFetchArtistImagesForCredits(track.artist);
           });
         }
         await audit(
@@ -555,14 +600,22 @@ export const PATCH = withUser(
         return ok(request, { saved: true });
       }
       const allowed = ['title', 'artist', 'album', 'language', 'genre', 'translit'];
+      if (body.credits !== undefined && !isCreditFields(body.credits))
+        return fail(request, 'invalid', 'Check the track credits.');
       const update = Object.fromEntries(
         Object.entries(body).filter(([key]) => allowed.includes(key)),
       );
-      if (!Object.keys(update).length)
+      if (!Object.keys(update).length && body.credits === undefined)
         return fail(request, 'invalid', 'Choose track details to edit.');
-      const { error } = await db().from('tracks').update(update).eq('id', body.trackId);
-      if (error) throw new Error(`track edit: ${error.message}`);
-      await audit(profile.id, 'edit_track', 'track', body.trackId, Object.keys(update));
+      if (Object.keys(update).length) {
+        const { error } = await db().from('tracks').update(update).eq('id', body.trackId);
+        if (error) throw new Error(`track edit: ${error.message}`);
+      }
+      if (body.credits !== undefined) await replaceExtraCredits(body.trackId, body.credits);
+      await audit(profile.id, 'edit_track', 'track', body.trackId, [
+        ...Object.keys(update),
+        ...(body.credits !== undefined ? ['credits'] : []),
+      ]);
       return ok(request, { saved: true });
     }
     if (section === 'promos') {

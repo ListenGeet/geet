@@ -2,6 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 import { fetchArtistImage, artistImageKey } from '../apps/api/src/lib/artist-image.ts';
 
 const args = process.argv.slice(2);
+if (process.env.ARTIST_IMAGE_AUTOFETCH !== 'true')
+  throw new Error('Set ARTIST_IMAGE_AUTOFETCH=true to run the artist image backfill');
 const dryRun = args.includes('--dry-run');
 const force = args.includes('--force-recheck');
 let limit = Infinity;

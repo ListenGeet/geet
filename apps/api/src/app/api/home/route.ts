@@ -5,7 +5,7 @@ import { preflight } from '@/lib/cors';
 import { authenticate } from '@/lib/auth';
 import { loadOrCreateProfile } from '@/lib/me';
 import { db } from '@/lib/db';
-import { toTrackDto, type TrackRow } from '@/lib/catalogue';
+import { toTrackDtos, type TrackDto, type TrackRow } from '@/lib/catalogue';
 import { storage } from '@/lib/storage';
 import { coverKey, mediaUrl } from '@geet/shared';
 
@@ -58,9 +58,14 @@ export async function GET(request: Request) {
     );
     const promos = promoLinks.filter((promo): promo is NonNullable<typeof promo> => promo !== null);
     let personalized = false;
-    let jumpBack: ReturnType<typeof toTrackDto>[] = [];
-    let dailyMixes: { id: string; name: string; tracks: ReturnType<typeof toTrackDto>[] }[] = [];
-    let artistsYouLike: { artist: string; artistKey: string; coverUrl: string }[] = [];
+    let jumpBack: TrackDto[] = [];
+    let dailyMixes: { id: string; name: string; tracks: TrackDto[] }[] = [];
+    let artistsYouLike: {
+      artist: string;
+      artistKey: string;
+      artistId: string;
+      coverUrl: string;
+    }[] = [];
     if (caller) {
       const profile = await loadOrCreateProfile(caller.sub);
       const client = db();
@@ -98,22 +103,25 @@ export async function GET(request: Request) {
         tracks: TrackRow | null;
       }[])
         if (item.tracks && !unique.has(item.track_id)) unique.set(item.track_id, item.tracks);
-      jumpBack = [...unique.values()].slice(0, 6).map(toTrackDto);
+      jumpBack = await toTrackDtos([...unique.values()].slice(0, 6));
       const candidateMixes = (mixes ?? []) as unknown as {
         id: string;
         name: string;
         kind: string;
         playlist_tracks: { position: number; tracks: TrackRow | null }[];
       }[];
-      dailyMixes = candidateMixes
-        .map((mix) => ({
-          id: mix.id,
-          name: mix.name,
-          tracks: [...(mix.playlist_tracks ?? [])]
+      dailyMixes = await Promise.all(
+        candidateMixes.map(async (mix) => {
+          const tracks = [...(mix.playlist_tracks ?? [])]
             .sort((a, b) => a.position - b.position)
-            .flatMap((item) => (item.tracks ? [toTrackDto(item.tracks)] : [])),
-        }))
-        .filter((mix) => mix.tracks.length);
+            .flatMap((item) => (item.tracks ? [item.tracks] : []));
+          return {
+            id: mix.id,
+            name: mix.name,
+            tracks: await toTrackDtos(tracks),
+          };
+        }),
+      );
       const artistMap = new Map<string, { artist: string; artistKey: string; coverUrl: string }>();
       for (const row of (favs ?? []) as unknown as { tracks: TrackRow | null }[]) {
         const t = row.tracks;
@@ -133,7 +141,20 @@ export async function GET(request: Request) {
             coverUrl: 'https://cdn.listengeet.com/illustrations/cover-fallback.svg',
           });
       }
-      artistsYouLike = [...artistMap.values()].slice(0, 12);
+      const { data: artistRows, error: artistsError } = artistMap.size
+        ? await db()
+            .from('artists')
+            .select('id,key')
+            .in('key', [...artistMap.keys()])
+        : { data: [], error: null };
+      if (artistsError) throw new Error(`home favourite artists: ${artistsError.message}`);
+      const artistIds = new Map((artistRows ?? []).map((artist) => [artist.key, artist.id]));
+      artistsYouLike = [...artistMap.entries()]
+        .flatMap(([artistKey, artist]) => {
+          const artistId = artistIds.get(artistKey);
+          return artistId ? [{ ...artist, artistId }] : [];
+        })
+        .slice(0, 12);
       personalized = true;
     }
     return ok(request, {

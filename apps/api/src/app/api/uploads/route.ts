@@ -6,6 +6,7 @@ import { preflight } from '@/lib/cors';
 import { db } from '@/lib/db';
 import { romanizeIndic } from '@geet/shared';
 import { normalizeLyrics } from '@/lib/lyrics';
+import { isCreditFields } from '@/lib/track-credits';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +30,7 @@ export const POST = withUser(async (request, { profile }) => {
     !body.artist.trim() ||
     body.artist.length > 120 ||
     (body.album !== undefined && (typeof body.album !== 'string' || body.album.length > 120)) ||
+    (body.credits !== undefined && !isCreditFields(body.credits)) ||
     (body.sourceSha256 !== undefined &&
       (typeof body.sourceSha256 !== 'string' || !/^[0-9a-f]{64}$/.test(body.sourceSha256))) ||
     (body.lyrics !== undefined && (typeof body.lyrics !== 'string' || body.lyrics.length > 30_000))
@@ -78,6 +80,7 @@ export const POST = withUser(async (request, { profile }) => {
       translit: romanizeIndic(body.title.trim()) ?? undefined,
       sourceSha256: body.sourceSha256 as string | undefined,
       lyrics: uploaderLyrics,
+      credits: isCreditFields(body.credits) ? body.credits : undefined,
     });
     await bumpUsage(profile.id, 'uploads');
     return ok(

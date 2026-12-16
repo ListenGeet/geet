@@ -43,7 +43,7 @@
     >
       <ArtistCards
         artists={data.artists.map((artist) => ({
-          key: artist.key,
+          id: artist.id,
           artist: artist.name,
           coverUrl: artist.coverUrl,
         }))}

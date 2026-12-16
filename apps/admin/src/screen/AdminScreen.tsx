@@ -38,6 +38,12 @@ type AdminTrack = {
   error: string | null;
   created_at: string;
   track_files: { kind: string; size_bytes: number | null }[];
+  credits: {
+    composer: string;
+    lyricist: string;
+    producer: string;
+    music_director: string;
+  };
 };
 type PromoRow = Promo & {
   image_path: string;
@@ -678,6 +684,7 @@ function AdminPageInner() {
                   album: selectedTrack.album ?? '',
                   language: selectedTrack.language ?? '',
                   genre: selectedTrack.genre ?? '',
+                  credits: selectedTrack.credits,
                 }}
                 onSave={async (v) => {
                   try {
@@ -690,10 +697,17 @@ function AdminPageInner() {
                         album: v.album || null,
                         language: v.language || null,
                         genre: v.genre || null,
+                        credits: v.credits,
                       },
                     });
                     toast('Saved.');
-                    setSelectedTrack({ ...selectedTrack, ...v, album: v.album || null, language: v.language || null, genre: v.genre || null });
+                    setSelectedTrack({
+                      ...selectedTrack,
+                      ...v,
+                      album: v.album || null,
+                      language: v.language || null,
+                      genre: v.genre || null,
+                    });
                     reload();
                   } catch (cause) {
                     setError(cause instanceof Error ? cause.message : 'Could not save.');

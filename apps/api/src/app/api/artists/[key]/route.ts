@@ -10,8 +10,8 @@ export async function GET(request: Request, { params }: Params) {
   try {
     const blocked = await limited(request, `ip:${clientIp(request)}:artist`, 60, 60);
     if (blocked) return blocked;
-    const { key } = await params;
-    const artist = await artistPage(decodeURIComponent(key));
+    const { key: idOrKey } = await params;
+    const artist = await artistPage(idOrKey);
     if (!artist) return fail(request, 'not_found', "We don't have that artist.");
     return ok(request, artist);
   } catch (error) {

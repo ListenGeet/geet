@@ -72,8 +72,8 @@ export default function AlbumScreen() {
                   accessibilityRole="link"
                   onPress={() =>
                     router.push({
-                      pathname: '/artist/[key]',
-                      params: { key: data.artist.normalize('NFKC').toLocaleLowerCase('en') },
+                      pathname: '/artist/[id]',
+                      params: { id: data.tracks[0]?.artists?.[0]?.id ?? data.artist },
                     })
                   }
                 >

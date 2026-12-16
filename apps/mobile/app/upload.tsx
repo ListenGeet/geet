@@ -35,6 +35,10 @@ interface Picked {
   title: string;
   artist: string;
   album: string;
+  composer: string;
+  lyricist: string;
+  producer: string;
+  music_director: string;
 }
 
 function Field({
@@ -116,6 +120,10 @@ export default function UploadScreen() {
       title: titleFromFilename(asset.name),
       artist: '',
       album: '',
+      composer: '',
+      lyricist: '',
+      producer: '',
+      music_director: '',
     });
   };
 
@@ -134,6 +142,12 @@ export default function UploadScreen() {
         title: limitField(picked.title),
         artist: limitField(picked.artist),
         ...(picked.album.trim() ? { album: limitField(picked.album) } : {}),
+        credits: {
+          composer: limitField(picked.composer),
+          lyricist: limitField(picked.lyricist),
+          producer: limitField(picked.producer),
+          music_director: limitField(picked.music_director),
+        },
       });
       if (created.duplicate) {
         setMessage(t('up.duplicate'));
@@ -265,6 +279,26 @@ export default function UploadScreen() {
                 label={t('up.album')}
                 value={picked.album}
                 onChangeText={(v) => setPicked({ ...picked, album: v })}
+              />
+              <Field
+                label="Composer (optional)"
+                value={picked.composer}
+                onChangeText={(v) => setPicked({ ...picked, composer: v })}
+              />
+              <Field
+                label="Lyricist (optional)"
+                value={picked.lyricist}
+                onChangeText={(v) => setPicked({ ...picked, lyricist: v })}
+              />
+              <Field
+                label="Producer (optional)"
+                value={picked.producer}
+                onChangeText={(v) => setPicked({ ...picked, producer: v })}
+              />
+              <Field
+                label="Music director (optional)"
+                value={picked.music_director}
+                onChangeText={(v) => setPicked({ ...picked, music_director: v })}
               />
               <Button label={t('up.start')} loading={busy} onPress={() => void run()} />
               <Button

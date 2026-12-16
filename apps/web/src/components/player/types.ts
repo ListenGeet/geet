@@ -1,7 +1,12 @@
+import type { ArtistRef, TrackCredit } from '@geet/shared';
+
 export interface Track {
   id: string;
   title: string;
   artist: string;
+  artists?: ArtistRef[];
+  credits?: TrackCredit[];
+  hasLyrics?: boolean;
   album?: string | null;
   language?: string | null;
   genre?: string | null;

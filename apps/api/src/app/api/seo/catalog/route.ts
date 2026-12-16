@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     }
     const { data, count, error } = await db()
       .from('tracks')
-      .select('id,artist_key,album,artist,created_at', { count: 'exact' })
+      .select('id,artist_key,artist_keys,album,artist,created_at', { count: 'exact' })
       .eq('status', 'ready')
       .order('id')
       .range(rawPage * PAGE_SIZE, rawPage * PAGE_SIZE + PAGE_SIZE - 1);
@@ -26,12 +26,24 @@ export async function GET(request: Request) {
     const tracks = (data ?? []).map((row) => ({ id: row.id, lastModified: row.created_at }));
     const artistDates = new Map<string, string>();
     for (const row of data ?? []) {
-      if (row.artist_key && row.created_at) {
-        const previous = artistDates.get(row.artist_key);
-        if (!previous || row.created_at > previous) artistDates.set(row.artist_key, row.created_at);
+      for (const key of row.artist_keys ?? (row.artist_key ? [row.artist_key] : [])) {
+        if (key && row.created_at) {
+          const previous = artistDates.get(key);
+          if (!previous || row.created_at > previous) artistDates.set(key, row.created_at);
+        }
       }
     }
-    const artists = [...artistDates].map(([key, lastModified]) => ({ key, lastModified }));
+    const { data: artistRows, error: artistsError } = artistDates.size
+      ? await db()
+          .from('artists')
+          .select('id,key')
+          .in('key', [...artistDates.keys()])
+      : { data: [], error: null };
+    if (artistsError) throw new Error(`sitemap artists: ${artistsError.message}`);
+    const artists = (artistRows ?? []).flatMap((artist) => {
+      const lastModified = artistDates.get(artist.key);
+      return lastModified ? [{ id: artist.id, key: artist.key, lastModified }] : [];
+    });
     const albumDates = new Map<string, { album: string; artist: string; lastModified: string }>();
     for (const row of data ?? []) {
       if (!row.album?.trim() || !row.artist?.trim() || !row.created_at) continue;

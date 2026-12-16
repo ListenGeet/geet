@@ -180,6 +180,7 @@ export default function Home() {
                   artists={topArtists.data.items.map((item) => ({
                     artist: item.artist,
                     artistKey: item.artistKey,
+                    artistId: item.artistId,
                     coverUrl: item.coverUrl ?? item.imageUrl ?? undefined,
                     imageUrl: item.imageUrl,
                     plays: item.plays,

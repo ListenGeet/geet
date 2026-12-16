@@ -21,15 +21,15 @@ import { toast } from '@/components/Toast';
 
 /** Artist page (doc 04): header, play button, songs by popularity. */
 export default function ArtistScreen() {
-  const { key } = useLocalSearchParams<{ key: string }>();
+  const { id } = useLocalSearchParams<{ id: string }>();
   const { api } = useSession();
   const { t } = useLocale();
   const router = useRouter();
   const { playTrack } = usePlayerActions();
   const query = useQuery({
-    queryKey: ['artist', key],
-    queryFn: () => catalogueApi(api).artist(String(key)),
-    enabled: !!key,
+    queryKey: ['artist', id],
+    queryFn: () => catalogueApi(api).artist(String(id)),
+    enabled: !!id,
     retry: (count, err) => !(err instanceof ApiError && err.status === 404) && count < 1,
   });
   const data = query.data;

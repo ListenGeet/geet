@@ -185,11 +185,10 @@ export function TrackMenuHost() {
               icon={User}
               label={t('menu.goToArtist')}
               onPress={() => {
-                const first = track.artist.split(',')[0]?.trim() ?? track.artist;
                 close();
                 router.push({
-                  pathname: '/artist/[key]',
-                  params: { key: first.normalize('NFKC').toLocaleLowerCase('en') },
+                  pathname: '/artist/[id]',
+                  params: { id: track.artists?.[0]?.id ?? track.artist },
                 });
               }}
             />

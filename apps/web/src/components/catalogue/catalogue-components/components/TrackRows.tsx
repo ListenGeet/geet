@@ -42,7 +42,11 @@ export function TrackRows({
                 <strong>{track.title}</strong>
               </button>
               <small>
-                <Link href={`/artist/${encodeURIComponent(track.artist)}`}>{track.artist}</Link>
+                <Link
+                  href={`/artist/${encodeURIComponent(track.artists?.[0]?.id ?? track.artist)}`}
+                >
+                  {track.artist}
+                </Link>
                 {player.isPreview && player.track?.id === track.id ? ' · Preview' : ''}
               </small>
             </span>

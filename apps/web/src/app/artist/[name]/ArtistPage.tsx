@@ -14,6 +14,7 @@ import type { ArtistImageCredit } from '@geet/shared';
 import { callApi } from '@/lib/api';
 
 type ArtistData = {
+  id: string;
   name: string;
   imageUrl?: string | null;
   imageCredit?: ArtistImageCredit | null;

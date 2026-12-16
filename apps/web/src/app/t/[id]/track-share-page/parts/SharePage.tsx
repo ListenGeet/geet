@@ -13,7 +13,10 @@
     }}
   />
   <h1>{track.title}</h1>
-  <Link className="share-artist" href={`/artist/${encodeURIComponent(track.artist)}`}>
+  <Link
+    className="share-artist"
+    href={`/artist/${encodeURIComponent(track.artists?.[0]?.id ?? track.artist)}`}
+  >
     {track.artist}
   </Link>
   <div className="track-meta-chips">

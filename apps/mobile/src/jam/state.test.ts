@@ -24,7 +24,17 @@ const jam = (over: Partial<JamSnapshot> = {}): JamSnapshot => ({
   endedAt: null,
   members: [],
   queue: [],
-  currentTrack: { id: 't1', title: 'One', artist: 'A', durationMs: 1, waveform: [], coverUrl: '' },
+  currentTrack: {
+    id: 't1',
+    title: 'One',
+    artist: 'A',
+    artists: [],
+    credits: [],
+    hasLyrics: false,
+    durationMs: 1,
+    waveform: [],
+    coverUrl: '',
+  },
   serverNow: 0,
   ...over,
 });

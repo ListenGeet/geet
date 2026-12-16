@@ -39,6 +39,7 @@ vi.mock('@/lib/storage', () => ({
 import {
   artistImageKey,
   fetchArtistImage,
+  maybeFetchArtistImagesForCredits,
   resetArtistImageRateLimiterForTests,
 } from './artist-image';
 
@@ -202,6 +203,7 @@ describe('fetchArtistImage', () => {
     state.fetch.mockReset();
     state.db.mockImplementation(() => ({ from: query }));
     process.env.WIKIMEDIA_CONTACT = 'test@example.com';
+    delete process.env.ARTIST_IMAGE_AUTOFETCH;
     resetArtistImageRateLimiterForTests();
     setupFetch();
   });
@@ -314,6 +316,14 @@ describe('fetchArtistImage', () => {
     expect(state.fetch).not.toHaveBeenCalled();
     expect(state.images.get('name')).toMatchObject({ source: 'admin', version: 4 });
     expect(state.stored).toHaveLength(0);
+  });
+
+  it('does not fetch artist images when automatic fetching is disabled', async () => {
+    process.env.ARTIST_IMAGE_AUTOFETCH = 'false';
+    await maybeFetchArtistImagesForCredits('Name');
+    expect(state.fetch).not.toHaveBeenCalled();
+    expect(state.images.size).toBe(0);
+    expect(state.checks.size).toBe(0);
   });
 
   it("accepts thumbnails served from Wikimedia's thumbnail host", async () => {

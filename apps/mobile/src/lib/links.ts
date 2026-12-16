@@ -63,7 +63,7 @@ export function routeForWebPath(input: string): AppHref | null {
 /** Share URLs are the same web URLs the web app produces. */
 export const shareUrl = {
   track: (id: string) => `${WEB_ORIGIN}/t/${id}`,
-  artist: (key: string) => `${WEB_ORIGIN}/artist/${encodeURIComponent(key)}`,
+  artist: (id: string) => `${WEB_ORIGIN}/artist/${encodeURIComponent(id)}`,
   playlist: (id: string) => `${WEB_ORIGIN}/playlist/${id}`,
   album: (slug: string) => `${WEB_ORIGIN}/album/${encodeURIComponent(slug)}`,
   user: (username: string) => `${WEB_ORIGIN}/u/${encodeURIComponent(username)}`,

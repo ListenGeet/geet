@@ -14,7 +14,7 @@ export function ArtistCards({ artists }: { artists: ArtistCard[] }) {
       horizontal
       showsHorizontalScrollIndicator={false}
       data={artists}
-      keyExtractor={(a) => a.artistKey}
+      keyExtractor={(a) => a.artistId}
       contentContainerStyle={{ paddingHorizontal: layout.gutter, gap: 12 }}
       renderItem={({ item }) => (
         <CoverCard
@@ -22,9 +22,7 @@ export function ArtistCards({ artists }: { artists: ArtistCard[] }) {
           title={item.artist}
           subtitle={t('artist.label')}
           coverUrl={item.imageUrl ?? item.coverUrl}
-          onPress={() =>
-            router.push({ pathname: '/artist/[key]', params: { key: item.artistKey } })
-          }
+          onPress={() => router.push({ pathname: '/artist/[id]', params: { id: item.artistId } })}
         />
       )}
     />

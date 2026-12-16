@@ -4,7 +4,9 @@
   <div className="fullplayer-title">
     <div>
       <h2>{track.title}</h2>
-      <Link href={`/artist/${encodeURIComponent(track.artist)}`}>{track.artist}</Link>
+      <Link href={`/artist/${encodeURIComponent(track.artists?.[0]?.id ?? track.artist)}`}>
+        {track.artist}
+      </Link>
     </div>
     <FavoriteButton track={track} onGuestClick={() => player.openGate('favourite')} />
   </div>

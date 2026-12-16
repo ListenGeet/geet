@@ -35,6 +35,12 @@ type UploadRow = {
   error: string | null;
   created_at: string;
 };
+type CreditFields = {
+  composer: string;
+  lyricist: string;
+  producer: string;
+  music_director: string;
+};
 
 export default function UploadPage() {
   const { api, me, status } = useMe();
@@ -43,6 +49,10 @@ export default function UploadPage() {
   const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
   const [album, setAlbum] = useState('');
+  const [composer, setComposer] = useState('');
+  const [lyricist, setLyricist] = useState('');
+  const [producer, setProducer] = useState('');
+  const [musicDirector, setMusicDirector] = useState('');
   const [rightsConfirmed, setRightsConfirmed] = useState(false);
   const [message, setMessage] = useState('Choose a song to upload.');
   const [busy, setBusy] = useState(false);
@@ -87,6 +97,10 @@ export default function UploadPage() {
     setCoverUnavailable(false);
     setArtist('');
     setAlbum('');
+    setComposer('');
+    setLyricist('');
+    setProducer('');
+    setMusicDirector('');
     setReadingTags(Boolean(selected));
     if (!selected) {
       setTitle('');
@@ -111,6 +125,9 @@ export default function UploadPage() {
         ),
       );
       setAlbum(limitField(metadata.common.album ?? ''));
+      setComposer(limitField(metadata.common.composer?.join(', ') ?? ''));
+      setLyricist(limitField(metadata.common.lyricist?.join(', ') ?? ''));
+      setProducer(limitField(metadata.common.producer?.join(', ') ?? ''));
       setMessage('Song details loaded where available. Review them before uploading.');
     } catch {
       if (request !== metadataRequest.current) return;
@@ -122,7 +139,7 @@ export default function UploadPage() {
 
   async function uploadOne(
     selected: File,
-    details: { title: string; artist: string; album: string },
+    details: { title: string; artist: string; album: string; credits: Partial<CreditFields> },
   ) {
     const digest = new Uint8Array(
       await crypto.subtle.digest('SHA-256', await selected.arrayBuffer()),
@@ -141,6 +158,7 @@ export default function UploadPage() {
             title: details.title,
             artist: details.artist,
             ...(details.album ? { album: details.album } : {}),
+            ...(Object.values(details.credits).some(Boolean) ? { credits: details.credits } : {}),
           },
         });
         break;
@@ -245,7 +263,17 @@ export default function UploadPage() {
     try {
       for (let index = 0; index < batch.length; index++) {
         const selected = batch[index]!;
-        let details = { title: title.trim(), artist: artist.trim(), album: album.trim() };
+        let details = {
+          title: title.trim(),
+          artist: artist.trim(),
+          album: album.trim(),
+          credits: {
+            composer: composer.trim(),
+            lyricist: lyricist.trim(),
+            producer: producer.trim(),
+            music_director: musicDirector.trim(),
+          },
+        };
         if (selected !== file) {
           try {
             const metadata = await parseBlob(selected, { skipCovers: true });
@@ -255,9 +283,25 @@ export default function UploadPage() {
                 metadata.common.artist || metadata.common.artists?.join(', ') || '',
               ),
               album: limitField(metadata.common.album ?? ''),
+              credits: {
+                composer: limitField(metadata.common.composer?.join(', ') ?? ''),
+                lyricist: limitField(metadata.common.lyricist?.join(', ') ?? ''),
+                producer: limitField(metadata.common.producer?.join(', ') ?? ''),
+                music_director: '',
+              },
             };
           } catch {
-            details = { title: titleFromFilename(selected.name), artist: '', album: '' };
+            details = {
+              title: titleFromFilename(selected.name),
+              artist: '',
+              album: '',
+              credits: {
+                composer: '',
+                lyricist: '',
+                producer: '',
+                music_director: '',
+              },
+            };
           }
         }
         if (!details.title || !details.artist) {
@@ -347,6 +391,42 @@ export default function UploadPage() {
             disabled={busy || readingTags}
             value={album}
             onChange={(event) => setAlbum(event.target.value)}
+          />
+        </label>
+        <label className="field">
+          <span className="field-label">Composer (optional)</span>
+          <input
+            maxLength={120}
+            disabled={busy || readingTags}
+            value={composer}
+            onChange={(event) => setComposer(event.target.value)}
+          />
+        </label>
+        <label className="field">
+          <span className="field-label">Lyricist (optional)</span>
+          <input
+            maxLength={120}
+            disabled={busy || readingTags}
+            value={lyricist}
+            onChange={(event) => setLyricist(event.target.value)}
+          />
+        </label>
+        <label className="field">
+          <span className="field-label">Producer (optional)</span>
+          <input
+            maxLength={120}
+            disabled={busy || readingTags}
+            value={producer}
+            onChange={(event) => setProducer(event.target.value)}
+          />
+        </label>
+        <label className="field">
+          <span className="field-label">Music director (optional)</span>
+          <input
+            maxLength={120}
+            disabled={busy || readingTags}
+            value={musicDirector}
+            onChange={(event) => setMusicDirector(event.target.value)}
           />
         </label>
         <label className="field">

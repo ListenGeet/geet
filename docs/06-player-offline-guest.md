@@ -26,6 +26,10 @@ Layout top to bottom (390 px wide design):
    - **Queue:** opens the queue sheet.
    - **Share:** sheet with **Send to a friend**, **Copy link**, and (where the browser supports it) the system share sheet. The link is `/t/{id}`.
 7. Safe area padding at the bottom.
+8. Below the cover and controls, scrollable **About the artist**, **Credits**, and **Next in queue**
+   cards show the primary artist profile and image credit, merged contributor roles, and the next
+   song with an **Open queue** link. Signed-in listeners can follow the artist; guests see the
+   same cards without Follow controls.
 
 **Player menu (⋯):** Add to playlist · Go to artist · Suggest to a friend · Start a jam with this song · **Sleep timer** · Report this song · Copy link.
 **Sleep timer** sheet: Off, 15 min, 30 min, 45 min, 60 min, End of this song. While active, a small moon icon with the remaining time sits next to the action row.
@@ -38,6 +42,7 @@ Desktop overlay: same content in two columns (cover left 420, controls and lyric
 - **Plain lyrics:** static text, Inter 18/28, no sync.
 - Scripts render in their own font (Gurmukhi, Devanagari) with the Indic type rules from doc 01.
 - Footer identifies the source: "Lyrics from LRCLIB via LyricsLIB.", "Lyrics from Lyrics.ovh.", or "Lyrics added by the uploader." (`text-3`). Lyrics are cached for offline (service worker `geet-data-v1`).
+- The track DTO's `hasLyrics` flag controls whether lyrics are fetched or offered. If a fetched row is empty, the button and panel close; saved offline lyrics remain available from the local cache.
 - Missing lyrics: the Lyrics button is hidden; the panel never shows "No lyrics" on playback.
 
 ## Queue
