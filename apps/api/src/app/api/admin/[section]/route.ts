@@ -10,7 +10,7 @@ import { randomUUID } from 'node:crypto';
 import { preflight } from '@/lib/cors';
 import { withUser } from '@/lib/route';
 import { after } from 'next/server';
-import { fetchArtistImagesForCredits } from '@/lib/artist-image';
+import { maybeFetchArtistImagesForCredits } from '@/lib/artist-image';
 
 export const dynamic = 'force-dynamic';
 type Params = { params: Promise<{ section: string }> };
@@ -543,7 +543,7 @@ export const PATCH = withUser(
               console.error('[api] artist image track lookup failed:', trackError.message);
               return;
             }
-            if (track?.artist) await fetchArtistImagesForCredits(track.artist);
+            if (track?.artist) await maybeFetchArtistImagesForCredits(track.artist);
           });
         }
         await audit(

@@ -496,3 +496,8 @@ export async function fetchArtistImagesForCredits(credits: string) {
     }
   }
 }
+
+export async function maybeFetchArtistImagesForCredits(credits: string) {
+  if (process.env.ARTIST_IMAGE_AUTOFETCH !== 'true') return;
+  await fetchArtistImagesForCredits(credits);
+}

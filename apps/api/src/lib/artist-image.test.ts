@@ -39,6 +39,7 @@ vi.mock('@/lib/storage', () => ({
 import {
   artistImageKey,
   fetchArtistImage,
+  maybeFetchArtistImagesForCredits,
   resetArtistImageRateLimiterForTests,
 } from './artist-image';
 
@@ -202,6 +203,7 @@ describe('fetchArtistImage', () => {
     state.fetch.mockReset();
     state.db.mockImplementation(() => ({ from: query }));
     process.env.WIKIMEDIA_CONTACT = 'test@example.com';
+    delete process.env.ARTIST_IMAGE_AUTOFETCH;
     resetArtistImageRateLimiterForTests();
     setupFetch();
   });
@@ -309,6 +311,13 @@ describe('fetchArtistImage', () => {
       source: 'admin',
       image_path: 'artists/admin.jpg',
       version: 4,
+    });
+
+    it('does not fetch artist images when automatic fetching is disabled', async () => {
+      await maybeFetchArtistImagesForCredits('Name');
+      expect(state.fetch).not.toHaveBeenCalled();
+      expect(state.images.size).toBe(0);
+      expect(state.checks.size).toBe(0);
     });
     expect(await fetchArtistImage('Name')).toEqual({ status: 'admin' });
     expect(state.fetch).not.toHaveBeenCalled();

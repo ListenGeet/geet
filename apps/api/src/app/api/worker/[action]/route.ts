@@ -6,7 +6,7 @@ import { storage } from '@/lib/storage';
 import { fetchAndStoreLyrics } from '@/lib/lyrics';
 import { preflight } from '@/lib/cors';
 import { after } from 'next/server';
-import { fetchArtistImagesForCredits } from '@/lib/artist-image';
+import { maybeFetchArtistImagesForCredits } from '@/lib/artist-image';
 
 type Params = { params: Promise<{ action: string }> };
 export const dynamic = 'force-dynamic';
@@ -137,7 +137,7 @@ export async function POST(request: Request, { params }: Params) {
     });
     if (doneError) throw new Error(`worker complete: ${doneError.message}`);
     after(async () => {
-      await fetchArtistImagesForCredits(track.artist);
+      await maybeFetchArtistImagesForCredits(track.artist);
     });
     await storage().remove([incomingKey(track.uploader_id, track.id)]);
     await fetchAndStoreLyrics(track);
