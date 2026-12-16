@@ -3,6 +3,7 @@ import { db } from './db';
 import { storage } from './storage';
 import type { ProfileRow } from './repo';
 import type { StoredLyrics } from './lyrics';
+import { replaceExtraCredits, type CreditFields } from './track-credits';
 
 export type UploadTrack = {
   id: string;
@@ -37,6 +38,7 @@ export async function createUpload(
     translit?: string;
     sourceSha256?: string;
     lyrics?: Omit<StoredLyrics, 'source'> | null;
+    credits?: Partial<CreditFields>;
   },
 ) {
   const max = Math.min(Number(process.env.MAX_TRACK_MB ?? 50), 50) * 1024 * 1024;
@@ -83,6 +85,7 @@ export async function createUpload(
         });
       if (lyricsError) throw lyricsError;
     }
+    if (input.credits) await replaceExtraCredits(track.id, input.credits);
     row(
       await db().from('upload_jobs').insert({
         track_id: track.id,

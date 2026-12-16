@@ -61,9 +61,11 @@ Sections, top to bottom. Empty sections are omitted, never shown blank.
 
 ---
 
-## Artist `/artist/[name]`
+## Artist `/artist/[id]`
 
-There is no artist table; the page is built from tracks whose normalized artist name matches.
+Artist pages use a stable random artist ID. Legacy artist-name URLs permanently redirect to the
+matching ID URL. Each track also exposes an `artists` list of `{ id, name }` values and merged
+`credits` with the roles for each person.
 
 - **Header:** circle image 160 (cover of most-played song), Outfit 800 name (Display size), caption "Artist", line `N songs`. Phone: centered; desktop: left-aligned beside the image.
 - **Actions:** **Play** (large yellow circle), **Shuffle** (secondary pill), heart-outline button "Add to favourite artists" (toggles; filled yellow when on), overflow: Copy link.

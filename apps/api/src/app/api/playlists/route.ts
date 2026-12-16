@@ -17,9 +17,10 @@ export const GET = withUser(async (request, { profile }) => {
     .eq('owner_id', profile.id)
     .order('updated_at', { ascending: false });
   if (error) throw new Error(`playlists: ${error.message}`);
-  const rows = (
-    (data ?? []) as unknown as { id: string; playlist_tracks: { tracks: TrackRow | null }[] }[]
-  );
+  const rows = (data ?? []) as unknown as {
+    id: string;
+    playlist_tracks: { tracks: TrackRow | null }[];
+  }[];
   const items = await Promise.all(
     rows.map(async (item) => ({
       ...item,

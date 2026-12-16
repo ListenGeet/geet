@@ -191,9 +191,11 @@ async function runTool(name: string, args: Record<string, unknown>, profileId: s
         .limit(boundedLimit(args.limit, 30));
       if (error) throw new Error(`AI favourites: ${error.message}`);
       return {
-        tracks: await toTrackDtos(((data ?? []) as unknown as { tracks: TrackRow }[])
-          .map(({ tracks }) => tracks)
-          .filter((t) => t.status === 'ready')),
+        tracks: await toTrackDtos(
+          ((data ?? []) as unknown as { tracks: TrackRow }[])
+            .map(({ tracks }) => tracks)
+            .filter((t) => t.status === 'ready'),
+        ),
       };
     }
     case 'get_recent_plays': {
@@ -205,9 +207,11 @@ async function runTool(name: string, args: Record<string, unknown>, profileId: s
         .limit(boundedLimit(args.limit, 30));
       if (error) throw new Error(`AI history: ${error.message}`);
       return {
-        tracks: await toTrackDtos(((data ?? []) as unknown as { tracks: TrackRow }[])
-          .map(({ tracks }) => tracks)
-          .filter((t) => t.status === 'ready')),
+        tracks: await toTrackDtos(
+          ((data ?? []) as unknown as { tracks: TrackRow }[])
+            .map(({ tracks }) => tracks)
+            .filter((t) => t.status === 'ready'),
+        ),
       };
     }
     case 'get_track': {
@@ -244,9 +248,10 @@ async function runTool(name: string, args: Record<string, unknown>, profileId: s
           candidates.set(row.id, row);
       }
       return {
-        tracks: await toTrackDtos([...candidates.values()]
-          .sort((a, b) => (b.plays ?? 0) - (a.plays ?? 0))
-          .slice(0, boundedLimit(args.limit, 20))
+        tracks: await toTrackDtos(
+          [...candidates.values()]
+            .sort((a, b) => (b.plays ?? 0) - (a.plays ?? 0))
+            .slice(0, boundedLimit(args.limit, 20)),
         ),
       };
     }

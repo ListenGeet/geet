@@ -15,6 +15,23 @@ const Track = z
     title: z.string(),
     artist: z.string(),
     artists: z.array(z.object({ id: z.string().regex(/^[a-z0-9]{12}$/), name: z.string() })),
+    credits: z.array(
+      z.object({
+        artistId: z.string().regex(/^[a-z0-9]{12}$/),
+        name: z.string(),
+        roles: z.array(
+          z.enum([
+            'main_artist',
+            'featured_artist',
+            'composer',
+            'lyricist',
+            'producer',
+            'music_director',
+          ]),
+        ),
+      }),
+    ),
+    hasLyrics: z.boolean(),
     album: z.string().nullable(),
     language: z.string().nullable(),
     genre: z.string().nullable(),
@@ -34,6 +51,7 @@ const SharedPlaylist = z
   .object({
     id: z.string().uuid(),
     name: z.string(),
+    trackCount: z.number().int(),
     visibility: z.enum(['public', 'unlisted']),
     updatedAt: z.string(),
     tracks: z.array(Track.extend({ position: z.number().int() })),

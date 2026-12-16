@@ -19,7 +19,10 @@ export async function GET(request: Request) {
       return fail(request, 'invalid', 'Choose songs, artists, or all results.');
     if (!query) return ok(request, { top: null, songs: [], artists: [] });
     const tracks = await searchTrackRows(query, type === 'songs' ? 30 : 100, language);
-    const groups = new Map<string, { id: string; key: string; name: string; coverUrl: string; plays: number }>();
+    const groups = new Map<
+      string,
+      { id: string; key: string; name: string; coverUrl: string; plays: number }
+    >();
     for (const track of tracks) {
       for (const credit of track.artists) {
         const key = credit.name.normalize('NFKC').trim().toLocaleLowerCase('en');
@@ -60,7 +63,10 @@ export async function GET(request: Request) {
     return ok(request, {
       top: type === 'all' ? (tracks[0] ?? null) : null,
       songs: type === 'artists' ? [] : tracks,
-      artists: type === 'songs' ? [] : artists.map(({ id, name, coverUrl, plays }) => ({ id, name, coverUrl, plays })),
+      artists:
+        type === 'songs'
+          ? []
+          : artists.map(({ id, name, coverUrl, plays }) => ({ id, name, coverUrl, plays })),
     });
   } catch (error) {
     return serverError(request, error);

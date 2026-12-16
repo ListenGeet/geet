@@ -1,4 +1,5 @@
 /** Social, chat and jam constants, validators and shared models. docs/07, docs/13, docs/15. */
+import type { ArtistRef, TrackCredit } from '@geet/shared';
 
 export const JAM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const JAM_CODE_PATTERN = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
@@ -164,6 +165,9 @@ export interface JamQueueItem {
     id: string;
     title: string;
     artist: string;
+    artists: ArtistRef[];
+    credits: TrackCredit[];
+    hasLyrics: boolean;
     durationMs: number;
     coverUrl: string;
   };
@@ -186,6 +190,9 @@ export interface JamSnapshot {
     id: string;
     title: string;
     artist: string;
+    artists: ArtistRef[];
+    credits: TrackCredit[];
+    hasLyrics: boolean;
     durationMs: number;
     waveform: number[];
     coverUrl: string;

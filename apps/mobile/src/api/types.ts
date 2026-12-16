@@ -1,7 +1,6 @@
 import type { MeDto } from '@/shared/profile';
 import type { SignInDeviceItem, SuggestionItem, UserSummary } from '@/shared/social';
-import type { ArtistImageCredit } from '@geet/shared';
-import type { ArtistRef } from '@geet/shared';
+import type { ArtistImageCredit, ArtistRef, TrackCredit } from '@geet/shared';
 
 export type { MeDto };
 export type { SignInDeviceItem, SuggestionItem, UserSummary };
@@ -12,6 +11,8 @@ export interface Track {
   title: string;
   artist: string;
   artists?: ArtistRef[];
+  credits?: TrackCredit[];
+  hasLyrics?: boolean;
   album?: string | null;
   language?: string | null;
   genre?: string | null;
@@ -71,6 +72,7 @@ export interface AlbumData {
 export interface ArtistPageData {
   id: string;
   name: string;
+  trackCount: number;
   imageUrl: string | null;
   imageCredit: ArtistImageCredit | null;
   tracks: Track[];

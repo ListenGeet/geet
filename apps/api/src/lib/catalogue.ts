@@ -2,7 +2,8 @@ import { db } from './db';
 import * as repo from './repo';
 import { cachedRead } from './read-cache';
 import { coverKey, mediaUrl } from '@geet/shared';
-import type { ArtistRef } from '@geet/shared';
+import type { ArtistRef, TrackCredit } from '@geet/shared';
+import { artistKey, mergeCredits, type CreditRole } from './track-credits';
 
 export interface TrackRow {
   id: string;
@@ -16,6 +17,7 @@ export interface TrackRow {
   plays?: number;
   artist_key?: string;
   artist_keys?: string[];
+  has_lyrics?: boolean;
   created_at?: string;
   status?: string;
 }
@@ -25,6 +27,8 @@ export interface TrackDto {
   title: string;
   artist: string;
   artists: ArtistRef[];
+  credits: TrackCredit[];
+  hasLyrics: boolean;
   album: string | null;
   language: string | null;
   genre: string | null;
@@ -33,8 +37,19 @@ export interface TrackDto {
   coverUrl: string;
 }
 
-const normalizedArtistKey = (name: string) => name.normalize('NFKC').trim().toLocaleLowerCase('en');
+const normalizedArtistKey = artistKey;
 const artistIdPattern = /^[a-z0-9]{12}$/;
+
+function mainArtists(credits: string) {
+  const found = new Set<string>();
+  return credits.split(',').flatMap((part) => {
+    const name = part.normalize('NFKC').trim();
+    const key = normalizedArtistKey(name);
+    if (!key || found.has(key)) return [];
+    found.add(key);
+    return [{ name, key }];
+  });
+}
 
 export async function resolveArtist(idOrKey: string) {
   const identifier = idOrKey;
@@ -51,13 +66,8 @@ export async function resolveArtist(idOrKey: string) {
 
 export async function toTrackDtos(tracks: TrackRow[]): Promise<TrackDto[]> {
   if (!tracks.length) return [];
-  const creditsByTrack = tracks.map((track) =>
-    [...new Set(track.artist.split(',').map((part) => part.trim()).filter(Boolean))].map((name) => ({
-      name,
-      key: normalizedArtistKey(name),
-    })),
-  );
-  const keys = [...new Set(creditsByTrack.flatMap((credits) => credits.map(({ key }) => key)))];
+  const artistNamesByTrack = tracks.map((track) => mainArtists(track.artist));
+  const keys = [...new Set(artistNamesByTrack.flatMap((credits) => credits.map(({ key }) => key)))];
   const { data, error } = keys.length
     ? await db().from('artists').select('id,key,name').in('key', keys)
     : { data: [], error: null };
@@ -68,15 +78,52 @@ export async function toTrackDtos(tracks: TrackRow[]): Promise<TrackDto[]> {
       artist,
     ]),
   );
+  const { data: creditRows, error: creditsError } = await db()
+    .from('track_credits')
+    .select('track_id,artist_id,role,position')
+    .in(
+      'track_id',
+      tracks.map((track) => track.id),
+    );
+  if (creditsError) throw new Error(`track credits: ${creditsError.message}`);
+  const storedCredits = (creditRows ?? []) as {
+    track_id: string;
+    artist_id: string;
+    role: CreditRole;
+    position: number;
+  }[];
+  const creditArtistIds = [...new Set(storedCredits.map(({ artist_id }) => artist_id))];
+  const { data: creditArtists, error: creditArtistsError } = creditArtistIds.length
+    ? await db().from('artists').select('id,name').in('id', creditArtistIds)
+    : { data: [], error: null };
+  if (creditArtistsError) throw new Error(`track credit artists: ${creditArtistsError.message}`);
+  const creditNames = new Map(
+    ((creditArtists ?? []) as { id: string; name: string }[]).map((artist) => [
+      artist.id,
+      artist.name,
+    ]),
+  );
+  const roleCreditsByTrack = new Map<string, TrackCredit[]>();
+  for (const track of tracks) {
+    roleCreditsByTrack.set(
+      track.id,
+      mergeCredits(
+        storedCredits.filter((credit) => credit.track_id === track.id),
+        creditNames,
+      ),
+    );
+  }
   return tracks.map((track, index) => ({
     id: track.id,
     title: track.title,
     artist: track.artist,
-    artists: (creditsByTrack[index] ?? []).map(({ key }) => {
+    artists: (artistNamesByTrack[index] ?? []).map(({ key }) => {
       const artist = artistsByKey.get(key);
       if (!artist) throw new Error(`Artist record is missing for track ${track.id}`);
       return { id: artist.id, name: artist.name };
     }),
+    credits: roleCreditsByTrack.get(track.id) ?? [],
+    hasLyrics: track.has_lyrics ?? false,
     album: track.album,
     language: track.language,
     genre: track.genre,
@@ -98,7 +145,7 @@ function rows<T>(data: unknown, error: { message: string } | null, label: string
 }
 
 const TRACK_COLUMNS =
-  'id,title,artist,artist_keys,album,language,genre,duration_ms,waveform,plays,artist_key,created_at,status';
+  'id,title,artist,artist_keys,album,language,genre,duration_ms,waveform,plays,artist_key,created_at,status,has_lyrics';
 
 export async function latestTracks(
   limit = 12,
@@ -166,6 +213,12 @@ export async function artistPage(idOrKey: string) {
       .limit(100);
     const tracks = rows<TrackRow>(data, error, 'artist tracks');
     if (!tracks.length) return null;
+    const { count, error: countError } = await db()
+      .from('tracks')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'ready')
+      .contains('artist_keys', [artist.key]);
+    if (countError) throw new Error(`artist track count: ${countError.message}`);
     const { data: image, error: imageError } = await db()
       .from('artist_images')
       .select('image_path,version,source,source_url,author,license')
@@ -175,6 +228,7 @@ export async function artistPage(idOrKey: string) {
     return {
       id: artist.id,
       name: artist.name,
+      trackCount: count ?? tracks.length,
       imageUrl: image
         ? `/api/artists/${encodeURIComponent(artist.id)}/image?v=${image.version}`
         : null,

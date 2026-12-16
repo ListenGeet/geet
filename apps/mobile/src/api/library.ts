@@ -69,6 +69,12 @@ export const libraryApi = (api: Api) => ({
     title: string;
     artist: string;
     album?: string;
+    credits?: {
+      composer?: string;
+      lyricist?: string;
+      producer?: string;
+      music_director?: string;
+    };
     sourceSha256?: string;
   }) => api<CreatedUpload>('/api/uploads', { method: 'POST', body }),
   completeUpload: (trackId: string) =>

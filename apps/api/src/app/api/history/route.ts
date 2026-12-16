@@ -47,12 +47,11 @@ export const GET = withUser(async (request, { profile }) => {
   let previousTrackId: string | null = null;
   const rows = (
     (data ?? []) as unknown as { id: string; track_id: string; tracks: TrackRow | null }[]
-  )
-    .filter((item) => {
-      if (!item.tracks || item.track_id === previousTrackId) return false;
-      previousTrackId = item.track_id;
-      return true;
-    })
+  ).filter((item) => {
+    if (!item.tracks || item.track_id === previousTrackId) return false;
+    previousTrackId = item.track_id;
+    return true;
+  });
   const items = await Promise.all(
     rows.map(async (item) => ({
       ...item,

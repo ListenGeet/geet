@@ -75,6 +75,39 @@
               "required": ["id", "name"]
             }
           },
+          "credits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "artistId": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]{12}$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "roles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "main_artist",
+                      "featured_artist",
+                      "composer",
+                      "lyricist",
+                      "producer",
+                      "music_director"
+                    ]
+                  }
+                }
+              },
+              "required": ["artistId", "name", "roles"]
+            }
+          },
+          "hasLyrics": {
+            "type": "boolean"
+          },
           "album": {
             "type": ["string", "null"]
           },
@@ -102,6 +135,8 @@
           "title",
           "artist",
           "artists",
+          "credits",
+          "hasLyrics",
           "album",
           "language",
           "genre",
@@ -176,6 +211,9 @@
           "name": {
             "type": "string"
           },
+          "trackCount": {
+            "type": "integer"
+          },
           "visibility": {
             "type": "string",
             "enum": ["public", "unlisted"]
@@ -203,7 +241,7 @@
             }
           }
         },
-        "required": ["id", "name", "visibility", "updatedAt", "tracks"]
+        "required": ["id", "name", "trackCount", "visibility", "updatedAt", "tracks"]
       },
       "PublicProfileCard": {
         "type": "object",
@@ -518,7 +556,7 @@
     },
     "/api/artists/{idOrKey}": {
       "get": {
-        "summary": "Read an artist and ready tracks",
+        "summary": "Read an artist by random id or legacy key",
         "parameters": [
           {
             "schema": {

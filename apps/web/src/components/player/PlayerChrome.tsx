@@ -34,6 +34,8 @@ import type { Track } from './types';
 import { FavoriteButton } from '@/components/catalogue/CatalogueComponents';
 import { useMe } from '@/components/auth/MeProvider';
 import { readOffline, saveOffline } from '@/lib/offline';
+import type { ArtistImageCredit, TrackCredit } from '@geet/shared';
+import { canShowLyrics } from '@geet/shared';
 
 function timeLabel(seconds: number) {
   const safe = Math.max(0, Math.floor(seconds || 0));
@@ -225,9 +227,180 @@ function SleepTimerButton({
   );
 }
 
+type ArtistProfile = {
+  id: string;
+  name: string;
+  trackCount: number;
+  imageUrl: string | null;
+  imageCredit: ArtistImageCredit | null;
+};
+
+function NowPlayingCards({
+  track,
+  api,
+  me,
+  setMe,
+}: {
+  track: Track;
+  api: <T>(
+    path: string,
+    options?: { method?: 'GET' | 'PATCH' | 'PUT' | 'POST' | 'DELETE'; body?: unknown },
+  ) => Promise<T>;
+  me: ReturnType<typeof useMe>['me'];
+  setMe: ReturnType<typeof useMe>['setMe'];
+}) {
+  const primary = track.artists?.[0];
+  const [artist, setArtist] = useState<ArtistProfile | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [followBusy, setFollowBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    if (!primary) {
+      setArtist(null);
+      return;
+    }
+    setArtist(null);
+    void api<ArtistProfile>(`/api/artists/${encodeURIComponent(primary.id)}`)
+      .then((profile) => {
+        if (active) setArtist(profile);
+      })
+      .catch((error: unknown) => {
+        console.error(
+          '[player] artist profile could not be loaded:',
+          error instanceof Error ? error.message : 'unknown',
+        );
+        if (active) setArtist(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [api, primary?.id]);
+
+  const artistName = artist?.name ?? primary?.name;
+  const following =
+    !!artistName &&
+    !!me?.favouriteArtists.some(
+      (name) =>
+        name.normalize('NFKC').trim().toLocaleLowerCase('en') ===
+        artistName.normalize('NFKC').trim().toLocaleLowerCase('en'),
+    );
+  const toggleFollow = async () => {
+    if (!me || !artistName || followBusy) return;
+    setFollowBusy(true);
+    try {
+      const current = new Set(me.favouriteArtists);
+      if (following) current.delete(artistName);
+      else current.add(artistName);
+      setMe(
+        await api<NonNullable<typeof me>>('/api/me', {
+          method: 'PATCH',
+          body: { favouriteArtists: [...current] },
+        }),
+      );
+    } catch (error) {
+      console.error(
+        '[player] artist follow update failed:',
+        error instanceof Error ? error.message : 'unknown',
+      );
+      window.dispatchEvent(new CustomEvent('geet:toast', { detail: 'Could not update artist.' }));
+    } finally {
+      setFollowBusy(false);
+    }
+  };
+
+  const credits = track.credits ?? [];
+  const visibleCredits = expanded ? credits : credits.slice(0, 4);
+  return (
+    <>
+      {artistName ? (
+        <section
+          className="now-playing-card artist-about-card"
+          aria-labelledby="about-artist-title"
+        >
+          <h3 id="about-artist-title">About the artist</h3>
+          <div className="artist-about-content">
+            <Link
+              className="artist-about-image"
+              href={`/artist/${encodeURIComponent(primary?.id ?? '')}`}
+              aria-label={`View ${artistName}'s artist page`}
+            >
+              {artist?.imageUrl ? (
+                <Image src={cdnAsset(artist.imageUrl)} alt="" width={88} height={88} unoptimized />
+              ) : (
+                <span aria-hidden="true">{artistName.slice(0, 1).toLocaleUpperCase()}</span>
+              )}
+            </Link>
+            <div className="artist-about-info">
+              <Link
+                className="artist-about-name"
+                href={`/artist/${encodeURIComponent(primary?.id ?? '')}`}
+              >
+                {artistName}
+              </Link>
+              {artist ? <p>{artist.trackCount} songs on Geet</p> : null}
+              {me ? (
+                <button
+                  className="artist-follow-button"
+                  type="button"
+                  disabled={followBusy}
+                  aria-pressed={following}
+                  aria-label={following ? `Unfollow ${artistName}` : `Follow ${artistName}`}
+                  onClick={() => void toggleFollow()}
+                >
+                  {following ? 'Following' : 'Follow'}
+                </button>
+              ) : null}
+            </div>
+          </div>
+          {artist?.imageCredit ? (
+            <a
+              className="artist-image-credit"
+              href={artist.imageCredit.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Image: {artist.imageCredit.author} · {artist.imageCredit.license}
+            </a>
+          ) : null}
+        </section>
+      ) : null}
+      {credits.length ? (
+        <section className="now-playing-card credits-card" aria-labelledby="track-credits-title">
+          <h3 id="track-credits-title">Credits</h3>
+          <ul>
+            {visibleCredits.map((credit: TrackCredit) => (
+              <li key={credit.artistId}>
+                <Link href={`/artist/${encodeURIComponent(credit.artistId)}`}>{credit.name}</Link>
+                <span>{credit.roles.map(roleLabel).join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+          {credits.length > 4 ? (
+            <button
+              type="button"
+              className="credits-show-more"
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded ? 'Show less' : 'Show all'}
+            </button>
+          ) : null}
+        </section>
+      ) : null}
+    </>
+  );
+}
+
+function roleLabel(role: TrackCredit['roles'][number]) {
+  return role
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
 export function PlayerChrome() {
   const player = usePlayer();
-  const { api, status, me } = useMe();
+  const { api, status, me, setMe } = useMe();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [playlistOpen, setPlaylistOpen] = useState(false);
@@ -316,8 +489,18 @@ export function PlayerChrome() {
     return () => document.removeEventListener('keydown', close);
   }, [player]);
 
+  useEffect(() => {
+    if (player.lyricsLoaded && !player.lyrics && player.lyricsOpen) player.hideLyrics();
+  }, [player.lyricsLoaded, player.lyrics, player.lyricsOpen, player.hideLyrics]);
+
   if (!player.track) return null;
   const track = player.track;
+  const lyricsAvailable = canShowLyrics({
+    trackHasLyrics: track.hasLyrics,
+    showLyrics: me?.showLyrics,
+    lyricsLoaded: player.lyricsLoaded,
+    fetchedLyricsAvailable: Boolean(player.lyrics?.plain || player.lyrics?.synced?.length),
+  });
   const max = player.isPreview ? 40 : player.duration || (track.durationMs ?? 0) / 1000;
 
   async function openPlaylists() {
@@ -427,7 +610,7 @@ export function PlayerChrome() {
           </div>
         </div>
         <div className="desktop-actions">
-          {me?.showLyrics !== false ? (
+          {lyricsAvailable ? (
             <button
               className="btn-icon"
               aria-label="Lyrics"
@@ -531,7 +714,7 @@ export function PlayerChrome() {
                       >
                         Queue
                       </button>
-                      {me?.showLyrics !== false ? (
+                      {lyricsAvailable ? (
                         <button
                           className="menu-item"
                           onClick={() => {
@@ -569,14 +752,21 @@ export function PlayerChrome() {
               <LyricsView />
             ) : (
               <div className="fullplayer-body">
-                <div className="fullplayer-art">
+                <div
+                  className="fullplayer-art"
+                  style={{
+                    backgroundImage: `url("${cdnAsset(track.coverUrl ?? '/illustrations/cover-fallback.svg')}")`,
+                  }}
+                >
                   <Cover track={track} size={420} />
                 </div>
                 <div className="fullplayer-info">
                   <div className="fullplayer-title">
                     <div>
                       <h2>{track.title}</h2>
-                      <Link href={`/artist/${encodeURIComponent(track.artists?.[0]?.id ?? track.artist)}`}>
+                      <Link
+                        href={`/artist/${encodeURIComponent(track.artists?.[0]?.id ?? track.artist)}`}
+                      >
                         {track.artist}
                       </Link>
                     </div>
@@ -610,7 +800,7 @@ export function PlayerChrome() {
                       onChange={(event) => player.setVolume(Number(event.target.value))}
                     />
                     <span>{Math.round(player.volume * 100)}%</span>
-                    {me?.showLyrics !== false ? (
+                    {lyricsAvailable ? (
                       <button
                         className="btn-icon"
                         aria-label="Lyrics"
@@ -621,7 +811,8 @@ export function PlayerChrome() {
                     ) : null}
                   </div>
                   <div className="fullplayer-discovery">
-                    {me?.showLyrics !== false ? <LyricsPreview /> : null}
+                    {lyricsAvailable ? <LyricsPreview /> : null}
+                    <NowPlayingCards key={track.id} track={track} api={api} me={me} setMe={setMe} />
                     <UpNext />
                   </div>
                   {sleepMinutes !== null && sleepMinutes >= 0 && (
@@ -815,8 +1006,13 @@ function UpNext() {
   const player = usePlayer();
   const next = player.queue.slice(player.index + 1, player.index + 2);
   return (
-    <section className="fullplayer-upnext" aria-label="Up next">
-      <span className="discovery-label">Up next</span>
+    <section className="fullplayer-upnext now-playing-card" aria-label="Next in queue">
+      <div className="upnext-heading">
+        <h3>Next in queue</h3>
+        <button type="button" onClick={() => player.showQueue(true)}>
+          Open queue
+        </button>
+      </div>
       {next.length ? (
         next.map((track) => (
           <button

@@ -14,9 +14,11 @@ export const GET = withUser(async (request, { profile }) => {
     .eq('profile_id', profile.id)
     .order('created_at', { ascending: false });
   if (error) throw new Error(`favorites: ${error.message}`);
-  const rows = (
-    (data ?? []) as unknown as { track_id: string; created_at: string; tracks: TrackRow | null }[]
-  );
+  const rows = (data ?? []) as unknown as {
+    track_id: string;
+    created_at: string;
+    tracks: TrackRow | null;
+  }[];
   const items = await Promise.all(
     rows.map(async (item) => ({
       ...item,
