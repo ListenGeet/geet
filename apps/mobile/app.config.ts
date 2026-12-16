@@ -27,7 +27,7 @@ const RELEASE_BUILD = process.env.GEET_RELEASE === 'true';
 const config: ExpoConfig = {
   name: 'Geet',
   slug: 'geet',
-  owner: 'listengeet',
+  owner: 'manpinder-singh',
   scheme: 'geet',
   version: VERSION,
   runtimeVersion: { policy: 'appVersion' },

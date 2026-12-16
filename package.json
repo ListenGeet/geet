@@ -40,6 +40,7 @@
     "tracks:purge": "tsx scripts/purge-all-tracks.ts",
     "build": "npm run build --workspaces --if-present",
     "storage:migrate": "node scripts/storage-migrate.mjs",
+    "artists:backfill": "tsx scripts/backfill-artist-images.mjs",
     "seed:tones": "node scripts/seed-tones.mjs",
     "backup": "node scripts/backup.mjs",
     "backup:restore": "node scripts/restore-backup.mjs",

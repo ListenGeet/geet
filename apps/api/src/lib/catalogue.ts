@@ -119,7 +119,7 @@ export async function artistPage(key: string) {
     if (!tracks.length) return null;
     const { data: image, error: imageError } = await db()
       .from('artist_images')
-      .select('image_path,version')
+      .select('image_path,version,source,source_url,author,license')
       .eq('artist_key', normalized)
       .maybeSingle();
     if (imageError) throw new Error(`artist image: ${imageError.message}`);
@@ -133,6 +133,14 @@ export async function artistPage(key: string) {
       imageUrl: image
         ? `/api/artists/${encodeURIComponent(normalized)}/image?v=${image.version}`
         : null,
+      imageCredit:
+        image?.source === 'wikimedia'
+          ? {
+              author: image.author ?? 'Wikimedia contributor',
+              license: image.license ?? 'Wikimedia Commons',
+              url: image.source_url ?? 'https://commons.wikimedia.org/',
+            }
+          : null,
       tracks: tracks.map(toTrackDto),
     };
   });

@@ -39,7 +39,15 @@ const SharedPlaylist = z
   })
   .openapi('SharedPlaylist');
 const Artist = z
-  .object({ name: z.string(), imageUrl: z.string().nullable().optional(), tracks: z.array(Track) })
+  .object({
+    name: z.string(),
+    imageUrl: z.string().nullable().optional(),
+    imageCredit: z
+      .object({ author: z.string(), license: z.string(), url: z.string().url() })
+      .nullable()
+      .optional(),
+    tracks: z.array(Track),
+  })
   .openapi('Artist');
 const ProfileCard = z
   .object({
@@ -99,6 +107,25 @@ function get(
 
 get('/api/health', 'Check API and database health', Health);
 get('/api/time', 'Read the server time in milliseconds', z.object({ now: z.number() }));
+registry.registerPath({
+  method: 'get',
+  path: '/api/media-token',
+  summary: 'Issue a short-lived signed full-track media pass',
+  responses: {
+    200: {
+      description: 'Media pass or egress limit',
+      content: {
+        'application/json': {
+          schema: z.object({
+            token: z.string().nullable(),
+            expiresAt: z.number().optional(),
+            egressLimited: z.boolean().optional(),
+          }),
+        },
+      },
+    },
+  },
+});
 get('/api/tracks', 'List ready tracks', TrackList, {
   query: z.object({
     sort: z.enum(['new', 'popular', 'random']).optional(),

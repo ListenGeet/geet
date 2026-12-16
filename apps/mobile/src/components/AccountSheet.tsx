@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { Pressable, View } from 'react-native';
-import { SignOut, UserCircle } from 'phosphor-react-native';
+import { Pressable, Share, View } from 'react-native';
+import { ShareNetwork, SignOut, UserCircle } from 'phosphor-react-native';
 import { useRouter } from 'expo-router';
 import { useSession } from '@/auth';
 import { meApi } from '@/api';
@@ -96,6 +96,23 @@ export function AccountSheetHost() {
           </Pressable>
         ) : null}
         {status === 'ready' ? <NotificationSettings /> : null}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            hide();
+            void Share.share({ message: 'Get Geet for Android: https://listengeet.com/download' });
+          }}
+          style={({ pressed }) => ({
+            height: 48,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 16,
+            backgroundColor: pressed ? colors.raised : 'transparent',
+          })}
+        >
+          <Icon as={ShareNetwork} color={colors.text} />
+          <T variant="rowTitle">Share Geet app</T>
+        </Pressable>
         <Pressable
           accessibilityRole="button"
           onPress={() => {

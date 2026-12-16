@@ -44,6 +44,7 @@ export const apiEnv: EnvRule[] = [
   { name: 'NEXT_PUBLIC_APP_URL', check: isUrl },
   { name: 'NEXT_PUBLIC_MEDIA_URL', check: isUrl },
   { name: 'CORS_ORIGINS', check: origins },
+  { name: 'MEDIA_SIGNING_SECRET', minLength: 32 },
   { name: 'CLERK_SECRET_KEY', minLength: 8 },
   { name: 'CLERK_WEBHOOK_SECRET', minLength: 16 },
   { name: 'CRON_SECRET', minLength: 24 },
@@ -63,6 +64,7 @@ export const apiEnv: EnvRule[] = [
   { name: 'AI_MODEL' },
   { name: 'AI_MODEL_FALLBACK' },
   { name: 'MARKETING_POSTAL_ADDRESS' },
+  { name: 'WIKIMEDIA_CONTACT' },
 ];
 
 /** Returns one message per problem. Never includes the value itself. */

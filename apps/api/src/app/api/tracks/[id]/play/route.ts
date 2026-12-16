@@ -7,6 +7,7 @@ import { storage } from '@/lib/storage';
 import { limited } from '@/lib/route';
 import { preflight } from '@/lib/cors';
 import { mediaKey, mediaUrl } from '@geet/shared';
+import { isEgressLimited } from '@/lib/egress';
 
 export const dynamic = 'force-dynamic';
 type Params = { params: Promise<{ id: string }> };
@@ -39,22 +40,54 @@ export async function GET(request: Request, { params }: Params) {
     let kind: 'full' | 'preview' = profile ? 'full' : 'preview';
     let egressLimited = false;
     if (profile) {
-      const start = new Date();
-      start.setUTCDate(1);
-      start.setUTCHours(0, 0, 0, 0);
-      const { data: usage, error: usageError } = await db()
-        .from('egress_daily')
-        .select('bytes')
-        .gte('day', start.toISOString().slice(0, 10))
-        .limit(100);
-      if (usageError) throw new Error(`egress cap check: ${usageError.message}`);
-      const used = (usage ?? []).reduce((sum, row) => sum + Number(row.bytes ?? 0), 0);
-      const cap =
-        Number(process.env.EGRESS_CAP_GB ?? (process.env.STORAGE_PROVIDER === 'b2' ? 30 : 5)) *
-        1024 ** 3;
-      if (used >= cap) {
+      if (await isEgressLimited()) {
         kind = 'preview';
         egressLimited = true;
+      }
+
+      export async function POST(request: Request, { params }: Params) {
+        try {
+          const { id } = await params;
+          if (!uuid.test(id)) return fail(request, 'not_found', 'That song is not available.');
+          const blocked = await limited(request, `ip:${clientIp(request)}:play-post`, 120, 60);
+          if (blocked) return blocked;
+          const [trackResult, caller, fileResult] = await Promise.all([
+            db().from('tracks').select('id,status').eq('id', id).maybeSingle(),
+            authenticate(request),
+            db().from('track_files').select('size_bytes').eq('track_id', id).eq('kind', 'full').maybeSingle(),
+          ]);
+          if (trackResult.error) throw new Error(`play track: ${trackResult.error.message}`);
+          if (fileResult.error) throw new Error(`play file: ${fileResult.error.message}`);
+          if (!trackResult.data || trackResult.data.status !== 'ready') {
+            return fail(request, 'not_found', 'That song is not available.');
+          }
+          const profile = caller ? await loadOrCreateProfile(caller.sub) : null;
+          const size = Number(fileResult.data?.size_bytes ?? 0);
+          after(async () => {
+            try {
+              const counters = [
+                db().rpc('record_track_play', { p_track: id }),
+                db().rpc('record_egress', {
+                  p_provider: process.env.STORAGE_PROVIDER ?? 'supabase',
+                  p_bytes: size,
+                }),
+                ...(profile ? [db().rpc('bump_usage', { p_profile: profile.id, p_field: 'plays' })] : []),
+              ];
+              const results = await Promise.all(counters);
+              const failed = results.find((result) => result.error)?.error;
+              if (failed) throw new Error(failed.message);
+            } catch (error) {
+              console.error(
+                '[api] play counter error:',
+                error instanceof Error ? error.message : 'unknown',
+              );
+            }
+          });
+          return new Response(null, { status: 204 });
+        } catch (error) {
+          console.error('[api] play POST error:', error instanceof Error ? error.message : 'unknown');
+          return fail(request, 'server_error', 'The play could not be recorded.');
+        }
       }
     }
     const file = files?.find((candidate) => candidate.kind === kind);

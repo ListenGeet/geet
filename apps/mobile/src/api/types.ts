@@ -63,6 +63,7 @@ export interface AlbumData {
 export interface ArtistPageData {
   name: string;
   imageUrl: string | null;
+  imageCredit?: { author: string; license: string; url: string } | null;
   tracks: Track[];
 }
 

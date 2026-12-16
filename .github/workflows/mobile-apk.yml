@@ -52,6 +52,8 @@ jobs:
         env:
           BUILD_URL: ${{ steps.build.outputs.build_url }}
         run: curl --fail --location "$BUILD_URL" --output geet.apk
+      - name: Write APK SHA-256
+        run: sha256sum geet.apk | awk '{print $1}' > geet.apk.sha256
       - name: Create stable release if missing
         env:
           GH_TOKEN: ${{ github.token }}
@@ -59,4 +61,4 @@ jobs:
       - name: Upload stable APK
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload android-latest geet.apk --clobber
+        run: gh release upload android-latest geet.apk geet.apk.sha256 --clobber

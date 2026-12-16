@@ -20,3 +20,46 @@ export function needsRefresh(expiresAt: string | number | Date, now = Date.now()
 export const PRELOAD_AT_REMAINING_MS = 20_000;
 export const shouldPreload = (positionMs: number, durationMs: number): boolean =>
   durationMs > 0 && durationMs - positionMs <= PRELOAD_AT_REMAINING_MS;
+
+export interface MediaPass {
+  token: string;
+  expiresAt: number;
+  egressLimited: boolean;
+}
+
+let pass: MediaPass | null = null;
+let pending: Promise<MediaPass | null> | null = null;
+
+export function clearMediaPass() {
+  pass = null;
+  pending = null;
+}
+
+export function hasValidMediaPass(now = Date.now()): boolean {
+  return Boolean(pass && pass.expiresAt * 1000 - now > 10 * 60_000 && !pass.egressLimited);
+}
+
+export function getMediaPass(
+  fetchPass: () => Promise<{ token: string | null; expiresAt?: number; egressLimited?: boolean }>,
+): Promise<MediaPass | null> {
+  if (pass && hasValidMediaPass()) return Promise.resolve(pass);
+  if (pending) return pending;
+  pending = (async () => {
+    try {
+      const result = await fetchPass();
+      pass = result.token
+        ? {
+            token: result.token,
+            expiresAt: result.expiresAt ?? Math.floor(Date.now() / 1000) + 1800,
+            egressLimited: Boolean(result.egressLimited),
+          }
+        : { token: '', expiresAt: 0, egressLimited: true };
+      return pass;
+    } catch {
+      return null;
+    } finally {
+      pending = null;
+    }
+  })();
+  return pending;
+}
