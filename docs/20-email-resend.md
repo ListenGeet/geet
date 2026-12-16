@@ -93,7 +93,7 @@ Clerk does not hand Geet the browser or location in a webhook, so the API does i
 
 **Sending method (recommended):** the API sends marketing itself through Resend's API (single or batch endpoint) with its own unsubscribe tokens. Reason: it works on any plan, it keeps all consent logic in one place, and addresses never need to be copied into a second system. (Resend also offers Broadcasts and Contacts; I could not confirm they are included in the free plan, so do not depend on them.)
 
-**Admin composer:** a new **Emails** tab in `/admin` (doc 09).
+**Admin composer:** a new **Emails** tab in https://admin.listengeet.com (doc 09).
 
 **Compliance notes (not legal advice):** India's Digital Personal Data Protection Act 2023 expects clear, specific consent and an easy way to withdraw; CAN-SPAM requires sender identity, address, and honoring unsubscribes; GDPR applies if you email people in the EU. The opt-in-default-off model, one-click unsubscribe, and no purchased lists satisfy the common core. Have the Privacy page say what email is used for and that Resend processes it.
 

@@ -182,7 +182,7 @@ Footer text: Meta size, `text-2`; links underline on hover only.
 | `/profile`, `/settings` | Profile and settings (same page, two sections) | gate |
 | `/onboarding` | First-run setup | signed in, once |
 | `/sign-in`, `/sign-up` | Clerk | public |
-| `/admin/*` | Admin | admin role |
+| `/admin/*` | Redirects to https://admin.listengeet.com (doc 09) | admin role |
 | `/terms`, `/privacy`, `/copyright` | Legal | public |
 | `/email/unsubscribe` | Unsubscribe from Geet news (doc 20) | public, token |
 | `/offline.html` | Offline fallback | static |

@@ -9,6 +9,7 @@
   },
   "workspaces": [
     "apps/web",
+    "apps/admin",
     "apps/mobile",
     "apps/api",
     "apps/docs",

@@ -573,7 +573,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     pathname.startsWith('/sign-in') ||
     pathname.startsWith('/sign-up') ||
     pathname === '/onboarding';
-  const adminPage = pathname.startsWith('/admin');
   const title = pageTitle(pathname);
   const showFooter =
     pathname === '/' ||
@@ -582,14 +581,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     ['/about', '/download', '/terms', '/privacy', '/copyright'].includes(pathname);
 
   useEffect(() => {
-    if (status !== 'ready' || adminPage) return;
+    if (status !== 'ready') return;
     void api<{ unreadCount: number }>('/api/notifications')
       .then((d) => setUnreadNotifications(d.unreadCount ?? 0))
       .catch(() => undefined);
-  }, [adminPage, status, api]);
+  }, [status, api]);
 
   useEffect(() => {
-    if (status !== 'ready' || adminPage) return;
+    if (status !== 'ready') return;
     const refreshSocialUnread = () => {
       void Promise.all([
         api<{ items: { unreadCount: number }[] }>('/api/conversations'),
@@ -605,7 +604,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     refreshSocialUnread();
     window.addEventListener('geet:refresh-social-unread', refresh);
     return () => window.removeEventListener('geet:refresh-social-unread', refresh);
-  }, [adminPage, status, api]);
+  }, [status, api]);
 
   useEffect(() => {
     setOffline(!navigator.onLine);
@@ -644,24 +643,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   if (bare) return <>{children}</>;
-  if (adminPage)
-    return (
-      <div className="admin-app">
-        <header className="admin-shell-header">
-          <div>
-            <img
-              src={cdnAsset('/brand/geet-wordmark-white-bars.png')}
-              alt="Geet"
-              width={62}
-              height={20}
-            />
-            <span>Admin</span>
-          </div>
-          <Link href="/">Back to Geet</Link>
-        </header>
-        {children}
-      </div>
-    );
   return (
     <div
       className={`app-shell ${scrolled ? 'has-scrolled' : ''} ${

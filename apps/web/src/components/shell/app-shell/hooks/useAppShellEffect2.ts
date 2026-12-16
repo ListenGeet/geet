@@ -1,7 +1,7 @@
 /* eslint-disable */
 // @ts-nocheck
 useEffect(() => {
-  if (status !== 'ready' || adminPage) return;
+  if (status !== 'ready') return;
   const refreshSocialUnread = () => {
     void Promise.all([
       api<{ items: { unreadCount: number }[] }>('/api/conversations'),
@@ -17,4 +17,4 @@ useEffect(() => {
   refreshSocialUnread();
   window.addEventListener('geet:refresh-social-unread', refresh);
   return () => window.removeEventListener('geet:refresh-social-unread', refresh);
-}, [adminPage, status, api]);
+}, [status, api]);

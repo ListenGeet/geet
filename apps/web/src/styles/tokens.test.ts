@@ -25,18 +25,18 @@ describe('design tokens', () => {
     );
   });
 
-  it.each([
-    ['globals.css', 'src/styles/globals.css'],
-    ['admin.css', 'src/styles/admin.css'],
-  ])('%s preserves source order', (_name, stylesheetPath) => {
-    const stylesheet = readFileSync(resolve(process.cwd(), stylesheetPath), 'utf8');
-    const fragmentNumbers = [...stylesheet.matchAll(/\/(\d+)-[^/]+\.css/g)].map(([, number]) =>
-      Number(number),
-    );
+  it.each([['globals.css', 'src/styles/globals.css']])(
+    '%s preserves source order',
+    (_name, stylesheetPath) => {
+      const stylesheet = readFileSync(resolve(process.cwd(), stylesheetPath), 'utf8');
+      const fragmentNumbers = [...stylesheet.matchAll(/\/(\d+)-[^/]+\.css/g)].map(([, number]) =>
+        Number(number),
+      );
 
-    expect(fragmentNumbers).not.toHaveLength(0);
-    expect(fragmentNumbers).toEqual([...fragmentNumbers].sort((a, b) => a - b));
-  });
+      expect(fragmentNumbers).not.toHaveLength(0);
+      expect(fragmentNumbers).toEqual([...fragmentNumbers].sort((a, b) => a - b));
+    },
+  );
 
   it.each(Object.values(colors))('tokens.css has %s from doc 01', (hex) => {
     expect(css).toContain(hex.toLowerCase());

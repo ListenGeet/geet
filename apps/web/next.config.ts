@@ -1,5 +1,5 @@
 import type { NextConfig } from 'next';
-import { ANDROID_DOWNLOAD_URL } from '@geet/shared';
+import { ADMIN_URL, ANDROID_DOWNLOAD_URL } from '@geet/shared';
 import { assertEnv, webEnv, webSecurityHeaders } from '@geet/shared/server';
 
 // Fails the build when REQUIRE_ENV=1 and a required variable is missing (docs/12).
@@ -24,6 +24,8 @@ const config: NextConfig = {
         destination: ANDROID_DOWNLOAD_URL,
         statusCode: 302,
       },
+      { source: '/admin', destination: ADMIN_URL, permanent: false },
+      { source: '/admin/:path*', destination: `${ADMIN_URL}/:path*`, permanent: false },
     ];
   },
   async headers() {

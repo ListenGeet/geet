@@ -28,6 +28,31 @@ export default tseslint.config(
     },
   },
   {
+    files: ['apps/admin/src/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: '@geet/web', message: 'Apps must communicate through API contracts.' },
+            { name: '@geet/api', message: 'Apps must communicate through API contracts.' },
+            { name: '@geet/worker', message: 'Apps must communicate through API contracts.' },
+          ],
+          patterns: [
+            {
+              group: ['@geet/shared/server', '@geet/shared/server/**'],
+              message: 'Browser code may import only the browser-safe @geet/shared entry point.',
+            },
+            {
+              group: ['**/web/**', '**/api/**', '**/worker/**'],
+              message: 'Apps must not import another app directly.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['apps/api/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}'],
     rules: {
       'no-restricted-imports': [

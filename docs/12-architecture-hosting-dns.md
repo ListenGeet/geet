@@ -22,7 +22,7 @@
 
 Key properties:
 - **Uploads and playback bypass the server.** The browser PUTs to storage with a signed URL and plays from a signed URL. The API only signs and records.
-- **Two Vercel projects from one repo:** `geet-web` (root directory `web/`) and `geet-api` (root directory `api/`).
+- **Three Vercel projects from one repo:** `geet-web` (root directory `apps/web`), `geet-api` (`apps/api`) and `geet-admin` (`apps/admin`).
 - **Realtime goes browser to Supabase directly** (chat messages, jam state, friend changes) using the Clerk token and RLS. Everything else goes through the API.
 - **The worker never holds database or storage credentials.** It talks only to the API with `WORKER_SECRET` and receives pre-signed URLs.
 
@@ -76,14 +76,22 @@ Free Supabase gives **2 active projects**, exactly production and non-production
 | `@` | A / CNAME (flattened) | Vercel (as shown in the Vercel domain panel) | **DNS only** (grey cloud) |
 | `www` | CNAME | `cname.vercel-dns.com` (as Vercel shows) | DNS only |
 | `api` | CNAME | Vercel (as shown) | DNS only |
+| `admin` | CNAME | `cname.vercel-dns.com` | DNS only (see Admin app below) |
 | Clerk records (`clerk`, `accounts`, `clkmail`, `clk._domainkey`, `clk2._domainkey`) | CNAME | As Clerk's dashboard lists for the production instance | **DNS only** (required) |
 | `cdn` (optional, Stage 2 below) | CNAME | B2 S3 endpoint host | **Proxied** (orange) |
 | Resend records (SPF, DKIM, `send` return-path MX), `_dmarc`, root MX for Cloudflare Email Routing | TXT / CNAME / MX | As Resend and Cloudflare show; DMARC per doc 20 | **DNS only** |
 
 Reason for DNS only on Vercel records: Vercel terminates TLS and has its own CDN; proxying through Cloudflare adds a second layer with caching and SSL-mode pitfalls. Cloudflare is used here for DNS, and (optionally) for the free B2 egress path.
 
+### Admin app
+- Vercel project `geet-admin`, root directory `apps/admin`, production domain `admin.listengeet.com`. Variables: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `NEXT_PUBLIC_MEDIA_URL`, `NEXT_PUBLIC_CDN_BASE_URL` (same Clerk instance and keys as web).
+- Clerk: allow the origin `https://admin.listengeet.com` (allowed subdomains / origins for the instance).
+- API: add `https://admin.listengeet.com` to `CORS_ORIGINS`.
+- Storage: add the same origin to the B2 bucket CORS rules, or promo and artist image uploads fail.
+- Recommended: put Cloudflare Access in front of the hostname as a second gate. Access only applies to proxied (orange cloud) records, so enabling it means proxying `admin` with SSL mode Full (strict).
+
 ### CORS
-API allows only the production origin and explicitly configured preview/local origins (list in env `CORS_ORIGINS`). Methods GET POST PATCH PUT DELETE OPTIONS; headers Authorization, Content-Type; no cookies are used so credentials mode is off. Preflight cached 1 day. The media host must allow cross-origin GETs from the web app so covers can be cached for offline use.
+API allows only the production web and admin origins (`https://listengeet.com`, `https://admin.listengeet.com`) and explicitly configured preview/local origins (list in env `CORS_ORIGINS`). Methods GET POST PATCH PUT DELETE OPTIONS; headers Authorization, Content-Type; no cookies are used so credentials mode is off. Preflight cached 1 day. The media host must allow cross-origin GETs from the web app so covers can be cached for offline use.
 
 ### Auth
 - Clerk handles sign-in on the web app. The web app obtains a **session token** and sends it as `Authorization: Bearer` to the API.

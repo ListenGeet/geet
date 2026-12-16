@@ -1,0 +1,17 @@
+.promo-scrim {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 45%;
+  background: rgba(0, 0, 0, 0.62);
+}
+.promo-copy {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}

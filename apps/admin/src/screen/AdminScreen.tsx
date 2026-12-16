@@ -4,10 +4,10 @@ import { cdnAsset } from '@/lib/cdn';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
-import PromoBanner, { type Promo } from '@/components/catalogue/PromoBanner';
-import { useMe } from '@/components/auth/MeProvider';
-import { usePlayer } from '@/components/player/PlayerProvider';
+import { useMe } from '@/components/MeProvider';
+import { PromoPreview, type Promo } from '@/components/PromoPreview';
+import { TrackPreview } from '@/components/TrackPreview';
+import { SITE_URL } from '@/lib/site';
 
 type Tab = 'overview' | 'reports' | 'tracks' | 'artists' | 'promos' | 'emails' | 'usage';
 const tabs: { id: Tab; label: string }[] = [
@@ -93,7 +93,6 @@ const dateInput = (value: string | null) =>
 
 export default function AdminPage() {
   const { status, me, api } = useMe();
-  const player = usePlayer();
   const [tab, setTab] = useState<Tab>('overview');
   const [data, setData] = useState<Record<string, unknown> | null>(null);
   const [busy, setBusy] = useState(false);
@@ -278,29 +277,6 @@ export default function AdminPage() {
       setArtistSaving(false);
     }
   }
-
-  if (status === 'guest')
-    return (
-      <main className="admin-page">
-        <p>Sign in to continue.</p>
-        <Link className="btn btn-primary" href="/sign-in">
-          Sign in
-        </Link>
-      </main>
-    );
-  if (status !== 'ready')
-    return (
-      <main className="admin-page" aria-busy="true">
-        <p>Loading your account…</p>
-      </main>
-    );
-  if (me?.role !== 'admin')
-    return (
-      <main className="admin-page">
-        <h1>This is for admins.</h1>
-        <Link href="/">Back to Geet</Link>
-      </main>
-    );
 
   const overview = data as Overview | null;
   const reports = (data?.items ?? []) as Report[];
@@ -500,9 +476,9 @@ export default function AdminPage() {
                 ) : null}
               </dl>
               {selectedReport.track_id ? (
-                <Link href={`/t/${selectedReport.track_id}`} target="_blank">
+                <a href={`${SITE_URL}/t/${selectedReport.track_id}`} target="_blank" rel="noopener">
                   Open song page
-                </Link>
+                </a>
               ) : null}
               <div className="admin-actions">
                 <button
@@ -588,24 +564,7 @@ export default function AdminPage() {
               <p>
                 {selectedTrack.artist} · {selectedTrack.status} · {fmt(selectedTrack.plays)} plays
               </p>
-              <button
-                className="btn btn-secondary"
-                type="button"
-                onClick={() =>
-                  void player.playTrack(
-                    {
-                      id: selectedTrack.id,
-                      title: selectedTrack.title,
-                      artist: selectedTrack.artist,
-                      durationMs: selectedTrack.duration_ms,
-                    },
-                    [],
-                    'Admin',
-                  )
-                }
-              >
-                Play full song
-              </button>
+              <TrackPreview key={selectedTrack.id} trackId={selectedTrack.id} />
               <div className="admin-edit-fields">
                 <label>
                   Title
@@ -796,17 +755,15 @@ export default function AdminPage() {
               <div>
                 <h2>Live preview</h2>
                 {promoDraft.imageUrl ? (
-                  <PromoBanner
-                    promos={[
-                      {
-                        id: promoDraft.id,
-                        kicker: promoDraft.kicker || 'FEATURED',
-                        title: promoDraft.title || 'Promo title',
-                        buttonLabel: promoDraft.buttonLabel,
-                        imageUrl: promoDraft.imageUrl,
-                        link: promoDraft.link || '/',
-                      },
-                    ]}
+                  <PromoPreview
+                    promo={{
+                      id: promoDraft.id,
+                      kicker: promoDraft.kicker || 'FEATURED',
+                      title: promoDraft.title || 'Promo title',
+                      buttonLabel: promoDraft.buttonLabel,
+                      imageUrl: promoDraft.imageUrl,
+                      link: promoDraft.link || '/',
+                    }}
                   />
                 ) : (
                   <div className="admin-promo-empty">Choose an image to preview the banner.</div>
@@ -895,7 +852,9 @@ export default function AdminPage() {
                     {item.version}
                   </small>
                 </div>
-                <Link href={`/artist/${encodeURIComponent(item.artist_key)}`}>View artist</Link>
+                <a href={`${SITE_URL}/artist/${encodeURIComponent(item.artist_key)}`}>
+                  View artist
+                </a>
               </article>
             ))}
           </div>

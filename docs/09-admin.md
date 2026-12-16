@@ -1,4 +1,6 @@
-# 09 · Admin `/admin`
+# 09 · Admin `admin.listengeet.com`
+
+Admin is its own app (`apps/admin`, `@geet/admin`, local port 3002) at https://admin.listengeet.com; `/` is the dashboard. The old `listengeet.com/admin` paths redirect there. It is fully noindex and has no player, service worker or analytics. Signed-out visitors go to `/sign-in`; signed-in non-admins see "This is for admins."
 
 Visible only to users whose `profiles.role = 'admin'`. Admin is set when the first sign-in email matches `ADMIN_EMAILS` (comma-separated env), and can be changed only in the database. Every admin API checks the role on the server; hiding the menu is not security.
 

@@ -4,6 +4,7 @@
 ```
 /
 ├─ apps/web/            Next.js frontend  → Vercel project geet-web   (root dir: apps/web)
+├─ apps/admin/          Next.js admin app → Vercel project geet-admin (root dir: apps/admin)
 ├─ apps/api/            Next.js API-only  → Vercel project geet-api   (root dir: apps/api)
 ├─ apps/worker/         transcode.mjs     → run by GitHub Actions (no dependencies)
 ├─ packages/shared/     browser-safe types, key builders, and constants
@@ -47,7 +48,7 @@ Scheduled runs are gated by `RUN_SCHEDULED=true`; repository dispatches and manu
 4. Create a **fine-grained personal access token** limited to this repository with **Contents: Read and write** (needed for `repository_dispatch`). Put it in the **API's** Vercel env as `GH_DISPATCH_TOKEN`, with `GH_REPO=owner/name`. Never in the repo.
 5. Settings → Code security: enable **Dependabot alerts**, **secret scanning**, and **push protection** (free on public repos). Enable **private vulnerability reporting**.
 6. Branch protection on `main`: require CI to pass, require a pull request, no force pushes.
-7. Vercel: connect the repo to two projects (web, api). Set production branch `main`; assign the `dev` branch to the dev domains. **Turn off** "Automatically expose system environment variables" if unneeded, and never put production secrets into Preview environment variables that fork PRs could reach (Vercel does not build fork PRs with secrets by default; keep it that way).
+7. Vercel: connect the repo to three projects (web, api, admin). CI checks admin in `check-admin.yml`; production promotion uses the `VERCEL_ADMIN_PROJECT_ID` secret. Set production branch `main`; assign the `dev` branch to the dev domains. **Turn off** "Automatically expose system environment variables" if unneeded, and never put production secrets into Preview environment variables that fork PRs could reach (Vercel does not build fork PRs with secrets by default; keep it that way).
 8. For mobile releases, add `EXPO_TOKEN`, `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`, `EXPO_PUBLIC_SUPABASE_URL`, and `EXPO_PUBLIC_SUPABASE_ANON_KEY` as Actions secrets. Set the `PUSH_ENABLED` Actions variable only when push notifications are configured; when enabled, add `GOOGLE_SERVICES_JSON_BASE64` as an Actions secret. Upload the existing Android release keystore to EAS credentials so current installs remain updateable.
 
 ## Public-repo hygiene

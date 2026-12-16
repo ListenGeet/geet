@@ -37,6 +37,16 @@ export const webEnv: EnvRule[] = [
   { name: 'NEXT_PUBLIC_SUPABASE_ANON_KEY', minLength: 8 },
 ];
 
+export const adminEnv: EnvRule[] = [
+  { name: 'NEXT_PUBLIC_API_URL', check: isUrl },
+  { name: 'NEXT_PUBLIC_MEDIA_URL', check: isUrl },
+  {
+    name: 'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
+    check: (v) => (v.startsWith('pk_') ? null : 'must start with pk_'),
+  },
+  { name: 'CLERK_SECRET_KEY', minLength: 8 },
+];
+
 const emailFrom = (v: string) =>
   /^.+<[^<>@\s]+@[^<>@\s]+>$/.test(v) ? null : 'must look like Name <address@domain>';
 
