@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
-import * as WebBrowser from 'expo-web-browser';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useUser } from '@clerk/clerk-expo';
+import * as DocumentPicker from 'expo-document-picker';
 import { meApi, errorMessage, type SignInDeviceItem, type UserSummary } from '@/api';
-import { useSession } from '@/auth';
+import { hasClerk, useSession } from '@/auth';
 import { socialApi } from '@/api/social';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
@@ -26,11 +28,64 @@ const MUSIC_LANGUAGES = [
   { code: 'en', label: 'English' },
 ] as const;
 
+function ProfilePhotoControl({
+  api,
+  setMe,
+}: {
+  api: ReturnType<typeof useSession>['api'];
+  setMe: ReturnType<typeof useSession>['setMe'];
+}) {
+  const { isLoaded, user } = useUser();
+  const [changing, setChanging] = useState(false);
+
+  const changePhoto = async () => {
+    if (!isLoaded || !user) return;
+    setChanging(true);
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: 'image/*',
+        copyToCacheDirectory: true,
+        multiple: false,
+      });
+      const image = result.canceled ? null : result.assets[0];
+      if (!image) return;
+      if (image.mimeType && !image.mimeType.startsWith('image/')) {
+        toast('Choose an image file for your profile photo.');
+        return;
+      }
+
+      const response = await fetch(image.uri);
+      if (!response.ok) throw new Error('The selected image could not be read.');
+      await user.setProfileImage({ file: await response.blob() });
+      await user.reload();
+      setMe(await meApi(api).get());
+      toast('Profile photo updated.');
+    } catch (err) {
+      toast(errorMessage(err));
+    } finally {
+      setChanging(false);
+    }
+  };
+
+  return (
+    <Button
+      small
+      kind="secondary"
+      label="Change profile photo"
+      loading={changing}
+      disabled={!isLoaded || !user || changing}
+      onPress={() => void changePhoto()}
+    />
+  );
+}
+
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { me, api, setMe, status } = useSession();
   const { language, setLanguage } = useLocale();
   const [username, setUsername] = useState(me?.username ?? '');
+  const [displayName, setDisplayName] = useState(me?.displayName ?? '');
   const [devices, setDevices] = useState<SignInDeviceItem[]>([]);
   const [blocked, setBlocked] = useState<UserSummary[]>([]);
   const [working, setWorking] = useState(false);
@@ -75,7 +130,7 @@ export default function ProfileScreen() {
     }
   };
 
-  const openLegal = (url: string) => void WebBrowser.openBrowserAsync(url);
+  const openLegal = (path: 'about' | 'privacy' | 'terms' | 'copyright') => router.push(`/${path}`);
 
   if (!me) return null;
   return (
@@ -96,7 +151,36 @@ export default function ProfileScreen() {
                 @{me.username}
               </T>
             ) : null}
+            {hasClerk ? <ProfilePhotoControl api={api} setMe={setMe} /> : null}
           </View>
+        </View>
+
+        <View style={{ gap: 8 }}>
+          <T variant="h2">Display name</T>
+          <TextInput
+            value={displayName}
+            onChangeText={setDisplayName}
+            maxLength={60}
+            accessibilityLabel="Display name"
+            placeholder="Your name"
+            placeholderTextColor={colors.text3}
+            selectionColor={colors.accent}
+            style={{
+              height: 48,
+              borderRadius: radii.input,
+              backgroundColor: colors.raised,
+              borderWidth: 1,
+              borderColor: colors.line,
+              color: colors.text,
+              paddingHorizontal: 14,
+            }}
+          />
+          <Button
+            label="Save display name"
+            loading={working}
+            disabled={!displayName.trim() || displayName.trim() === (me.displayName ?? '')}
+            onPress={() => void patch({ displayName: displayName.trim() })}
+          />
         </View>
 
         <View style={{ gap: 8 }}>
@@ -284,10 +368,10 @@ export default function ProfileScreen() {
           <T variant="h2">Legal</T>
           {(
             [
-              ['About', 'https://listengeet.com/about'],
-              ['Privacy', 'https://listengeet.com/privacy'],
-              ['Terms', 'https://listengeet.com/terms'],
-              ['Copyright', 'https://listengeet.com/copyright'],
+              ['About', 'about'],
+              ['Privacy', 'privacy'],
+              ['Terms', 'terms'],
+              ['Copyright', 'copyright'],
             ] as const
           ).map(([label, url]) => (
             <Pressable

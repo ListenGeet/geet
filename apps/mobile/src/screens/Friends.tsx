@@ -52,7 +52,7 @@ export function FriendsScreen() {
   const showAdd = useAddFriend((s) => s.show);
   const showFriend = useFriendSheet((s) => s.show);
   const [tab, setTab] = useState<Tab>('friends');
-  // Links from push notifications: `/friends?tab=requests` and `/friends?bell=1` (see lib/links.ts).
+  // Legacy notification links may still request the bell sheet; current notifications open their list.
   const params = useLocalSearchParams<{ tab?: string; bell?: string }>();
   const showBell = useNotificationsSheet((s) => s.show);
   useEffect(() => {

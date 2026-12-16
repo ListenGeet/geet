@@ -6,7 +6,7 @@ describe('routeFromPushData', () => {
     expect(routeFromPushData({ url: '/chat/abc' })).toBe('/chat/abc');
     expect(routeFromPushData({ url: '/j/K7M2QX' })).toBe('/jam/join/K7M2QX');
     expect(routeFromPushData({ url: '/friends?tab=requests' })).toBe('/friends?tab=requests');
-    expect(routeFromPushData({ url: '/notifications' })).toBe('/friends?bell=1');
+    expect(routeFromPushData({ url: '/notifications' })).toBe('/notifications');
     expect(routeFromPushData({ url: 'https://listengeet.com/t/abc' })).toBe('/track/abc');
   });
   it('ignores anything that is not an app path', () => {

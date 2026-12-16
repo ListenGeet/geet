@@ -1,5 +1,6 @@
 import type { MeDto } from '@/shared/profile';
 import type { SignInDeviceItem, SuggestionItem, UserSummary } from '@/shared/social';
+import type { ArtistImageCredit } from '@geet/shared';
 
 export type { MeDto };
 export type { SignInDeviceItem, SuggestionItem, UserSummary };
@@ -27,16 +28,20 @@ export interface ArtistCard {
   plays?: number;
 }
 
+export interface HomeArtistCard extends ArtistCard {
+  coverUrl: string;
+}
+
 /** GET /api/home (the code wins over doc 04: flat lists, not a `sections` array). */
 export interface HomeData {
   newTracks: Track[];
   popular: Track[];
-  artists: ArtistCard[];
-  promos?: Promo[];
-  personalized?: boolean;
-  jumpBack?: Track[];
-  dailyMixes?: { id: string; name: string; tracks: Track[] }[];
-  artistsYouLike?: ArtistCard[];
+  artists: HomeArtistCard[];
+  promos: Promo[];
+  personalized: boolean;
+  jumpBack: Track[];
+  dailyMixes: { id: string; name: string; tracks: Track[] }[];
+  artistsYouLike: HomeArtistCard[];
 }
 
 export interface Promo {
@@ -63,7 +68,7 @@ export interface AlbumData {
 export interface ArtistPageData {
   name: string;
   imageUrl: string | null;
-  imageCredit?: { author: string; license: string; url: string } | null;
+  imageCredit: ArtistImageCredit | null;
   tracks: Track[];
 }
 

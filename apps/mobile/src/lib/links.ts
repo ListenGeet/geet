@@ -1,7 +1,6 @@
 /**
  * Maps a listengeet.com web path to an in-app route (doc "Deep links"). Used for deep links,
  * promo banner links and share URLs. Returns null for paths the app does not own.
- * Routes that do not exist yet in this build are still mapped so later phases only add screens.
  */
 export const WEB_ORIGIN = 'https://listengeet.com';
 
@@ -48,8 +47,12 @@ export function routeForWebPath(input: string): AppHref | null {
     case 'chat':
       return rest ? `/chat/${enc(rest)}` : '/chat';
     case 'notifications':
-      // The API's suggestion push links here: open the Friends tab with the bell sheet.
-      return '/friends?bell=1';
+      return '/notifications';
+    case 'about':
+    case 'privacy':
+    case 'terms':
+    case 'copyright':
+      return `/${first}`;
     case 'assistant':
       return '/assistant';
     default:

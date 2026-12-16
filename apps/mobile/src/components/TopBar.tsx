@@ -12,7 +12,6 @@ import { useAccountSheet } from './AccountSheet';
 import { Avatar } from './Avatar';
 import { Button } from './Button';
 import { IconButton } from './IconButton';
-import { useNotificationsSheet } from './NotificationsSheet';
 import { T } from './Text';
 
 const logo = { uri: cdnAsset('/brand/geet-wordmark-white-bars.png') };
@@ -20,7 +19,7 @@ const logo = { uri: cdnAsset('/brand/geet-wordmark-white-bars.png') };
 /**
  * Phone top bar, 56 high, solid black (doc 02). Home: bars+wordmark 20 high. Other tabs: title.
  * Detail pages: back button. Signed in: avatar (account sheet). Guest: Sign in text + Sign up pill.
- * Signed in: bell with the unread count (notifications sheet) before the avatar.
+ * Signed in: bell with the unread count before the avatar.
  */
 export function TopBar({
   title,
@@ -38,7 +37,6 @@ export function TopBar({
   const { status, me } = useSession();
   const { t } = useLocale();
   const showAccount = useAccountSheet((s) => s.show);
-  const showBell = useNotificationsSheet((s) => s.show);
   const bell = useBellCount();
   return (
     <View style={{ paddingTop: insets.top, backgroundColor: colors.bg }}>
@@ -88,7 +86,7 @@ export function TopBar({
                   ? `${t('notif.title')}, ${t('a11y.unread', { n: bell })}`
                   : t('notif.title')
               }
-              onPress={showBell}
+              onPress={() => router.push('/notifications')}
             />
             {bell > 0 ? (
               <View

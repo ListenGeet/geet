@@ -16,7 +16,7 @@ Handlers for friends, chat, jams, uploads, downloads, lyrics, history and AI cha
 | 7 | `guest.strip` pa/hi: ਝਲਕ / झलक | `locale.tsx` uses ਪ੍ਰੀਵਿਊ / प्रीव्यू | Code |
 | 8 | Language and genre browse | Tiles call `GET /api/tracks?language=&genre=`. `/api/search` takes `language` only, no genre | Code |
 | 9 | Recent searches via API | Guests keep them locally (`geet-searches`); signed-in use `/api/search/history`; saved on submit or on playing a result | Code |
-| 10 | Onboarding is a web flow (username, languages, artists) | Not in the mobile scope table | **Open question below** |
+| 10 | Onboarding is a web flow (username, languages, artists) | Native onboarding route now covers these preferences | Phase 4 |
 | 11 | `/api/ai/chat` is SSE | Read in Phase 5 | n/a yet |
 | 12 | Clerk Expo | `@clerk/clerk-expo` 2.20.4 is now marked deprecated in favour of `@clerk/expo` (Core 3) | Kept as you decided; flagged |
 
@@ -49,7 +49,8 @@ Handlers for friends, chat, jams, uploads, downloads, lyrics, history and AI cha
 | 25 | The API's cover fallback is now `https://cdn.listengeet.com/illustrations/cover-fallback.svg` | Treated as "no cover": the duotone fallback is drawn instead of loading an SVG |
 | 26 | `GET /api/albums/{slug}`, slug = `album--artist` (NFKC, trimmed, lower case) and a web `/album/{slug}` page | Album screen, "Go to album" in the track menu, `/album/{slug}` deep link and share URL |
 
-Open question (still open): add the onboarding screens (username, music languages, favourite artists) to Phase 4 with Profile?
+The previously open onboarding, profile, device, block, browse and static-page gaps are addressed in
+the native app. Profile photos are updated through the Clerk user API rather than `/api/me`.
 
 ## Added in Phases 4 and 5 (social, jams, Ask Geet)
 
@@ -72,7 +73,9 @@ Open question (still open): add the onboarding screens (username, music language
 | 41 | `/t/{id}` opens a track | The link map routed to `/track/{id}`, which had no screen | **Done in Phase 6:** `app/track/[id].tsx` (cover, title, play, menu; guests get the preview) |
 | 42 | Friends page badge | Unread badge = unread messages + incoming requests, polled every 60 s in the foreground | TanStack Query wired to AppState and NetInfo (`src/lib/queryWiring.ts`) |
 
-Not in Phases 4 and 5 (still open): onboarding screens, Profile (username, avatar, devices, notification prefs, language switcher), blocked-users list screen, push notifications, deep-link verification.
+Remaining gaps: Android remote push delivery still depends on backend FCM support (row 45);
+verified Android App Links still need the production certificate fingerprint (row 44); account
+deletion remains web-only (row 50).
 
 ## Added in Phase 6 (release)
 
@@ -91,9 +94,13 @@ Not in Phases 4 and 5 (still open): onboarding screens, Profile (username, avata
 
 | # | Gap | Android implementation |
 |---|---|---|
-| 51 | Onboarding username, music languages and favourite artists | Native onboarding route, with username availability rules, language chips and top-artist selection |
-| 52 | Full profile and settings | Native profile screen for username, avatar, app/music language, privacy, listening preferences and notifications |
+| 51 | Onboarding username, music languages and favourite artists | Native onboarding route, with username rules, language chips and top-artist selection |
+| 52 | Full profile and settings | Native profile screen for display name, username, editable avatar, app/music language, privacy, listening preferences and notifications |
 | 53 | Devices and blocked users | `/api/devices`, `/api/devices/sign-out-others` and `/api/blocks` are wired into Profile |
-| 54 | Top artists and download validation | `/api/artists/top`, `/api/downloads/check` and browse language/genre calls are available in the mobile API layer |
-| 55 | Static pages | About, Privacy, Terms and Copyright open in the Android in-app browser |
-| 56 | Returned media URLs | Covers, player grants and downloads continue to use the absolute URLs returned by the API; offline downloads reject non-2xx responses |
+| 54 | Top artists, download validation, suggestions and browse | `/api/artists/top`, `/api/downloads/check`, `/api/suggestions` and language/genre browse calls are available in the mobile API layer |
+| 55 | Static pages | About, Privacy, Terms and Copyright have native routes that open the corresponding pages in the in-app browser |
+| 56 | Notifications list | Dedicated native list uses `/api/notifications`, marks unread items read and is the target of notification deep links |
+| 57 | Home data parity | Native Home renders all `/api/home` sections, including promos and personalized sections, plus top artists |
+| 58 | Returned media URLs | Covers, player grants and downloads continue to use the absolute URLs returned by the API; offline downloads reject non-2xx responses |
+
+Remaining Phase 4 limitation: account deletion is not available in the Android app; it remains available on the web or by contacting Geet.

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { routeForWebPath, shareUrl, ssoCallbackPath } from './links';
 
 describe('routeForWebPath', () => {
-  it('maps the five deep-link shapes', () => {
+  it('maps the supported content deep-link shapes', () => {
     expect(routeForWebPath('https://listengeet.com/t/abc')).toBe('/track/abc');
     expect(routeForWebPath('https://listengeet.com/j/K7M2QX')).toBe('/jam/join/K7M2QX');
     expect(routeForWebPath('https://listengeet.com/u/hardeep')).toBe('/user/hardeep');
@@ -30,11 +30,17 @@ describe('routeForWebPath: push notification links (what apps/api sends)', () =>
   it('maps every url the API puts in a push', () => {
     expect(routeForWebPath('/friends')).toBe('/friends');
     expect(routeForWebPath('/friends?tab=requests')).toBe('/friends?tab=requests');
-    expect(routeForWebPath('/notifications')).toBe('/friends?bell=1');
+    expect(routeForWebPath('/notifications')).toBe('/notifications');
     expect(routeForWebPath('/chat/3f2b9c1e-0000-4000-8000-000000000000')).toBe(
       '/chat/3f2b9c1e-0000-4000-8000-000000000000',
     );
     expect(routeForWebPath('/j/K7M2QX')).toBe('/jam/join/K7M2QX');
+  });
+  it('opens the public static pages in the in-app browser', () => {
+    expect(routeForWebPath('/about')).toBe('/about');
+    expect(routeForWebPath('/privacy')).toBe('/privacy');
+    expect(routeForWebPath('/terms')).toBe('/terms');
+    expect(routeForWebPath('/copyright')).toBe('/copyright');
   });
   it('maps album links the intent filter now catches', () => {
     expect(routeForWebPath('https://listengeet.com/album/some-album')).toBe('/album/some-album');
