@@ -88,7 +88,12 @@ export default async function AlbumPage({ params }: { params: Promise<{ slug: st
       </nav>
       <h1>{album.title}</h1>
       <p>
-        Album by <Link href={`/artist/${encodeURIComponent(album.tracks[0]?.artists?.[0]?.id ?? album.artist)}`}>{album.artist}</Link>
+        Album by{' '}
+        <Link
+          href={`/artist/${encodeURIComponent(album.tracks[0]?.artists?.[0]?.id ?? album.artist)}`}
+        >
+          {album.artist}
+        </Link>
       </p>
       <ol>
         {album.tracks.map((track) => (

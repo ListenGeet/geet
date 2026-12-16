@@ -34,7 +34,10 @@ export async function GET(request: Request) {
       }
     }
     const { data: artistRows, error: artistsError } = artistDates.size
-      ? await db().from('artists').select('id,key').in('key', [...artistDates.keys()])
+      ? await db()
+          .from('artists')
+          .select('id,key')
+          .in('key', [...artistDates.keys()])
       : { data: [], error: null };
     if (artistsError) throw new Error(`sitemap artists: ${artistsError.message}`);
     const artists = (artistRows ?? []).flatMap((artist) => {
