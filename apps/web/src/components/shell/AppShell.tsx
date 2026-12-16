@@ -7,7 +7,6 @@ import {
   Books,
   Bell,
   ChatCircleDots,
-  DotsThree,
   FacebookLogo,
   House,
   GithubLogo,
@@ -221,30 +220,6 @@ function NavItems({
           </Link>
         );
       })}
-      {mode === 'bottom' ? (
-        <details className="mobile-more">
-          <summary className="nav-item">
-            <span className="tab-icon">
-              <Icon icon={DotsThree} />
-            </span>
-            <span className="nav-label">More</span>
-          </summary>
-          <div className="mobile-more-menu" role="group" aria-label="More links">
-            <a href="https://docs.listengeet.com" target="_blank" rel="noopener noreferrer">
-              Docs
-            </a>
-            <a href="https://github.com/ListenGeet/geet" target="_blank" rel="noopener noreferrer">
-              GitHub
-            </a>
-            <a href="https://docs.listengeet.com/faq" target="_blank" rel="noopener noreferrer">
-              FAQ
-            </a>
-            <a href="https://docs.listengeet.com" target="_blank" rel="noopener noreferrer">
-              Help
-            </a>
-          </div>
-        </details>
-      ) : null}
     </nav>
   );
 }
@@ -296,6 +271,7 @@ function Footer() {
           <h2>Listen</h2>
           <Link href="/">Home</Link>
           <Link href="/search">Search</Link>
+          <Link href="/download">Download Android app</Link>
           {me ? <Link href="/upload">Upload a song</Link> : null}
         </div>
         <div>

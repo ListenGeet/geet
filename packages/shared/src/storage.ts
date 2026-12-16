@@ -2,12 +2,14 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 
 export const ANDROID_PACKAGE = 'com.listengeet.app';
 export const ANDROID_DOWNLOAD_URL =
-  process.env.NEXT_PUBLIC_ANDROID_DOWNLOAD_URL ??
-  'https://github.com/listengeet/geet/releases/latest/download/geet.apk';
+  process.env.NEXT_PUBLIC_ANDROID_DOWNLOAD_URL ||
+  'https://github.com/listengeet/geet/releases/download/android-latest/geet.apk';
 
 export function mediaUrl(key: string): string {
-  const base = process.env.NEXT_PUBLIC_MEDIA_URL;
-  if (!base) throw new Error('NEXT_PUBLIC_MEDIA_URL is missing');
+  const base =
+    process.env.NEXT_PUBLIC_MEDIA_URL ||
+    process.env.EXPO_PUBLIC_MEDIA_URL ||
+    'https://media.listengeet.com';
   return `${base.replace(/\/+$/, '')}/${key.replace(/^\/+/, '')}`;
 }
 

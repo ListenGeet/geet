@@ -25,7 +25,7 @@ type ReleaseDetails = {
 async function getReleaseDetails(): Promise<ReleaseDetails> {
   try {
     const releaseResponse = await fetch(
-      'https://api.github.com/repos/listengeet/geet/releases/latest',
+      'https://api.github.com/repos/listengeet/geet/releases/tags/android-latest',
       {
         headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Geet-Web' },
         next: { revalidate: 3600 },
@@ -37,6 +37,10 @@ async function getReleaseDetails(): Promise<ReleaseDetails> {
     const checksumAsset = release.assets?.find(
       (item: { name?: string }) => item.name === 'geet.apk.sha256',
     );
+    const version =
+      typeof release.body === 'string'
+        ? (release.body.match(/^Version:\s*(\S+)/im)?.[1] ?? null)
+        : null;
     let sha256: string | null = null;
     try {
       const checksumUrl =
@@ -49,9 +53,11 @@ async function getReleaseDetails(): Promise<ReleaseDetails> {
         next: { revalidate: 3600 },
       });
       if (checksum.ok) sha256 = (await checksum.text()).trim().split(/\s+/)[0] ?? null;
-    } catch {}
+    } catch {
+      sha256 = null;
+    }
     return {
-      version: typeof release.tag_name === 'string' ? release.tag_name : null,
+      version,
       size: typeof asset?.size === 'number' ? `${(asset.size / 1024 / 1024).toFixed(1)} MB` : null,
       date:
         typeof release.published_at === 'string'

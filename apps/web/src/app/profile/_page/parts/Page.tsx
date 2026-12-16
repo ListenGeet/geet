@@ -300,6 +300,22 @@
 
   <section className="settings-section">
     <h2>About</h2>
+    <Link href="/download">Download Android app</Link>
+    <p>
+      <a href="https://docs.listengeet.com" target="_blank" rel="noopener noreferrer">
+        Docs
+      </a>
+    </p>
+    <p>
+      <a href="https://docs.listengeet.com/faq" target="_blank" rel="noopener noreferrer">
+        FAQ
+      </a>
+    </p>
+    <p>
+      <a href="https://github.com/ListenGeet/geet" target="_blank" rel="noopener noreferrer">
+        GitHub
+      </a>
+    </p>
     <Link href="/terms">Terms</Link>
     <Link href="/privacy">Privacy</Link>
     <Link href="/copyright">Copyright</Link>

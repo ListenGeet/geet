@@ -48,5 +48,5 @@ require a new runtime; OTA-only changes keep the current version.
 and `src/social` the listening-together features. `src/shared` is synchronized from
 `packages/shared` with `npm run sync:shared`.
 
-The app supports Android only. Current gaps, including username editing and in-app account deletion,
-are recorded in [docs/GAP_LIST.md](docs/GAP_LIST.md).
+The app supports Android only. [Download Geet for Android](https://listengeet.com/download).
+Current gaps are recorded in [docs/GAP_LIST.md](docs/GAP_LIST.md).

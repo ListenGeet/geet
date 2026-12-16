@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { ANDROID_DOWNLOAD_URL } from '@geet/shared';
 import { assertEnv, webEnv, webSecurityHeaders } from '@geet/shared/server';
 
 // Fails the build when REQUIRE_ENV=1 and a required variable is missing (docs/12).
@@ -20,8 +21,8 @@ const config: NextConfig = {
     return [
       {
         source: '/geet.apk',
-        destination: 'https://github.com/listengeet/geet/releases/latest/download/geet.apk',
-        permanent: false,
+        destination: ANDROID_DOWNLOAD_URL,
+        statusCode: 302,
       },
     ];
   },

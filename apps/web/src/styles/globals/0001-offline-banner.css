@@ -10,26 +10,129 @@
 }
 
 .android-app-banner {
+  position: fixed;
+  top: 56px;
+  right: 0;
+  left: 0;
+  z-index: 29;
+  padding: 0.75rem var(--gutter);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 24%);
+}
+
+.android-app-banner-inner {
+  display: grid;
+  width: min(100%, 1120px);
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 auto;
+}
+
+.android-app-banner-brand {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  padding: 0.5rem 1rem;
-  background: #282828;
-  color: #fff;
-  font-size: 0.875rem;
+  gap: 0.5rem;
 }
 
-.android-app-banner a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+.android-app-banner-brand img:first-child {
+  flex: none;
+  border-radius: 12px;
 }
 
-.android-app-banner .btn-icon {
+.android-app-banner-brand img:last-child {
+  width: auto;
+  height: 20px;
+}
+
+.android-app-banner-copy h2,
+.android-app-banner-copy p {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.android-app-banner-copy {
+  min-width: 0;
+}
+
+.android-app-banner-copy ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  color: var(--text-2);
+  font-size: 0.8rem;
+  list-style: none;
+}
+
+.android-app-banner-copy li::before {
+  margin-right: 0.35rem;
+  color: var(--accent);
+  content: '•';
+}
+
+.android-app-banner-action {
+  white-space: nowrap;
+}
+
+.android-app-banner-close {
   min-width: 44px;
   min-height: 44px;
   flex: 0 0 auto;
+}
+
+.android-app-banner-slim .android-app-banner-copy {
+  grid-column: 2;
+}
+
+@media (min-width: 600px) {
+  .android-app-banner {
+    top: 72px;
+  }
+}
+
+@media (max-width: 599px) {
+  .android-app-banner-inner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+
+  .android-app-banner-brand img:last-child {
+    width: 52px;
+    height: auto;
+  }
+
+  .android-app-banner-close {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .android-app-banner-action {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .android-app-banner-copy,
+  .android-app-banner-slim .android-app-banner-copy {
+    grid-column: 2 / 4;
+    padding-right: 44px;
+  }
+
+  .android-app-banner-copy ul {
+    gap: 0.2rem 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .android-app-banner,
+  .android-app-banner * {
+    scroll-behavior: auto;
+    transition: none;
+  }
 }
 
 .library-tools,

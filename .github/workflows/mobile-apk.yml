@@ -54,26 +54,20 @@ jobs:
         run: curl --fail --location "$BUILD_URL" --output geet.apk
       - name: Write APK SHA-256
         run: sha256sum geet.apk | awk '{print $1}' > geet.apk.sha256
-      - name: Create draft Android release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Read app version
+        id: version
         run: |
-          RELEASE_TAG="android-build-${GITHUB_RUN_NUMBER}"
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            IS_DRAFT="$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft')"
-            if [ "$IS_DRAFT" != "true" ]; then
-              echo "::error::Release $RELEASE_TAG is already published and immutable."
-              exit 1
-            fi
-          else
-            gh release create "$RELEASE_TAG" --draft --title "Geet for Android ${GITHUB_RUN_NUMBER}" --notes "Android APK build ${GITHUB_RUN_NUMBER}." --target "$GITHUB_SHA"
+          node -e "const fs=require('node:fs');const source=fs.readFileSync('apps/mobile/app.config.ts','utf8');const version=source.match(/const VERSION = '([^']+)'/)?.[1];if(!version)throw new Error('Could not read VERSION from app.config.ts');fs.appendFileSync(process.env.GITHUB_OUTPUT, 'value='+version+'\n')"
+      - name: Create stable Android release if missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          if ! gh release view android-latest >/dev/null 2>&1; then
+            gh release create android-latest --title "Geet for Android" --notes "Version: $APP_VERSION" --target "$GITHUB_SHA"
           fi
-          echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
-      - name: Upload APK to draft release
+          gh release edit android-latest --title "Geet for Android" --notes "Version: $APP_VERSION"
+      - name: Upload stable APK
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$RELEASE_TAG" geet.apk geet.apk.sha256 --clobber
-      - name: Publish Android release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release edit "$RELEASE_TAG" --draft=false --latest
+        run: gh release upload android-latest geet.apk geet.apk.sha256 --clobber

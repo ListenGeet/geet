@@ -13,6 +13,8 @@ NEW ON GEET
 
 See all new songs: {{cta_url}}
 
+Get the Geet Android app: https://listengeet.com/download
+
 --
 You're receiving this because you chose to get Geet news at listengeet.com.
 Unsubscribe: {{unsubscribe_url}}

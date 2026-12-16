@@ -47,6 +47,12 @@ describe('templates', () => {
     expect(r.html).toContain('Hardeep');
     expect(r.text).toContain('@hardeep');
   });
+  it('includes the Android download link in welcome and marketing emails', () => {
+    for (const name of ['welcome', 'marketing-announcement', 'marketing-weekly'] as const) {
+      expect(templates[name].text).toContain('https://listengeet.com/download');
+      expect(templates[name].html).toContain('<a href="https://listengeet.com/download"');
+    }
+  });
   it('escapes values in HTML but not in the text part', () => {
     const r = render('welcome', {
       first_name: '<b>Al</b> & "Co"',

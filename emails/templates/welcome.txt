@@ -8,6 +8,8 @@ Your Geet account is ready. Three things worth doing first:
 
 Open Geet: {{app_url}}
 
+Get the Geet Android app: https://listengeet.com/download
+
 Need a hand? Just reply to this email.
 
 You're getting this because you created a Geet account with {{email}}. It is a one-time account email, not marketing.

@@ -21,7 +21,17 @@
     <a href="mailto:hello@listengeet.com">Contact</a>
   </div>
   <div>
-    <h2>Legal and open source</h2>
+    <h2>About and open source</h2>
+    <Link href="/about">About Geet</Link>
+    <a href="https://docs.listengeet.com/faq" target="_blank" rel="noopener noreferrer">
+      FAQ
+    </a>
+    <a href="https://docs.listengeet.com" target="_blank" rel="noopener noreferrer">
+      Docs
+    </a>
+    <a href="https://github.com/ListenGeet/geet" target="_blank" rel="noopener noreferrer">
+      GitHub
+    </a>
     <Link href="/terms">Terms</Link>
     <Link href="/privacy">Privacy</Link>
     <Link href="/copyright">Licence</Link>
