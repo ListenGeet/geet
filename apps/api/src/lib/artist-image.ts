@@ -371,7 +371,9 @@ export async function fetchArtistImage(
   }
   if (
     thumbnailUrl.protocol !== 'https:' ||
-    !['commons.wikimedia.org', 'upload.wikimedia.org'].includes(thumbnailUrl.hostname)
+    !['commons.wikimedia.org', 'upload.wikimedia.org', 'thumb.wikimedia.org'].includes(
+      thumbnailUrl.hostname,
+    )
   )
     throw new ArtistImageError('Wikimedia thumbnail URL was not on Commons', 'response');
 

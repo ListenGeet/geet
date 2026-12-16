@@ -7,6 +7,7 @@ const state = vi.hoisted(() => ({
   checks: new Map<string, Record<string, unknown>>(),
   fetch: vi.fn(),
   stored: [] as Record<string, unknown>[],
+  thumbnailHost: 'upload.wikimedia.org' as string,
 }));
 
 type MockQuery = {
@@ -144,7 +145,7 @@ function setupFetch() {
       });
       return new Response(null, { status: 200 });
     }
-    if (url.hostname === 'upload.wikimedia.org')
+    if (url.hostname === state.thumbnailHost)
       return new Response(Buffer.from([0xff, 0xd8, 0xff, 0x00]), {
         status: 200,
         headers: { 'content-type': 'image/jpeg' },
@@ -158,7 +159,7 @@ function setupFetch() {
               imageinfo: [
                 {
                   mime: 'image/jpeg',
-                  thumburl: 'https://upload.wikimedia.org/thumb.jpg',
+                  thumburl: `https://${state.thumbnailHost}/thumb.jpg`,
                   descriptionurl: 'https://commons.wikimedia.org/wiki/File:Name.jpg',
                   extmetadata: {
                     LicenseShortName: { value: 'CC BY-SA 4.0' },
@@ -197,6 +198,7 @@ describe('fetchArtistImage', () => {
     state.images.clear();
     state.checks.clear();
     state.stored.length = 0;
+    state.thumbnailHost = 'upload.wikimedia.org';
     state.fetch.mockReset();
     state.db.mockImplementation(() => ({ from: query }));
     process.env.WIKIMEDIA_CONTACT = 'test@example.com';
@@ -312,6 +314,17 @@ describe('fetchArtistImage', () => {
     expect(state.fetch).not.toHaveBeenCalled();
     expect(state.images.get('name')).toMatchObject({ source: 'admin', version: 4 });
     expect(state.stored).toHaveLength(0);
+  });
+
+  it("accepts thumbnails served from Wikimedia's thumbnail host", async () => {
+    state.thumbnailHost = 'thumb.wikimedia.org';
+    const result = await withFakeClock(fetchArtistImage('Name'));
+    expect(result).toMatchObject({ status: 'matched', file: 'Name.jpg' });
+    expect(
+      state.fetch.mock.calls.some(
+        ([input]) => new URL(String(input)).hostname === 'thumb.wikimedia.org',
+      ),
+    ).toBe(true);
   });
 
   it('does not write records or storage in dry-run mode', async () => {
