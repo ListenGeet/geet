@@ -1,6 +1,7 @@
 'use client';
 
 import { useAuth } from '@clerk/nextjs';
+import { MediaPassManager, fullTrackUrl, mediaUrl, trackMediaKey } from '@geet/shared';
 import {
   createContext,
   useCallback,
@@ -62,6 +63,13 @@ interface PlayGrant {
   url: string;
   expiresAt: string;
   preview: boolean;
+  egressLimited?: boolean;
+}
+
+interface MediaPassResponse {
+  token: string | null;
+  expiresAt?: number;
+  egressLimited?: boolean;
 }
 
 export function isPreviewLimitReached(seconds: number): boolean {
@@ -89,6 +97,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const previewEndedRef = useRef(false);
   const repeatRef = useRef<RepeatMode>('off');
   const retryRef = useRef(false);
+  const legacyRetryRef = useRef(false);
+  const countedTrackRef = useRef<string | null>(null);
+  const mediaPassRef = useRef(new MediaPassManager());
   const playedAtRef = useRef(0);
   const autoplaySimilarRef = useRef(true);
   const resumePositionRef = useRef(0);
@@ -131,6 +142,35 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     () => (isSignedIn ? getToken() : Promise.resolve(null)),
     [getToken, isSignedIn],
   );
+  const mediaGrant = useCallback(
+    async (trackId: string): Promise<PlayGrant> => {
+      if (!isSignedIn) {
+        return {
+          url: mediaUrl(trackMediaKey(trackId, 'preview')),
+          expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+          preview: true,
+        };
+      }
+      const pass = await mediaPassRef.current.get(() =>
+        callApi<MediaPassResponse>('/api/media-token', { token }),
+      );
+      return pass
+        ? {
+            url: fullTrackUrl(trackId, pass.token),
+            expiresAt: new Date(pass.expiresAt * 1000).toISOString(),
+            preview: false,
+          }
+        : {
+            url: mediaUrl(trackMediaKey(trackId, 'preview')),
+            expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+            preview: true,
+          };
+    },
+    [isSignedIn, token],
+  );
+  useEffect(() => {
+    if (!isSignedIn) mediaPassRef.current.clear();
+  }, [isSignedIn]);
   const logPlay = useCallback(
     async (outcome: 'completed' | 'skipped' | 'partial') => {
       const active = currentRef.current;
@@ -200,6 +240,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       gateRef.current = false;
       previewEndedRef.current = false;
       retryRef.current = false;
+      legacyRetryRef.current = false;
+      countedTrackRef.current = null;
       currentRef.current = nextTrack;
       queueRef.current = list.length ? list : [nextTrack];
       if (!shuffleRef.current) originalQueueRef.current = queueRef.current;
@@ -224,8 +266,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         const grant = isOfflineTrack
           ? { url: nextTrack.audioUrl!, preview: false }
           : hasPreload
-            ? { url: preloaded!.src, preview: !isSignedIn }
-            : await callApi<PlayGrant>(`/api/tracks/${nextTrack.id}/play`, { token });
+            ? {
+                url: preloaded!.src,
+                preview: preloaded!.dataset.preview === 'true',
+              }
+            : await mediaGrant(nextTrack.id);
         if (hasPreload) {
           const previousAudio = audio;
           preloaded!.pause();
@@ -259,7 +304,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         setLoading(false);
       }
     },
-    [isSignedIn, source, token],
+    [isSignedIn, mediaGrant, source],
   );
 
   const next = useCallback(async () => {
@@ -458,13 +503,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           preloaded.dataset.trackId = upcoming.id;
           preloadRef.current = preloaded;
           const requestedTrackId = upcoming.id;
-          void callApi<PlayGrant>(`/api/tracks/${requestedTrackId}/play`, { token })
+          void mediaGrant(requestedTrackId)
             .then((grant) => {
               if (
                 preloadRef.current === preloaded &&
                 queueRef.current[indexRef.current + 1]?.id === requestedTrackId
               ) {
                 preloaded!.src = grant.url;
+                preloaded!.dataset.preview = String(grant.preview);
               }
             })
             .catch(() => undefined);
@@ -475,6 +521,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const onPlay = () => {
       setPlaying(true);
       setLoading(false);
+      const active = currentRef.current;
+      if (
+        active &&
+        !active.audioUrl?.startsWith('/offline-audio/') &&
+        countedTrackRef.current !== active.id
+      ) {
+        countedTrackRef.current = active.id;
+        void callApi(`/api/tracks/${active.id}/play`, { method: 'POST', token }).catch(
+          () => undefined,
+        );
+      }
     };
     const onPause = () => setPlaying(false);
     const onWaiting = () => setLoading(true);
@@ -515,20 +572,54 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
     };
     const onError = () => {
-      if (retryRef.current || !currentRef.current) {
+      if (!currentRef.current) {
         setLoading(false);
         setPlaying(false);
         window.dispatchEvent(
           new CustomEvent('geet:toast', {
-            detail: `Couldn't play ${currentRef.current?.title ?? 'this song'}. Skipped.`,
+            detail: "Couldn't play this song. Skipped.",
           }),
         );
         if (queueRef.current.length > 1) void next();
         return;
       }
-      retryRef.current = true;
       const retryTrack = currentRef.current;
-      void callApi<PlayGrant>(`/api/tracks/${retryTrack.id}/play`, { token })
+      if (!retryRef.current) {
+        retryRef.current = true;
+        mediaPassRef.current.clear();
+      } else if (isSignedIn && !legacyRetryRef.current) {
+        legacyRetryRef.current = true;
+        void callApi<PlayGrant>(`/api/tracks/${retryTrack.id}/play`, { token })
+          .then((grant) => {
+            previewRef.current = grant.preview || Boolean(grant.egressLimited);
+            setPreview(previewRef.current);
+            countedTrackRef.current = retryTrack.id;
+            audio.src = grant.url;
+            audio.load();
+            return audio.play();
+          })
+          .then(() => {
+            playedAtRef.current = Date.now();
+            setPlaying(true);
+            setLoading(false);
+          })
+          .catch(() => {
+            setLoading(false);
+            setPlaying(false);
+          });
+        return;
+      } else {
+        setLoading(false);
+        setPlaying(false);
+        window.dispatchEvent(
+          new CustomEvent('geet:toast', {
+            detail: `Couldn't play ${retryTrack.title}. Skipped.`,
+          }),
+        );
+        if (queueRef.current.length > 1) void next();
+        return;
+      }
+      void mediaGrant(retryTrack.id)
         .then((grant) => {
           previewRef.current = grant.preview;
           setPreview(grant.preview);
@@ -570,7 +661,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       audio.removeEventListener('ended', onEnded);
       audio.removeEventListener('error', onError);
     };
-  }, [activeAudio, isSignedIn, logPlay, next, playTrack, source, token]);
+  }, [activeAudio, isSignedIn, logPlay, mediaGrant, next, playTrack, source, token]);
 
   useEffect(() => {
     try {
