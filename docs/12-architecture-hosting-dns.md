@@ -54,8 +54,14 @@ and splash image in `apps/mobile/assets` for native packaging.
 The Android client is an npm workspace (`@geet/mobile`) and uses Expo Application Services (EAS)
 for OTA updates and native APK builds. Matching mobile/shared changes pushed to `main` publish an
 update to the `production` branch; native changes use the manual `mobile-apk.yml` workflow and
-replace `https://github.com/listengeet/geet/releases/latest/download/geet.apk`. EAS holds
-the Android signing credentials; CI does not set up the Android SDK or build native projects.
+replace the stable APK served through `https://listengeet.com/geet.apk`. EAS holds the Android
+signing credentials; CI does not set up the Android SDK or build native projects.
+
+The public media Worker source is `apps/worker/media.mjs`. It requires an R2 bucket bound as
+`MEDIA_BUCKET` containing `covers/<uuid>.jpg` and `tracks/<uuid>/{preview,full}.m4a`, plus a
+`MEDIA_SIGNING_SECRET` identical to the API's secret. Full-track requests are verified at the edge;
+covers and previews are public. Configure the `media.listengeet.com` Worker route and keep the R2
+objects synchronized with the API's existing storage before directing clients to the Worker.
 
 | Environment | Web | API | Branch | Supabase | Bucket | Clerk |
 |---|---|---|---|---|---|---|
@@ -94,6 +100,8 @@ API allows only the production origin and explicitly configured preview/local or
 | `NEXT_PUBLIC_APP_URL` | ✔ | ✔ | e.g. `https://listengeet.com` |
 | `NEXT_PUBLIC_API_URL` | ✔ | | `https://api.listengeet.com` |
 | `NEXT_PUBLIC_MEDIA_URL` | ✔ | ✔ | `https://media.listengeet.com`; public covers and guest previews |
+| `MEDIA_SIGNING_SECRET` | | ✔ | Server-only HMAC key; set the same value as the Cloudflare media Worker's secret |
+| `WIKIMEDIA_CONTACT` | | ✔ | Contact address included in the Wikimedia request User-Agent |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | ✔ | ✔ | |
 | `CLERK_SECRET_KEY` | ✔ | ✔ | Server only |
 | `NEXT_PUBLIC_SUPABASE_URL` | ✔ | ✔ | |

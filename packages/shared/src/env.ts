@@ -64,7 +64,7 @@ export const apiEnv: EnvRule[] = [
   { name: 'AI_MODEL' },
   { name: 'AI_MODEL_FALLBACK' },
   { name: 'MARKETING_POSTAL_ADDRESS' },
-  { name: 'WIKIMEDIA_CONTACT' },
+  { name: 'WIKIMEDIA_CONTACT', minLength: 3 },
 ];
 
 /** Returns one message per problem. Never includes the value itself. */

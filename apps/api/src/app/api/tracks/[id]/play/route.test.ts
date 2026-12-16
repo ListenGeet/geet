@@ -43,13 +43,23 @@ vi.mock('@/lib/db', () => ({
             ? state.egressRows
             : state.files;
       const error = table === 'tracks' ? state.trackError : state.filesError;
+      let kindFilter: string | null = null;
       const query = {
         select: () => query,
-        eq: () => query,
+        eq: (column: string, value: string) => {
+          if (column === 'kind') kindFilter = value;
+          return query;
+        },
         in: () => query,
         gte: () => query,
         limit: () => query,
-        maybeSingle: async () => ({ data: result, error }),
+        maybeSingle: async () => ({
+          data:
+            table === 'track_files' && kindFilter
+              ? (state.files.find((file) => file.kind === kindFilter) ?? null)
+              : result,
+          error,
+        }),
         then: (resolve: (value: unknown) => unknown) =>
           Promise.resolve({ data: result, error }).then(resolve),
       };
@@ -59,7 +69,7 @@ vi.mock('@/lib/db', () => ({
   }),
 }));
 
-import { GET } from './route';
+import { GET, POST } from './route';
 
 const trackId = '123e4567-e89b-42d3-a456-426614174000';
 const call = () => new Request(`https://api.example.test/api/tracks/${trackId}/play`);
@@ -98,10 +108,47 @@ describe('GET /api/tracks/{id}/play', () => {
       preview: true,
       expiresAt: expect.any(String),
     });
+
     expect(Object.keys(body)).toEqual(['url', 'expiresAt', 'preview']);
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(state.signDownload).not.toHaveBeenCalled();
     expect(state.afterCallbacks).toHaveLength(1);
+  });
+
+  describe('POST /api/tracks/{id}/play', () => {
+    it('returns 204 and records play, full-file egress, and signed-in usage after response', async () => {
+      state.authenticate.mockResolvedValue({ sub: 'clerk-user' });
+      const response = await POST(call(), params);
+      expect(response.status).toBe(204);
+      expect(response.headers.get('cache-control')).toBe('no-store');
+      expect(await response.text()).toBe('');
+      expect(state.signDownload).not.toHaveBeenCalled();
+      expect(state.afterCallbacks).toHaveLength(1);
+      expect(state.lookupTables).toEqual([]);
+      expect(state.authenticate).not.toHaveBeenCalled();
+      await state.afterCallbacks.shift()?.();
+      expect(state.rpc.mock.calls.map(([name]) => name)).toEqual([
+        'record_track_play',
+        'record_egress',
+        'bump_usage',
+      ]);
+      expect(state.rpc).toHaveBeenCalledWith('record_egress', {
+        p_provider: 'supabase',
+        p_bytes: 123,
+      });
+    });
+
+    it('validates ids and returns before scheduling counters when rate-limited', async () => {
+      const invalid = await POST(
+        new Request('https://api.example.test/api/tracks/not-a-uuid/play'),
+        { params: Promise.resolve({ id: 'not-a-uuid' }) },
+      );
+      expect(invalid.status).toBe(404);
+      state.limited.mockResolvedValue(new Response(null, { status: 429 }));
+      const blocked = await POST(call(), params);
+      expect(blocked.status).toBe(429);
+      expect(state.afterCallbacks).toHaveLength(0);
+    });
   });
 
   it('uses the media key when the preview path is a legacy storage URL', async () => {

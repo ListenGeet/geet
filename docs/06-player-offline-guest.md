@@ -2,11 +2,12 @@
 
 ## Engine
 - One HTML audio element owned by a single player store; every surface (mini player, bar, full player, jam room) reads and controls the same store.
-- Source per track: URL from `GET /api/tracks/{id}/play`. Signed-in users get a signed `full.m4a` URL that expires after 2 h; guests get the public media URL for `preview.m4a`. The player requests a fresh full URL when it is within 5 minutes of expiry or on a 403.
+- Source per track: clients build `preview.m4a` and `full.m4a` URLs under `media.listengeet.com`. Guests and signed-in users without a valid media pass use the preview. Signed-in users lazily request a 30-minute pass from `GET /api/media-token`; it is cached in memory and refreshed in the background with 10 minutes remaining. A failed full-track request refreshes the pass once, then falls back to the compatibility `GET /api/tracks/{id}/play` route.
+- The media edge worker (`apps/worker/media.mjs`) streams ranged audio and public cover/preview objects; only `tracks/{id}/full.m4a` requires the signed pass.
 - **Preloading:** when 20 s remain, request the next track's URL and set `preload="auto"` on a second hidden audio element for gapless-ish transitions.
 - **Media Session API:** title, artist, cover (96/320/600), play, pause, previous, next, seek; so lock screen and headphone buttons work.
 - **Background play on phones:** works while the screen is off if the PWA is installed or the tab stays alive; nothing special beyond Media Session.
-- **Play logging:** when a track ends, is skipped, or leaves after 30 s, send `POST /api/history` with `outcome` (`completed`, `skipped`, `partial`) and `listened_ms`. Used for Daily Mix and "Popular this week".
+- **Play logging:** after playback starts, send `POST /api/tracks/{id}/play` without waiting for it; when a track ends, is skipped, or leaves after 30 s, send `POST /api/history` with `outcome` (`completed`, `skipped`, `partial`) and `listened_ms`. Used for Daily Mix and "Popular this week".
 - **Errors:** a failed load retries once with a fresh URL, then skips with a toast "Couldn't play {title}. Skipped."
 - **Buffering:** if stalled over 800 ms, the play button shows the 24 px equalizer instead of the triangle.
 
@@ -66,7 +67,7 @@ Sheet (phone), right panel tab (desktop).
 
 **Same-origin requirement:** the service worker rewrites `/api/lyrics/*` to the API so the browser sees lyrics as same-origin (a `rewrites()` entry in the web app's Next config). Public media covers are fetched and cached directly from `media.listengeet.com` with CORS; `/api/cover/{id}` remains a compatibility redirect. All other API calls go cross-origin with a bearer token and do not need the worker.
 
-**Saving a song:** fetch a fresh signed full-audio URL, download with progress, store in `geet-audio-v1`, store the cover in `geet-covers-v1`, write `lg_offline`. Show the progress ring. Saved size is added to the Downloads meter.
+**Saving a song:** fetch a fresh URL from `GET /api/downloads/{id}`, download with progress, store in `geet-audio-v1`, store the cover in `geet-covers-v1`, write `lg_offline`. Show the progress ring. Saved size is added to the Downloads meter.
 - **Rights:** only signed-in users can download. Downloads are tied to the account: signing out or deleting the account clears the audio cache.
 - **Quota:** if the browser denies space, toast "Not enough space on this device." Never silently fail.
 - **Auto-clean:** a song removed by admin takedown is purged from a device the next time the app is online (the library check compares saved ids with the catalogue).

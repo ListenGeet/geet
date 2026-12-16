@@ -10,11 +10,12 @@ import TrackPlayer, {
 import { createAudioPlayer } from 'expo-audio';
 import { PermissionsAndroid, Platform } from 'react-native';
 import { ApiError, assetUrl, isNetworkError, type Api, type Track } from '@/api';
+import { MediaPassManager, fullTrackUrl, mediaUrl, trackMediaKey } from '@geet/shared';
 import type { GateReason } from '@/auth/gate';
 import type { StringKey } from '@/i18n';
 import { kv } from '@/lib/kv';
 import { localItem } from '@/offline/store';
-import { isPlayableMediaUrl, needsRefresh, shouldPreload, type PlayGrant } from './grant';
+import { isPlayableMediaUrl, shouldPreload, type PlayGrant } from './grant';
 import {
   decideLog,
   enqueueHistory,
@@ -43,7 +44,9 @@ export interface EngineContext {
 }
 
 let ctx: EngineContext | null = null;
+const mediaPass = new MediaPassManager();
 export const configure = (next: EngineContext): void => {
+  if (ctx?.signedIn && !next.signedIn) mediaPass.clear();
   ctx = next;
 };
 
@@ -57,6 +60,8 @@ let preloaded: { trackId: string; grant: PlayGrant | null } | null = null;
 let preloading: string | null = null;
 let loadToken = 0;
 let retried = false;
+let legacyRetried = false;
+let countedTrackId: string | null = null;
 let nativeLoaded = false;
 let resumeAtMs = 0;
 let logOpen = false;
@@ -150,9 +155,36 @@ const toNative = (track: Track, url: string, preview: boolean): AddTrack => ({
 
 const isPreviewGrant = (g: PlayGrant): boolean => g.preview || !!g.egressLimited;
 
-async function fetchGrant(trackId: string): Promise<PlayGrant> {
+async function fetchGrant(trackId: string, legacy = false): Promise<PlayGrant> {
   if (!ctx) throw new Error('player not configured');
-  const grant = await ctx.api<PlayGrant>(`/api/tracks/${trackId}/play`);
+  if (legacy) {
+    const grant = await ctx.api<PlayGrant>(`/api/tracks/${trackId}/play`);
+    if (!isPlayableMediaUrl(grant.url)) throw new Error('The media URL is unavailable.');
+    return { ...grant, legacy: true };
+  }
+  if (!ctx.signedIn) {
+    return {
+      url: mediaUrl(trackMediaKey(trackId, 'preview')),
+      expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+      preview: true,
+    };
+  }
+  const pass = await mediaPass.get(() =>
+    ctx!.api<{ token: string | null; expiresAt?: number; egressLimited?: boolean }>(
+      '/api/media-token',
+    ),
+  );
+  const grant: PlayGrant = pass
+    ? {
+        url: fullTrackUrl(trackId, pass.token),
+        expiresAt: new Date(pass.expiresAt * 1000).toISOString(),
+        preview: false,
+      }
+    : {
+        url: mediaUrl(trackMediaKey(trackId, 'preview')),
+        expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+        preview: true,
+      };
   if (!isPlayableMediaUrl(grant.url)) throw new Error('The media URL is unavailable.');
   return grant;
 }
@@ -276,6 +308,17 @@ function onState(state: State): void {
   if (state === State.Playing) {
     set({ playing: true, loading: false });
     logOpen = true;
+    const track = get().queue.current;
+    if (
+      track &&
+      grant?.trackId === track.id &&
+      !grant.legacy &&
+      countedTrackId !== track.id &&
+      ctx
+    ) {
+      countedTrackId = track.id;
+      void ctx.api(`/api/tracks/${track.id}/play`, { method: 'POST' }).catch(() => undefined);
+    }
   } else if (state === State.Paused || state === State.Stopped || state === State.Ready) {
     set({ playing: false, loading: state === State.Ready ? false : get().loading });
   }
@@ -373,9 +416,15 @@ async function onError(): Promise<void> {
   const track = get().queue.current;
   if (!track || !ctx) return;
   if (!retried) {
-    // One retry with a fresh URL at the same position (covers an expired or 403 URL).
+    // Refresh the pass once before trying the compatibility endpoint.
     retried = true;
+    mediaPass.clear();
     await loadTrack(track, get().positionMs, true, { fresh: true });
+    return;
+  }
+  if (!legacyRetried && ctx.signedIn) {
+    legacyRetried = true;
+    await loadTrack(track, get().positionMs, true, { fresh: true, legacy: true });
     return;
   }
   set({ playing: false, loading: false });
@@ -424,9 +473,14 @@ async function loadTrack(
   track: Track,
   startMs: number,
   autoplay: boolean,
-  opts: { fresh?: boolean } = {},
+  opts: { fresh?: boolean; legacy?: boolean } = {},
 ): Promise<void> {
   if (!ctx) return;
+  if (!opts.fresh) {
+    retried = false;
+    legacyRetried = false;
+    countedTrackId = null;
+  }
   const token = ++loadToken;
   set({
     loading: true,
@@ -444,7 +498,7 @@ async function loadTrack(
       ? null
       : preloaded?.trackId === track.id && preloaded.grant && !opts.fresh
         ? preloaded.grant
-        : await fetchGrant(track.id);
+        : await fetchGrant(track.id, opts.legacy);
     if (token !== loadToken) return;
     preloaded = null;
     const preview = g ? isPreviewGrant(g) : false;
@@ -510,8 +564,18 @@ async function preloadNext(): Promise<void> {
 
 async function refreshIfNeeded(): Promise<void> {
   const track = get().queue.current;
-  if (!track || !grant || grant.trackId !== track.id || !needsRefresh(grant.expiresAt)) return;
-  await loadTrack(track, get().positionMs, get().playing, { fresh: true });
+  if (!track || !grant || grant.trackId !== track.id) return;
+  if (new Date(grant.expiresAt).getTime() <= Date.now()) {
+    mediaPass.clear();
+    await loadTrack(track, get().positionMs, get().playing, { fresh: true });
+    return;
+  }
+  if (ctx?.signedIn)
+    void mediaPass.get(() =>
+      ctx!.api<{ token: string | null; expiresAt?: number; egressLimited?: boolean }>(
+        '/api/media-token',
+      ),
+    );
 }
 
 // ---------------------------------------------------------------- public controls
@@ -524,6 +588,8 @@ export async function playTrack(
   if (get().queue.current && get().queue.current?.id !== track.id)
     logPlay(get().playing || get().positionMs > 0 ? 'skipped' : 'partial');
   retried = false;
+  legacyRetried = false;
+  countedTrackId = null;
   set({ source });
   setQueue(Q.startQueue(get().queue, track, list));
   await loadTrack(track, 0, true);
@@ -586,9 +652,18 @@ export async function seekLocal(ms: number): Promise<void> {
     set({ positionMs: target });
     return;
   }
-  if (grant && needsRefresh(grant.expiresAt) && s.queue.current) {
-    await loadTrack(s.queue.current, target, s.playing, { fresh: true });
-    return;
+  if (grant && s.queue.current) {
+    if (new Date(grant.expiresAt).getTime() <= Date.now()) {
+      mediaPass.clear();
+      await loadTrack(s.queue.current, target, s.playing, { fresh: true });
+      return;
+    }
+    if (ctx?.signedIn)
+      void mediaPass.get(() =>
+        ctx!.api<{ token: string | null; expiresAt?: number; egressLimited?: boolean }>(
+          '/api/media-token',
+        ),
+      );
   }
   set({ positionMs: target });
   await TrackPlayer.seekTo(target / 1000);
@@ -649,6 +724,10 @@ export function setSleep(option: SleepOption): void {
 export async function reset(): Promise<void> {
   loadToken++;
   logOpen = false;
+  mediaPass.clear();
+  retried = false;
+  legacyRetried = false;
+  countedTrackId = null;
   grant = null;
   preloaded = null;
   nativeLoaded = false;

@@ -13,7 +13,7 @@ export async function GET(request: Request) {
     const blocked = await limited(request, `ip:${clientIp(request)}:media-token`, 120, 60);
     if (blocked) return blocked;
     const caller = await authenticate(request);
-    if (!caller) return fail(request, 'unauthenticated', 'Sign in to access full tracks.');
+    if (!caller) return fail(request, 'unauthorized', 'Sign in to access full tracks.');
     await loadOrCreateProfile(caller.sub);
     if (await isEgressLimited()) {
       return ok(request, { token: null, egressLimited: true });

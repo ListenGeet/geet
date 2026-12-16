@@ -4,6 +4,7 @@ import { apiEnv, assertEnv, corsHeaders, parseOrigins, validateEnv, webEnv } fro
 const fullApiEnv = {
   NEXT_PUBLIC_APP_URL: 'https://a.example.com',
   NEXT_PUBLIC_MEDIA_URL: 'https://media.listengeet.com',
+  MEDIA_SIGNING_SECRET: 'media-signing-secret-for-tests-0123456789',
   CORS_ORIGINS: 'https://a.example.com, http://localhost:3000',
   CLERK_SECRET_KEY: 'sk_test_0123456789',
   CLERK_WEBHOOK_SECRET: 'whsec_0123456789abcdef',
@@ -24,6 +25,7 @@ const fullApiEnv = {
   AI_MODEL: 'nvidia/example-model',
   AI_MODEL_FALLBACK: 'example/fallback-model',
   MARKETING_POSTAL_ADDRESS: 'Example business address, India',
+  WIKIMEDIA_CONTACT: 'wikimedia@example.com',
 };
 
 describe('validateEnv', () => {
@@ -33,6 +35,7 @@ describe('validateEnv', () => {
     expect(problems).toContain('CORS_ORIGINS is missing');
     expect(problems).toContain('CLERK_WEBHOOK_SECRET is missing');
     expect(problems).toContain('SUPABASE_SERVICE_ROLE_KEY is missing');
+    expect(problems).toContain('WIKIMEDIA_CONTACT is missing');
   });
   it('accepts valid values', () => {
     expect(validateEnv(apiEnv, fullApiEnv)).toEqual([]);
