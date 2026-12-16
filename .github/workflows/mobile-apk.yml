@@ -47,7 +47,7 @@ jobs:
         id: build
         working-directory: apps/mobile
         run: |
-          node -e "const fs=require('node:fs'); const output=JSON.parse(fs.readFileSync('build.json','utf8')); const builds=Array.isArray(output)?output:[output]; const url=builds.find((build)=>typeof build.buildUrl==='string')?.buildUrl; if(!url) throw new Error('EAS build response did not include buildUrl'); fs.appendFileSync(process.env.GITHUB_OUTPUT, 'build_url='+url+'\n')"
+          node -e "const fs=require('node:fs'); const output=JSON.parse(fs.readFileSync('build.json','utf8')); const builds=Array.isArray(output)?output:[output]; const build=builds.find((item)=>typeof item.buildUrl==='string'||typeof item.artifacts?.buildUrl==='string'); const url=build?.buildUrl??build?.artifacts?.buildUrl; if(!url) throw new Error('EAS build response did not include a build artifact URL'); fs.appendFileSync(process.env.GITHUB_OUTPUT, 'build_url='+url+'\n')"
       - name: Download APK
         env:
           BUILD_URL: ${{ steps.build.outputs.build_url }}
