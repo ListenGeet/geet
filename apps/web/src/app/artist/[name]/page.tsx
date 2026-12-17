@@ -7,6 +7,12 @@ import Link from 'next/link';
 import { slugWithId, type ArtistImageCredit } from '@geet/shared';
 import { legacyArtistRedirectPath } from '../artist-route';
 
+export const revalidate = 300;
+
+export function generateStaticParams(): { name: string }[] {
+  return [];
+}
+
 function shortMeta(value: string, max: number) {
   return value.length <= max ? value : `${value.slice(0, max - 1).trimEnd()}…`;
 }

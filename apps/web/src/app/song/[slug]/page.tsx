@@ -7,6 +7,12 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { albumPath, songPath } from '@/lib/seo-routes';
 import { trackArtistsStructuredData } from '@/lib/seo-structured-data';
 
+export const revalidate = 300;
+
+export function generateStaticParams(): { slug: string }[] {
+  return [];
+}
+
 type Params = { params: Promise<{ slug: string }> };
 
 async function getTrack(slug: string): Promise<{ track: Track } | { status: number } | null> {
