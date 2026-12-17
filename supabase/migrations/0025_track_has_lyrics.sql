@@ -1,5 +1,5 @@
 alter table public.tracks
-  add column has_lyrics boolean not null default false;
+  add column if not exists has_lyrics boolean not null default false;
 
 update public.tracks t
 set has_lyrics = exists (
@@ -36,6 +36,7 @@ begin
 end
 $$;
 
+drop trigger if exists track_lyrics_sync_has_lyrics_trg on public.track_lyrics;
 create trigger track_lyrics_sync_has_lyrics_trg
 after insert or update or delete on public.track_lyrics
 for each row execute function public.track_lyrics_sync_has_lyrics();

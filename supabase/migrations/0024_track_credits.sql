@@ -1,4 +1,4 @@
-create table public.track_credits (
+create table if not exists public.track_credits (
   track_id uuid not null references public.tracks(id) on delete cascade,
   artist_id text not null references public.artists(id) on delete cascade,
   role text not null check (
@@ -37,6 +37,7 @@ begin
 end
 $$;
 
+drop trigger if exists tracks_sync_main_artist_credits_trg on public.tracks;
 create trigger tracks_sync_main_artist_credits_trg
 after insert or update of artist on public.tracks
 for each row execute function public.tracks_sync_main_artist_credits();

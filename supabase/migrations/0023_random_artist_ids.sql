@@ -16,7 +16,7 @@ begin
 end
 $$;
 
-create table public.artists (
+create table if not exists public.artists (
   id text primary key default public.new_artist_id(),
   key text unique not null,
   name text not null,
@@ -48,6 +48,7 @@ begin
 end
 $$;
 
+drop trigger if exists tracks_sync_artists_trg on public.tracks;
 create trigger tracks_sync_artists_trg
 after insert or update of artist on public.tracks
 for each row execute function public.tracks_sync_artists();
