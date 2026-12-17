@@ -5,6 +5,8 @@ import { TrackSharePage } from './TrackSharePage';
 import type { Track } from '@/components/player/types';
 import { JsonLd } from '@/components/seo/JsonLd';
 import Link from 'next/link';
+import { albumPath, songPath } from '@/lib/seo-routes';
+import { trackArtistsStructuredData } from '@/lib/seo-structured-data';
 
 function shortMeta(value: string, max: number) {
   return value.length <= max ? value : `${value.slice(0, max - 1).trimEnd()}…`;
@@ -39,35 +41,36 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     if (!result || !('track' in result))
       return { title: 'Song', robots: { index: false, follow: false } };
     const { track } = result;
+    const canonicalPath = songPath(track);
     return {
-      title: shortMeta(`${track.title} by ${track.artist}`, 53),
+      title: shortMeta(`${track.title} song by ${track.artist}`, 53),
       description: shortMeta(
-        `Listen to ${track.title} by ${track.artist} on Geet. Explore the song details, artist, album, and more music to discover and share.`,
+        `Listen to ${track.title} by ${track.artist} on ListenGeet. Explore the song details, artist, album, and more music to discover and share.`,
         130,
       ),
       alternates: {
-        canonical: `/t/${encodeURIComponent(id)}`,
+        canonical: canonicalPath,
         languages: {
-          en: `/t/${encodeURIComponent(id)}`,
-          'x-default': `/t/${encodeURIComponent(id)}`,
+          en: canonicalPath,
+          'x-default': canonicalPath,
         },
       },
       openGraph: {
-        title: `${track.title} by ${track.artist}`,
+        title: `${track.title} song by ${track.artist}`,
         description: shortMeta(
-          `Listen to ${track.title} by ${track.artist} on Geet. Explore the song details, artist, album, and more music to discover and share.`,
+          `Listen to ${track.title} by ${track.artist} on ListenGeet. Explore the song details, artist, album, and more music to discover and share.`,
           130,
         ),
-        siteName: 'Geet',
+        siteName: 'ListenGeet',
         type: 'music.song',
-        url: `https://listengeet.com/t/${encodeURIComponent(id)}`,
+        url: `https://listengeet.com${canonicalPath}`,
         images: [`/t/${id}/opengraph-image`],
       },
       twitter: {
         card: 'summary_large_image',
-        title: `${track.title} by ${track.artist}`,
+        title: `${track.title} song by ${track.artist}`,
         description: shortMeta(
-          `Listen to ${track.title} by ${track.artist} on Geet. Explore the song details, artist, album, and more music to discover and share.`,
+          `Listen to ${track.title} by ${track.artist} on ListenGeet. Explore the song details, artist, album, and more music to discover and share.`,
           130,
         ),
         images: [`/t/${id}/opengraph-image`],
@@ -87,6 +90,7 @@ export default async function Page({ params }: Params) {
   const result = await getTrack(id);
   if (result && 'status' in result && [404, 410].includes(result.status)) notFound();
   const track = result && 'track' in result ? result.track : null;
+  const canonicalPath = track ? songPath(track) : `/t/${encodeURIComponent(id)}`;
   return (
     <>
       {track ? (
@@ -94,11 +98,20 @@ export default async function Page({ params }: Params) {
           data={{
             '@context': 'https://schema.org',
             '@type': 'MusicRecording',
+            '@id': `https://listengeet.com${canonicalPath}`,
             name: track.title,
-            byArtist: { '@type': 'MusicGroup', name: track.artist },
-            ...(track.album ? { inAlbum: { '@type': 'MusicAlbum', name: track.album } } : {}),
+            byArtist: trackArtistsStructuredData(track),
+            ...(track.album && track.albumId
+              ? {
+                  inAlbum: {
+                    '@type': 'MusicAlbum',
+                    '@id': `https://listengeet.com${albumPath(track.album, track.albumId)}`,
+                    name: track.album,
+                  },
+                }
+              : {}),
             ...(track.durationMs ? { duration: durationIso(track.durationMs) } : {}),
-            url: `https://listengeet.com/t/${encodeURIComponent(track.id)}`,
+            url: `https://listengeet.com${canonicalPath}`,
           }}
         />
       ) : null}
@@ -113,7 +126,7 @@ export default async function Page({ params }: Params) {
                 '@type': 'ListItem',
                 position: 2,
                 name: track.title,
-                item: `https://listengeet.com/t/${encodeURIComponent(track.id)}`,
+                item: `https://listengeet.com${canonicalPath}`,
               },
             ],
           }}

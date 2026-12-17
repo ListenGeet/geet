@@ -1,5 +1,5 @@
 {
-  "id": "/", "name": "Geet", "short_name": "Geet", "description": "Free music with friends.",
+  "id": "/", "name": "ListenGeet", "short_name": "Geet", "description": "Free music with friends on ListenGeet.",
   "lang": "en", "categories": ["music", "entertainment"],
   "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#000000", "theme_color": "#000000",
   "icons": [

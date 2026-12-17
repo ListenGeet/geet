@@ -1,6 +1,6 @@
 ---
 title: Architecture and hosting
-description: How the Geet apps, database, storage and DNS fit together.
+description: How the ListenGeet apps, database, storage and DNS fit together.
 ---
 
 ## Picture
@@ -141,7 +141,7 @@ Rule: a missing required variable fails the **build** when `REQUIRE_ENV=1` and f
 
 ## Free-tier budget (checked November 2026)
 
-| Service | Free allowance | What it means for Geet | Risk |
+| Service | Free allowance | What it means for ListenGeet | Risk |
 |---|---|---|---|
 | **Vercel Hobby** | 100 GB fast data transfer, 1M function invocations, 1M CDN requests, 4 CPU-hours, functions up to 300 s, 100 deployments/day, 200 projects, 50 domains per project | Plenty: audio does not pass through Vercel | Hobby is for **non-commercial** use. Cron believed limited to once per day (verify). Covers proxied through rewrite count as origin transfer |
 | **Supabase Free** | 500 MB database, 1 GB storage, 5 GB egress (+5 GB cached), 50,000 MAU, 200 concurrent Realtime connections, 2M Realtime messages/month, 50 MB max upload, 2 active projects, **pauses after 1 week of inactivity** | Database: tens of thousands of tracks. Storage as audio store only about 230 songs, so use B2 | Pausing → keepalive job (daily Vercel cron plus GitHub workflow). 50 MB file cap applies to uploads |

@@ -6,13 +6,13 @@ const siteUrl = 'https://docs.listengeet.com';
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
-  applicationName: 'Geet',
+  applicationName: 'ListenGeet',
   title: {
-    default: 'Geet Docs - Listen together',
-    template: '%s | Geet Docs',
+    default: 'ListenGeet Docs - Listen together',
+    template: '%s | ListenGeet Docs',
   },
   description:
-    'Learn how to listen, build playlists, connect with friends, support independent artists, and contribute to Geet.',
+    'Learn how to listen, build playlists, connect with friends, support independent artists, and contribute to ListenGeet.',
   icons: {
     icon: [
       { url: 'https://cdn.listengeet.com/docs/icon.svg', type: 'image/svg+xml' },
@@ -21,13 +21,13 @@ export const metadata = {
     apple: 'https://cdn.listengeet.com/docs/apple-icon.png',
   },
   keywords: [
-    'Geet',
-    'Geet music',
+    'ListenGeet',
+    'ListenGeet music',
     'music streaming',
     'Punjabi music',
     'Hindi music',
     'open-source music',
-    'Geet help',
+    'ListenGeet help',
   ],
   robots: {
     index: true,
@@ -42,17 +42,17 @@ export const metadata = {
   },
   openGraph: {
     type: 'website',
-    siteName: 'Geet Docs',
-    title: 'Geet Docs - Listen together',
+    siteName: 'ListenGeet Docs',
+    title: 'ListenGeet Docs - Listen together',
     description:
-      'Guides for listeners, independent artists, and contributors to Geet, the free and open-source music app.',
+      'Guides for listeners, independent artists, and contributors to ListenGeet, the free and open-source music app.',
     url: siteUrl,
-    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Geet Docs' }],
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'ListenGeet Docs' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Geet Docs - Listen together',
-    description: 'Guides for listeners, independent artists, and contributors to Geet.',
+    title: 'ListenGeet Docs - Listen together',
+    description: 'Guides for listeners, independent artists, and contributors to ListenGeet.',
     images: ['/opengraph-image'],
   },
 };
@@ -62,17 +62,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     {
       '@context': 'https://schema.org',
       '@type': 'Organization',
-      name: 'Geet',
+      name: 'ListenGeet',
+      alternateName: 'Geet',
       url: 'https://listengeet.com',
       sameAs: ['https://github.com/listengeet/geet'],
     },
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'Geet Docs',
+      name: 'ListenGeet Docs',
       url: siteUrl,
       description:
-        'Documentation for listening, artists, and contributors to the free and open-source Geet music app.',
+        'Documentation for listening, artists, and contributors to the free and open-source ListenGeet music app.',
       inLanguage: 'en',
     },
   ];

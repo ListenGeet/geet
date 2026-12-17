@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Geet Developers: free music, together';
+export const alt = 'ListenGeet Developers: free music, together';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -36,7 +36,9 @@ export default function OpenGraphImage() {
         >
           G
         </div>
-        <span style={{ color: '#d3d3cd', fontSize: 22, letterSpacing: 2 }}>GEET DOCS</span>
+        <span style={{ color: '#d3d3cd', fontSize: 22, letterSpacing: 2 }}>
+          LISTENGEET DEVELOPERS
+        </span>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -63,7 +65,7 @@ export default function OpenGraphImage() {
           >
             Build on
             <br />
-            Geet.
+            ListenGeet.
           </span>
           <span style={{ marginTop: 22, color: '#b8b8b1', fontSize: 25 }}>
             Architecture, API and contribution guides

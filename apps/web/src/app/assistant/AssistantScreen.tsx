@@ -272,7 +272,7 @@ export default function AssistantScreen() {
       <main className="guest-page">
         <EmptyState
           title="Ask Geet"
-          sentence="Sign in to ask about songs on Geet."
+          sentence="Sign in to ask about songs on ListenGeet."
           image={cdnAsset('/illustrations/no-results.svg')}
           action={
             <Link className="btn btn-primary" href="/sign-in">
@@ -295,7 +295,7 @@ export default function AssistantScreen() {
       <header className="assistant-heading">
         <div>
           <h1>Ask Geet</h1>
-          <p>Only knows songs on Geet.</p>
+          <p>Only knows songs on ListenGeet.</p>
         </div>
         <button type="button" className="btn btn-secondary" onClick={newChat}>
           New chat
@@ -448,7 +448,7 @@ export default function AssistantScreen() {
               <i />
               <i />
             </span>
-            <span>Looking through Geet…</span>
+            <span>Looking through ListenGeet…</span>
           </div>
         ) : null}
         <div ref={bottom} />
@@ -536,7 +536,7 @@ export default function AssistantScreen() {
         </button>
       </form>
       <p className="assistant-disclosure">
-        Ask Geet can make mistakes. Songs shown are always real Geet tracks.
+        Ask Geet can make mistakes. Songs shown are always real ListenGeet tracks.
       </p>
     </main>
   );

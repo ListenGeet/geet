@@ -976,8 +976,8 @@ export default function JamRoomPage({ params }: { params: Promise<{ id: string }
                   const shareUrl = `${window.location.origin}/j/${jam.code}`;
                   if (navigator.share) {
                     void navigator.share({
-                      title: 'Geet Jam',
-                      text: `Listen with me on Geet: code ${jam.code}`,
+                      title: 'ListenGeet Jam',
+                      text: `Listen with me on ListenGeet: code ${jam.code}`,
                       url: shareUrl,
                     });
                   } else {

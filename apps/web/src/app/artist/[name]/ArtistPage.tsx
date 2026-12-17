@@ -64,7 +64,7 @@ export function ArtistPage({
                 unoptimized
               />
               <h2>We don't have that artist</h2>
-              <p>Search Geet for songs and artists.</p>
+              <p>Search ListenGeet for songs and artists.</p>
               <Link className="btn btn-secondary" href="/search">
                 <Icon icon={ArrowLeft} size={18} /> Search
               </Link>

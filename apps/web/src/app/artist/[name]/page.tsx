@@ -55,7 +55,7 @@ export async function generateMetadata({
   return {
     title: shortMeta(`${artist.name} songs and albums`, 53),
     description: shortMeta(
-      `Explore songs by ${artist.name} on Geet. Browse recordings, find related releases, and listen to more music from this artist.`,
+      `Explore songs by ${artist.name} on ListenGeet. Browse recordings, find related releases, and listen to more music from this artist.`,
       130,
     ),
     alternates: {
@@ -68,11 +68,11 @@ export async function generateMetadata({
     openGraph: {
       title: `${artist.name} songs and albums`,
       description: shortMeta(
-        `Explore songs by ${artist.name} on Geet. Browse recordings, find related releases, and listen to more music from this artist.`,
+        `Explore songs by ${artist.name} on ListenGeet. Browse recordings, find related releases, and listen to more music from this artist.`,
         130,
       ),
       url: `https://listengeet.com${canonicalPath}`,
-      siteName: 'Geet',
+      siteName: 'ListenGeet',
       type: 'website',
       images: [`${canonicalPath}/opengraph-image`],
     },
@@ -80,7 +80,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title: `${artist.name} songs and albums`,
       description: shortMeta(
-        `Explore songs by ${artist.name} on Geet. Browse recordings, find related releases, and listen to more music from this artist.`,
+        `Explore songs by ${artist.name} on ListenGeet. Browse recordings, find related releases, and listen to more music from this artist.`,
         130,
       ),
       images: [`${canonicalPath}/opengraph-image`],
@@ -104,6 +104,7 @@ export default async function Page({ params }: { params: Promise<{ name: string 
           data={{
             '@context': 'https://schema.org',
             '@type': 'MusicGroup',
+            '@id': `https://listengeet.com${canonicalPath}`,
             name: artist.name,
             url: `https://listengeet.com${canonicalPath}`,
           }}

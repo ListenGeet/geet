@@ -336,7 +336,7 @@ function NowPlayingCards({
               <Link className="artist-about-name" href={primary ? artistPath(primary) : '/artists'}>
                 {artistName}
               </Link>
-              {artist ? <p>{artist.trackCount} songs on Geet</p> : null}
+              {artist ? <p>{artist.trackCount} songs on ListenGeet</p> : null}
               {me ? (
                 <button
                   className="artist-follow-button"

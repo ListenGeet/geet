@@ -46,7 +46,7 @@ export default function UnsubscribeScreen({ token }: { token: string }) {
       {state === 'loading' ? <p role="status">Loading…</p> : null}
       {state === 'confirm' ? (
         <>
-          <h1>Unsubscribe from Geet news?</h1>
+          <h1>Unsubscribe from ListenGeet news?</h1>
           <p>You can change this later in email preferences.</p>
           <button
             type="button"
@@ -82,7 +82,7 @@ export default function UnsubscribeScreen({ token }: { token: string }) {
       {state === 'error' ? (
         <>
           <h1>This link is not valid.</h1>
-          <p>Open the unsubscribe link from your Geet email again.</p>
+          <p>Open the unsubscribe link from your ListenGeet email again.</p>
         </>
       ) : null}
     </main>

@@ -259,7 +259,7 @@ function Footer() {
         <div className="footer-brand">
           <img
             src={cdnAsset('/brand/geet-wordmark-white-bars.png')}
-            alt="Geet"
+            alt="ListenGeet"
             width={67}
             height={22}
           />
@@ -292,7 +292,7 @@ function Footer() {
         </div>
         <div>
           <h2>About and open source</h2>
-          <Link href="/about">About Geet</Link>
+          <Link href="/about">About ListenGeet</Link>
           <a href="https://docs.listengeet.com" target="_blank" rel="noopener noreferrer">
             Docs
           </a>
@@ -305,7 +305,7 @@ function Footer() {
         </div>
       </div>
       <div className="footer-bottom">
-        <span>© 2026 Geet</span>
+        <span>© 2026 ListenGeet</span>
         <div className="footer-bottom-right">
           <nav className="footer-socials" aria-label="Social media">
             {socialProfiles.map(({ label, url }) => (
@@ -565,11 +565,11 @@ function pageTitle(pathname: string) {
   if (pathname === '/albums') return 'Albums';
   if (pathname === '/library') return 'Library';
   if (pathname.startsWith('/friends')) return 'Friends';
-  if (pathname === '/assistant') return 'Ask Geet';
+  if (pathname === '/assistant') return 'Ask ListenGeet';
   if (pathname.startsWith('/artist/')) return 'Artist';
   if (pathname.startsWith('/t/')) return 'Song';
   if (pathname.startsWith('/u/')) return 'Profile';
-  return pathname.split('/').filter(Boolean).at(-1)?.replaceAll('-', ' ') ?? 'Geet';
+  return pathname.split('/').filter(Boolean).at(-1)?.replaceAll('-', ' ') ?? 'ListenGeet';
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -680,10 +680,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       } ${pathname.startsWith('/chat/') ? 'chat-thread-route' : ''}`}
     >
       <header className="phone-header">
-        <Link href="/" aria-label="Geet home">
+        <Link href="/" aria-label="ListenGeet home">
           <img
             src={cdnAsset('/brand/geet-wordmark-white-bars.png')}
-            alt="Geet"
+            alt="ListenGeet"
             width={62}
             height={20}
           />
@@ -721,7 +721,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       ) : null}
       <div className="tablet-rail">
-        <Link className="rail-logo" href="/" aria-label="Geet home">
+        <Link className="rail-logo" href="/" aria-label="ListenGeet home">
           <img src={cdnAsset('/icons/icon-192.png')} alt="" width={40} height={40} />
         </Link>
         <NavItems mode="rail" unreadFriends={unreadSocial} />
@@ -731,7 +731,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       <aside className="desktop-sidebar">
         <Link className="sidebar-logo" href="/">
-          <img src={cdnAsset('/brand/geet-wordmark-white.png')} alt="Geet" width={92} height={30} />
+          <img
+            src={cdnAsset('/brand/geet-wordmark-white.png')}
+            alt="ListenGeet"
+            width={92}
+            height={30}
+          />
         </Link>
         <NavItems mode="side" unreadFriends={unreadSocial} />
         <div className="sidebar-library">
@@ -742,7 +747,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="sidebar-bottom">
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
-          <span>© 2026 Geet</span>
+          <span>© 2026 ListenGeet</span>
         </div>
       </aside>
       <div className="shell-center">

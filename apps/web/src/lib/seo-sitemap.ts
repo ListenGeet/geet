@@ -1,12 +1,11 @@
 export const SEO_SITE = 'https://listengeet.com';
 export const SEO_SITEMAP_PAGE_SIZE = 1000;
-export const SEO_SITEMAP_SHARD_SIZE = 10_000;
 export const SEO_SITEMAP_REVALIDATE = 86_400;
 
 export type SeoCatalogPage = {
   count: number;
-  tracks: { id: string; lastModified: string }[];
-  artists: (string | { id: string; key?: string; lastModified: string })[];
+  tracks: { slug: string; lastModified: string }[];
+  artists: { slug: string; lastModified: string }[];
   albums?: { slug: string; lastModified: string }[];
   playlists?: { id: string; lastModified: string }[];
 };

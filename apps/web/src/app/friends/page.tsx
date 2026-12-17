@@ -359,8 +359,8 @@ export default function FriendsPage() {
                   onClick={() => {
                     if (navigator.share && shareUrl) {
                       void navigator.share({
-                        title: 'Geet',
-                        text: 'Add me on Geet',
+                        title: 'ListenGeet',
+                        text: 'Add me on ListenGeet',
                         url: shareUrl,
                       });
                     } else if (shareUrl) {
@@ -610,7 +610,7 @@ export default function FriendsPage() {
                 <span className="add-friend-step">01</span>
                 <div>
                   <strong>Search by username</strong>
-                  <span>Enter their Geet handle to find their profile.</span>
+                  <span>Enter their ListenGeet handle to find their profile.</span>
                 </div>
               </div>
               <label htmlFor="friend-username" className="add-friend-username-label">
@@ -689,7 +689,7 @@ export default function FriendsPage() {
                   <span className="add-friend-step">02</span>
                   <div>
                     <strong>Share your profile</strong>
-                    <span>Anyone with your link can find you on Geet.</span>
+                    <span>Anyone with your link can find you on ListenGeet.</span>
                   </div>
                 </div>
                 <div className="add-friend-link-box">
@@ -716,8 +716,8 @@ export default function FriendsPage() {
                   onClick={() => {
                     if (navigator.share && shareUrl) {
                       void navigator.share({
-                        title: 'Geet',
-                        text: 'Add me on Geet',
+                        title: 'ListenGeet',
+                        text: 'Add me on ListenGeet',
                         url: shareUrl,
                       });
                     } else if (shareUrl) {

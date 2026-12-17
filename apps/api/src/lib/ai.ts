@@ -13,7 +13,7 @@ const tools = [
     type: 'function',
     function: {
       name: 'search_tracks',
-      description: 'Search ready songs on Geet.',
+      description: 'Search ready songs on ListenGeet.',
       parameters: {
         type: 'object',
         properties: {

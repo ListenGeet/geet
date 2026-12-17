@@ -4,6 +4,7 @@ import { OwnerPlaylistPage } from './OwnerPlaylistPage';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { Track } from '@/components/player/types';
 import { songPath } from '@/lib/seo-routes';
+import { trackArtistsStructuredData } from '@/lib/seo-structured-data';
 
 type SharedPlaylist = {
   id: string;
@@ -36,8 +37,8 @@ export async function generateMetadata({
   if (!playlist || playlist.visibility !== 'public')
     return { title: 'Playlist', robots: { index: false, follow: false } };
   return {
-    title: playlist.name,
-    description: `Listen to ${playlist.name} on Geet. Explore its song list, discover artists, and find music to play or share with friends.`,
+    title: `Listen to ${playlist.name} playlist`,
+    description: `Listen to ${playlist.name} on ListenGeet. Explore its song list, discover artists, and find music to play or share with friends.`,
     alternates: {
       canonical: `/playlist/${encodeURIComponent(id)}`,
       languages: {
@@ -46,17 +47,17 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: playlist.name,
-      description: `Listen to ${playlist.name} on Geet. Explore its song list, discover artists, and find music to play or share with friends.`,
+      title: `Listen to ${playlist.name} playlist`,
+      description: `Listen to ${playlist.name} on ListenGeet. Explore its song list, discover artists, and find music to play or share with friends.`,
       url: `https://listengeet.com/playlist/${encodeURIComponent(id)}`,
-      siteName: 'Geet',
+      siteName: 'ListenGeet',
       type: 'website',
       images: [`/playlist/${encodeURIComponent(id)}/opengraph-image`],
     },
     twitter: {
       card: 'summary_large_image',
-      title: playlist.name,
-      description: `Listen to ${playlist.name} on Geet. Explore its song list, discover artists, and find music to play or share with friends.`,
+      title: `Listen to ${playlist.name} playlist`,
+      description: `Listen to ${playlist.name} on ListenGeet. Explore its song list, discover artists, and find music to play or share with friends.`,
       images: [`/playlist/${encodeURIComponent(id)}/opengraph-image`],
     },
     robots:
@@ -85,13 +86,15 @@ export default async function PlaylistPage({
           data={{
             '@context': 'https://schema.org',
             '@type': 'MusicPlaylist',
+            '@id': url,
             name: playlist.name,
             numTracks: playlist.tracks.length,
             url,
             track: playlist.tracks.map((track) => ({
               '@type': 'MusicRecording',
+              '@id': `https://listengeet.com${songPath(track)}`,
               name: track.title,
-              byArtist: { '@type': 'MusicGroup', name: track.artist },
+              byArtist: trackArtistsStructuredData(track),
               url: `https://listengeet.com${songPath(track)}`,
             })),
           }}

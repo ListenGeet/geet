@@ -3,7 +3,7 @@ title: Email
 description: Transactional and marketing email through Resend.
 ---
 
-**Decision:** every email Geet sends goes through **Resend**, from `listengeet.com` addresses, using Geet's own templates (`emails/templates/`). **Clerk's emails are switched off.** Clerk still handles sign-in logic; it just does not send anything to people.
+**Decision:** every email ListenGeet sends goes through **Resend**, from `listengeet.com` addresses, using ListenGeet's own templates (`emails/templates/`). **Clerk's emails are switched off.** Clerk still handles sign-in logic; it just does not send anything to people.
 
 Covers: sign-in codes, sign-up welcome, new-sign-in alerts, marketing, copyright acknowledgements, and an optional admin digest.
 
@@ -13,11 +13,11 @@ Covers: sign-in codes, sign-up welcome, new-sign-in alerts, marketing, copyright
 
 | From address | Display name | Used for | Reply-To | Inbound |
 |---|---|---|---|---|
-| `security@listengeet.com` | Geet Security | Sign-in codes, new sign-in alerts, anything about account safety | `support@listengeet.com` | Forwarded |
-| `hello@listengeet.com` | Geet | Welcome email after sign-up | `hello@listengeet.com` | Forwarded |
-| `marketing@listengeet.com` | Geet News | Announcements and the weekly new-songs email. Only to people who opted in | `hello@listengeet.com` | Forwarded |
-| `copyright@listengeet.com` | Geet Copyright | Acknowledgement of a takedown report; claimants reply here | itself | Forwarded to the owner, kept for the record |
-| `alerts@listengeet.com` | Geet Alerts | Optional daily admin digest to the owner (open reports, failed uploads, storage over 80 %) | none | Not monitored |
+| `security@listengeet.com` | ListenGeet Security | Sign-in codes, new sign-in alerts, anything about account safety | `support@listengeet.com` | Forwarded |
+| `hello@listengeet.com` | ListenGeet | Welcome email after sign-up | `hello@listengeet.com` | Forwarded |
+| `marketing@listengeet.com` | ListenGeet News | Announcements and the weekly new-songs email. Only to people who opted in | `hello@listengeet.com` | Forwarded |
+| `copyright@listengeet.com` | ListenGeet Copyright | Acknowledgement of a takedown report; claimants reply here | itself | Forwarded to the owner, kept for the record |
+| `alerts@listengeet.com` | ListenGeet Alerts | Optional daily admin digest to the owner (open reports, failed uploads, storage over 80 %) | none | Not monitored |
 | `support@listengeet.com` | (never a sender) | The "Contact" address in the footer and Reply-To for security mail | | Forwarded |
 
 Rules: no `no-reply` address (replies are welcome and go to a human). Never send transactional mail from `marketing@`, never marketing from `security@` or `hello@`.
@@ -48,20 +48,20 @@ Friend requests, messages and jam invites are **not** emailed: they use push not
 
 Do this first in the **development** Clerk instance and test sign-in before touching production.
 
-1. Clerk Dashboard → **Customization → Emails**. For each template Geet can trigger (the verification-code template is the one that matters, because sign-in uses Google plus email code), open it and **turn off "Delivered by Clerk"**. Per Clerk's docs, once delivery is off Clerk stops sending and you must send the email yourself from the webhook.
+1. Clerk Dashboard → **Customization → Emails**. For each template ListenGeet can trigger (the verification-code template is the one that matters, because sign-in uses Google plus email code), open it and **turn off "Delivered by Clerk"**. Per Clerk's docs, once delivery is off Clerk stops sending and you must send the email yourself from the webhook.
 2. Dashboard → **Webhooks** → add endpoint `https://api.listengeet.com/api/webhooks/clerk` and subscribe to `user.created`, `user.deleted`, and the email event (named `emails.created` in Clerk's docs; confirm the exact name in the **Event Catalog** tab). Copy the signing secret to `CLERK_WEBHOOK_SECRET`.
 3. The API verifies the signature (Svix headers) before doing anything, returns `200` quickly, and sends through Resend. Webhooks can repeat, so each email uses an **idempotency key** (the Clerk event id).
-4. **Mapping:** the email event carries the recipient, a subject, Clerk's rendered `body`, and a nested `data` object with the template variables (for example the one-time code). Field names are not fully documented, so **log the first real payload in dev** and map from that. Render **Geet's own `verification-code` template** from `data`; do not forward Clerk's HTML.
-5. **Fail safe:** if a Clerk email arrives for a template Geet has no design for, send Clerk's own rendered `body` through Resend from `security@` so nobody is locked out, and log a warning to add a template.
-6. Clerk may also send its own notifications for things like new-device sign-in. Turn those off the same way; Geet's alert (section 4) replaces them.
+4. **Mapping:** the email event carries the recipient, a subject, Clerk's rendered `body`, and a nested `data` object with the template variables (for example the one-time code). Field names are not fully documented, so **log the first real payload in dev** and map from that. Render **ListenGeet's own `verification-code` template** from `data`; do not forward Clerk's HTML.
+5. **Fail safe:** if a Clerk email arrives for a template ListenGeet has no design for, send Clerk's own rendered `body` through Resend from `security@` so nobody is locked out, and log a warning to add a template.
+6. Clerk may also send its own notifications for things like new-device sign-in. Turn those off the same way; ListenGeet's alert (section 4) replaces them.
 
 **Check before you build:** I could not confirm from Clerk's pages whether the "Delivered by Clerk" switch is available on the free (Hobby) plan. Test in the dev instance first. If it is locked, the only choices are to keep Clerk's code emails or move that one email to a paid Clerk plan; the rest of this doc still works.
 
 ---
 
-## 4. New sign-in alerts (how Geet detects a new device)
+## 4. New sign-in alerts (how ListenGeet detects a new device)
 
-Clerk does not hand Geet the browser or location in a webhook, so the API does it:
+Clerk does not hand ListenGeet the browser or location in a webhook, so the API does it:
 
 1. On each authenticated request the API reads the Clerk session id (`sid`). The first time it sees a `sid`, it builds a **device fingerprint** = hash of (browser family, OS family, country) from the `User-Agent` and Vercel's geo headers (`x-vercel-ip-country`, `x-vercel-ip-city`).
 2. Lookup in `sign_in_devices`. Known fingerprint: update `last_seen`. Unknown: insert it and, if the account is older than 10 minutes and this is not its first device, queue the `signin-alert` email.
@@ -74,8 +74,8 @@ Clerk does not hand Geet the browser or location in a webhook, so the API does i
 ## 5. Marketing: consent, sending, unsubscribing
 
 **Consent model (opt-in, default off):**
-- The user chooses in two places: **Onboarding step 3** ("Send me news about new songs and features. About twice a month.", a toggle, default off) and **Profile → Notifications → Email: Geet news**.
-- Stored as `profiles.email_news` (boolean) and `email_news_at`. Geet's database **does not store email addresses**. At send time the API fetches the address from Clerk's backend API for opted-in users only.
+- The user chooses in two places: **Onboarding step 3** ("Send me news about new songs and features. About twice a month.", a toggle, default off) and **Profile → Notifications → Email: ListenGeet news**.
+- Stored as `profiles.email_news` (boolean) and `email_news_at`. ListenGeet's database **does not store email addresses**. At send time the API fetches the address from Clerk's backend API for opted-in users only.
 - Security and account emails cannot be turned off and are never marketing.
 
 **Every marketing email must have:**
@@ -86,7 +86,7 @@ Clerk does not hand Geet the browser or location in a webhook, so the API does i
 - A one-line reason why the person is receiving it.
 
 **Unsubscribe page** `/email/unsubscribe?t=…` (public web page, no sign-in; the token is a signed token that identifies the profile and does not expire):
-- Opening it (GET) shows: "Unsubscribe from Geet news?" with a primary **Unsubscribe** button. The one-click POST from mail apps unsubscribes immediately without a page.
+- Opening it (GET) shows: "Unsubscribe from ListenGeet news?" with a primary **Unsubscribe** button. The one-click POST from mail apps unsubscribes immediately without a page.
 - Done state: "You're unsubscribed. You'll still get security emails." with text buttons **Undo** and **Email preferences**.
 - Unsubscribing sets `email_news=false` instantly.
 
@@ -106,7 +106,7 @@ Clerk does not hand Geet the browser or location in a webhook, so the API does i
 
 From Resend's pricing page: Free plan **3,000 emails per month, 100 per day**, 3 domains, **1 webhook endpoint**, 30-day data retention, no dedicated IP.
 
-| Limit | Consequence | Rule in Geet |
+| Limit | Consequence | Rule in ListenGeet |
 |---|---|---|
 | **100 emails per day, shared by everything** | Every email-code sign-in uses one. More than about 100 code sign-ins and sign-ups in a day would block logins | **Make Google the primary button on the sign-in page.** Email code is secondary. Watch the daily count in Admin → Overview. Upgrade Resend before logins approach 60 a day |
 | 3,000 per month | About 100 a day on average | Marketing is capped so it can never starve transactional mail |
@@ -143,16 +143,16 @@ Each has an `.html` and a `.txt` (plain text is required: send both). Placeholde
 
 | File | From | Subject | Placeholders |
 |---|---|---|---|
-| `verification-code` | security@ | `{{code}} is your Geet code` | `code`, `purpose` ("sign in", "create your account"), `minutes`, `email` |
-| `signin-alert` | security@ | `New sign-in to your Geet account` | `device`, `location`, `time`, `method`, `secure_url`, `email` |
-| `welcome` | hello@ | `Welcome to Geet` | `first_name`, `username`, `app_url`, `email` |
+| `verification-code` | security@ | `{{code}} is your ListenGeet code` | `code`, `purpose` ("sign in", "create your account"), `minutes`, `email` |
+| `signin-alert` | security@ | `New sign-in to your ListenGeet account` | `device`, `location`, `time`, `method`, `secure_url`, `email` |
+| `welcome` | hello@ | `Welcome to ListenGeet` | `first_name`, `username`, `app_url`, `email` |
 | `marketing-announcement` | marketing@ | `{{subject}}` | `subject`, `preheader`, `hero_image`, `hero_alt`, `kicker`, `headline`, `body_html`, `body_text`, `cta_label`, `cta_url`, `unsubscribe_url`, `preferences_url`, `postal_address` |
-| `marketing-weekly` | marketing@ | `{{subject}}` (default "New on Geet this week") | `subject`, `preheader`, `headline`, `intro`, `track1..3_{title,artist,language,url,cover}`, `cta_url`, `unsubscribe_url`, `preferences_url`, `postal_address` |
+| `marketing-weekly` | marketing@ | `{{subject}}` (default "New on ListenGeet this week") | `subject`, `preheader`, `headline`, `intro`, `track1..3_{title,artist,language,url,cover}`, `cta_url`, `unsubscribe_url`, `preferences_url`, `postal_address` |
 | `copyright-received` | copyright@ | `We received your copyright report ({{reference}})` | `reference`, `track_title`, `track_artist`, `date`, `days`, `email` |
 
 `emails/previews/` has desktop and mobile renders of each with sample data. `_manifest.json` lists subject and sender per template.
 
-### Design rules (match the Geet design tokens)
+### Design rules (match the ListenGeet design tokens)
 - Black background (`#000000`) set explicitly with `bgcolor`, so dark-mode inversion in mail apps does not wreck it. White text, `#B3B3B3` secondary. Footer text uses `#8A8A8A` (readable on black) instead of the app's `#6B6B6B`.
 - One yellow pill button per email, built as a table so it survives Outlook. Yellow also marks the numbers, the kicker, "better together", and the five-bar mark above headings (built from table cells, no image).
 - Logo from `https://cdn.listengeet.com/email/email-logo.png` (160×39 displayed, 2× source). Publish email images in `apps/cdn-assets/public/email/`.
@@ -169,17 +169,17 @@ Emails are sent in the user's `profiles.language`; fall back to English. Marketi
 
 | String | English | ਪੰਜਾਬੀ | हिन्दी |
 |---|---|---|---|
-| code subject | {{code}} is your Geet code | ਤੁਹਾਡਾ Geet ਕੋਡ ਹੈ {{code}} | आपका Geet कोड है {{code}} |
+| code subject | {{code}} is your ListenGeet code | ਤੁਹਾਡਾ ListenGeet ਕੋਡ ਹੈ {{code}} | आपका ListenGeet कोड है {{code}} |
 | code heading | Your sign-in code | ਤੁਹਾਡਾ ਸਾਈਨ ਇਨ ਕੋਡ | आपका साइन इन कोड |
-| code body | Enter this code in Geet to {{purpose}}. It expires in {{minutes}} minutes. | {{purpose}} ਲਈ ਇਹ ਕੋਡ Geet ਵਿੱਚ ਦਰਜ ਕਰੋ। ਇਹ {{minutes}} ਮਿੰਟਾਂ ਵਿੱਚ ਖ਼ਤਮ ਹੋ ਜਾਵੇਗਾ। | {{purpose}} के लिए यह कोड Geet में दर्ज करें। यह {{minutes}} मिनट में समाप्त हो जाएगा। |
+| code body | Enter this code in ListenGeet to {{purpose}}. It expires in {{minutes}} minutes. | {{purpose}} ਲਈ ਇਹ ਕੋਡ ListenGeet ਵਿੱਚ ਦਰਜ ਕਰੋ। ਇਹ {{minutes}} ਮਿੰਟਾਂ ਵਿੱਚ ਖ਼ਤਮ ਹੋ ਜਾਵੇਗਾ। | {{purpose}} के लिए यह कोड ListenGeet में दर्ज करें। यह {{minutes}} मिनट में समाप्त हो जाएगा। |
 | code ignore | Didn't ask for this? You can ignore this email. | ਤੁਸੀਂ ਇਹ ਨਹੀਂ ਮੰਗਿਆ? ਇਸ ਈਮੇਲ ਨੂੰ ਅਣਡਿੱਠਾ ਕਰ ਦਿਓ। | आपने यह नहीं माँगा? इस ईमेल को अनदेखा करें। |
-| alert subject | New sign-in to your Geet account | ਤੁਹਾਡੇ Geet ਖਾਤੇ ਵਿੱਚ ਨਵਾਂ ਸਾਈਨ ਇਨ | आपके Geet खाते में नया साइन इन |
+| alert subject | New sign-in to your ListenGeet account | ਤੁਹਾਡੇ ListenGeet ਖਾਤੇ ਵਿੱਚ ਨਵਾਂ ਸਾਈਨ ਇਨ | आपके ListenGeet खाते में नया साइन इन |
 | alert heading | New sign-in | ਨਵਾਂ ਸਾਈਨ ਇਨ | नया साइन इन |
 | alert fine | If this was you, there's nothing to do. | ਜੇ ਇਹ ਤੁਸੀਂ ਸੀ, ਤਾਂ ਕੁਝ ਕਰਨ ਦੀ ਲੋੜ ਨਹੀਂ। | अगर यह आप थे, तो कुछ करने की ज़रूरत नहीं। |
 | alert button | Sign out of all devices | ਸਾਰੇ ਡਿਵਾਈਸਾਂ ਤੋਂ ਸਾਈਨ ਆਊਟ ਕਰੋ | सभी डिवाइस से साइन आउट करें |
-| welcome subject | Welcome to Geet | Geet ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ | Geet में आपका स्वागत है |
+| welcome subject | Welcome to ListenGeet | ListenGeet ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ | ListenGeet में आपका स्वागत है |
 | welcome heading | You're in, {{first_name}}. | {{first_name}}, ਤੁਸੀਂ ਅੰਦਰ ਹੋ। | {{first_name}}, आप अंदर हैं। |
-| welcome button | Open Geet | Geet ਖੋਲ੍ਹੋ | Geet खोलें |
+| welcome button | Open ListenGeet | ListenGeet ਖੋਲ੍ਹੋ | ListenGeet खोलें |
 | unsubscribe | Unsubscribe | ਅਨਸਬਸਕ੍ਰਾਈਬ ਕਰੋ | अनसब्सक्राइब करें |
 
 Use `<html lang="pa">` / `lang="hi"` for those sends.
@@ -196,7 +196,7 @@ Send a test of every template to Gmail (web and app), Apple Mail, Outlook (deskt
 | `RESEND_API_KEY` | Send key. Use a **sending-only** key, one per environment |
 | `RESEND_WEBHOOK_SECRET` | Verify Resend webhooks |
 | `CLERK_WEBHOOK_SECRET` | Verify Clerk webhooks |
-| `EMAIL_FROM_SECURITY`, `EMAIL_FROM_HELLO`, `EMAIL_FROM_MARKETING`, `EMAIL_FROM_COPYRIGHT`, `EMAIL_FROM_ALERTS` | Full `Name <address>` values, for example `Geet Security <security@listengeet.com>` |
+| `EMAIL_FROM_SECURITY`, `EMAIL_FROM_HELLO`, `EMAIL_FROM_MARKETING`, `EMAIL_FROM_COPYRIGHT`, `EMAIL_FROM_ALERTS` | Full `Name <address>` values, for example `ListenGeet Security <security@listengeet.com>` |
 | `EMAIL_REPLY_TO_SUPPORT` | `support@listengeet.com` |
 | `EMAIL_DEV_ALLOWLIST` | Dev only: comma-separated addresses allowed to receive mail |
 | `MARKETING_DAILY_CAP` | Default 50 |
@@ -209,7 +209,7 @@ Send a test of every template to Gmail (web and app), Apple Mail, Outlook (deskt
 
 ## 12. Acceptance checks
 
-- A dev sign-up receives the code and the welcome from Geet's addresses, and Clerk sends nothing (its email log stays empty).
+- A dev sign-up receives the code and the welcome from ListenGeet's addresses, and Clerk sends nothing (its email log stays empty).
 - A second browser triggers exactly one sign-in alert.
 - Unsubscribing from a marketing email stops the next send.
 - A bounced test address is suppressed.

@@ -4,7 +4,7 @@ import { ReportForm } from './ReportForm';
 export const metadata: Metadata = {
   title: 'Copyright and takedowns',
   description:
-    'Learn how to report music that may use copyrighted work without permission and what information Geet needs to review a takedown request.',
+    'Learn how to report music that may use copyrighted work without permission and what information ListenGeet needs to review a takedown request.',
   alternates: {
     canonical: '/copyright',
     languages: { en: '/copyright', 'x-default': '/copyright' },
@@ -12,16 +12,16 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Copyright and takedowns',
     description:
-      'Learn how to report music that may use copyrighted work without permission and what information Geet needs to review a takedown request.',
+      'Learn how to report music that may use copyrighted work without permission and what information ListenGeet needs to review a takedown request.',
     url: '/copyright',
-    siteName: 'Geet',
+    siteName: 'ListenGeet',
     type: 'article',
   },
   twitter: {
     card: 'summary',
     title: 'Copyright and takedowns',
     description:
-      'Learn how to report music that may use copyrighted work without permission and what information Geet needs to review a takedown request.',
+      'Learn how to report music that may use copyrighted work without permission and what information ListenGeet needs to review a takedown request.',
   },
 };
 
@@ -36,9 +36,9 @@ export default async function CopyrightPage({
       <h1>Copyright and takedowns</h1>
       <p>
         Tell us about a song that may use copyrighted work without permission. Include the work,
-        where it appears on Geet, your contact details, and a statement that you have a good-faith
-        belief the use is unauthorised and that you are the rights holder or their authorised
-        representative.
+        where it appears on ListenGeet, your contact details, and a statement that you have a
+        good-faith belief the use is unauthorised and that you are the rights holder or their
+        authorised representative.
       </p>
       <p>
         We review reports and may remove content while we investigate. Repeat copyright violations

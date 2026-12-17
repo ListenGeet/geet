@@ -6,13 +6,13 @@ const siteUrl = 'https://developers.listengeet.com';
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
-  applicationName: 'Geet',
+  applicationName: 'ListenGeet',
   title: {
-    default: 'Geet Developers',
-    template: '%s | Geet Developers',
+    default: 'ListenGeet Developers',
+    template: '%s | ListenGeet Developers',
   },
   description:
-    'Architecture, API reference, data model and contribution guides for building on and contributing to Geet.',
+    'Architecture, API reference, data model and contribution guides for building on and contributing to ListenGeet.',
   icons: {
     icon: [
       { url: 'https://cdn.listengeet.com/docs/icon.svg', type: 'image/svg+xml' },
@@ -20,7 +20,7 @@ export const metadata = {
     ],
     apple: 'https://cdn.listengeet.com/docs/apple-icon.png',
   },
-  keywords: ['Geet', 'music streaming', 'Punjabi music', 'Hindi music', 'open-source music'],
+  keywords: ['ListenGeet', 'music streaming', 'Punjabi music', 'Hindi music', 'open-source music'],
   robots: {
     index: true,
     follow: true,
@@ -34,17 +34,17 @@ export const metadata = {
   },
   openGraph: {
     type: 'website',
-    siteName: 'Geet Developers',
-    title: 'Geet Developers',
+    siteName: 'ListenGeet Developers',
+    title: 'ListenGeet Developers',
     description:
-      'Architecture, API and contribution guides for Geet, the free and open-source music app.',
+      'Architecture, API and contribution guides for ListenGeet, the free and open-source music app.',
     url: siteUrl,
-    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Geet Developers' }],
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'ListenGeet Developers' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Geet Developers',
-    description: 'Architecture, API and contribution guides for Geet.',
+    title: 'ListenGeet Developers',
+    description: 'Architecture, API and contribution guides for ListenGeet.',
     images: ['/opengraph-image'],
   },
 };
@@ -54,16 +54,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     {
       '@context': 'https://schema.org',
       '@type': 'Organization',
-      name: 'Geet',
+      name: 'ListenGeet',
+      alternateName: 'Geet',
       url: 'https://listengeet.com',
       sameAs: ['https://github.com/listengeet/geet'],
     },
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'Geet Developers',
+      name: 'ListenGeet Developers',
       url: siteUrl,
-      description: 'Developer documentation for the free and open-source Geet music app.',
+      description: 'Developer documentation for the free and open-source ListenGeet music app.',
       inLanguage: 'en',
     },
   ];

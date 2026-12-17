@@ -40,7 +40,7 @@ export function TrackSharePage({ id, initialTrack }: { id: string; initialTrack:
       <main className="share-page public-page">
         {gone ? (
           <>
-            <h1>This song isn't on Geet anymore</h1>
+            <h1>This song isn't on ListenGeet anymore</h1>
             <Link className="btn btn-secondary" href="/search">
               Search
             </Link>
@@ -113,7 +113,7 @@ export function TrackSharePage({ id, initialTrack }: { id: string; initialTrack:
               Add to playlist
             </button>
             <Link className="btn btn-secondary" href="/">
-              Open in Geet
+              Open in ListenGeet
             </Link>
           </>
         )}

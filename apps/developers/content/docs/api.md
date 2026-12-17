@@ -1,6 +1,6 @@
 ---
 title: API reference
-description: Conventions, authentication and endpoints of the Geet API.
+description: Conventions, authentication and endpoints of the ListenGeet API.
 ---
 
 Conventions
@@ -23,7 +23,7 @@ Conventions
 ## Email and webhooks
 | Method and path | Auth | Purpose |
 |---|---|---|
-| `POST /api/webhooks/clerk` | Svix signature (`CLERK_WEBHOOK_SECRET`) | `user.created` → welcome; `user.deleted` → delete data; email event → send Geet's code email through Resend (idempotent by event id) |
+| `POST /api/webhooks/clerk` | Svix signature (`CLERK_WEBHOOK_SECRET`) | `user.created` → welcome; `user.deleted` → delete data; email event → send ListenGeet's code email through Resend (idempotent by event id) |
 | `POST /api/webhooks/resend` | Resend signature (`RESEND_WEBHOOK_SECRET`) | Bounce, complaint, delay, failure events (single endpoint, free-plan limit) |
 | `GET/POST /api/email/unsubscribe?t=` | signed token | GET shows page data; POST (one-click from mail apps, or the button) sets `email_news=false`; `?undo=1` re-subscribes |
 | `GET /api/cron/email-queue` | cron | Drains `email_jobs` within the daily budget (called hourly by a GitHub workflow) |

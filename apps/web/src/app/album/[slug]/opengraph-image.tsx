@@ -8,7 +8,7 @@ import {
 
 type Album = { title: string; artist: string; tracks: Track[] };
 
-export const alt = 'Album on Geet';
+export const alt = 'Album on ListenGeet';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 

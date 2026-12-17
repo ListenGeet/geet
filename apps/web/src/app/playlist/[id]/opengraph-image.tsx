@@ -13,7 +13,7 @@ type SharedPlaylist = {
   tracks: (Track & { position: number })[];
 };
 
-export const alt = 'Public playlist on Geet';
+export const alt = 'Public playlist on ListenGeet';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 

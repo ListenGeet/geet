@@ -9,7 +9,7 @@ import '../styles/base.css';
 import '../styles/admin.css';
 
 export const metadata: Metadata = {
-  title: 'Geet Admin',
+  title: 'ListenGeet Admin',
   robots: { index: false, follow: false, noarchive: true, nosnippet: true },
   icons: { icon: cdnAsset('/favicon.svg') },
 };

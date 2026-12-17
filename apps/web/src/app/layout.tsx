@@ -20,9 +20,12 @@ const dev = isNonProductionSite(appUrl);
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://listengeet.com'),
-  title: { default: 'Free Music With Friends, Songs & Playlists | Geet', template: '%s | Geet' },
+  title: {
+    default: 'Free Music With Friends, Songs & Playlists | ListenGeet',
+    template: '%s | ListenGeet',
+  },
   description:
-    'Discover free music, share songs, and listen together with friends on Geet. Explore a growing catalogue of independent artists and playlists.',
+    'Discover free music, share songs, and listen together with friends on ListenGeet. Explore a growing catalogue of independent artists and playlists.',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [
@@ -33,20 +36,20 @@ export const metadata: Metadata = {
     apple: cdnAsset('/icons/apple-touch-icon.png'),
   },
   openGraph: {
-    title: 'Free Music With Friends on Geet',
+    title: 'Free Music With Friends on ListenGeet',
     description:
-      'Discover free music, share songs, and listen together with friends on Geet. Explore a growing catalogue of independent artists and playlists.',
+      'Discover free music, share songs, and listen together with friends on ListenGeet. Explore a growing catalogue of independent artists and playlists.',
     url: 'https://listengeet.com',
-    siteName: 'Geet',
+    siteName: 'ListenGeet',
     locale: 'en_US',
     type: 'website',
     images: [{ url: cdnAsset('/og/geet-default-v2.jpg'), width: 1200, height: 630 }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Free Music With Friends on Geet',
+    title: 'Free Music With Friends on ListenGeet',
     description:
-      'Discover free music, share songs, and listen together with friends on Geet. Explore a growing catalogue of independent artists and playlists.',
+      'Discover free music, share songs, and listen together with friends on ListenGeet. Explore a growing catalogue of independent artists and playlists.',
     images: [cdnAsset('/og/geet-default-v2.jpg')],
   },
   robots: { index: true, follow: true },

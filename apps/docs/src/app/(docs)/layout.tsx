@@ -10,14 +10,14 @@ export default function Layout({ children }: { children: ReactNode }) {
         title: (
           <span className="geet-brand-link">
             <img
-              alt="Geet"
+              alt="ListenGeet"
               className="geet-wordmark geet-wordmark-dark"
               height={22}
               src="https://cdn.listengeet.com/brand/geet-wordmark-white-bars.png"
               width={67}
             />
             <img
-              alt="Geet"
+              alt="ListenGeet"
               className="geet-wordmark geet-wordmark-light"
               height={22}
               src="https://cdn.listengeet.com/brand/geet-wordmark-black-bars.png"

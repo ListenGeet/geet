@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { TrackSharePage } from '@/app/t/[id]/TrackSharePage';
 import type { Track } from '@/components/player/types';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { songPath } from '@/lib/seo-routes';
+import { albumPath, songPath } from '@/lib/seo-routes';
+import { trackArtistsStructuredData } from '@/lib/seo-structured-data';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -26,8 +27,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     return { title: 'Song', robots: { index: false, follow: false } };
   const { track } = result;
   const canonicalPath = songPath(track);
-  const title = `${track.title} by ${track.artist}`;
-  const description = `Listen to ${track.title} by ${track.artist}. Explore its artist, album, and more music to discover and share.`;
+  const title = `${track.title} song by ${track.artist}`;
+  const description = `Listen to ${track.title} by ${track.artist} on ListenGeet. Explore its artist, album, and more music to discover and share.`;
   return {
     title,
     description,
@@ -62,9 +63,18 @@ export default async function SongPage({ params }: Params) {
           data={{
             '@context': 'https://schema.org',
             '@type': 'MusicRecording',
+            '@id': `https://listengeet.com${canonicalPath}`,
             name: track.title,
-            byArtist: { '@type': 'MusicGroup', name: track.artist },
-            ...(track.album ? { inAlbum: { '@type': 'MusicAlbum', name: track.album } } : {}),
+            byArtist: trackArtistsStructuredData(track),
+            ...(track.album && track.albumId
+              ? {
+                  inAlbum: {
+                    '@type': 'MusicAlbum',
+                    '@id': `https://listengeet.com${albumPath(track.album, track.albumId)}`,
+                    name: track.album,
+                  },
+                }
+              : {}),
             url: `https://listengeet.com${canonicalPath}`,
           }}
         />

@@ -102,7 +102,11 @@ export function PublicProfilePage({ username }: { username: string }) {
             className="btn btn-secondary btn-sm"
             onClick={() => {
               if (navigator.share && shareUrl) {
-                void navigator.share({ title: name, text: `Add ${name} on Geet`, url: shareUrl });
+                void navigator.share({
+                  title: name,
+                  text: `Add ${name} on ListenGeet`,
+                  url: shareUrl,
+                });
               } else if (shareUrl) {
                 void navigator.clipboard.writeText(shareUrl);
                 window.dispatchEvent(new CustomEvent('geet:toast', { detail: 'Link copied.' }));
@@ -123,7 +127,7 @@ export function PublicProfilePage({ username }: { username: string }) {
         {qrOpen && shareUrl && (
           <div className="qr-container" style={{ marginTop: 20 }}>
             <QRCode text={shareUrl} size={160} />
-            <p className="qr-caption">Scan to add on Geet</p>
+            <p className="qr-caption">Scan to add on ListenGeet</p>
           </div>
         )}
       </div>

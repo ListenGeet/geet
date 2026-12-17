@@ -27,7 +27,7 @@ export async function generateMetadata({
   if (!page) return {};
 
   const description =
-    page.data.description ?? `Read about ${page.data.title} in the Geet developer docs.`;
+    page.data.description ?? `Read about ${page.data.title} in the ListenGeet developer docs.`;
   const canonical = `https://developers.listengeet.com${page.url}`;
 
   return {
@@ -36,15 +36,15 @@ export async function generateMetadata({
     alternates: { canonical },
     openGraph: {
       type: 'article',
-      siteName: 'Geet Developers',
-      title: `${page.data.title} | Geet Developers`,
+      siteName: 'ListenGeet Developers',
+      title: `${page.data.title} | ListenGeet Developers`,
       description,
       url: canonical,
-      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Geet Developers' }],
+      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'ListenGeet Developers' }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${page.data.title} | Geet Developers`,
+      title: `${page.data.title} | ListenGeet Developers`,
       description,
       images: ['/opengraph-image'],
     },
@@ -71,17 +71,19 @@ export default async function Page({ params }: { params: Promise<RouteParams> })
     '@type': 'TechArticle',
     headline: page.data.title,
     description:
-      page.data.description ?? `Read about ${page.data.title} in the Geet developer docs.`,
+      page.data.description ?? `Read about ${page.data.title} in the ListenGeet developer docs.`,
     url: `https://developers.listengeet.com${page.url}`,
     inLanguage: 'en',
     author: {
       '@type': 'Organization',
-      name: 'Geet',
+      name: 'ListenGeet',
+      alternateName: 'Geet',
       url: 'https://listengeet.com',
     },
     publisher: {
       '@type': 'Organization',
-      name: 'Geet',
+      name: 'ListenGeet',
+      alternateName: 'Geet',
       url: 'https://listengeet.com',
     },
   };

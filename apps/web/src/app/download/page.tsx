@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Get Geet for Android',
+  title: 'Get ListenGeet for Android',
   description:
-    'Download and install the Geet Android app to discover music, build playlists, and listen together.',
+    'Download and install the ListenGeet Android app to discover music, build playlists, and listen together.',
   alternates: { canonical: '/download', languages: { en: '/download', 'x-default': '/download' } },
   openGraph: {
-    title: 'Get Geet for Android',
+    title: 'Get ListenGeet for Android',
     description:
-      'Download and install the Geet Android app to discover music, build playlists, and listen together.',
+      'Download and install the ListenGeet Android app to discover music, build playlists, and listen together.',
     url: '/download',
-    siteName: 'Geet',
+    siteName: 'ListenGeet',
     type: 'website',
   },
 };
@@ -74,8 +74,8 @@ export default async function DownloadPage() {
   const release = await getReleaseDetails();
   return (
     <main className="legal-page">
-      <h1>Get Geet for Android</h1>
-      <p>Geet for Android is available for Android devices.</p>
+      <h1>Get ListenGeet for Android</h1>
+      <p>ListenGeet for Android is available for Android devices.</p>
       <p>
         <a className="btn btn-primary" href="/geet.apk" style={{ color: '#000000' }}>
           Download

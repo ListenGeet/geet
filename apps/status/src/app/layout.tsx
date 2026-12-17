@@ -5,8 +5,9 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://status.listengeet.com'),
-  title: { default: 'Geet status', template: '%s | Geet status' },
-  description: 'Live status and 90-day uptime for Geet: website, API, media and documentation.',
+  title: { default: 'ListenGeet status', template: '%s | ListenGeet status' },
+  description:
+    'Live status and 90-day uptime for ListenGeet: website, API, media and documentation.',
   icons: {
     icon: [
       { url: cdnAsset('/favicon.svg'), type: 'image/svg+xml' },

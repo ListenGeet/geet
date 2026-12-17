@@ -6,7 +6,7 @@ import { source } from '@/lib/source';
 
 export const metadata = {
   title: 'Page not found',
-  description: 'This Geet Docs page could not be found.',
+  description: 'This ListenGeet Docs page could not be found.',
   robots: { index: false, follow: true },
 };
 
@@ -15,7 +15,7 @@ export default function NotFound() {
     <DocsLayout tree={source.pageTree}>
       <DocsPage toc={[]} breadcrumb={{ enabled: false }} footer={{ enabled: false }}>
         <section className="geet-not-found">
-          <p className="geet-not-found-code">404 - GEET DOCS</p>
+          <p className="geet-not-found-code">404 - LISTENGEET DOCS</p>
           <h1>This page isn't here.</h1>
           <p className="geet-not-found-description">
             The link may be old or the page may have moved. Start with a guide, browse common

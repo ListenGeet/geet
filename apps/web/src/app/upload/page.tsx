@@ -333,7 +333,7 @@ export default function UploadPage() {
     return (
       <main className="page">
         <h1>Sign in to upload music</h1>
-        <p>Any signed-in Geet account can upload songs.</p>
+        <p>Any signed-in ListenGeet account can upload songs.</p>
       </main>
     );
   return (

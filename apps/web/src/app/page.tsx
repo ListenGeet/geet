@@ -6,24 +6,24 @@ import { socialProfiles } from '@/lib/social';
 import { cdnAsset } from '@/lib/cdn';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Free Music With Friends, Songs & Playlists | Geet' },
+  title: { absolute: 'Free Music With Friends, Songs & Playlists | ListenGeet' },
   description:
-    'Discover free music, share songs, and listen together with friends on Geet. Explore independent artists, new releases, and playlists made for every mood.',
+    'Discover free music, share songs, and listen together with friends on ListenGeet. Explore independent artists, new releases, and playlists made for every mood.',
   alternates: { canonical: '/', languages: { en: '/', 'x-default': '/' } },
   openGraph: {
-    title: 'Free Music With Friends, Songs & Playlists | Geet',
+    title: 'Free Music With Friends, Songs & Playlists | ListenGeet',
     description:
-      'Discover free music, share songs, and listen together with friends on Geet. Explore independent artists, new releases, and playlists made for every mood.',
+      'Discover free music, share songs, and listen together with friends on ListenGeet. Explore independent artists, new releases, and playlists made for every mood.',
     url: '/',
-    siteName: 'Geet',
+    siteName: 'ListenGeet',
     type: 'website',
     images: [cdnAsset('/og/geet-default-v2.jpg')],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Free Music With Friends, Songs & Playlists | Geet',
+    title: 'Free Music With Friends, Songs & Playlists | ListenGeet',
     description:
-      'Discover free music, share songs, and listen together with friends on Geet. Explore independent artists, new releases, and playlists made for every mood.',
+      'Discover free music, share songs, and listen together with friends on ListenGeet. Explore independent artists, new releases, and playlists made for every mood.',
     images: [cdnAsset('/og/geet-default-v2.jpg')],
   },
 };
@@ -58,7 +58,9 @@ export default async function HomePage() {
           '@graph': [
             {
               '@type': 'WebSite',
-              name: 'Geet',
+              '@id': 'https://listengeet.com/#website',
+              name: 'ListenGeet',
+              alternateName: 'Geet',
               url: 'https://listengeet.com',
               potentialAction: {
                 '@type': 'SearchAction',
@@ -68,14 +70,18 @@ export default async function HomePage() {
             },
             {
               '@type': 'Organization',
-              name: 'Geet',
+              '@id': 'https://listengeet.com/#organization',
+              name: 'ListenGeet',
+              alternateName: 'Geet',
               url: 'https://listengeet.com',
               logo: cdnAsset('/icons/icon-512.png'),
               sameAs: socialProfiles.map(({ url }) => url),
             },
             {
               '@type': 'WebApplication',
-              name: 'Geet',
+              '@id': 'https://listengeet.com/#webapp',
+              name: 'ListenGeet',
+              alternateName: 'Geet',
               url: 'https://listengeet.com',
               applicationCategory: 'MusicApplication',
               operatingSystem: 'Web',

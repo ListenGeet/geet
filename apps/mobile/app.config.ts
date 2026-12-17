@@ -25,7 +25,7 @@ const RELEASE_BUILD = process.env.GEET_RELEASE === 'true';
  * Android only. The package id can never change after users install, so choose it once.
  */
 const config: ExpoConfig = {
-  name: 'Geet',
+  name: 'ListenGeet',
   slug: 'geet',
   owner: 'listengeet',
   scheme: 'geet',

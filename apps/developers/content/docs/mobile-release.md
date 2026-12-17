@@ -23,7 +23,7 @@ The mobile app is an npm workspace. GitHub Actions uses EAS for OTA updates and 
    | Secret | Purpose |
    |---|---|
    | `EXPO_TOKEN` | Authenticate GitHub Actions with EAS |
-   | `EXPO_PUBLIC_API_URL` | Public Geet API URL |
+   | `EXPO_PUBLIC_API_URL` | Public ListenGeet API URL |
    | `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` | Public Clerk publishable key |
    | `EXPO_PUBLIC_SUPABASE_URL` | Public Supabase URL |
    | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Public Supabase anon key |
@@ -74,5 +74,5 @@ changes. EAS manages Android `versionCode` remotely.
 
 The website's `/download` page shows the current app version, APK size, publication date, and
 SHA-256 when GitHub's release API is available. The `/geet.apk` route redirects to the stable APK.
-Every native build updates the same `android-latest` release and keeps its title as "Geet for
+Every native build updates the same `android-latest` release and keeps its title as "ListenGeet for
 Android".

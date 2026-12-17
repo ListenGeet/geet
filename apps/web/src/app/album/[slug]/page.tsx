@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { Track } from '@/components/player/types';
 import { artistPath, songPath } from '@/lib/seo-routes';
+import { artistStructuredData, trackArtistsStructuredData } from '@/lib/seo-structured-data';
 
 type Album = {
   id: string;
@@ -32,9 +33,11 @@ export async function generateMetadata({
   const album = await getAlbum(slug);
   if (!album) return { title: 'Album', robots: { index: false, follow: false } };
   const canonicalPath = `/album/${album.slug}`;
+  const title = `${album.title} album by ${album.artist}`;
+  const description = `Explore ${album.title} by ${album.artist} on ListenGeet. Browse the complete track list, view artist details, and discover more music to listen to or share.`;
   return {
-    title: `${album.title} by ${album.artist}`,
-    description: `Explore ${album.title} by ${album.artist} on Geet. Browse the complete track list, view artist details, and discover more music to listen to or share.`,
+    title,
+    description,
     alternates: {
       canonical: canonicalPath,
       languages: {
@@ -43,17 +46,17 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: `${album.title} by ${album.artist}`,
-      description: `Explore ${album.title} by ${album.artist} on Geet. Browse the complete track list, view artist details, and discover more music to listen to or share.`,
+      title,
+      description,
       url: `https://listengeet.com${canonicalPath}`,
-      siteName: 'Geet',
+      siteName: 'ListenGeet',
       type: 'music.album',
       images: [`${canonicalPath}/opengraph-image`],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${album.title} by ${album.artist}`,
-      description: `Explore ${album.title} by ${album.artist} on Geet. Browse the complete track list, view artist details, and discover more music to listen to or share.`,
+      title,
+      description,
       images: [`${canonicalPath}/opengraph-image`],
     },
   };
@@ -71,14 +74,17 @@ export default async function AlbumPage({ params }: { params: Promise<{ slug: st
         data={{
           '@context': 'https://schema.org',
           '@type': 'MusicAlbum',
+          '@id': url,
           name: album.title,
-          byArtist: { '@type': 'MusicGroup', name: album.artist },
+          byArtist: artistStructuredData({ id: album.artistId, name: album.artist }),
           numTracks: album.tracks.length,
           track: album.tracks.map((track, index) => ({
             '@type': 'MusicRecording',
+            '@id': `https://listengeet.com${songPath(track)}`,
             position: index + 1,
             name: track.title,
             url: `https://listengeet.com${songPath(track)}`,
+            byArtist: trackArtistsStructuredData(track),
           })),
           url,
         }}

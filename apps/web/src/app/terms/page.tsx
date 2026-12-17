@@ -2,32 +2,32 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Terms of service',
   description:
-    'Read the terms for using Geet, including account responsibilities, music uploads, content rules, service availability, and ways to contact the team.',
+    'Read the terms for using ListenGeet, including account responsibilities, music uploads, content rules, service availability, and ways to contact the team.',
   alternates: { canonical: '/terms', languages: { en: '/terms', 'x-default': '/terms' } },
   openGraph: {
     title: 'Terms of service',
     description:
-      'Read the terms for using Geet, including account responsibilities, music uploads, content rules, service availability, and ways to contact the team.',
+      'Read the terms for using ListenGeet, including account responsibilities, music uploads, content rules, service availability, and ways to contact the team.',
     url: '/terms',
-    siteName: 'Geet',
+    siteName: 'ListenGeet',
     type: 'article',
   },
   twitter: {
     card: 'summary',
     title: 'Terms of service',
     description:
-      'Read the terms for using Geet, including account responsibilities, music uploads, content rules, service availability, and ways to contact the team.',
+      'Read the terms for using ListenGeet, including account responsibilities, music uploads, content rules, service availability, and ways to contact the team.',
   },
 };
 export default function TermsPage() {
   return (
     <main className="legal-page">
       <h1>Terms of service</h1>
-      <p>Last updated November 2026. These draft terms describe the rules for using Geet.</p>
-      <h2>Using Geet</h2>
+      <p>Last updated November 2026. These draft terms describe the rules for using ListenGeet.</p>
+      <h2>Using ListenGeet</h2>
       <p>
         You must be at least 13 years old. Keep your account secure and provide accurate
-        information. Geet is free to use and may change or stop features over time.
+        information. ListenGeet is free to use and may change or stop features over time.
       </p>
       <h2>Music and uploads</h2>
       <p>
@@ -37,7 +37,7 @@ export default function TermsPage() {
       </p>
       <h2>Availability</h2>
       <p>
-        Geet is provided without a warranty. Listening and uploads may be unavailable during
+        ListenGeet is provided without a warranty. Listening and uploads may be unavailable during
         maintenance or service interruptions.
       </p>
       <h2>Contact</h2>

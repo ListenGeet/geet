@@ -60,7 +60,7 @@ Scheduled runs are gated by `RUN_SCHEDULED=true`; repository dispatches and manu
 |---|---|
 | Secrets | None in the repo, ever. `.env*` in `.gitignore`, only `.env.example` with dummy values. If a key leaks, rotate it first, then clean history |
 | Supabase anon key and Clerk publishable key | These are public by design. The **service role key**, **Clerk secret**, **B2 application key**, **AI key**, **worker secret**, **cron secret** are not |
-| Brand | Code is open; the Geet name and logos are not. See below |
+| Brand | Code is open; the ListenGeet name and logos are not. See below |
 | Content | The repo contains no songs, covers, or user data. Test fixtures use generated tones (ffmpeg `sine`) |
 | Admin identity | `ADMIN_EMAILS` only in env, never committed |
 | Docs | Remove anything private (phone numbers, store details) from `docs/` and README before publishing |
@@ -70,10 +70,10 @@ Scheduled runs are gated by `RUN_SCHEDULED=true`; repository dispatches and manu
 ## Licence recommendation
 **AGPL-3.0** for the code: anyone can read, run, and improve it, and anyone who runs a modified version as a public service must publish their changes. This protects a hosted product from being closed-source cloned. If you want the most permissive option for contributors, MIT is the alternative; choose before the first public commit because relicensing later needs every contributor's consent.
 
-**`TRADEMARKS.md`:** the name "Geet", the wordmark, and the logo are not covered by the code licence. Forks must use a different name and logo. Keep `assets/brand/` and `icons/` in the repo (the site needs them) but state this in the file and in the README.
+**`TRADEMARKS.md`:** the name "ListenGeet", the wordmark, and the logo are not covered by the code licence. Forks must use a different name and logo. Keep `assets/brand/` and `icons/` in the repo (the site needs them) but state this in the file and in the README.
 
 ## Contributing basics (write these files)
-- `README.md`: what Geet is, screenshots, one-command local setup (`supabase start`, `.env.example` copy, `npm run dev`), an architecture picture, links to docs.
+- `README.md`: what ListenGeet is, screenshots, one-command local setup (`supabase start`, `.env.example` copy, `npm run dev`), an architecture picture, links to docs.
 - `CONTRIBUTING.md`: branch from `dev`, run `npm run typecheck && npm run lint && npm test && npm run test:sql` before a PR, keep migrations forward-only, never commit secrets.
 - `SECURITY.md`: report privately through GitHub, expected response time, scope.
 - Code of conduct (short).
