@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Geet Public Read API",
+    "title": "ListenGeet Public Read API",
     "version": "1.0.0",
-    "description": "Existing public read-only routes. Authentication keys and /v1 routes are not currently provided."
+    "description": "ListenGeet public read-only routes. Authentication keys and /v1 routes are not currently provided."
   },
   "servers": [
     {
@@ -52,6 +52,10 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "publicId": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{12}$"
           },
           "title": {
             "type": "string"
@@ -145,6 +149,25 @@
           "coverUrl"
         ]
       },
+      "ArtistCard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{12}$"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "coverUrl": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "slug", "name", "coverUrl"]
+      },
       "Artist": {
         "type": "object",
         "properties": {
@@ -179,18 +202,58 @@
             "items": {
               "$ref": "#/components/schemas/Track"
             }
+          },
+          "trackCount": {
+            "type": "integer"
           }
         },
         "required": ["id", "name", "imageCredit", "tracks"]
       },
+      "AlbumCard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{12}$"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "artistId": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{12}$"
+          },
+          "artist": {
+            "type": "string"
+          },
+          "coverUrl": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "slug", "title", "artistId", "artist", "coverUrl"]
+      },
       "Album": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{12}$"
+          },
+          "slug": {
+            "type": "string"
+          },
           "title": {
             "type": "string"
           },
           "artist": {
             "type": "string"
+          },
+          "artistId": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{12}$"
           },
           "tracks": {
             "type": "array",
@@ -199,7 +262,7 @@
             }
           }
         },
-        "required": ["title", "artist", "tracks"]
+        "required": ["id", "slug", "title", "artist", "artistId", "tracks"]
       },
       "SharedPlaylist": {
         "type": "object",
@@ -274,13 +337,16 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "format": "uuid"
+                  "pattern": "^[a-z0-9]{12}$"
+                },
+                "slug": {
+                  "type": "string"
                 },
                 "lastModified": {
                   "type": "string"
                 }
               },
-              "required": ["id", "lastModified"]
+              "required": ["id", "slug", "lastModified"]
             }
           },
           "artists": {
@@ -289,16 +355,23 @@
               "type": "object",
               "properties": {
                 "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]{12}$"
+                },
+                "slug": {
                   "type": "string"
                 },
                 "key": {
+                  "type": "string"
+                },
+                "name": {
                   "type": "string"
                 },
                 "lastModified": {
                   "type": "string"
                 }
               },
-              "required": ["id", "key", "lastModified"]
+              "required": ["id", "slug", "key", "name", "lastModified"]
             }
           },
           "albums": {
@@ -306,6 +379,10 @@
             "items": {
               "type": "object",
               "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]{12}$"
+                },
                 "slug": {
                   "type": "string"
                 },
@@ -315,11 +392,15 @@
                 "artist": {
                   "type": "string"
                 },
+                "artistId": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]{12}$"
+                },
                 "lastModified": {
                   "type": "string"
                 }
               },
-              "required": ["slug", "album", "artist", "lastModified"]
+              "required": ["id", "slug", "album", "artist", "artistId", "lastModified"]
             }
           },
           "playlists": {
@@ -516,8 +597,7 @@
         "parameters": [
           {
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
             "required": true,
             "name": "id",
@@ -537,6 +617,91 @@
                     }
                   },
                   "required": ["track"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tracks/{id}/related": {
+      "get": {
+        "summary": "List related ready tracks",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackList"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/artists": {
+      "get": {
+        "summary": "List popular public artists for the artists hub",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ArtistCard"
+                      }
+                    }
+                  },
+                  "required": ["items"]
                 }
               }
             }
@@ -574,6 +739,75 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Artist"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/artists/{key}/albums": {
+      "get": {
+        "summary": "List public albums credited to an artist",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "key",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "artist": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9]{12}$"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AlbumCard"
+                      }
+                    }
+                  },
+                  "required": ["artist", "items"]
                 }
               }
             }
@@ -658,14 +892,61 @@
         }
       }
     },
+    "/api/albums": {
+      "get": {
+        "summary": "List public albums for the albums hub",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AlbumCard"
+                      }
+                    }
+                  },
+                  "required": ["items"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/public/playlists/{id}": {
       "get": {
         "summary": "Read a public or unlisted playlist",
         "parameters": [
           {
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
             "required": true,
             "name": "id",

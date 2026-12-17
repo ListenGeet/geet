@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { slugify, slugWithId } from './slug';
+import { entityIdFromSlug, slugify, slugWithId } from './slug';
 
 describe('SEO slugs', () => {
   it('normalizes accents, punctuation, and whitespace', () => {
@@ -19,5 +19,11 @@ describe('SEO slugs', () => {
     expect(() => slugWithId('Song Title', 'not-an-id')).toThrow(
       'Entity ID must be 12 lowercase letters or digits',
     );
+  });
+
+  it('extracts IDs from canonical slugs and accepts bare IDs', () => {
+    expect(entityIdFromSlug('song-title-a1b2c3d4e5f6')).toBe('a1b2c3d4e5f6');
+    expect(entityIdFromSlug('a1b2c3d4e5f6')).toBe('a1b2c3d4e5f6');
+    expect(entityIdFromSlug('song-title')).toBeNull();
   });
 });

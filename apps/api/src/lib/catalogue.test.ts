@@ -1,11 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { randomTracks, resolveArtist, toTrackDto } from './catalogue';
+import { randomTracks, resolveArtist, toTrackDto, trackById } from './catalogue';
 
 const state = vi.hoisted(() => ({
   rpc: vi.fn(),
   from: vi.fn(),
+  tracks: [] as { id: string; public_id: string }[],
+  filters: [] as { table: string; field: string; value: string }[],
   artists: [
-    { id: 'abc123def456', key: 'geet tone lab', name: 'Geet Tone Lab' },
+    {
+      id: 'abc123def456',
+      key: 'geet tone lab',
+      name: 'Geet Tone Lab',
+      legacy_slugs: ['legacy artist alias'],
+    },
     { id: 'def456abc123', key: 'random artist', name: 'Random artist' },
   ],
   credits: [
@@ -21,6 +28,8 @@ vi.mock('./db', () => ({ db: () => ({ rpc: state.rpc, from: state.from }) }));
 
 beforeEach(() => {
   state.rpc.mockReset();
+  state.tracks = [];
+  state.filters = [];
   process.env.NEXT_PUBLIC_MEDIA_URL = 'https://media.listengeet.com';
   state.from.mockImplementation((table: string) => {
     let field = '';
@@ -39,11 +48,24 @@ beforeEach(() => {
       eq: (_field: string, _value: string) => {
         field = _field;
         value = _value;
+        state.filters.push({ table, field, value });
+        return query;
+      },
+      contains: (_field: string, values: string[]) => {
+        field = _field;
+        value = values[0] ?? '';
+        state.filters.push({ table, field, value });
         return query;
       },
       maybeSingle: async () => ({
         data:
-          state.artists.find((artist) => artist[field === 'id' ? 'id' : 'key'] === value) ?? null,
+          table === 'tracks'
+            ? (state.tracks.find((track) => track[field as 'id' | 'public_id'] === value) ?? null)
+            : (state.artists.find((artist) =>
+                field === 'legacy_slugs'
+                  ? artist.legacy_slugs?.includes(value)
+                  : artist[field === 'id' ? 'id' : 'key'] === value,
+              ) ?? null),
         error: null,
       }),
     };
@@ -94,6 +116,52 @@ describe('public catalogue track mapping', () => {
       key: 'geet tone lab',
     });
     await expect(resolveArtist('missing artist')).resolves.toBeNull();
+  });
+
+  it('resolves artist slug IDs using the database artist ID', async () => {
+    await expect(resolveArtist('geet-tone-lab-abc123def456')).resolves.toMatchObject({
+      id: 'abc123def456',
+      key: 'geet tone lab',
+    });
+    expect(state.filters.at(-1)).toEqual({ table: 'artists', field: 'id', value: 'abc123def456' });
+  });
+
+  it('resolves retained legacy artist slugs after trying normalized artist keys', async () => {
+    await expect(resolveArtist('legacy artist alias')).resolves.toMatchObject({
+      id: 'abc123def456',
+      key: 'geet tone lab',
+    });
+    expect(state.filters.slice(-2)).toEqual([
+      { table: 'artists', field: 'key', value: 'legacy artist alias' },
+      { table: 'artists', field: 'legacy_slugs', value: 'legacy artist alias' },
+    ]);
+  });
+
+  it('resolves new song slugs by public ID and keeps UUID lookups unchanged', async () => {
+    state.tracks = [
+      {
+        id: '00000000-0000-4000-8000-000000000001',
+        public_id: 'a1b2c3d4e5f6',
+      },
+    ];
+
+    await expect(trackById('morning-loop-a1b2c3d4e5f6')).resolves.toMatchObject({
+      id: '00000000-0000-4000-8000-000000000001',
+    });
+    expect(state.filters.at(-1)).toEqual({
+      table: 'tracks',
+      field: 'public_id',
+      value: 'a1b2c3d4e5f6',
+    });
+
+    await expect(trackById('00000000-0000-4000-8000-000000000001')).resolves.toMatchObject({
+      public_id: 'a1b2c3d4e5f6',
+    });
+    expect(state.filters.at(-1)).toEqual({
+      table: 'tracks',
+      field: 'id',
+      value: '00000000-0000-4000-8000-000000000001',
+    });
   });
 
   it('deduplicates main artists after Unicode normalization and case folding', async () => {

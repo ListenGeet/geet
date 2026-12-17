@@ -16,3 +16,8 @@ export function slugWithId(value: string, id: string): string {
     throw new Error('Entity ID must be 12 lowercase letters or digits');
   return `${slugify(value)}-${id}`;
 }
+
+export function entityIdFromSlug(value: string): string | null {
+  const match = /(?:^|-)([a-z0-9]{12})$/.exec(value);
+  return match?.[1] ?? null;
+}

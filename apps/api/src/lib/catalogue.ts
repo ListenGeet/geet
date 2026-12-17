@@ -1,12 +1,14 @@
 import { db } from './db';
 import * as repo from './repo';
 import { cachedRead } from './read-cache';
-import { coverKey, mediaUrl } from '@geet/shared';
+import { coverKey, entityIdFromSlug, mediaUrl, slugWithId } from '@geet/shared';
 import type { ArtistRef, TrackCredit } from '@geet/shared';
 import { artistKey, mergeCredits, type CreditRole } from './track-credits';
 
 export interface TrackRow {
   id: string;
+  public_id?: string | null;
+  album_id?: string | null;
   title: string;
   artist: string;
   album: string | null;
@@ -24,6 +26,7 @@ export interface TrackRow {
 
 export interface TrackDto {
   id: string;
+  publicId?: string;
   title: string;
   artist: string;
   artists: ArtistRef[];
@@ -39,6 +42,7 @@ export interface TrackDto {
 
 const normalizedArtistKey = artistKey;
 const artistIdPattern = /^[a-z0-9]{12}$/;
+const trackUuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function mainArtists(credits: string) {
   const found = new Set<string>();
@@ -53,15 +57,23 @@ function mainArtists(credits: string) {
 
 export async function resolveArtist(idOrKey: string) {
   const identifier = idOrKey;
-  const byId = artistIdPattern.test(identifier);
-  const lookup = byId ? identifier : normalizedArtistKey(identifier);
+  const entityId = artistIdPattern.test(identifier) ? identifier : entityIdFromSlug(identifier);
+  const byId = entityId !== null;
+  const lookup = byId ? entityId : normalizedArtistKey(identifier);
   const { data, error } = await db()
     .from('artists')
     .select('id,key,name')
     .eq(byId ? 'id' : 'key', lookup)
     .maybeSingle();
   if (error) throw new Error(`artist lookup: ${error.message}`);
-  return data as { id: string; key: string; name: string } | null;
+  if (data || byId) return data as { id: string; key: string; name: string } | null;
+  const { data: alias, error: aliasError } = await db()
+    .from('artists')
+    .select('id,key,name')
+    .contains('legacy_slugs', [lookup])
+    .maybeSingle();
+  if (aliasError) throw new Error(`artist legacy slug lookup: ${aliasError.message}`);
+  return alias as { id: string; key: string; name: string } | null;
 }
 
 export async function toTrackDtos(tracks: TrackRow[]): Promise<TrackDto[]> {
@@ -115,6 +127,7 @@ export async function toTrackDtos(tracks: TrackRow[]): Promise<TrackDto[]> {
   }
   return tracks.map((track, index) => ({
     id: track.id,
+    ...(track.public_id ? { publicId: track.public_id } : {}),
     title: track.title,
     artist: track.artist,
     artists: (artistNamesByTrack[index] ?? []).map(({ key }) => {
@@ -145,7 +158,7 @@ function rows<T>(data: unknown, error: { message: string } | null, label: string
 }
 
 const TRACK_COLUMNS =
-  'id,title,artist,artist_keys,album,language,genre,duration_ms,waveform,plays,artist_key,created_at,status,has_lyrics';
+  'id,public_id,album_id,title,artist,artist_keys,album,language,genre,duration_ms,waveform,plays,artist_key,created_at,status,has_lyrics';
 
 export async function latestTracks(
   limit = 12,
@@ -245,6 +258,145 @@ export async function artistPage(idOrKey: string) {
   });
 }
 
+export async function albumPage(idOrLegacySlug: string) {
+  const id = artistIdPattern.test(idOrLegacySlug)
+    ? idOrLegacySlug
+    : entityIdFromSlug(idOrLegacySlug);
+  return cachedRead(`catalogue:album:${id ?? idOrLegacySlug}`, async () => {
+    const client = db();
+    const albumQuery = client.from('albums').select('id,title,artist_id,legacy_slugs').limit(1);
+    const { data: album, error: albumError } = await (id
+      ? albumQuery.eq('id', id).maybeSingle()
+      : albumQuery.contains('legacy_slugs', [idOrLegacySlug]).maybeSingle());
+    if (albumError) throw new Error(`album lookup: ${albumError.message}`);
+    if (!album) return null;
+
+    const [{ data: artist, error: artistError }, { data: tracks, error: tracksError }] =
+      await Promise.all([
+        client.from('artists').select('id,name').eq('id', album.artist_id).maybeSingle(),
+        client
+          .from('tracks')
+          .select(TRACK_COLUMNS)
+          .eq('status', 'ready')
+          .eq('album_id', album.id)
+          .order('created_at', { ascending: true })
+          .limit(200),
+      ]);
+    if (artistError) throw new Error(`album artist: ${artistError.message}`);
+    if (tracksError) throw new Error(`album tracks: ${tracksError.message}`);
+    if (!artist || !tracks?.length) return null;
+    return {
+      id: album.id as string,
+      slug: slugWithId(album.title, album.id),
+      title: album.title as string,
+      artist: artist.name as string,
+      artistId: artist.id as string,
+      tracks: await toTrackDtos(tracks as TrackRow[]),
+    };
+  });
+}
+
+export async function albumCards(limit = 24, artistId?: string) {
+  const boundedLimit = Math.min(Math.max(limit, 1), 100);
+  return cachedRead(`catalogue:albums:${boundedLimit}:${artistId ?? ''}`, async () => {
+    let query = db()
+      .from('albums')
+      .select('id,title,artist_id,created_at')
+      .order('created_at', { ascending: false })
+      .limit(boundedLimit);
+    if (artistId) query = query.eq('artist_id', artistId);
+    const { data: albums, error } = await query;
+    if (error) throw new Error(`album list: ${error.message}`);
+    if (!albums?.length) return [];
+    const albumIds = albums.map((album) => album.id);
+    const artistIds = [...new Set(albums.map((album) => album.artist_id))];
+    const { data: artists, error: artistsError } = await db()
+      .from('artists')
+      .select('id,name')
+      .in('id', artistIds);
+    if (artistsError) throw new Error(`album artists: ${artistsError.message}`);
+    const names = new Map((artists ?? []).map((artist) => [artist.id, artist.name]));
+    const covers = new Map<string, string>();
+    for (let offset = 0; covers.size < albumIds.length; offset += 500) {
+      const { data: trackRows, error: tracksError } = await db()
+        .from('tracks')
+        .select('id,album_id')
+        .eq('status', 'ready')
+        .in('album_id', albumIds)
+        .order('album_id')
+        .order('plays', { ascending: false })
+        .range(offset, offset + 499);
+      if (tracksError) throw new Error(`album tracks: ${tracksError.message}`);
+      for (const track of trackRows ?? []) {
+        if (track.album_id && !covers.has(track.album_id))
+          covers.set(track.album_id, mediaUrl(coverKey(track.id)));
+      }
+      if (!trackRows || trackRows.length < 500) break;
+    }
+    return albums.flatMap((album) => {
+      const artist = names.get(album.artist_id);
+      if (!artist || !covers.has(album.id)) return [];
+      return [
+        {
+          id: album.id,
+          slug: slugWithId(album.title, album.id),
+          title: album.title,
+          artistId: album.artist_id,
+          artist,
+          coverUrl: covers.get(album.id),
+        },
+      ];
+    });
+  });
+}
+
+export async function relatedTracks(idOrSlug: string, limit = 12) {
+  const source = await trackById(idOrSlug);
+  if (!source || source.status !== 'ready') return null;
+  const boundedLimit = Math.min(Math.max(limit, 1), 50);
+  const related: TrackRow[] = [];
+  if (source.album_id) {
+    const { data, error } = await db()
+      .from('tracks')
+      .select(TRACK_COLUMNS)
+      .eq('status', 'ready')
+      .eq('album_id', source.album_id)
+      .neq('id', source.id)
+      .limit(boundedLimit);
+    if (error) throw new Error(`related album tracks: ${error.message}`);
+    related.push(...((data ?? []) as TrackRow[]));
+  }
+  if (source.artist_keys?.length && related.length < boundedLimit) {
+    const { data, error } = await db()
+      .from('tracks')
+      .select(TRACK_COLUMNS)
+      .eq('status', 'ready')
+      .overlaps('artist_keys', source.artist_keys)
+      .neq('id', source.id)
+      .order('plays', { ascending: false })
+      .limit(boundedLimit);
+    if (error) throw new Error(`related artist tracks: ${error.message}`);
+    related.push(...((data ?? []) as TrackRow[]));
+  }
+  const unique = new Map<string, TrackRow>();
+  for (const track of related) {
+    if (!unique.has(track.id)) unique.set(track.id, track);
+    if (unique.size >= boundedLimit) break;
+  }
+  return toTrackDtos([...unique.values()]);
+}
+
+export async function publicArtistCards(limit = 24) {
+  const boundedLimit = Math.min(Math.max(limit, 1), 100);
+  const artists = await popularArtistCards([], boundedLimit);
+  return artists.map((artist) => ({
+    id: artist.artistId,
+    slug: slugWithId(artist.artist, artist.artistId),
+    name: artist.artist,
+    coverUrl: artist.coverUrl,
+  }));
+}
+
 export async function browseValues(column: 'language' | 'genre') {
   return cachedRead(`catalogue:browse:${column}`, async () => {
     const { data, error } = await db()
@@ -299,11 +451,12 @@ export async function popularArtistCards(languages: string[], limit = 12) {
 }
 
 export async function trackById(id: string) {
-  const { data, error } = await db()
-    .from('tracks')
-    .select(TRACK_COLUMNS)
-    .eq('id', id)
-    .maybeSingle();
+  const publicId = artistIdPattern.test(id) ? id : entityIdFromSlug(id);
+  if (!trackUuidPattern.test(id) && !publicId) return null;
+  const query = db().from('tracks').select(TRACK_COLUMNS);
+  const { data, error } = await (trackUuidPattern.test(id)
+    ? query.eq('id', id).maybeSingle()
+    : query.eq('public_id', publicId).maybeSingle());
   if (error) throw new Error(`track lookup: ${error.message}`);
   return data ? (data as TrackRow) : null;
 }

@@ -12,6 +12,10 @@ const registry = new OpenAPIRegistry();
 const Track = z
   .object({
     id: z.string().uuid(),
+    publicId: z
+      .string()
+      .regex(/^[a-z0-9]{12}$/)
+      .optional(),
     title: z.string(),
     artist: z.string(),
     artists: z.array(z.object({ id: z.string().regex(/^[a-z0-9]{12}$/), name: z.string() })),
@@ -45,8 +49,33 @@ const ErrorResponse = z
   .object({ error: z.object({ code: z.string(), message: z.string() }) })
   .openapi('Error');
 const Album = z
-  .object({ title: z.string(), artist: z.string(), tracks: z.array(Track) })
+  .object({
+    id: z.string().regex(/^[a-z0-9]{12}$/),
+    slug: z.string(),
+    title: z.string(),
+    artist: z.string(),
+    artistId: z.string().regex(/^[a-z0-9]{12}$/),
+    tracks: z.array(Track),
+  })
   .openapi('Album');
+const AlbumCard = z
+  .object({
+    id: z.string().regex(/^[a-z0-9]{12}$/),
+    slug: z.string(),
+    title: z.string(),
+    artistId: z.string().regex(/^[a-z0-9]{12}$/),
+    artist: z.string(),
+    coverUrl: z.string(),
+  })
+  .openapi('AlbumCard');
+const ArtistCard = z
+  .object({
+    id: z.string().regex(/^[a-z0-9]{12}$/),
+    slug: z.string(),
+    name: z.string(),
+    coverUrl: z.string(),
+  })
+  .openapi('ArtistCard');
 const SharedPlaylist = z
   .object({
     id: z.string().uuid(),
@@ -66,6 +95,7 @@ const Artist = z
       .object({ author: z.string(), license: z.string(), url: z.string().url() })
       .nullable(),
     tracks: z.array(Track),
+    trackCount: z.number().int().optional(),
   })
   .openapi('Artist');
 const ProfileCard = z
@@ -84,14 +114,30 @@ const Catalog = z
   .object({
     count: z.number().int(),
     pageSize: z.number().int(),
-    tracks: z.array(z.object({ id: z.string().uuid(), lastModified: z.string() })),
-    artists: z.array(z.object({ id: z.string(), key: z.string(), lastModified: z.string() })),
+    tracks: z.array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9]{12}$/),
+        slug: z.string(),
+        lastModified: z.string(),
+      }),
+    ),
+    artists: z.array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9]{12}$/),
+        slug: z.string(),
+        key: z.string(),
+        name: z.string(),
+        lastModified: z.string(),
+      }),
+    ),
     albums: z
       .array(
         z.object({
+          id: z.string().regex(/^[a-z0-9]{12}$/),
           slug: z.string(),
           album: z.string(),
           artist: z.string(),
+          artistId: z.string().regex(/^[a-z0-9]{12}$/),
           lastModified: z.string(),
         }),
       )
@@ -99,9 +145,10 @@ const Catalog = z
     playlists: z.array(z.object({ id: z.string().uuid(), lastModified: z.string() })).optional(),
   })
   .openapi('SeoCatalogPage');
-const idParam = z.object({ id: z.string().uuid() });
+const idParam = z.object({ id: z.string() });
 const slugParam = z.object({ slug: z.string() });
 const idOrKeyParam = z.object({ idOrKey: z.string() });
+const keyParam = z.object({ key: z.string() });
 
 function get(
   path: string,
@@ -154,9 +201,30 @@ get('/api/tracks', 'List ready tracks', TrackList, {
   }),
 });
 get('/api/tracks/{id}', 'Read a ready track', z.object({ track: Track }), { params: idParam });
+get('/api/tracks/{id}/related', 'List related ready tracks', TrackList, { params: idParam });
+get(
+  '/api/artists',
+  'List popular public artists for the artists hub',
+  z.object({ items: z.array(ArtistCard) }),
+  {
+    query: z.object({ limit: z.coerce.number().int().min(1).max(100).optional() }),
+  },
+);
 get('/api/artists/{idOrKey}', 'Read an artist by random id or legacy key', Artist, {
   params: idOrKeyParam,
 });
+get(
+  '/api/artists/{key}/albums',
+  'List public albums credited to an artist',
+  z.object({
+    artist: z.object({ id: z.string().regex(/^[a-z0-9]{12}$/), name: z.string() }),
+    items: z.array(AlbumCard),
+  }),
+  {
+    params: keyParam,
+    query: z.object({ limit: z.coerce.number().int().min(1).max(100).optional() }),
+  },
+);
 registry.registerPath({
   method: 'get',
   path: '/api/artists/{idOrKey}/image',
@@ -171,6 +239,14 @@ registry.registerPath({
   },
 });
 get('/api/albums/{slug}', 'Read an album and ready tracks', Album, { params: slugParam });
+get(
+  '/api/albums',
+  'List public albums for the albums hub',
+  z.object({ items: z.array(AlbumCard) }),
+  {
+    query: z.object({ limit: z.coerce.number().int().min(1).max(100).optional() }),
+  },
+);
 get('/api/public/playlists/{id}', 'Read a public or unlisted playlist', SharedPlaylist, {
   params: idParam,
 });
@@ -184,10 +260,10 @@ get('/api/seo/catalog', 'Read a page of public indexable catalogue entries', Cat
 const document = new OpenApiGeneratorV31(registry.definitions).generateDocument({
   openapi: '3.1.0',
   info: {
-    title: 'Geet Public Read API',
+    title: 'ListenGeet Public Read API',
     version: '1.0.0',
     description:
-      'Existing public read-only routes. Authentication keys and /v1 routes are not currently provided.',
+      'ListenGeet public read-only routes. Authentication keys and /v1 routes are not currently provided.',
   },
   servers: [
     {
