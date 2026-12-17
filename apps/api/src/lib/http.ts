@@ -61,8 +61,9 @@ export async function readJson(
   }
 }
 
-/** First hop of x-forwarded-for, as set by Vercel. Used only to key rate limits, never stored on its own. */
+/** Proxy-set client address (x-real-ip on Vercel). Used only to key rate limits, never stored on its own. */
 export function clientIp(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return forwarded || request.headers.get('x-real-ip') || 'unknown';
+  const real = request.headers.get('x-real-ip')?.trim();
+  // Without x-real-ip, the last hop is the one the nearest proxy appended.
+  return real || request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown';
 }

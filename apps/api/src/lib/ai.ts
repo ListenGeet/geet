@@ -324,7 +324,8 @@ async function completion(
     body: JSON.stringify({
       model,
       messages,
-      ...(stream ? {} : { tools, tool_choice: 'auto' }),
+      tools,
+      tool_choice: stream ? 'none' : 'auto',
       stream,
     }),
     signal,
@@ -362,6 +363,24 @@ async function completionWithFallback(
       response: await completion(messages, false, fallback, AbortSignal.timeout(8000)),
       model: fallback,
     };
+  }
+}
+
+/** Yields text deltas from an OpenAI-style SSE response. */
+async function* textDeltas(response: Response) {
+  const decoder = new TextDecoder();
+  let buffer = '';
+  for await (const chunk of response.body as unknown as AsyncIterable<Uint8Array>) {
+    buffer += decoder.decode(chunk, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() ?? '';
+    for (const line of lines) {
+      const data = line.startsWith('data:') ? line.slice(5).trim() : '';
+      if (!data || data === '[DONE]') continue;
+      const delta = (JSON.parse(data) as { choices?: { delta?: { content?: string } }[] })
+        .choices?.[0]?.delta?.content;
+      if (delta) yield delta;
+    }
   }
 }
 
@@ -419,18 +438,16 @@ export async function askGeet(profileId: string, messages: ChatMessage[]) {
         content: JSON.stringify(result),
       });
     }
-    const { response: final } = await completionWithFallback(context, model, fallback);
-    const result = (await final.json()) as {
-      choices?: { message?: { content?: string | null } }[];
-    };
+    // The timeout covers the whole stream, so it is longer than for the tool call.
+    const final = await completion(context, true, model, AbortSignal.timeout(30000));
     return {
-      text: result.choices?.[0]?.message?.content ?? '',
+      text: textDeltas(final),
       cards,
       remaining: Math.max(0, daily - Number(data?.ai_count ?? 0) - 1),
     };
   }
   return {
-    text: message?.content ?? '',
+    text: message?.content ? [message.content] : [],
     cards,
     remaining: Math.max(0, daily - Number(data?.ai_count ?? 0) - 1),
   };
