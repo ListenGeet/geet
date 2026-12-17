@@ -2,7 +2,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import nextConfig from '../next.config';
-const sitemapSource = readFileSync(new URL('./app/sitemap.ts', import.meta.url), 'utf8');
+const sitemapSource = ['./app/sitemap.xml/route.ts', './app/sitemap/[id]/route.ts']
+  .map((path) => readFileSync(new URL(path, import.meta.url), 'utf8'))
+  .join('\n');
 
 describe('admin moved to its own subdomain', () => {
   it('redirects /admin temporarily', async () => {
