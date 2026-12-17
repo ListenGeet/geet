@@ -26,6 +26,7 @@ export function routeForWebPath(input: string): AppHref | null {
   const enc = (v: string) => encodeURIComponent(decodeURIComponent(v));
   switch (first) {
     case 't':
+    case 'song':
       return rest ? `/track/${enc(rest)}` : null;
     case 'j':
       return rest ? `/jam/join/${enc(rest)}` : null;

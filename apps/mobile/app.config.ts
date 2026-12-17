@@ -58,18 +58,19 @@ const config: ExpoConfig = {
       backgroundColor: '#000000',
     },
     ...(hasGoogleServices ? { googleServicesFile: GOOGLE_SERVICES } : {}),
-    // Android App Links. Verified against https://listengeet.com/.well-known/assetlinks.json,
-    // see docs/RELEASE.md. Until that file lists our signing key, links open in the browser.
+    // Domain verification also requires the production signing fingerprint in assetlinks.json.
     intentFilters: [
       {
         action: 'VIEW',
         autoVerify: true,
         category: ['BROWSABLE', 'DEFAULT'],
-        data: ['/t/', '/j/', '/u/', '/playlist/', '/artist/', '/album/'].map((pathPrefix) => ({
-          scheme: 'https',
-          host: 'listengeet.com',
-          pathPrefix,
-        })),
+        data: ['/t/', '/song/', '/j/', '/u/', '/playlist/', '/artist/', '/album/'].map(
+          (pathPrefix) => ({
+            scheme: 'https',
+            host: 'listengeet.com',
+            pathPrefix,
+          }),
+        ),
       },
     ],
   },

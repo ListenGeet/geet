@@ -44,6 +44,15 @@ checked when the app loads. Reopen the app twice after a release: the first laun
 update, and the next launch applies it. A new APK is needed only when release notes say a native
 change requires one.
 
+## Android App Links
+
+The Android intent filter includes legacy `/t/` links and canonical `/song/` links, which the app
+maps to its track screen. Keep both paths so links shared by older clients continue to resolve.
+Verified links also require `apps/web/public/.well-known/assetlinks.json` to associate
+`com.listengeet.app` with the SHA-256 fingerprint of the production release certificate. Confirm
+that association before expecting Android to open these HTTPS links directly in the app. Do not use
+a debug certificate fingerprint or commit signing credentials.
+
 ## Native APK releases
 
 Use `.github/workflows/mobile-apk.yml` manually for native changes. It builds the `release` profile

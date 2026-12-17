@@ -4,6 +4,9 @@ import { routeForWebPath, shareUrl, ssoCallbackPath } from './links';
 describe('routeForWebPath', () => {
   it('maps the supported content deep-link shapes', () => {
     expect(routeForWebPath('https://listengeet.com/t/abc')).toBe('/track/abc');
+    expect(routeForWebPath('https://listengeet.com/song/test-song-abc123def456')).toBe(
+      '/track/test-song-abc123def456',
+    );
     expect(routeForWebPath('https://listengeet.com/j/K7M2QX')).toBe('/jam/join/K7M2QX');
     expect(routeForWebPath('https://listengeet.com/u/hardeep')).toBe('/user/hardeep');
     expect(routeForWebPath('/playlist/p1')).toBe('/playlist/p1');

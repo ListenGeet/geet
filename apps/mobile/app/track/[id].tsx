@@ -18,7 +18,7 @@ import { usePlayerActions } from '@/player/actions';
 import { colors, layout } from '@/theme';
 
 /**
- * https://listengeet.com/t/{id} (and geet://t/{id}) land here. Guests can open it and play the
+ * Legacy /t/{id} and canonical /song/{slug-id} links land here. Guests can open it and play the
  * 40 second preview; the player applies the preview rules, not this screen.
  */
 export default function TrackScreen() {

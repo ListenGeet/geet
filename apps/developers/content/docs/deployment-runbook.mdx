@@ -1,0 +1,79 @@
+---
+title: Deployment runbook
+description: Safe release order, database backup, rollback, and pre-launch checks for ListenGeet.
+---
+
+Use this checklist for a planned release that includes the site-wide SEO catalogue migration.
+Pushing code to `main` can trigger automated workflows; it is not approval to change a production
+database. Never run migration tests, catalogue reports, or restore commands against production.
+
+## Release prerequisites
+
+- Identify the exact release commit and review its migrations and workflow changes.
+- Confirm CI passes the relevant tests, typechecks, lint, formatting checks, and
+  `npm run openapi:check`. For SQL changes, `npm run test:sql` must run against the isolated local
+  PostgreSQL test database only.
+- Validate the migration and application changes in a non-production environment first. Use
+  representative test data, and review the album and duplicate-song reports before release.
+- Confirm the rollback owner and access to a tested database recovery procedure.
+
+## Backup and recovery point
+
+Before any production migration, create a full database recovery point using the approved
+Supabase/operations procedure and verify that it can be restored to an isolated environment. Check
+that storage objects have their own recovery plan; they are not included in the repository backup
+export.
+
+The repository's `npm run backup` and scheduled/manual backup workflow are supplementary exports,
+not full database backups: they export tracks, track files, lyrics, promos, and profile ID
+references. The workflow encrypts its artifact, but the export does not include the full database,
+authentication data, or storage objects. Do not rely on it as the sole recovery point for a
+migration.
+
+## Migration and deployment order
+
+1. Rehearse the full sequence in a non-production environment and inspect the resulting catalogue.
+2. Verify the production recovery point and confirm the approved release window.
+3. Apply migrations in repository order through the approved database release process. The SEO
+   schema change is `0026_site_wide_seo_catalogue.sql`; it adds public song IDs, album records and
+   track links, and legacy slugs. Do not delete duplicate track records.
+4. Verify the migration completed and check song IDs, album grouping, and track-to-album links
+   against the reviewed report.
+5. Deploy the API before the web app so canonical song, artist, and album routes can resolve.
+6. Deploy the web app and proxy redirects. Check old song URLs redirect directly to their canonical
+   URL, including `www`, without redirect chains; playlist URLs remain unchanged.
+7. Release the Android native build for the new `/song/` intent filter. Keep `/t/` handling for
+   existing links and app versions. OTA updates alone cannot change the Android manifest; follow
+   the [Android release guide](/mobile-release).
+
+## Rollback
+
+- If application checks fail, pause rollout and restore the previous API/web release using the
+  normal hosting workflow. Keep the additive schema in place; do not apply a hand-written or
+  destructive down migration as an application rollback.
+- If data or migration integrity is in question, stop further writes and follow the approved
+  database recovery procedure. First rehearse any restore against an isolated environment and
+  assess writes made since the recovery point with the release owner.
+- Restore storage objects separately using their provider's recovery procedure. The repository
+  export does not contain them.
+- Correct schema or catalogue issues with a reviewed forward migration. Re-run the isolated SQL
+  tests and non-production rehearsal before resuming rollout.
+
+## Pre-launch checks
+
+- Confirm CI and applicable SQL tests pass, and the web/API/mobile release workflows complete.
+- Open canonical `/song/`, `/artist/`, and `/album/` pages and confirm their titles, canonical
+  metadata, and crawlable related links.
+- Follow representative old song URLs on both `listengeet.com` and `www.listengeet.com`; verify
+  each returns one permanent redirect to the canonical destination. Confirm playlists are not
+  redirected.
+- Check `/sitemap.xml` returns the sitemap index, its shards use canonical catalogue URLs, and
+  `/search` is absent.
+- Open a canonical song link on a release-signed Android build and confirm it reaches the existing
+  track screen. Test an old `/t/` link and playback as well.
+- Before expecting Android to verify HTTPS links, validate
+  `apps/web/public/.well-known/assetlinks.json` with the production package and signing
+  certificate fingerprint. That file is currently empty, so verified Android App Links remain an
+  open release prerequisite until the real fingerprint is provided.
+- Confirm documentation and public metadata use the ListenGeet brand. Do not publish invented
+  artist facts or release years.
