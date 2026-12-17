@@ -42,7 +42,7 @@ checked-in `vercel.json` adds permissive CORS for browser and service-worker fet
 static caching. The assets are public design files; this project needs no environment variables,
 storage credentials, or Supabase configuration.
 
-Web and mobile use the stable `https://cdn.listengeet.com` base in every environment. Set
+Web, the status page, and mobile use the stable `https://cdn.listengeet.com` base in every environment. Set
 `NEXT_PUBLIC_CDN_BASE_URL` or `EXPO_PUBLIC_CDN_BASE_URL` only to preview another asset deployment.
 Web icons, favicons, the default social image, email images, wordmarks, and illustrations are served
 from this project. Mobile app icon and splash files also publish here; Expo keeps local copies as

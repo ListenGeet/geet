@@ -1,5 +1,6 @@
 import { liveSnapshot } from '@/lib/snapshot';
 import { dayStatus, statusHeadline, statusLabel } from '@/lib/summary';
+import { cdnAsset } from '@/lib/cdn';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +18,12 @@ export default async function StatusPage() {
     <main className="wrap">
       <header className="top">
         <a className="brand" href="https://listengeet.com">
-          Geet
+          <img
+            src={cdnAsset('/brand/geet-wordmark-white-bars.png')}
+            alt="Geet"
+            width="92"
+            height="30"
+          />
         </a>
         <a className="link" href="https://listengeet.com">
           Open Geet
