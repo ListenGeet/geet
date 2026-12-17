@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { AdminGuard } from '@/components/AdminGuard';
+import { AdminHeader } from '@/components/AdminHeader';
 
 const AdminScreen = dynamic(() => import('@/screen/AdminScreen'), {
   loading: () => (
@@ -14,6 +15,7 @@ const AdminScreen = dynamic(() => import('@/screen/AdminScreen'), {
 export default function Page() {
   return (
     <div className="admin-app">
+      <AdminHeader />
       <AdminGuard>
         <AdminScreen />
       </AdminGuard>
