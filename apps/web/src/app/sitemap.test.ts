@@ -4,10 +4,22 @@ vi.mock('@/lib/seo-sitemap', () => ({
   getSeoCatalogPage: vi.fn(),
   SEO_SITE: 'https://listengeet.com',
   SEO_SITEMAP_PAGE_SIZE: 1000,
+  xmlEscape: (value: string) =>
+    value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;'),
+  xmlResponse: (body: string) =>
+    new Response(`<?xml version="1.0" encoding="UTF-8"?>\n${body}`, {
+      headers: { 'Content-Type': 'application/xml; charset=utf-8' },
+    }),
 }));
 
 import { getSeoCatalogPage } from '@/lib/seo-sitemap';
-import sitemap, { generateSitemaps } from './sitemap';
+import { GET as getSitemapIndex } from './sitemap.xml/route';
+import { GET as getSitemapShard } from './sitemap/[id]/route';
 
 const catalogPage = {
   count: 1001,
@@ -20,49 +32,60 @@ const catalogPage = {
 describe('sitemap', () => {
   beforeEach(() => vi.mocked(getSeoCatalogPage).mockReset());
 
-  it('creates a sitemap index shard per catalogue page', async () => {
+  it('serves an index at /sitemap.xml with each catalogue child sitemap', async () => {
     vi.mocked(getSeoCatalogPage).mockResolvedValue(catalogPage);
 
-    await expect(generateSitemaps()).resolves.toEqual([{ id: '0' }, { id: '1' }]);
+    const response = await getSitemapIndex();
+    const xml = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Type')).toContain('application/xml');
+    expect(xml).toContain('<sitemapindex');
+    expect(xml).toContain('<loc>https://listengeet.com/sitemap/0</loc>');
+    expect(xml).toContain('<loc>https://listengeet.com/sitemap/1</loc>');
+    expect(xml).not.toContain('/search');
   });
 
   it('includes canonical catalogue links and excludes search', async () => {
     vi.mocked(getSeoCatalogPage).mockResolvedValue(catalogPage);
 
-    const entries = await sitemap({ id: Promise.resolve('0') });
-    const urls = entries.map(({ url }) => url);
+    const response = await getSitemapShard(new Request('https://listengeet.com/sitemap/0'), {
+      params: Promise.resolve({ id: '0' }),
+    });
+    const xml = await response.text();
 
-    expect(urls).toContain('https://listengeet.com/song/song-abc123def456');
-    expect(urls).toContain('https://listengeet.com/artist/artist-def456abc123');
-    expect(urls).toContain('https://listengeet.com/album/album-a1b2c3d4e5f6');
-    expect(urls).toContain('https://listengeet.com/playlist/public-playlist');
-    expect(urls).toContain('https://listengeet.com/artists');
-    expect(urls).toContain('https://listengeet.com/albums');
-    expect(urls).not.toContain('https://listengeet.com/search');
-    expect(urls.some((url) => url.includes('/t/'))).toBe(false);
+    expect(xml).toContain('<loc>https://listengeet.com/song/song-abc123def456</loc>');
+    expect(xml).toContain('<loc>https://listengeet.com/artist/artist-def456abc123</loc>');
+    expect(xml).toContain('<loc>https://listengeet.com/album/album-a1b2c3d4e5f6</loc>');
+    expect(xml).toContain('<loc>https://listengeet.com/playlist/public-playlist</loc>');
+    expect(xml).toContain('<loc>https://listengeet.com/artists</loc>');
+    expect(xml).toContain('<loc>https://listengeet.com/albums</loc>');
+    expect(xml).not.toContain('/search');
+    expect(xml).not.toContain('/t/');
   });
 
   it('keeps only catalogue links outside the first shard', async () => {
     vi.mocked(getSeoCatalogPage).mockResolvedValue(catalogPage);
 
-    const entries = await sitemap({ id: Promise.resolve('1') });
-    const urls = entries.map(({ url }) => url);
+    const response = await getSitemapShard(new Request('https://listengeet.com/sitemap/1'), {
+      params: Promise.resolve({ id: '1' }),
+    });
+    const xml = await response.text();
 
-    expect(urls).toEqual([
-      'https://listengeet.com/song/song-abc123def456',
-      'https://listengeet.com/artist/artist-def456abc123',
-      'https://listengeet.com/album/album-a1b2c3d4e5f6',
-    ]);
+    expect(xml).toContain('<loc>https://listengeet.com/song/song-abc123def456</loc>');
+    expect(xml).toContain('<loc>https://listengeet.com/artist/artist-def456abc123</loc>');
+    expect(xml).toContain('<loc>https://listengeet.com/album/album-a1b2c3d4e5f6</loc>');
+    expect(xml).not.toContain('<loc>https://listengeet.com/about</loc>');
+    expect(xml).not.toContain('/search');
+    expect(xml).not.toContain('/t/');
   });
 
-  it('keeps static pages available when the catalogue is unavailable', async () => {
-    vi.mocked(getSeoCatalogPage).mockRejectedValueOnce(new Error('catalogue unavailable'));
+  it('rejects invalid sitemap child IDs', async () => {
+    const response = await getSitemapShard(new Request('https://listengeet.com/sitemap/no'), {
+      params: Promise.resolve({ id: 'no' }),
+    });
 
-    const entries = await sitemap({ id: Promise.resolve('0') });
-    const urls = entries.map(({ url }) => url);
-
-    expect(urls).toContain('https://listengeet.com/about');
-    expect(urls).toContain('https://listengeet.com/download');
-    expect(urls).not.toContain('https://listengeet.com/search');
+    expect(response.status).toBe(400);
+    expect(getSeoCatalogPage).not.toHaveBeenCalled();
   });
 });

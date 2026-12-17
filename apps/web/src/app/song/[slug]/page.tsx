@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { TrackSharePage } from '@/app/t/[id]/TrackSharePage';
 import type { Track } from '@/components/player/types';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { RelatedSongs } from './RelatedSongs';
 import { albumPath, songPath } from '@/lib/seo-routes';
 import { trackArtistsStructuredData } from '@/lib/seo-structured-data';
 
@@ -24,6 +25,17 @@ async function getTrack(slug: string): Promise<{ track: Track } | { status: numb
   if (!response.ok) return { status: response.status };
   const payload = (await response.json()) as { track: Track };
   return { track: payload.track };
+}
+
+async function getRelatedTracks(id: string): Promise<Track[]> {
+  const api = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '');
+  if (!api) return [];
+  const response = await fetch(`${api}/api/tracks/${encodeURIComponent(id)}/related`, {
+    next: { revalidate: 300 },
+  });
+  if (!response.ok) throw new Error(`Related songs request failed (${response.status}).`);
+  const payload = (await response.json()) as { items: Track[] };
+  return payload.items;
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -61,6 +73,7 @@ export default async function SongPage({ params }: Params) {
   if (result && 'status' in result && [404, 410].includes(result.status)) notFound();
   const track = result && 'track' in result ? result.track : null;
   const canonicalPath = track ? songPath(track) : `/song/${encodeURIComponent(slug)}`;
+  const relatedTracks = track ? await getRelatedTracks(track.id) : [];
 
   return (
     <>
@@ -112,7 +125,11 @@ export default async function SongPage({ params }: Params) {
           </ol>
         </nav>
       ) : null}
-      <TrackSharePage id={slug} initialTrack={track} />
+      <TrackSharePage
+        id={slug}
+        initialTrack={track}
+        relatedSongs={track ? <RelatedSongs tracks={relatedTracks} /> : null}
+      />
     </>
   );
 }

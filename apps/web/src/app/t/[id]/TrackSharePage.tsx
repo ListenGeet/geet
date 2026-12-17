@@ -11,8 +11,17 @@ import { usePlayer } from '@/components/player/PlayerProvider';
 import type { Track } from '@/components/player/types';
 import { callApi } from '@/lib/api';
 import { albumPath, artistPath } from '@/lib/seo-routes';
+import type { ReactNode } from 'react';
 
-export function TrackSharePage({ id, initialTrack }: { id: string; initialTrack: Track | null }) {
+export function TrackSharePage({
+  id,
+  initialTrack,
+  relatedSongs,
+}: {
+  id: string;
+  initialTrack: Track | null;
+  relatedSongs?: ReactNode;
+}) {
   const { status } = useMe();
   const player = usePlayer();
   const [track, setTrack] = useState<Track | null>(initialTrack);
@@ -121,6 +130,7 @@ export function TrackSharePage({ id, initialTrack }: { id: string; initialTrack:
       <Link className="report-link" href={`/copyright?track=${encodeURIComponent(track.id)}`}>
         Report this song
       </Link>
+      {relatedSongs}
     </main>
   );
 }
