@@ -1,0 +1,53 @@
+.seo-catalogue-page > h1 {
+  margin-block: 12px;
+}
+.seo-catalogue-page > p {
+  color: var(--text-2);
+}
+.seo-entity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 20px;
+  margin: 24px 0;
+  padding: 0;
+  list-style: none;
+}
+.seo-entity-grid li {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+.seo-entity-grid li > a:first-child {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+.seo-entity-grid img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-cover);
+  background: var(--surface);
+  object-fit: cover;
+}
+.seo-entity-grid li > a:hover {
+  text-decoration: underline;
+}
+.seo-entity-credit {
+  color: var(--text-2);
+  text-decoration: none;
+}
+.seo-entity-credit:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+.seo-entity-list {
+  margin: 16px 0;
+  padding-left: 24px;
+}
+.seo-entity-list li {
+  margin-block: 8px;
+}

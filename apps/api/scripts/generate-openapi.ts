@@ -16,6 +16,10 @@ const Track = z
       .string()
       .regex(/^[a-z0-9]{12}$/)
       .optional(),
+    albumId: z
+      .string()
+      .regex(/^[a-z0-9]{12}$/)
+      .optional(),
     title: z.string(),
     artist: z.string(),
     artists: z.array(z.object({ id: z.string().regex(/^[a-z0-9]{12}$/), name: z.string() })),

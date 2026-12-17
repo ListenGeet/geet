@@ -23,7 +23,10 @@
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
-  cursor: pointer;
+  text-decoration: none;
+}
+.track-title-button:hover {
+  text-decoration: underline;
 }
 .track-row-main small a {
   display: inline-flex;

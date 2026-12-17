@@ -11,6 +11,7 @@ import { Icon } from '@/components/Icon';
 import { useMe } from '@/components/auth/MeProvider';
 import { usePlayer } from '@/components/player/PlayerProvider';
 import type { Track } from '@/components/player/types';
+import { artistPath } from '@/lib/seo-routes';
 
 type Card = {
   tracks?: Track[];
@@ -361,7 +362,11 @@ export default function AssistantScreen() {
                                       {track.title}
                                     </button>
                                     <Link
-                                      href={`/artist/${encodeURIComponent(track.artists?.[0]?.id ?? track.artist)}`}
+                                      href={
+                                        track.artists?.[0]
+                                          ? artistPath(track.artists[0])
+                                          : `/artist/${encodeURIComponent(track.artist)}`
+                                      }
                                     >
                                       {track.artist}
                                     </Link>

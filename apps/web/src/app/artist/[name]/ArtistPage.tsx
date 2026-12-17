@@ -12,6 +12,7 @@ import { usePlayer } from '@/components/player/PlayerProvider';
 import type { Track } from '@/components/player/types';
 import type { ArtistImageCredit } from '@geet/shared';
 import { callApi } from '@/lib/api';
+import { albumPath } from '@/lib/seo-routes';
 
 type ArtistData = {
   id: string;
@@ -19,6 +20,7 @@ type ArtistData = {
   imageUrl?: string | null;
   imageCredit?: ArtistImageCredit | null;
   tracks: Track[];
+  albums?: { id: string; title: string; artist: string; coverUrl?: string }[];
 };
 
 export function ArtistPage({
@@ -102,6 +104,20 @@ export function ArtistPage({
             </a>
           </small>
         </p>
+      ) : null}
+      {data.albums?.length ? (
+        <section className="catalogue-section">
+          <header>
+            <h2>Albums</h2>
+          </header>
+          <ul className="seo-entity-list">
+            {data.albums.map((album) => (
+              <li key={album.id}>
+                <Link href={albumPath(album.title, album.id)}>{album.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
       <div className="artist-actions">
         <button

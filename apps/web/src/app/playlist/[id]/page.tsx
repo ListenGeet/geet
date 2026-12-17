@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { OwnerPlaylistPage } from './OwnerPlaylistPage';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { Track } from '@/components/player/types';
+import { songPath } from '@/lib/seo-routes';
 
 type SharedPlaylist = {
   id: string;
@@ -91,7 +92,7 @@ export default async function PlaylistPage({
               '@type': 'MusicRecording',
               name: track.title,
               byArtist: { '@type': 'MusicGroup', name: track.artist },
-              url: `https://listengeet.com/t/${encodeURIComponent(track.id)}`,
+              url: `https://listengeet.com${songPath(track)}`,
             })),
           }}
         />
@@ -127,7 +128,7 @@ export default async function PlaylistPage({
       <ol className="track-list">
         {playlist.tracks.map((track) => (
           <li className="track-row" key={track.id}>
-            <Link href={`/t/${encodeURIComponent(track.id)}`}>
+            <Link href={songPath(track)}>
               <strong>{track.title}</strong>
               <small>{track.artist}</small>
             </Link>

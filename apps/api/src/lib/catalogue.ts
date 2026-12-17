@@ -27,6 +27,7 @@ export interface TrackRow {
 export interface TrackDto {
   id: string;
   publicId?: string;
+  albumId?: string;
   title: string;
   artist: string;
   artists: ArtistRef[];
@@ -128,6 +129,7 @@ export async function toTrackDtos(tracks: TrackRow[]): Promise<TrackDto[]> {
   return tracks.map((track, index) => ({
     id: track.id,
     ...(track.public_id ? { publicId: track.public_id } : {}),
+    ...(track.album_id ? { albumId: track.album_id } : {}),
     title: track.title,
     artist: track.artist,
     artists: (artistNamesByTrack[index] ?? []).map(({ key }) => {

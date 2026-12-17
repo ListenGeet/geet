@@ -10,6 +10,7 @@ import { Icon } from '@/components/Icon';
 import { usePlayer } from '@/components/player/PlayerProvider';
 import type { Track } from '@/components/player/types';
 import { callApi } from '@/lib/api';
+import { albumPath, artistPath } from '@/lib/seo-routes';
 
 export function TrackSharePage({ id, initialTrack }: { id: string; initialTrack: Track | null }) {
   const { status } = useMe();
@@ -68,12 +69,25 @@ export function TrackSharePage({ id, initialTrack }: { id: string; initialTrack:
         }}
       />
       <h1>{track.title}</h1>
-      <Link
-        className="share-artist"
-        href={`/artist/${encodeURIComponent(track.artists?.[0]?.id ?? track.artist)}`}
-      >
-        {track.artist}
-      </Link>
+      <p className="share-entity-links">
+        {track.artists?.[0] ? (
+          <Link className="share-artist" href={artistPath(track.artists[0])}>
+            {track.artist}
+          </Link>
+        ) : (
+          <Link className="share-artist" href={`/artist/${encodeURIComponent(track.artist)}`}>
+            {track.artist}
+          </Link>
+        )}
+        {track.album && track.albumId ? (
+          <>
+            {' · '}
+            <Link className="share-album" href={albumPath(track.album, track.albumId)}>
+              {track.album}
+            </Link>
+          </>
+        ) : null}
+      </p>
       <div className="track-meta-chips">
         {track.language ? <span>{track.language}</span> : null}
         {track.genre ? <span>{track.genre}</span> : null}

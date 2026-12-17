@@ -9,6 +9,7 @@ import { Icon } from '@/components/Icon';
 import { usePlayer } from '@/components/player/PlayerProvider';
 import type { Track } from '@/components/player/types';
 import { useMe } from '@/components/auth/MeProvider';
+import { artistPath, songPath } from '@/lib/seo-routes';
 
 const favoriteCache: {
   profileId: string | null;
@@ -121,28 +122,43 @@ export function CoverCard({
 }) {
   const player = usePlayer();
   return (
-    <button className="cover-card" onClick={() => void player.playTrack(track, list, source)}>
+    <div className="cover-card">
       <span className="cover-card-image">
-        <Image
-          src={cdnAsset(track.coverUrl ?? '/illustrations/cover-fallback.svg')}
-          alt={`${track.album || track.title} cover`}
-          width={180}
-          height={180}
-          sizes="(max-width: 767px) 148px, 180px"
-          loading={priority ? 'eager' : 'lazy'}
-          fetchPriority={priority ? 'high' : 'auto'}
-          unoptimized
-          onError={(event) => {
-            event.currentTarget.src = cdnAsset('/illustrations/cover-fallback.svg');
-          }}
-        />
-        <span className="cover-card-play">
+        <Link href={songPath(track)} aria-label={`${track.title} by ${track.artist}`}>
+          <Image
+            src={cdnAsset(track.coverUrl ?? '/illustrations/cover-fallback.svg')}
+            alt={`${track.album || track.title} cover`}
+            width={180}
+            height={180}
+            sizes="(max-width: 767px) 148px, 180px"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : 'auto'}
+            unoptimized
+            onError={(event) => {
+              event.currentTarget.src = cdnAsset('/illustrations/cover-fallback.svg');
+            }}
+          />
+        </Link>
+        <button
+          type="button"
+          className="cover-card-play"
+          aria-label={`Play ${track.title}`}
+          onClick={() => void player.playTrack(track, list, source)}
+        >
           <Icon icon={Play} size={22} />
-        </span>
+        </button>
       </span>
-      <strong>{track.title}</strong>
-      <small>{track.artist}</small>
-    </button>
+      <Link className="cover-card-title" href={songPath(track)}>
+        <strong>{track.title}</strong>
+      </Link>
+      <small>
+        {track.artists?.[0] ? (
+          <Link href={artistPath(track.artists[0])}>{track.artist}</Link>
+        ) : (
+          track.artist
+        )}
+      </small>
+    </div>
   );
 }
 
@@ -178,18 +194,16 @@ export function TrackRows({
               }}
             />
             <span>
-              <button
-                className="track-title-button"
-                onClick={() => {
-                  onSelect?.();
-                  void player.playTrack(track, tracks, source);
-                }}
-              >
+              <Link className="track-title-button" href={songPath(track)}>
                 <strong>{track.title}</strong>
-              </button>
+              </Link>
               <small>
                 <Link
-                  href={`/artist/${encodeURIComponent(track.artists?.[0]?.id ?? track.artist)}`}
+                  href={
+                    track.artists?.[0]
+                      ? artistPath(track.artists[0])
+                      : `/artist/${encodeURIComponent(track.artist)}`
+                  }
                 >
                   {track.artist}
                 </Link>
@@ -221,6 +235,7 @@ export function ArtistCards({
     artist: string;
     artistId?: string;
     id?: string;
+    slug?: string;
     artistKey?: string;
     key?: string;
     coverUrl?: string;
@@ -231,8 +246,12 @@ export function ArtistCards({
       {artists.map((artist) => {
         const name = artist.artist;
         const key = artist.artistId ?? artist.id ?? artist.artistKey ?? artist.key ?? name;
+        const id = artist.artistId ?? artist.id;
+        const href =
+          (artist.slug ? `/artist/${artist.slug}` : null) ??
+          (id ? artistPath({ id, name }) : `/artist/${encodeURIComponent(key)}`);
         return (
-          <Link className="artist-card" href={`/artist/${encodeURIComponent(key)}`} key={key}>
+          <Link className="artist-card" href={href} key={key}>
             <Image
               src={cdnAsset(artist.coverUrl ?? '/illustrations/cover-fallback.svg')}
               alt={`${name} artist image`}

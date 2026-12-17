@@ -252,7 +252,7 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
               <ArtistCards artists={data.artistsYouLike} />
             </Section>
           ) : null}
-          <Section title={t('newOnGeet')} more="/search?sort=new">
+          <Section title={t('newOnGeet')} more="/new">
             <div className="cover-cards">
               {data.newTracks.map((track, index) => (
                 <CoverCard
@@ -265,12 +265,12 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
             </div>
           </Section>
           {data.popular.length ? (
-            <Section title={t('popularWeek')} more="/search?sort=popular">
+            <Section title={t('popularWeek')} more="/popular">
               <TrackRows tracks={data.popular} ranked source="Home" />
             </Section>
           ) : null}
           {data.artists.length ? (
-            <Section title={t('popularArtists')}>
+            <Section title={t('popularArtists')} more="/artists">
               <ArtistCards artists={data.artists} />
             </Section>
           ) : null}

@@ -271,6 +271,10 @@ function Footer() {
           <h2>Listen</h2>
           <Link href="/">Home</Link>
           <Link href="/search">Search</Link>
+          <Link href="/new">New songs</Link>
+          <Link href="/popular">Popular songs</Link>
+          <Link href="/artists">Artists</Link>
+          <Link href="/albums">Albums</Link>
           <Link href="/download">Download Android app</Link>
           {me ? <Link href="/upload">Upload a song</Link> : null}
         </div>
@@ -405,6 +409,12 @@ function DesktopHeader({
           <Icon icon={ArrowRight} />
         </button>
         <SearchControl inputRef={search} />
+        <nav className="header-catalog-links" aria-label="Explore music">
+          <Link href="/new">New</Link>
+          <Link href="/popular">Popular</Link>
+          <Link href="/artists">Artists</Link>
+          <Link href="/albums">Albums</Link>
+        </nav>
         <div className="header-spacer" />
         {status === 'guest' ? (
           <>
@@ -546,7 +556,13 @@ function RightPanel({
 }
 
 function pageTitle(pathname: string) {
+  if (pathname.startsWith('/song/')) return 'Song';
+  if (pathname.startsWith('/album/')) return 'Album';
   if (pathname === '/search') return 'Search';
+  if (pathname === '/new') return 'New songs';
+  if (pathname === '/popular') return 'Popular songs';
+  if (pathname === '/artists') return 'Artists';
+  if (pathname === '/albums') return 'Albums';
   if (pathname === '/library') return 'Library';
   if (pathname.startsWith('/friends')) return 'Friends';
   if (pathname === '/assistant') return 'Ask Geet';
@@ -577,8 +593,22 @@ export function AppShell({ children }: { children: ReactNode }) {
   const showFooter =
     pathname === '/' ||
     pathname.startsWith('/t/') ||
+    pathname.startsWith('/song/') ||
+    pathname.startsWith('/artist/') ||
+    pathname.startsWith('/album/') ||
+    pathname.startsWith('/playlist/') ||
     pathname.startsWith('/u/') ||
-    ['/about', '/download', '/terms', '/privacy', '/copyright'].includes(pathname);
+    [
+      '/about',
+      '/albums',
+      '/artists',
+      '/download',
+      '/new',
+      '/popular',
+      '/terms',
+      '/privacy',
+      '/copyright',
+    ].includes(pathname);
 
   useEffect(() => {
     if (status !== 'ready') return;

@@ -17,6 +17,7 @@ type ArtistData = {
   imageUrl?: string | null;
   imageCredit?: ArtistImageCredit | null;
   tracks: Track[];
+  albums?: { id: string; title: string; artist: string; coverUrl?: string }[];
 };
 
 async function getArtist(key: string): Promise<{ artist: ArtistData } | { status: number } | null> {
@@ -27,7 +28,17 @@ async function getArtist(key: string): Promise<{ artist: ArtistData } | { status
   }).catch(() => null);
   if (!response) return null;
   if (!response.ok) return { status: response.status };
-  return { artist: (await response.json()) as ArtistData };
+  const artist = (await response.json()) as ArtistData;
+  const albumsResponse = await fetch(
+    `${api}/api/artists/${encodeURIComponent(artist.id)}/albums?limit=100`,
+    { next: { revalidate: 300 } },
+  );
+  if (!albumsResponse.ok)
+    throw new Error(`Artist albums could not be loaded: ${albumsResponse.status}`);
+  const albums = (await albumsResponse.json()) as {
+    items: { id: string; title: string; artist: string; coverUrl?: string }[];
+  };
+  return { artist: { ...artist, albums: albums.items } };
 }
 
 export async function generateMetadata({

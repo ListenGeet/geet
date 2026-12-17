@@ -80,6 +80,7 @@ describe('public catalogue track mapping', () => {
         id: '00000000-0000-4000-8000-000000000001',
         title: 'Morning Loop',
         artist: 'Geet Tone Lab',
+        album_id: 'album123def45',
         album: 'Generated Tones',
         language: 'en',
         genre: 'Ambient',
@@ -92,6 +93,7 @@ describe('public catalogue track mapping', () => {
       }),
     ).toEqual({
       id: '00000000-0000-4000-8000-000000000001',
+      albumId: 'album123def45',
       title: 'Morning Loop',
       artist: 'Geet Tone Lab',
       artists: [{ id: 'abc123def456', name: 'Geet Tone Lab' }],

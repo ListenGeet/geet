@@ -3,8 +3,16 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { Track } from '@/components/player/types';
+import { artistPath, songPath } from '@/lib/seo-routes';
 
-type Album = { title: string; artist: string; tracks: Track[] };
+type Album = {
+  id: string;
+  slug: string;
+  title: string;
+  artist: string;
+  artistId: string;
+  tracks: Track[];
+};
 async function getAlbum(slug: string): Promise<Album | null> {
   const api = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '');
   if (!api) return null;
@@ -23,29 +31,30 @@ export async function generateMetadata({
   const { slug } = await params;
   const album = await getAlbum(slug);
   if (!album) return { title: 'Album', robots: { index: false, follow: false } };
+  const canonicalPath = `/album/${album.slug}`;
   return {
     title: `${album.title} by ${album.artist}`,
     description: `Explore ${album.title} by ${album.artist} on Geet. Browse the complete track list, view artist details, and discover more music to listen to or share.`,
     alternates: {
-      canonical: `/album/${encodeURIComponent(slug)}`,
+      canonical: canonicalPath,
       languages: {
-        en: `/album/${encodeURIComponent(slug)}`,
-        'x-default': `/album/${encodeURIComponent(slug)}`,
+        en: canonicalPath,
+        'x-default': canonicalPath,
       },
     },
     openGraph: {
       title: `${album.title} by ${album.artist}`,
       description: `Explore ${album.title} by ${album.artist} on Geet. Browse the complete track list, view artist details, and discover more music to listen to or share.`,
-      url: `https://listengeet.com/album/${encodeURIComponent(slug)}`,
+      url: `https://listengeet.com${canonicalPath}`,
       siteName: 'Geet',
       type: 'music.album',
-      images: [`/album/${encodeURIComponent(slug)}/opengraph-image`],
+      images: [`${canonicalPath}/opengraph-image`],
     },
     twitter: {
       card: 'summary_large_image',
       title: `${album.title} by ${album.artist}`,
       description: `Explore ${album.title} by ${album.artist} on Geet. Browse the complete track list, view artist details, and discover more music to listen to or share.`,
-      images: [`/album/${encodeURIComponent(slug)}/opengraph-image`],
+      images: [`${canonicalPath}/opengraph-image`],
     },
   };
 }
@@ -54,7 +63,8 @@ export default async function AlbumPage({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const album = await getAlbum(slug);
   if (!album) notFound();
-  const url = `https://listengeet.com/album/${encodeURIComponent(slug)}`;
+  const canonicalPath = `/album/${album.slug}`;
+  const url = `https://listengeet.com${canonicalPath}`;
   return (
     <main className="page">
       <JsonLd
@@ -68,7 +78,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ slug: st
             '@type': 'MusicRecording',
             position: index + 1,
             name: track.title,
-            url: `https://listengeet.com/t/${encodeURIComponent(track.id)}`,
+            url: `https://listengeet.com${songPath(track)}`,
           })),
           url,
         }}
@@ -89,16 +99,12 @@ export default async function AlbumPage({ params }: { params: Promise<{ slug: st
       <h1>{album.title}</h1>
       <p>
         Album by{' '}
-        <Link
-          href={`/artist/${encodeURIComponent(album.tracks[0]?.artists?.[0]?.id ?? album.artist)}`}
-        >
-          {album.artist}
-        </Link>
+        <Link href={artistPath({ id: album.artistId, name: album.artist })}>{album.artist}</Link>
       </p>
       <ol>
         {album.tracks.map((track) => (
           <li key={track.id}>
-            <Link href={`/t/${encodeURIComponent(track.id)}`}>{track.title}</Link>
+            <Link href={songPath(track)}>{track.title}</Link>
           </li>
         ))}
       </ol>

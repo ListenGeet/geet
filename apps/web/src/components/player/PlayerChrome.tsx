@@ -36,6 +36,7 @@ import { useMe } from '@/components/auth/MeProvider';
 import { readOffline, saveOffline } from '@/lib/offline';
 import type { ArtistImageCredit, TrackCredit } from '@geet/shared';
 import { canShowLyrics } from '@geet/shared';
+import { artistPath } from '@/lib/seo-routes';
 
 function timeLabel(seconds: number) {
   const safe = Math.max(0, Math.floor(seconds || 0));
@@ -322,7 +323,7 @@ function NowPlayingCards({
           <div className="artist-about-content">
             <Link
               className="artist-about-image"
-              href={`/artist/${encodeURIComponent(primary?.id ?? '')}`}
+              href={primary ? artistPath(primary) : '/artists'}
               aria-label={`View ${artistName}'s artist page`}
             >
               {artist?.imageUrl ? (
@@ -332,10 +333,7 @@ function NowPlayingCards({
               )}
             </Link>
             <div className="artist-about-info">
-              <Link
-                className="artist-about-name"
-                href={`/artist/${encodeURIComponent(primary?.id ?? '')}`}
-              >
+              <Link className="artist-about-name" href={primary ? artistPath(primary) : '/artists'}>
                 {artistName}
               </Link>
               {artist ? <p>{artist.trackCount} songs on Geet</p> : null}
@@ -371,7 +369,9 @@ function NowPlayingCards({
           <ul>
             {visibleCredits.map((credit: TrackCredit) => (
               <li key={credit.artistId}>
-                <Link href={`/artist/${encodeURIComponent(credit.artistId)}`}>{credit.name}</Link>
+                <Link href={artistPath({ id: credit.artistId, name: credit.name })}>
+                  {credit.name}
+                </Link>
                 <span>{credit.roles.map(roleLabel).join(' · ')}</span>
               </li>
             ))}
@@ -767,7 +767,11 @@ export function PlayerChrome() {
                     <div>
                       <h2>{track.title}</h2>
                       <Link
-                        href={`/artist/${encodeURIComponent(track.artists?.[0]?.id ?? track.artist)}`}
+                        href={
+                          track.artists?.[0]
+                            ? artistPath(track.artists[0])
+                            : `/artist/${encodeURIComponent(track.artist)}`
+                        }
                       >
                         {track.artist}
                       </Link>

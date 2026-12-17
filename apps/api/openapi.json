@@ -57,6 +57,10 @@
             "type": "string",
             "pattern": "^[a-z0-9]{12}$"
           },
+          "albumId": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{12}$"
+          },
           "title": {
             "type": "string"
           },

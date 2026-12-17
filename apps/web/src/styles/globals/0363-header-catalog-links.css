@@ -1,0 +1,21 @@
+.header-catalog-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-inline: 16px;
+  white-space: nowrap;
+}
+.header-catalog-links a {
+  color: var(--text-2);
+  font-size: 13px;
+  text-decoration: none;
+}
+.header-catalog-links a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+@media (max-width: 1100px) {
+  .header-catalog-links {
+    display: none;
+  }
+}
