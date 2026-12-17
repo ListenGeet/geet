@@ -4,7 +4,7 @@ import { ArtistPage } from './ArtistPage';
 import type { Track } from '@/components/player/types';
 import { JsonLd } from '@/components/seo/JsonLd';
 import Link from 'next/link';
-import type { ArtistImageCredit } from '@geet/shared';
+import { slugWithId, type ArtistImageCredit } from '@geet/shared';
 import { legacyArtistRedirectPath } from '../artist-route';
 
 function shortMeta(value: string, max: number) {
@@ -40,7 +40,7 @@ export async function generateMetadata({
   if (!result || !('artist' in result) || result.artist.tracks.length === 0)
     return { title: 'Artist', robots: { index: false, follow: false } };
   const { artist } = result;
-  const canonicalPath = `/artist/${encodeURIComponent(artist.id)}`;
+  const canonicalPath = `/artist/${slugWithId(artist.name, artist.id)}`;
   return {
     title: shortMeta(`${artist.name} songs and albums`, 53),
     description: shortMeta(
@@ -83,9 +83,9 @@ export default async function Page({ params }: { params: Promise<{ name: string 
   if (result && 'status' in result && result.status === 404) notFound();
   const artist = result && 'artist' in result ? result.artist : null;
   if (artist && artist.tracks.length === 0) notFound();
-  const redirectPath = artist ? legacyArtistRedirectPath(name, artist.id) : null;
+  const redirectPath = artist ? legacyArtistRedirectPath(name, artist.id, artist.name) : null;
   if (redirectPath) permanentRedirect(redirectPath);
-  const canonicalPath = artist ? `/artist/${encodeURIComponent(artist.id)}` : '';
+  const canonicalPath = artist ? `/artist/${slugWithId(artist.name, artist.id)}` : '';
   return (
     <>
       {artist ? (
