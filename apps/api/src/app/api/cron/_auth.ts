@@ -1,8 +1,12 @@
+import { timingSafeEqual } from 'node:crypto';
 import { ok } from '@/lib/http';
 
 export function cronAuthorized(request: Request): boolean {
   const secret = process.env.CRON_SECRET;
-  return Boolean(secret && request.headers.get('authorization') === `Bearer ${secret}`);
+  if (!secret) return false;
+  const given = Buffer.from(request.headers.get('authorization') ?? '');
+  const expected = Buffer.from(`Bearer ${secret}`);
+  return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
 export function cronDenied(request: Request): Response | null {

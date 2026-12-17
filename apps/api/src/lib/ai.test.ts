@@ -54,7 +54,7 @@ describe('askGeet provider fallback', () => {
 
     await expect(
       askGeet('profile-id', [{ role: 'user', content: 'Recommend a song' }]),
-    ).resolves.toMatchObject({ text: 'Try these songs.' });
+    ).resolves.toMatchObject({ text: ['Try these songs.'] });
 
     const requestedModels = mocks.fetch.mock.calls.map(([url, init]) => {
       expect(url).toBe('https://integrate.api.nvidia.com/v1/chat/completions');

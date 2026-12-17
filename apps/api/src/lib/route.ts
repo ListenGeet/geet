@@ -1,3 +1,4 @@
+import { after } from 'next/server';
 import { authenticate } from './auth';
 import { fail, type ErrorCode } from './http';
 import { loadOrCreateProfile } from './me';
@@ -56,9 +57,16 @@ export function withUser<A extends unknown[]>(
       const city = request.headers.get('x-vercel-ip-city') ?? null;
       const country = request.headers.get('x-vercel-ip-country') ?? null;
       if (caller.sid && userAgent) {
-        void recordSignInDevice(profile.id, caller.sub, caller.sid, userAgent, city, country).catch(
-          () => undefined,
-        );
+        const record = () =>
+          recordSignInDevice(profile.id, caller.sub, caller.sid!, userAgent, city, country).catch(
+            () => undefined,
+          );
+        // after() keeps the serverless function alive; it throws outside a request scope (tests).
+        try {
+          after(record);
+        } catch {
+          void record();
+        }
       }
       return await handler(request, { sub: caller.sub, sid: caller.sid, profile }, ...args);
     } catch (err) {

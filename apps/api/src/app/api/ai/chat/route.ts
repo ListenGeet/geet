@@ -7,6 +7,12 @@ import { serverError, withUser } from '@/lib/route';
 export const dynamic = 'force-dynamic';
 
 export const POST = withUser(async (request, { profile }) => {
+  // Per-user first, so one caller cannot drain the shared provider budget.
+  const userRpm = Math.max(1, Math.min(60, Number(process.env.AI_USER_RPM || 5)));
+  if (!(await rateLimitHit(`ai:user:${profile.id}`, userRpm, 60)))
+    return fail(request, 'rate_limited', 'Too many questions. Try again in a minute.', {
+      'Retry-After': '60',
+    });
   const rpm = Math.max(1, Math.min(120, Number(process.env.AI_GLOBAL_RPM || 30)));
   if (!(await rateLimitHit('ai:global', rpm, 60)))
     return fail(request, 'rate_limited', 'Ask Geet is busy. Try again in a minute.', {
@@ -38,19 +44,17 @@ export const POST = withUser(async (request, { profile }) => {
     );
     const encoder = new TextEncoder();
     const stream = new ReadableStream<Uint8Array>({
-      start(controller) {
-        controller.enqueue(
-          encoder.encode(`event: cards\ndata: ${JSON.stringify(result.cards)}\n\n`),
-        );
-        const chunks = result.text.match(/.{1,48}(?:\s|$)/gs) ?? (result.text ? [result.text] : []);
-        for (const text of chunks)
-          controller.enqueue(encoder.encode(`event: text\ndata: ${JSON.stringify(text)}\n\n`));
-        controller.enqueue(
-          encoder.encode(
-            `event: done\ndata: ${JSON.stringify({ remaining: result.remaining })}\n\n`,
-          ),
-        );
-        controller.close();
+      async start(controller) {
+        const send = (event: string, data: unknown) =>
+          controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+        try {
+          send('cards', result.cards);
+          for await (const text of result.text) send('text', text);
+          send('done', { remaining: result.remaining });
+          controller.close();
+        } catch (error) {
+          controller.error(error);
+        }
       },
     });
     return new Response(stream, {
