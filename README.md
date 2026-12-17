@@ -55,6 +55,7 @@ Browsing is open to everyone. A free account lets you hear full songs, build pla
 | Path                                           | Purpose                                             |
 | ---------------------------------------------- | --------------------------------------------------- |
 | [`apps/web/`](apps/web/)                       | Next.js progressive web app                         |
+| [`apps/admin/`](apps/admin/)                   | Admin app (admin.listengeet.com)                    |
 | [`apps/mobile/`](apps/mobile/)                 | Expo Android app                                    |
 | [`apps/api/`](apps/api/)                       | Next.js API service                                 |
 | [`apps/worker/`](apps/worker/)                 | Audio transcoding worker                            |
@@ -75,6 +76,7 @@ nvm use
 npm ci
 cp .env.example apps/web/.env.local
 cp .env.example apps/api/.env.local
+cp apps/admin/.env.example apps/admin/.env.local
 ```
 
 Before starting, edit both files using [`.env.example`](.env.example) and the [hosting and environment guide](docs/12-architecture-hosting-dns.md). The example holds placeholders, not working credentials.
@@ -91,6 +93,7 @@ Start each service in its own terminal:
 ```sh
 npm run dev --workspace=@geet/web   # http://localhost:3000
 npm run dev --workspace=@geet/api   # http://localhost:3001/api/health
+npm run dev --workspace=@geet/admin # http://localhost:3002
 ```
 
 ## Development commands
