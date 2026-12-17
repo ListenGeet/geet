@@ -7,3 +7,4 @@ export * from './social';
 export * from './catalogue';
 export * from './urls';
 export * from './lyrics';
+export * from './slug';
