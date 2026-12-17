@@ -752,12 +752,14 @@ export function PlayerChrome() {
               <LyricsView />
             ) : (
               <div className="fullplayer-body">
-                <div
-                  className="fullplayer-art"
-                  style={{
-                    backgroundImage: `url("${cdnAsset(track.coverUrl ?? '/illustrations/cover-fallback.svg')}")`,
-                  }}
-                >
+                <div className="fullplayer-art">
+                  <div
+                    className="fullplayer-art-background"
+                    aria-hidden="true"
+                    style={{
+                      backgroundImage: `url("${cdnAsset(track.coverUrl ?? '/illustrations/cover-fallback.svg')}")`,
+                    }}
+                  />
                   <Cover track={track} size={420} />
                 </div>
                 <div className="fullplayer-info">
