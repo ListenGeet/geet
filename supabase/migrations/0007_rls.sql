@@ -1,4 +1,4 @@
--- 0007 · row level security on every table in public (docs/13)
+-- 0007 · row level security on every table in public
 do $$
 declare
   t text;

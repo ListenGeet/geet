@@ -13,6 +13,8 @@
     "apps/mobile",
     "apps/api",
     "apps/docs",
+    "apps/developers",
+    "apps/status",
     "apps/worker",
     "packages/shared",
     "packages/config"
@@ -38,9 +40,7 @@
     "test:sql": "node scripts/test-sql.mjs",
     "test:supabase": "node scripts/test-supabase.mjs",
     "lyrics:backfill": "node scripts/backfill-synced-lyrics.mjs",
-    "tracks:purge": "tsx scripts/purge-all-tracks.ts",
     "build": "npm run build --workspaces --if-present",
-    "storage:migrate": "node scripts/storage-migrate.mjs",
     "artists:backfill": "tsx scripts/backfill-artist-images.mjs",
     "seed:tones": "node scripts/seed-tones.mjs",
     "backup": "node scripts/backup.mjs",

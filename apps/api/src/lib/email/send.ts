@@ -18,7 +18,7 @@ export interface Delivery {
 }
 
 /**
- * Dev can never email real people (docs/20 §1). The allowlist applies when EMAIL_DEV_ALLOWLIST is set or the
+ * Dev can never email real people. The allowlist applies when EMAIL_DEV_ALLOWLIST is set or the
  * app runs on a dev host. Then only listed addresses get mail, with a [DEV] subject prefix; others are dropped.
  */
 export function deliveryFor(to: string, env: Env = process.env): Delivery {
@@ -45,7 +45,7 @@ export function fromFor(sender: Sender, env: Env = process.env): string {
   return value;
 }
 
-/** hello@ replies to itself, security@ replies go to support@ (docs/20 §1). */
+/** hello@ replies to itself, security@ replies go to support@. */
 export function replyToFor(sender: Sender, env: Env = process.env): string | undefined {
   if (sender === 'security') return env.EMAIL_REPLY_TO_SUPPORT || undefined;
   const address = /<([^<>]+)>/.exec(env[SENDER_ENV[sender]] ?? '')?.[1];
@@ -143,7 +143,7 @@ export async function sendTemplate(
   });
 }
 
-/** Fail-safe for a Clerk email Geet has no design for: Clerk's own body, from security@ (docs/20 §3.5). */
+/** Fail-safe for a Clerk email Geet has no design for: Clerk's own body, from security@. */
 export async function sendClerkBody(
   common: Common,
   mail: { subject: string; html: string; text: string; slug: string },

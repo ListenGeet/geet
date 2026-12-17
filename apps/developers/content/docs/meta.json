@@ -1,0 +1,20 @@
+{
+  "title": "Geet developers",
+  "pages": [
+    "index",
+    "getting-started",
+    "---",
+    "architecture",
+    "data-model",
+    "storage-and-transcoding",
+    "api",
+    "email",
+    "---",
+    "ci-and-open-source",
+    "quality",
+    "mobile-release",
+    "contributing",
+    "---",
+    "adr-worker-api-boundary"
+  ]
+}

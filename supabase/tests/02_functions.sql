@@ -1,4 +1,4 @@
--- Functions and constraints (docs/13).
+-- Functions and constraints.
 begin;
 
 select public.ensure_profile('clerk', 'user_a', 'Ann', null, 'user');

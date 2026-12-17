@@ -1,4 +1,4 @@
--- 0006 · functions (docs/13). Sensitive ones are security definer with explicit grants.
+-- 0006 · functions. Sensitive ones are security definer with explicit grants.
 
 create or replace function public.is_jam_member(p_jam uuid) returns boolean
 language sql stable security definer set search_path = public
@@ -262,7 +262,7 @@ begin
 end
 $$;
 
--- The removal transaction (docs/09). Returns the storage paths; the server then deletes the objects.
+-- The removal transaction. Returns the storage paths; the server then deletes the objects.
 create or replace function public.remove_track(p_track uuid, p_admin uuid) returns setof text
 language plpgsql security definer set search_path = public
 as $$

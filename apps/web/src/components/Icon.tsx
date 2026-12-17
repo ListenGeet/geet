@@ -2,7 +2,7 @@ import type { Icon as PhosphorIcon, IconProps } from '@phosphor-icons/react';
 
 interface Props extends Omit<IconProps, 'size' | 'weight'> {
   icon: PhosphorIcon;
-  /** Fill weight is for the active or on state only (docs/01). */
+  /** Fill weight is for the active or on state only. */
   on?: boolean;
   size?: number;
 }

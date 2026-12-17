@@ -13,7 +13,7 @@ Discover music, share songs, build playlists and listen together.
 [![Node](https://img.shields.io/badge/node-%3E%3D22.12-339933)](.nvmrc)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-**[Listen at listengeet.com](https://listengeet.com)** · [Download Android app](https://listengeet.com/download) · [User docs](https://docs.listengeet.com) · [Run locally](#run-locally) · [Documentation](#documentation) · [Contribute](#contributing)
+**[Listen at listengeet.com](https://listengeet.com)** · [Download Android app](https://listengeet.com/download) · [User docs](https://docs.listengeet.com) · [Developer docs](https://developers.listengeet.com) · [Status](https://status.listengeet.com) · [Run locally](#run-locally) · [Documentation](#documentation) · [Contribute](#contributing)
 
 </div>
 
@@ -21,7 +21,7 @@ Discover music, share songs, build playlists and listen together.
 
 ## What is Geet?
 
-Geet is an independent, open-source music streaming project built around sharing. It runs in the browser as an installable progressive web app (PWA), and this repository also holds its Expo Android app, API and audio transcoding worker. [Download Geet for Android](https://listengeet.com/download).
+Geet is an independent, open-source music streaming project built around sharing. It runs in the browser as an installable progressive web app (PWA), and this repository also holds its Expo Android app, API, admin app, audio transcoding worker, user and developer documentation sites, and status page. [Download Geet for Android](https://listengeet.com/download).
 
 Browsing is open to everyone. A free account lets you hear full songs, build playlists and listen with friends. There are no ads.
 
@@ -45,6 +45,8 @@ Browsing is open to everyone. A free account lets you hear full songs, build pla
 | Android app      | Expo (React Native)                           |
 | API              | Next.js                                       |
 | Audio processing | Transcoding worker                            |
+| Documentation    | Next.js with Fumadocs (user and developer)    |
+| Status page      | Next.js, uptime history on a Git branch       |
 | Database         | Supabase (PostgreSQL) with row-level security |
 | Authentication   | Clerk                                         |
 | Email            | Resend                                        |
@@ -52,18 +54,25 @@ Browsing is open to everyone. A free account lets you hear full songs, build pla
 
 ## Project structure
 
-| Path                                           | Purpose                                             |
-| ---------------------------------------------- | --------------------------------------------------- |
-| [`apps/web/`](apps/web/)                       | Next.js progressive web app                         |
-| [`apps/admin/`](apps/admin/)                   | Admin app (admin.listengeet.com)                    |
-| [`apps/mobile/`](apps/mobile/)                 | Expo Android app                                    |
-| [`apps/api/`](apps/api/)                       | Next.js API service                                 |
-| [`apps/worker/`](apps/worker/)                 | Audio transcoding worker                            |
-| [`packages/shared/`](packages/shared/)         | Shared types and server helpers                     |
-| [`packages/config/`](packages/config/)         | Shared TypeScript, ESLint and design-token config   |
-| [`supabase/`](supabase/)                       | Database migrations and SQL tests                   |
-| [`docs/`](docs/)                               | Product, design, architecture and API documentation |
-| [`docs/archive/phases/`](docs/archive/phases/) | Archived build plan and phase notes                 |
+| Path                                       | Purpose                                                                             |
+| ------------------------------------------ | ----------------------------------------------------------------------------------- |
+| [`apps/web/`](apps/web/)                   | Next.js progressive web app (listengeet.com)                                        |
+| [`apps/admin/`](apps/admin/)               | Admin app (admin.listengeet.com)                                                    |
+| [`apps/api/`](apps/api/)                   | Next.js API service and [OpenAPI spec](apps/api/openapi.json)                       |
+| [`apps/mobile/`](apps/mobile/)             | Expo Android app                                                                    |
+| [`apps/worker/`](apps/worker/)             | Audio transcoding worker                                                            |
+| [`apps/docs/`](apps/docs/)                 | User guides (docs.listengeet.com)                                                   |
+| [`apps/developers/`](apps/developers/)     | Developer docs: architecture, API, data model, releases (developers.listengeet.com) |
+| [`apps/status/`](apps/status/)             | Public status page (status.listengeet.com) and the probe script behind it           |
+| [`apps/cdn-assets/`](apps/cdn-assets/)     | Static brand assets and illustrations served from the CDN                           |
+| [`packages/shared/`](packages/shared/)     | Shared types and server helpers                                                     |
+| [`packages/config/`](packages/config/)     | Shared TypeScript, ESLint and design-token config                                   |
+| [`supabase/`](supabase/)                   | Database migrations and SQL tests                                                   |
+| [`emails/`](emails/)                       | Email templates, built by `scripts/build-emails.mjs`                                |
+| [`scripts/`](scripts/)                     | Maintenance scripts: backups, backfills, license and env checks                     |
+| [`.github/workflows/`](.github/workflows/) | CI, nightly run, status probe, releases, backups                                    |
+
+All `apps/*` and `packages/*` directories except `apps/cdn-assets/` are npm workspaces.
 
 ## Run locally
 
@@ -79,7 +88,7 @@ cp .env.example apps/api/.env.local
 cp apps/admin/.env.example apps/admin/.env.local
 ```
 
-Before starting, edit both files using [`.env.example`](.env.example) and the [hosting and environment guide](docs/12-architecture-hosting-dns.md). The example holds placeholders, not working credentials.
+Before starting, edit both files using [`.env.example`](.env.example) and the [architecture guide](apps/developers/content/docs/architecture.md). The example holds placeholders, not working credentials.
 
 | File                  | What belongs in it                                                          |
 | --------------------- | --------------------------------------------------------------------------- |
@@ -96,37 +105,64 @@ npm run dev --workspace=@geet/api   # http://localhost:3001/api/health
 npm run dev --workspace=@geet/admin # http://localhost:3002
 ```
 
+The documentation sites and status page run the same way. `@geet/docs` also defaults to port 3002, so start it
+without `@geet/admin`, or pass another port after `--`.
+
+```sh
+npm run dev --workspace=@geet/docs       # http://localhost:3002
+npm run dev --workspace=@geet/developers # http://localhost:3003
+npm run dev --workspace=@geet/status     # http://localhost:3004
+```
+
+The status page reads its uptime history from the `status-data` branch. Set `STATUS_HISTORY_URL` to use another
+source, and `STATUS_<ID>_URL` (for example `STATUS_API_URL`) to probe a different address. Run one probe round locally with
+`npm run probe --workspace=@geet/status`.
+
 ## Development commands
 
-| Command                | Purpose                                             |
-| ---------------------- | --------------------------------------------------- |
-| `npm run typecheck`    | Check TypeScript types                              |
-| `npm run lint`         | Lint the code                                       |
-| `npm run format:check` | Check formatting                                    |
-| `npm test`             | Run tests                                           |
-| `npm run test:sql`     | Run SQL integration checks (needs local PostgreSQL) |
-| `npm run build`        | Build for production                                |
+| Command                    | Purpose                                                   |
+| -------------------------- | --------------------------------------------------------- |
+| `npm run typecheck`        | Check TypeScript types in every workspace                 |
+| `npm run lint`             | Lint every workspace                                      |
+| `npm run format:check`     | Check formatting                                          |
+| `npm test`                 | Run every workspace's tests                               |
+| `npm run test:sql`         | Run SQL integration checks (needs local PostgreSQL)       |
+| `npm run build`            | Build every workspace for production                      |
+| `npm run licenses:check`   | Fail if `THIRD_PARTY_LICENSES.md` is out of date          |
+| `npm run licenses`         | Regenerate `THIRD_PARTY_LICENSES.md`                      |
+| `npm run openapi:check`    | Fail if `apps/api/openapi.json` is out of date            |
+| `npm run check:public-env` | Check that no secret is exposed through a public variable |
 
-The Android client is the `@geet/mobile` workspace. Root checks include mobile. EAS publishes OTA
-updates for matching mobile changes pushed to `main`; native APK builds are started manually from
-GitHub Actions. See [the mobile release guide](apps/mobile/docs/RELEASE.md).
+Add `--workspace=@geet/<name>` to run a command in one workspace, for example `npm test --workspace=@geet/api`.
+
+The Android client is the `@geet/mobile` workspace. Root checks include mobile, and `npm run build --workspace=@geet/mobile`
+bundles the JavaScript for Android. EAS publishes OTA updates for matching mobile changes pushed to `main`; native APK builds
+are started manually from GitHub Actions. See [the mobile release guide](apps/developers/content/docs/mobile-release.md).
+
+## Continuous integration
+
+| Workflow                                                 | When                     | What it does                                                                                                     |
+| -------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| [`ci.yml`](.github/workflows/ci.yml)                     | Pushes and pull requests | Licenses, env, format and audit checks, then typecheck, lint, tests and build for each workspace, plus SQL tests |
+| [`nightly.yml`](.github/workflows/nightly.yml)           | Every night              | The full suite across the whole repo: licenses, typecheck, lint, tests, SQL tests, OpenAPI check and builds      |
+| [`status-probe.yml`](.github/workflows/status-probe.yml) | Every 10 minutes         | Probes public services, writes uptime history to the `status-data` branch, opens and closes incident issues      |
+
+Scheduled workflows only run where the repository variable `RUN_SCHEDULED` is `true`, so forks stay quiet.
 
 ## Documentation
 
-| Topic          | Document                                                                       |
-| -------------- | ------------------------------------------------------------------------------ |
-| User guides    | [Geet user docs](https://docs.listengeet.com)                                  |
-| Product scope  | [Product brief](docs/00-product-brief.md)                                      |
-| Design         | [Brand and design system](docs/01-brand-and-design-system.md)                  |
-| Infrastructure | [Architecture, hosting and DNS](docs/12-architecture-hosting-dns.md)           |
-| Database       | [Data model and row-level security](docs/13-data-model-rls.md)                 |
-| API            | [API reference](docs/15-api-reference.md)                                      |
-| CI             | [CI and open-source setup](docs/16-ci-and-open-source.md)                      |
-| Build          | [Build order](docs/17-build-order-for-claude-code.md)                          |
-| Quality        | [Accessibility, performance and SEO](docs/18-accessibility-performance-seo.md) |
-| History        | [Spec and implementation changes](docs/CHANGES.md)                             |
-| Operations     | [Free-tier limit runbook](docs/free-tier-limits.md)                            |
-| Licensing      | [Third-party license list](THIRD_PARTY_LICENSES.md)                            |
+| Topic          | Where                                                                                                                                      |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| User guides    | [Geet user docs](https://docs.listengeet.com), source in [`apps/docs/`](apps/docs/)                                                        |
+| Developer docs | [developers.listengeet.com](https://developers.listengeet.com), source in [`apps/developers/content/docs/`](apps/developers/content/docs/) |
+| Architecture   | [Architecture](apps/developers/content/docs/architecture.md)                                                                               |
+| Database       | [Data model and row-level security](apps/developers/content/docs/data-model.md)                                                            |
+| API            | [API guide](apps/developers/content/docs/api.md) and [OpenAPI spec](apps/api/openapi.json)                                                 |
+| Storage        | [Storage and transcoding](apps/developers/content/docs/storage-and-transcoding.md)                                                         |
+| CI             | [CI and open-source setup](apps/developers/content/docs/ci-and-open-source.md)                                                             |
+| Quality        | [Accessibility, performance and SEO](apps/developers/content/docs/quality.md)                                                              |
+| Service health | [status.listengeet.com](https://status.listengeet.com)                                                                                     |
+| Licensing      | [Third-party license list](THIRD_PARTY_LICENSES.md)                                                                                        |
 
 ## FAQ
 

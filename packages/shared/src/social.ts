@@ -1,4 +1,4 @@
-/** Social, chat and jam constants, validators and shared models. docs/07, docs/13, docs/15. */
+/** Social, chat and jam constants, validators and shared models. */
 import type { ArtistRef, TrackCredit } from './catalogue';
 
 export const JAM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';

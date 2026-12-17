@@ -6,7 +6,7 @@ import * as repo from '@/lib/repo';
 
 export const dynamic = 'force-dynamic';
 
-/** Onboarding step 3: the top artists by plays, within the languages the person picked (docs/05). */
+/** Onboarding step 3: the top artists by plays, within the languages the person picked. */
 export async function GET(request: Request) {
   try {
     const tooMany = await limited(request, `ip:${clientIp(request)}:artists`, 30, 60);

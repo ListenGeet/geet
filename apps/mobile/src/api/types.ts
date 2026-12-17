@@ -5,7 +5,7 @@ import type { ArtistImageCredit, ArtistRef, TrackCredit } from '@geet/shared';
 export type { MeDto };
 export type { SignInDeviceItem, SuggestionItem, UserSummary };
 
-/** Track object (docs/15). `coverUrl` is a public media URL; resolve with assetUrl(). */
+/** Track object. `coverUrl` is a public media URL; resolve with assetUrl(). */
 export interface Track {
   id: string;
   title: string;

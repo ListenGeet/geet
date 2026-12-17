@@ -1,5 +1,5 @@
 /**
- * Pure jam-room state rules (docs/07, apps/web/src/app/jam/[id]/page.tsx).
+ * Pure jam-room state rules (, apps/web/src/app/jam/[id]/page.tsx).
  * Realtime `postgres_changes` deliver raw table rows (snake_case), so rows are mapped here
  * before they touch the camelCase `JamSnapshot` the API returns.
  */
@@ -71,7 +71,7 @@ export const needsLocalLoad = (
 
 export type JamTransportIntent = 'toggle' | 'next' | 'previous' | 'seek';
 
-/** What a transport press does for this person (docs/07 "Jam strip and mini player"). */
+/** What a transport press does for this person ( "Jam strip and mini player"). */
 export function transportDecision(
   jam: Pick<JamSnapshot, 'hostId' | 'controls'>,
   myId: string | null | undefined,

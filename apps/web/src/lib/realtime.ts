@@ -6,7 +6,7 @@ let activeSubscribers = 0;
 /**
  * Manages Supabase Realtime lazily:
  * The WebSocket connection stays closed until chat or a jam is opened.
- * docs/07, docs/13.
+ *
  */
 export function getRealtimeClient(getToken: () => Promise<string | null>): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

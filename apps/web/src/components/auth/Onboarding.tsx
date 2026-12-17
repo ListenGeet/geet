@@ -30,7 +30,7 @@ function Progress({ step }: { step: 1 | 2 | 3 }) {
   );
 }
 
-/** Three steps, skippable except the username (docs/05). Finishing is stored, so it never repeats. */
+/** Three steps, skippable except the username. Finishing is stored, so it never repeats. */
 export function Onboarding() {
   const { me, status, api, setMe } = useMe();
   const { user } = useUser();

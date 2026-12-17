@@ -24,7 +24,7 @@ const STATUS: Record<ErrorCode, number> = {
 
 const BASE = { 'Cache-Control': 'no-store' };
 
-/** `{ error: { code, message } }` with the right status (docs/15). Messages are plain words, never internals. */
+/** `{ error: { code, message } }` with the right status. Messages are plain words, never internals. */
 export function fail(
   request: Request,
   code: ErrorCode,

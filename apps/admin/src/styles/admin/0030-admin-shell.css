@@ -564,4 +564,7 @@ kbd {
     transition: none !important;
   }
 }
-.ad-sr{position:absolute;left:-9999px}
+.ad-sr {
+  position: absolute;
+  left: -9999px;
+}

@@ -3,11 +3,31 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { SITE_URL } from '@/lib/site';
 
-export type Tab = 'overview' | 'reports' | 'tracks' | 'uploads' | 'artists' | 'promos' | 'emails' | 'usage';
+export type Tab =
+  'overview' | 'reports' | 'tracks' | 'uploads' | 'artists' | 'promos' | 'emails' | 'usage';
 const NAV: [string, [Tab, string][]][] = [
-  ['Review', [['overview', 'Overview'], ['reports', 'Reports']]],
-  ['Library', [['tracks', 'Tracks'], ['uploads', 'Uploads'], ['artists', 'Artists']]],
-  ['Reach', [['promos', 'Promos'], ['emails', 'Emails']]],
+  [
+    'Review',
+    [
+      ['overview', 'Overview'],
+      ['reports', 'Reports'],
+    ],
+  ],
+  [
+    'Library',
+    [
+      ['tracks', 'Tracks'],
+      ['uploads', 'Uploads'],
+      ['artists', 'Artists'],
+    ],
+  ],
+  [
+    'Reach',
+    [
+      ['promos', 'Promos'],
+      ['emails', 'Emails'],
+    ],
+  ],
   ['Insight', [['usage', 'Usage']]],
 ];
 
@@ -63,7 +83,6 @@ export function AdminShell({
       { label: 'Toggle dark or light mode', hint: 'Theme', run: flip },
     ];
     return all.filter((x) => x.label.toLowerCase().includes(q.toLowerCase()));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, onNavigate]);
 
   return (

@@ -1,4 +1,4 @@
-/** Chat thread layout rules from docs/07: grouping within 2 minutes, day separators, "Seen". */
+/** Chat thread layout rules from: grouping within 2 minutes, day separators, "Seen". */
 import type { ChatMessageItem, ConversationItem } from '@/shared/social';
 
 export const GROUP_GAP_MS = 2 * 60 * 1000;

@@ -1,0 +1,90 @@
+name: status-probe
+
+# Checks every public Geet service, appends the result to history.json on the status-data branch
+# (read by apps/status), and opens or closes one GitHub incident issue per component.
+# Repo variable RUN_SCHEDULED=true must exist in the real repo only, so forks do nothing.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: status-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.RUN_SCHEDULED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+
+      - name: Fetch history from status-data
+        run: |
+          mkdir -p "$RUNNER_TEMP/data"
+          if git ls-remote --exit-code --heads origin status-data >/dev/null 2>&1; then
+            git fetch --depth=1 origin status-data
+            git show FETCH_HEAD:history.json > "$RUNNER_TEMP/data/history.json" || true
+          fi
+
+      - name: Probe components
+        working-directory: apps/status
+        run: npx tsx scripts/probe.ts --history "$RUNNER_TEMP/data/history.json" --out "$RUNNER_TEMP/data/result.json"
+
+      - name: Publish history to status-data
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/publish"
+          rm -rf "$work"; mkdir -p "$work"; cd "$work"
+          git init -q
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads origin status-data >/dev/null 2>&1; then
+            git fetch -q --depth=1 origin status-data
+            git checkout -q -B status-data FETCH_HEAD
+          else
+            git checkout -q --orphan status-data
+          fi
+          cp "$RUNNER_TEMP/data/history.json" history.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history.json
+          git commit -q -m "status: $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "nothing to commit"; exit 0; }
+          git push -q origin status-data
+
+      - name: Open or close incident issues
+        run: |
+          set -euo pipefail
+          gh label create incident --color B60205 --description "Automated status incident" 2>/dev/null || true
+          jq -c '.[]' "$RUNNER_TEMP/data/result.json" | while read -r row; do
+            id=$(jq -r .id <<<"$row"); name=$(jq -r .name <<<"$row")
+            status=$(jq -r .status <<<"$row"); reason=$(jq -r '.reason // "no reason given"' <<<"$row")
+            title="Incident: ${name} (${id})"
+            open=$(gh issue list --label incident --state open --search "\"$title\" in:title" --json number,title \
+              --jq "[.[] | select(.title == \"$title\")][0].number // empty")
+            if [ "$status" = "down" ]; then
+              if [ -z "$open" ]; then
+                gh issue create --label incident --title "$title" \
+                  --body "The status probe found **${name}** down at $(date -u +%Y-%m-%dT%H:%MZ).
+
+          Reason: ${reason}
+
+          This issue closes itself when the component recovers."
+              else
+                echo "Incident #$open for $id is already open"
+              fi
+            elif [ "$status" = "operational" ] && [ -n "$open" ]; then
+              gh issue close "$open" --comment "Recovered. ${name} was operational at $(date -u +%Y-%m-%dT%H:%MZ)."
+            fi
+          done

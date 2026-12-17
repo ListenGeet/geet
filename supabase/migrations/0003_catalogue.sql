@@ -1,4 +1,4 @@
--- 0003 · catalogue (docs/13)
+-- 0003 · catalogue
 create table if not exists public.tracks (
   id          uuid primary key default gen_random_uuid(),
   uploader_id uuid references public.profiles (id) on delete set null,

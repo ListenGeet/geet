@@ -1,5 +1,5 @@
 /**
- * Ask Geet (docs/08). POST /api/ai/chat answers with Server-Sent Events in this order:
+ * Ask Geet. POST /api/ai/chat answers with Server-Sent Events in this order:
  *   `cards`  JSON array of { tracks?, play?, proposal? } built from server data
  *   `text`   JSON string chunks (about 48 characters each)
  *   `done`   { remaining } messages left today

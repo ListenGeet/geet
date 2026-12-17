@@ -498,7 +498,7 @@ export default function ProfilePage() {
         )}
       </section>
 
-      {/* Signed-in Devices Section (docs/05, docs/20) */}
+      {/* Signed-in Devices Section */}
       <section className="settings-section" id="devices">
         <h2>Signed-in devices</h2>
         <div className="devices-list">

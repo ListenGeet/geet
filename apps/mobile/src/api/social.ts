@@ -1,7 +1,7 @@
 /**
  * Friends, chat, notifications, suggestions, presence, reports and public profiles.
  * Shapes come from apps/api/src/app/api/** and apps/api/src/lib/social-repo.ts (the code wins
- * over docs/15, see docs/GAP_LIST.md rows 27 to 36).
+ * over, see docs/GAP_LIST.md rows 27 to 36).
  */
 import type {
   ChatMessageItem,
@@ -39,7 +39,7 @@ export interface MessagesPage {
 
 export type ReportReason =
   'Copyright' | 'Wrong or misleading info' | 'Offensive or hateful' | 'Spam' | 'Other';
-/** Fixed list from docs/11 and apps/api/.../reports/route.ts. */
+/** Fixed list from and apps/api/.../reports/route.ts. */
 export const REPORT_REASONS: readonly ReportReason[] = [
   'Copyright',
   'Wrong or misleading info',

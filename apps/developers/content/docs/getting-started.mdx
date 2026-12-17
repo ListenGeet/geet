@@ -1,0 +1,52 @@
+---
+title: Getting started
+description: Run the Geet apps locally.
+---
+
+## Requirements
+
+Node.js 22.12 or newer (the major version is pinned in `.nvmrc`) and npm. SQL tests need a local PostgreSQL server.
+
+## Install
+
+```sh
+git clone https://github.com/listengeet/geet.git
+cd geet
+nvm use
+npm ci
+cp .env.example apps/web/.env.local
+cp .env.example apps/api/.env.local
+cp apps/admin/.env.example apps/admin/.env.local
+```
+
+Edit each file using `.env.example` as the reference. The example holds placeholders, not working credentials. Never commit real values.
+
+| File | What belongs in it |
+| --- | --- |
+| `apps/web/.env.local` | Only browser-safe `NEXT_PUBLIC_*` settings, including the Supabase anon key |
+| `apps/api/.env.local` | Service-role, Clerk, Resend, B2, cron, worker and unsubscribe secrets |
+
+Set `REQUIRE_ENV=1` to make a build fail when a required variable is missing.
+
+## Run
+
+Start each service in its own terminal:
+
+```sh
+npm run dev --workspace=@geet/web        # http://localhost:3000
+npm run dev --workspace=@geet/api        # http://localhost:3001/api/health
+npm run dev --workspace=@geet/admin      # http://localhost:3002
+npm run dev --workspace=@geet/developers # http://localhost:3003
+npm run dev --workspace=@geet/status     # http://localhost:3004
+```
+
+## Check your change
+
+| Command | Purpose |
+| --- | --- |
+| `npm run typecheck` | Type-check every workspace |
+| `npm run lint` | Lint every workspace |
+| `npm run format:check` | Check formatting |
+| `npm test` | Run unit and contract tests |
+| `npm run test:sql` | Run SQL checks against a local PostgreSQL |
+| `npm run build` | Production build |

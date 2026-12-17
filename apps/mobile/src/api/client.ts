@@ -1,5 +1,5 @@
 /**
- * Typed client for the Geet API (docs/15). Mirrors apps/web/src/lib/api.ts `callApi`:
+ * Typed client for the Geet API. Mirrors apps/web/src/lib/api.ts `callApi`:
  * Bearer Clerk JWT, the API's own plain-words error message, ApiError(status, code, message).
  * Pure TypeScript (no React Native imports) so it can be unit tested.
  */

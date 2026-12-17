@@ -1,4 +1,4 @@
--- 0004 · library (docs/13)
+-- 0004 · library
 create table if not exists public.favorites (
   profile_id uuid not null references public.profiles (id) on delete cascade,
   track_id   uuid not null references public.tracks (id) on delete cascade,

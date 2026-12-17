@@ -19,7 +19,7 @@ import { personName, profileUrl } from '@/lib/people';
 import { qk, useFriends, useSocialApi } from '@/social/hooks';
 import { colors } from '@/theme';
 
-/** /u/{username} (docs/04): avatar, name, Add friend, share link and QR. No private data. */
+/** /u/{username}: avatar, name, Add friend, share link and QR. No private data. */
 export function PublicProfileScreen() {
   const { username: raw } = useLocalSearchParams<{ username: string }>();
   const username = String(raw ?? '')

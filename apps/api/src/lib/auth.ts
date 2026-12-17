@@ -8,7 +8,7 @@ export interface Caller {
 }
 
 /**
- * Verifies the Clerk session token in `Authorization: Bearer …` (docs/12, docs/15).
+ * Verifies the Clerk session token in `Authorization: Bearer …`.
  * Returns null for anything that is not a valid, unexpired token.
  * No `authorizedParties` check: native app tokens don't carry the website origin.
  */

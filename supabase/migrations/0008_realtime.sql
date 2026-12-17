@@ -1,4 +1,4 @@
--- 0008 · Realtime publication (docs/13). Subscribers only receive rows that RLS lets them see.
+-- 0008 · Realtime publication. Subscribers only receive rows that RLS lets them see.
 do $$
 begin
   if not exists (select 1 from pg_publication where pubname = 'supabase_realtime') then

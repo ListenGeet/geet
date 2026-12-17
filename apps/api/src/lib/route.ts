@@ -13,7 +13,7 @@ export interface UserContext {
 }
 
 interface Options {
-  /** Calls per window, default 120 per minute per user (docs/15: every user endpoint is rate limited). */
+  /** Calls per window, default 120 per minute per user (: every user endpoint is rate limited). */
   limit?: number;
   windowSeconds?: number;
   admin?: boolean;

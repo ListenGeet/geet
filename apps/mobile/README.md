@@ -23,7 +23,7 @@ cd apps/mobile
 npx expo start --dev-client
 ```
 
-The development app is not Expo Go. See [docs/RELEASE.md](docs/RELEASE.md) for native builds,
+The development app is not Expo Go. See [the mobile release guide](../developers/content/docs/mobile-release.md) for native builds,
 credentials, OTA updates, and the stable APK download.
 
 ## Workspace scripts
@@ -49,4 +49,3 @@ and `src/social` the listening-together features. `src/shared` is synchronized f
 `packages/shared` with `npm run sync:shared`.
 
 The app supports Android only. [Download Geet for Android](https://listengeet.com/download).
-Current gaps are recorded in [docs/GAP_LIST.md](docs/GAP_LIST.md).

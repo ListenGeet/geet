@@ -4,7 +4,7 @@ import { appVersion } from '@/lib/version';
 
 export const dynamic = 'force-dynamic';
 
-/** `{ ok, version, db }`. Answers 503 with db "down" when the database cannot be reached (docs/15). */
+/** `{ ok, version, db }`. Answers 503 with db "down" when the database cannot be reached. */
 export async function GET(request: Request) {
   const up = await pingDb().catch(() => false);
   const db = up ? 'up' : 'down';

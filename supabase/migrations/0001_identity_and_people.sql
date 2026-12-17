@@ -1,4 +1,4 @@
--- 0001 · extensions, identity mapping, people (docs/13)
+-- 0001 · extensions, identity mapping, people
 create schema if not exists extensions;
 create extension if not exists pg_trgm with schema extensions;
 

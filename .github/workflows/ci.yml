@@ -14,50 +14,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  changes:
-    runs-on: ubuntu-latest
-    outputs:
-      web: ${{ steps.filter.outputs.web }}
-      admin: ${{ steps.filter.outputs.admin }}
-      api: ${{ steps.filter.outputs.api }}
-      worker: ${{ steps.filter.outputs.worker }}
-      docs: ${{ steps.filter.outputs.docs }}
-      mobile: ${{ steps.filter.outputs.mobile }}
-      sql: ${{ steps.filter.outputs.sql }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - id: filter
-        name: Detect affected workspaces
-        shell: bash
-        run: |
-          node <<'NODE'
-          const { execFileSync } = require('node:child_process');
-          const fs = require('node:fs');
-          const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
-          const base = event.pull_request?.base?.sha ?? event.before;
-          const head = event.pull_request?.head?.sha ?? event.after ?? process.env.GITHUB_SHA;
-          const firstPush = !base || /^0+$/.test(base);
-          const files = firstPush
-            ? execFileSync('git', ['ls-files'], { encoding: 'utf8' }).trim().split('\n')
-            : execFileSync('git', ['diff', '--name-only', base, head], { encoding: 'utf8' }).trim().split('\n');
-          const rootWide = files.some((file) => /^(package\.json|package-lock\.json|\.nvmrc|tsconfig\.base\.json|eslint\.config\.|\.github\/workflows\/)/.test(file) || file.startsWith('packages/shared/') || file.startsWith('packages/config/'));
-          const has = (prefix) => files.some((file) => file.startsWith(prefix));
-          const result = {
-            web: rootWide || has('apps/web/'),
-            admin: rootWide || has('apps/admin/'),
-            api: rootWide || has('apps/api/'),
-            worker: rootWide || has('apps/worker/'),
-            docs: rootWide || has('apps/docs/'),
-            mobile: rootWide || has('apps/mobile/') || has('packages/shared/'),
-            sql: has('supabase/') || has('apps/api/') || has('packages/shared/') || has('packages/config/'),
-          };
-          for (const [key, value] of Object.entries(result)) {
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`);
-          }
-          NODE
-
   common:
     name: Common checks
     runs-on: ubuntu-latest
@@ -73,30 +29,14 @@ jobs:
       - run: npm run format:check
       - run: npm audit --audit-level=high
 
-  web:
-    needs: changes
-    if: needs.changes.outputs.web == 'true'
-    uses: ./.github/workflows/check-web.yml
-
-  admin:
-    needs: changes
-    if: needs.changes.outputs.admin == 'true'
-    uses: ./.github/workflows/check-admin.yml
-
-  api:
-    needs: changes
-    if: needs.changes.outputs.api == 'true'
-    uses: ./.github/workflows/check-api.yml
-
-  worker:
-    needs: changes
-    if: needs.changes.outputs.worker == 'true'
-    uses: ./.github/workflows/check-worker.yml
-
-  docs:
-    needs: changes
-    if: needs.changes.outputs.docs == 'true'
+  workspace:
+    name: ${{ matrix.workspace }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        workspace: [web, admin, api, docs, developers, status, mobile, worker]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v7
@@ -104,13 +44,15 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run typecheck --workspace=@geet/docs
-      - run: npm run lint --workspace=@geet/docs
-      - run: npm run build --workspace=@geet/docs
+      - run: npm run typecheck --workspace=@geet/${{ matrix.workspace }} --if-present
+      - run: npm run lint --workspace=@geet/${{ matrix.workspace }} --if-present
+      - run: npm test --workspace=@geet/${{ matrix.workspace }} --if-present
+      - run: npm run build --workspace=@geet/${{ matrix.workspace }} --if-present
+      - if: matrix.workspace == 'api'
+        run: npm run openapi:check --workspace=@geet/api
 
   sql:
-    needs: changes
-    if: needs.changes.outputs.sql == 'true'
+    name: sql
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -136,21 +78,6 @@ jobs:
       - run: npm ci
       - run: npm run test:sql
 
-  mobile:
-    needs: changes
-    if: needs.changes.outputs.mobile == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run typecheck --workspace=@geet/mobile
-      - run: npm run lint --workspace=@geet/mobile
-      - run: npm run test --workspace=@geet/mobile
-
   dependency-review:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -165,16 +92,16 @@ jobs:
   all-checks:
     name: all-checks
     if: always()
-    needs: [changes, common, web, admin, api, worker, docs, sql, mobile, dependency-review]
+    needs: [common, workspace, sql, dependency-review]
     runs-on: ubuntu-latest
     steps:
       - name: Report aggregate result
         env:
-          RESULTS: ${{ needs.changes.result }},${{ needs.common.result }},${{ needs.web.result }},${{ needs.admin.result }},${{ needs.api.result }},${{ needs.worker.result }},${{ needs.docs.result }},${{ needs.sql.result }},${{ needs.mobile.result }},${{ needs.dependency-review.result }}
+          RESULTS: ${{ needs.common.result }},${{ needs.workspace.result }},${{ needs.sql.result }},${{ needs.dependency-review.result }}
         shell: bash
         run: |
           if [[ "$RESULTS" == *failure* || "$RESULTS" == *cancelled* ]]; then
             echo "One or more required checks failed: $RESULTS"
             exit 1
           fi
-          echo "All applicable checks passed or were skipped by workspace path filter: $RESULTS"
+          echo "All checks passed (dependency review is skipped outside pull requests): $RESULTS"

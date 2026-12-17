@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 import { apiEnv, apiSecurityHeaders, assertEnv } from '@geet/shared/server';
 
-// Fails the build when REQUIRE_ENV=1 and a required variable is missing (docs/12).
+// Fails the build when REQUIRE_ENV=1 and a required variable is missing.
 assertEnv('api', apiEnv, process.env);
 
 const config: NextConfig = {

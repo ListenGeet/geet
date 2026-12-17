@@ -1,4 +1,4 @@
--- 0002 · email tables (docs/13, docs/20). Server only: no policies.
+-- 0002 · email tables. Server only: no policies.
 create table if not exists public.email_campaigns (
   id            uuid primary key default gen_random_uuid(),
   template      text not null,

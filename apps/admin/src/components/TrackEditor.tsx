@@ -42,7 +42,13 @@ export function TrackEditor({
   useEffect(() => onDirty(dirty), [dirty, onDirty]);
   useEffect(() => () => onDirty(false), [onDirty]);
   const err = (f: (typeof FIELDS)[number]) =>
-    !touched[f.k] ? '' : f.req && !v[f.k].trim() ? 'Required.' : v[f.k].length > f.max ? `Max ${f.max} characters.` : '';
+    !touched[f.k]
+      ? ''
+      : f.req && !v[f.k].trim()
+        ? 'Required.'
+        : v[f.k].length > f.max
+          ? `Max ${f.max} characters.`
+          : '';
 
   return (
     <form

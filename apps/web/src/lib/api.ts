@@ -1,4 +1,4 @@
-/** Calls the Geet API (docs/15) with the Clerk session token. Errors carry the API's plain-words message. */
+/** Calls the Geet API with the Clerk session token. Errors carry the API's plain-words message. */
 export class ApiError extends Error {
   constructor(
     public readonly status: number,

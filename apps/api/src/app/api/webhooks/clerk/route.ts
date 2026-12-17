@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 const MAX_PAYLOAD = 256 * 1024;
 
 /**
- * Clerk webhooks (docs/20 §3). The signature is checked first, on the raw body, before anything is parsed
+ * Clerk webhooks. The signature is checked first, on the raw body, before anything is parsed
  * or done. The Svix message id is the idempotency key, because Clerk repeats events.
  */
 export async function POST(request: Request) {

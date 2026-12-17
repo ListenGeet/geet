@@ -22,7 +22,7 @@ interface Props {
 }
 
 /**
- * The sign-in gate sheet (docs/05): a bottom sheet on phones, a centred dialog on desktop.
+ * The sign-in gate sheet: a bottom sheet on phones, a centred dialog on desktop.
  * Built on <dialog>, so focus is trapped, Esc closes it, and a tap on the scrim closes it.
  */
 export function SignInGate({ open, reason = 'preview', onClose }: Props) {

@@ -1,4 +1,4 @@
--- 0009 · artists for onboarding step 3: top by plays within the chosen languages (docs/05).
+-- 0009 · artists for onboarding step 3: top by plays within the chosen languages.
 create or replace function public.top_artists(p_languages text[], p_limit int)
 returns table (artist text, artist_key text, plays bigint)
 language sql stable security definer set search_path = public

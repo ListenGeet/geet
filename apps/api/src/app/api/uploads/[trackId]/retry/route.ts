@@ -1,6 +1,7 @@
 import { withUser } from '@/lib/route';
 import { fail, ok } from '@/lib/http';
 import { db } from '@/lib/db';
+import { preflight } from '@/lib/cors';
 import { dispatchTranscode } from '@/lib/uploads';
 
 type Params = { params: Promise<{ trackId: string }> };
@@ -30,3 +31,7 @@ export const POST = withUser(async (request, { profile }, { params }: Params) =>
   const dispatched = await dispatchTranscode();
   return ok(request, { queued: true, dispatched }, 202);
 });
+
+export function OPTIONS(request: Request) {
+  return preflight(request);
+}

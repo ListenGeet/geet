@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { useSession } from './SessionProvider';
 
-/** Reasons and titles from web SignInGate (docs/05). `preview` is the default. */
+/** Reasons and titles from web SignInGate. `preview` is the default. */
 export type GateReason =
   'preview' | 'favourite' | 'playlist' | 'friends' | 'ask' | 'library' | 'download';
 

@@ -22,8 +22,16 @@ const mb = (n: number) => `${(n / 1024 / 1024).toFixed(1)} MB`;
 
 function problems(i: Item) {
   return {
-    title: !i.title.trim() ? 'Title is required.' : i.title.length > 120 ? 'Max 120 characters.' : '',
-    artist: !i.artist.trim() ? 'Artist is required.' : i.artist.length > 120 ? 'Max 120 characters.' : '',
+    title: !i.title.trim()
+      ? 'Title is required.'
+      : i.title.length > 120
+        ? 'Max 120 characters.'
+        : '',
+    artist: !i.artist.trim()
+      ? 'Artist is required.'
+      : i.artist.length > 120
+        ? 'Max 120 characters.'
+        : '',
     album: i.album.length > 120 ? 'Max 120 characters.' : '',
   };
 }
@@ -68,7 +76,13 @@ export function UploadsAdmin({ onPublished }: { onPublished: () => void }) {
     setItems((l) => [...next, ...l]);
   }
 
-  function put(url: string, method: string, headers: Record<string, string>, file: File, id: string) {
+  function put(
+    url: string,
+    method: string,
+    headers: Record<string, string>,
+    file: File,
+    id: string,
+  ) {
     return new Promise<void>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open(method, url);
@@ -217,7 +231,11 @@ export function UploadsAdmin({ onPublished }: { onPublished: () => void }) {
                   </button>
                 ) : null}
                 {i.state === 'draft' ? (
-                  <button type="button" className="ad-btn ad-primary ad-sm" onClick={() => void publish(i)}>
+                  <button
+                    type="button"
+                    className="ad-btn ad-primary ad-sm"
+                    onClick={() => void publish(i)}
+                  >
                     Publish
                   </button>
                 ) : null}

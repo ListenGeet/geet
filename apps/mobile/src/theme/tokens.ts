@@ -1,4 +1,4 @@
-/** Design tokens ported from packages/config/design-tokens.css (docs/01). Dark only; yellow is the only accent. */
+/** Design tokens ported from packages/config/design-tokens.css. Dark only; yellow is the only accent. */
 export const colors = {
   bg: '#000000',
   surface: '#181818',

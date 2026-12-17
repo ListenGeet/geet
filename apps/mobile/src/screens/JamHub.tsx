@@ -16,7 +16,7 @@ import { cleanCodeInput } from '@/jam/state';
 import { MAX_JAM_MEMBERS, isValidJamCode } from '@/shared/social';
 import { colors, radii } from '@/theme';
 
-/** /jam: start a jam or join with a code (docs/07). Jams are signed-in only. */
+/** /jam: start a jam or join with a code. Jams are signed-in only. */
 export function JamHubScreen() {
   const { status } = useSession();
   const { t } = useLocale();

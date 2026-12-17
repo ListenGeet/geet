@@ -209,11 +209,18 @@ export function DataTable<T extends { id: string }>({
             </tbody>
           </table>
         ) : (
-          <div className="ad-empty">{rows.length ? 'No match. Clear the search or filters.' : empty}</div>
+          <div className="ad-empty">
+            {rows.length ? 'No match. Clear the search or filters.' : empty}
+          </div>
         )}
       </div>
       <div className="ad-pager">
-        <button type="button" className="ad-btn ad-sm" disabled={p === 0} onClick={() => setPage(p - 1)}>
+        <button
+          type="button"
+          className="ad-btn ad-sm"
+          disabled={p === 0}
+          onClick={() => setPage(p - 1)}
+        >
           Previous
         </button>
         <span>

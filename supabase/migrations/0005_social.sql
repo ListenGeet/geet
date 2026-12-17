@@ -1,4 +1,4 @@
--- 0005 · social (docs/13)
+-- 0005 · social
 create table if not exists public.friendships (
   id           uuid primary key default gen_random_uuid(),
   requester_id uuid not null references public.profiles (id) on delete cascade,

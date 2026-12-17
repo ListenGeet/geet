@@ -1,0 +1,30 @@
+---
+title: Geet developers
+description: Architecture, API and contribution guides for the Geet open-source music app.
+---
+
+Geet is an open-source music app for Punjabi, Hindi and English songs. This site is for people who build, run or contribute to it. For help using the app, see the [user guides](https://docs.listengeet.com).
+
+## Where to start
+
+- [Getting started](/getting-started) shows how to run the web app, API and admin locally.
+- [Architecture and hosting](/architecture) explains how the apps, database and storage fit together.
+- [API reference](/api) describes the HTTP API. The machine-readable contract is `apps/api/openapi.json` in the repository.
+- [Data model](/data-model) covers the tables and the row-level security rules.
+- [Contributing](/contributing) explains how to send a change.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `apps/web` | Next.js progressive web app (listengeet.com) |
+| `apps/admin` | Admin app (admin.listengeet.com) |
+| `apps/api` | Next.js API (api.listengeet.com) |
+| `apps/worker` | Audio transcoding worker |
+| `apps/mobile` | Expo Android app |
+| `apps/docs` | User documentation (docs.listengeet.com) |
+| `apps/developers` | This site (developers.listengeet.com) |
+| `apps/status` | Public status page (status.listengeet.com) |
+| `packages/shared` | Shared types, validators and server helpers |
+| `packages/config` | Shared TypeScript, ESLint and design-token config |
+| `supabase` | Database migrations and SQL tests |

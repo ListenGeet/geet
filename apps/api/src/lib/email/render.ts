@@ -10,7 +10,7 @@ export interface Rendered {
   sender: Sender;
 }
 
-/** Values that are trusted admin-authored HTML. Everything else is escaped (docs/20 §9). */
+/** Values that are trusted admin-authored HTML. Everything else is escaped. */
 const RAW_KEYS = new Set(['body_html']);
 const PLACEHOLDER = /\{\{\s*([a-z0-9_]+)\s*\}\}/g;
 

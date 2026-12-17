@@ -36,7 +36,7 @@ const HISTORY_KEY = 'geet-ask-history';
 const STARTER_KEYS = ['ask.starter1', 'ask.starter2', 'ask.starter3'] as const;
 
 /**
- * Ask Geet (docs/08). Catalogue only: every song shown comes from the server's own cards, never
+ * Ask Geet. Catalogue only: every song shown comes from the server's own cards, never
  * from model text. Playlist changes happen only after the person taps the proposal button
  * (POST /api/ai/confirm). History stays on this device (last 20 turns), per account.
  */

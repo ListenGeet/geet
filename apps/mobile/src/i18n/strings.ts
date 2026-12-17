@@ -1,7 +1,7 @@
 import { enRelease, hiRelease, paRelease } from './strings.release';
 import { enSocial, hiSocial, paSocial } from './strings.social';
 /**
- * UI strings. English, Punjabi, Hindi. Source: docs/11 core strings and apps/web/src/lib/locale.tsx
+ * UI strings. English, Punjabi, Hindi. Source: core strings and apps/web/src/lib/locale.tsx
  * (the code wins where they differ, e.g. the guest strip). Keys marked DRAFT are not in doc 11 and
  * need the native review that doc 11 already asks for. Brand name stays "Geet" in Latin script.
  */

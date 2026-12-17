@@ -1,5 +1,5 @@
 // Applies supabase/migrations (twice, to prove they re-run) to an empty database, then runs every
-// supabase/tests/*.sql with ON_ERROR_STOP. Connection comes from the usual PG* variables (docs/13).
+// supabase/tests/*.sql with ON_ERROR_STOP. Connection comes from the usual PG* variables.
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -31,9 +31,7 @@ function cleanup() {
 }
 
 if (spawnSync('psql', ['--version']).status !== 0) {
-  console.error(
-    'test:sql needs psql and a Postgres server (set PGHOST, PGUSER, PGPASSWORD). See docs/13.',
-  );
+  console.error('test:sql needs psql and a Postgres server (set PGHOST, PGUSER, PGPASSWORD). See');
   process.exit(1);
 }
 

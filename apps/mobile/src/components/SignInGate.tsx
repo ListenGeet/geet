@@ -18,7 +18,7 @@ const TITLES: Record<GateReason, StringKey> = {
   download: 'dl.signIn',
 };
 
-/** The sign-in gate sheet (docs/05). Mounted once at the root and opened with useRequireAuth(). */
+/** The sign-in gate sheet. Mounted once at the root and opened with useRequireAuth(). */
 export function SignInGateHost() {
   const { reason, close } = useGateStore();
   const { t } = useLocale();

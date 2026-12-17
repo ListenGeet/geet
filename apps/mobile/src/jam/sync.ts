@@ -1,5 +1,5 @@
 /**
- * Jam sync engine: a faithful port of apps/web/src/lib/jam-sync.ts (docs/07 "Sync design").
+ * Jam sync engine: a faithful port of apps/web/src/lib/jam-sync.ts ( "Sync design").
  * Pure TypeScript (no React Native imports) so the drift math is unit tested.
  *
  *  1. Clock offset: GET /api/time 3 times on joining and every 5 minutes; the offset is the median

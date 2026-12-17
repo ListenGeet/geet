@@ -105,10 +105,10 @@ describe('security headers', () => {
     'Referrer-Policy',
     'Permissions-Policy',
   ];
-  it('web sets every header from docs/18', () => {
+  it('web sets every required security header', () => {
     expect(names(webSecurityHeaders())).toEqual(required);
   });
-  it('api sets every header from docs/18', () => {
+  it('api sets every required security header', () => {
     expect(names(apiSecurityHeaders())).toEqual(required);
   });
   it('web CSP forbids framing, Google fonts and eval in production', () => {

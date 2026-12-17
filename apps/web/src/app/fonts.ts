@@ -1,6 +1,6 @@
 import localFont from 'next/font/local';
 
-// Self-hosted (docs/01): no Google requests at runtime, so the service worker can cache them.
+// Self-hosted: no Google requests at runtime, so the service worker can cache them.
 export const outfit = localFont({
   src: '../fonts/Outfit-latin.woff2',
   weight: '100 900',
@@ -16,7 +16,7 @@ export const inter = localFont({
 });
 
 // Indic scripts are used automatically through the font stack when text contains them.
-// Not preloaded: they load only when needed (docs/18).
+// Not preloaded: they load only when needed.
 export const notoGurmukhi = localFont({
   src: '../fonts/NotoSansGurmukhi.woff2',
   weight: '100 900',

@@ -4,7 +4,7 @@ let client: SupabaseClient | null = null;
 
 /**
  * The service-role client. It bypasses RLS, so it is used only after the request has been authorised
- * (docs/13). Created on first use so a missing variable fails the request, not the import.
+ *. Created on first use so a missing variable fails the request, not the import.
  */
 export function db(): SupabaseClient {
   if (client) return client;

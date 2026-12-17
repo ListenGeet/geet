@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import { fail } from '@/lib/http';
-import { corsFor } from '@/lib/cors';
+import { corsFor, preflight } from '@/lib/cors';
 import { mediaKey, mediaUrl } from '@geet/shared';
 
 export const dynamic = 'force-dynamic';
@@ -24,4 +24,8 @@ export async function GET(request: Request, { params }: Params) {
       ...corsFor(request),
     },
   });
+}
+
+export function OPTIONS(request: Request) {
+  return preflight(request);
 }

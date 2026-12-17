@@ -11,7 +11,7 @@ import { fetchPerson, roleFor } from './clerk';
 import * as repo from './repo';
 import type { ProfileRow } from './repo';
 
-/** The signed-in person's profile; created with its identity on the first call (docs/15). */
+/** The signed-in person's profile; created with its identity on the first call. */
 export async function loadOrCreateProfile(sub: string): Promise<ProfileRow> {
   const existing = await repo.profileBySubject(sub);
   if (existing) return existing;
@@ -78,7 +78,7 @@ export function patchToColumns(
 
 export type UsernameResult = { ok: true; username: string } | { ok: false; message: string };
 
-/** Sets or changes the username: format, availability, and one change per 30 days (docs/05, docs/15). */
+/** Sets or changes the username: format, availability, and one change per 30 days. */
 export async function setUsername(
   row: ProfileRow,
   raw: string,

@@ -24,7 +24,7 @@ const origins = (v: string) => {
   return null;
 };
 
-/** Required variables per app, from docs/12. Only what exists so far; each phase adds its own. */
+/** Required variables per app. */
 export const webEnv: EnvRule[] = [
   { name: 'NEXT_PUBLIC_APP_URL', check: isUrl },
   { name: 'NEXT_PUBLIC_API_URL', check: isUrl },

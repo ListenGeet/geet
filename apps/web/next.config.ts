@@ -2,7 +2,7 @@ import type { NextConfig } from 'next';
 import { ADMIN_URL, ANDROID_DOWNLOAD_URL } from '@geet/shared';
 import { assertEnv, webEnv, webSecurityHeaders } from '@geet/shared/server';
 
-// Fails the build when REQUIRE_ENV=1 and a required variable is missing (docs/12).
+// Fails the build when REQUIRE_ENV=1 and a required variable is missing.
 assertEnv('web', webEnv, process.env);
 
 const isDev = process.env.NODE_ENV !== 'production';
@@ -81,7 +81,7 @@ const config: NextConfig = {
       })),
     ];
   },
-  // docs/19 contract 2: the service worker watches same-origin /api/cover and /api/lyrics.
+  // contract 2: the service worker watches same-origin /api/cover and /api/lyrics.
   async rewrites() {
     const apiRewrites = apiUrl
       ? [

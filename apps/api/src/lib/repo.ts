@@ -366,7 +366,7 @@ export async function finishEmailJob(
     await db().from('email_jobs').update({ state, attempts }).eq('id', jobId),
     'email job update',
   );
-  // No address and no body in the log, ever (docs/13).
+  // No address and no body in the log, ever.
   check(
     await db().from('email_log').insert({
       job_id: jobId,

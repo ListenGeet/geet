@@ -1,0 +1,13 @@
+---
+title: Contributing
+description: How to send a change to Geet.
+---
+
+1. Fork the repository and create a branch from `main`.
+2. Make a focused change with tests. Bug fixes need a test that fails without the fix.
+3. Run `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm test`.
+4. Open a pull request. CI must pass before review.
+
+Do not add `@ts-nocheck` or file-wide `eslint-disable` headers. CI rejects them. Report security problems privately, following `SECURITY.md`.
+
+By contributing you agree that your work is licensed under AGPL-3.0-only.

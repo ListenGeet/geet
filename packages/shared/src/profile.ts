@@ -1,4 +1,4 @@
-/** Rules shared by the API (authority) and the web (live hints). docs/05, docs/13, docs/15. */
+/** Rules shared by the API (authority) and the web (live hints). */
 
 export const USERNAME_PATTERN = /^[a-z0-9_.]{3,20}$/;
 export const USERNAME_COOLDOWN_DAYS = 30;
@@ -55,7 +55,7 @@ export const USERNAME_PROBLEM_TEXT: Record<UsernameProblem, string> = {
   reserved: 'That name is not available.',
 };
 
-/** What GET /api/me returns (docs/15). */
+/** What GET /api/me returns. */
 export interface MeDto {
   id: string;
   username: string | null;

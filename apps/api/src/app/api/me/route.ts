@@ -55,7 +55,7 @@ async function removeUploadedTrack(trackId: string, profileId: string) {
   await finishStorageCleanup(job, profileId, returnedPaths);
 }
 
-/** Deletes the account and personal data (docs/05, docs/15). Body: { confirm: "DELETE", deleteUploads: bool }. */
+/** Deletes the account and personal data. Body: { confirm: "DELETE", deleteUploads: bool }. */
 export const DELETE = withUser(
   async (request, { sub, profile }) => {
     const read = await readJson(request);

@@ -1,4 +1,4 @@
--- RLS proofs (docs/13): users cannot read each other's data, strangers cannot write, server-only tables are empty to clients.
+-- RLS proofs: users cannot read each other's data, strangers cannot write, server-only tables are empty to clients.
 begin;
 
 -- Fixture, as superuser.

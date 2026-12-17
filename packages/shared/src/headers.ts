@@ -20,10 +20,10 @@ const serialize = (directives: Record<string, string[]>) =>
     .join('; ');
 
 /**
- * Content-Security-Policy for the web app (docs/18): self, Clerk, Supabase (https and wss),
+ * Content-Security-Policy for the web app: self, Clerk, Supabase (https and wss),
  * storage hosts (B2, Supabase Storage, optional cdn.), Google Analytics, no Google fonts (self-hosted).
  * Inline scripts are allowed because Next.js emits inline bootstrap scripts; a nonce would force
- * every page to render per request. Tighten in Phase 7.
+ * every page to render per request. Moving to nonces is a possible later hardening step.
  */
 export function webCsp({ dev = false, extraConnect = [] }: WebOptions = {}): string {
   const supabase = ['https://*.supabase.co', 'wss://*.supabase.co'];

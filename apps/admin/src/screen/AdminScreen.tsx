@@ -180,13 +180,23 @@ function AdminPageInner() {
         setSelectedTrack(null);
         window.location.hash = next;
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
   useEffect(() => {
     const read = () => {
       const id = window.location.hash.slice(1) as Tab;
-      if (['overview', 'reports', 'tracks', 'uploads', 'artists', 'promos', 'emails', 'usage'].includes(id))
+      if (
+        [
+          'overview',
+          'reports',
+          'tracks',
+          'uploads',
+          'artists',
+          'promos',
+          'emails',
+          'usage',
+        ].includes(id)
+      )
         setTab(id);
     };
     read();
@@ -238,10 +248,16 @@ function AdminPageInner() {
     if (action === 'remove' && !(await confirmRemove(r.tracks?.title ?? 'this song'))) return;
     if (
       action === 'dismiss' &&
-      !(await confirm({ title: 'Dismiss this report?', body: 'It moves to Dismissed.', ok: 'Dismiss' }))
+      !(await confirm({
+        title: 'Dismiss this report?',
+        body: 'It moves to Dismissed.',
+        ok: 'Dismiss',
+      }))
     )
       return;
-    await run(() => api('/api/admin/reports', { method: 'POST', body: { action, reportId: r.id } }));
+    await run(() =>
+      api('/api/admin/reports', { method: 'POST', body: { action, reportId: r.id } }),
+    );
     if (action === 'hide' && r.track_id) {
       const id = r.track_id;
       toast('Track hidden.', () => run(() => trackCall('unhide', id)));
@@ -262,7 +278,10 @@ function AdminPageInner() {
     if (action === 'remove' && !(await confirmRemove('', hit.length))) return;
     await run(() => Promise.all(hit.map((t) => trackCall(action, t.id))));
     const back = action === 'hide' ? 'unhide' : action === 'unhide' ? 'hide' : null;
-    toast(`${hit.length} songs updated.`, back ? () => run(() => Promise.all(hit.map((t) => trackCall(back, t.id)))) : undefined);
+    toast(
+      `${hit.length} songs updated.`,
+      back ? () => run(() => Promise.all(hit.map((t) => trackCall(back, t.id)))) : undefined,
+    );
   }
 
   function newPromo() {
@@ -493,19 +512,28 @@ function AdminPageInner() {
             label="reports"
             rows={reports}
             openId={selectedReport?.id}
-            onOpen={(id) => void guard(() => setSelectedReport(reports.find((r) => r.id === id) ?? null))}
+            onOpen={(id) =>
+              void guard(() => setSelectedReport(reports.find((r) => r.id === id) ?? null))
+            }
             search={(r) => `${r.reason} ${r.tracks?.title ?? ''} ${r.tracks?.artist ?? ''}`}
             filters={[
               {
                 key: 'status',
                 label: 'Status',
-                options: [['open', 'Open'], ['dismissed', 'Dismissed'], ['removed', 'Removed']],
+                options: [
+                  ['open', 'Open'],
+                  ['dismissed', 'Dismissed'],
+                  ['removed', 'Removed'],
+                ],
                 test: (r, v) => r.status === v,
               },
               {
                 key: 'kind',
                 label: 'Kind',
-                options: [['song', 'Song report'], ['copyright', 'Copyright']],
+                options: [
+                  ['song', 'Song report'],
+                  ['copyright', 'Copyright'],
+                ],
                 test: (r, v) => r.kind === v,
               },
             ]}
@@ -513,13 +541,24 @@ function AdminPageInner() {
               {
                 label: 'Dismiss',
                 run: async (ids) => {
-                  if (!(await confirm({ title: `Dismiss ${ids.length} reports?`, body: 'They move to Dismissed.', ok: 'Dismiss' })))
+                  if (
+                    !(await confirm({
+                      title: `Dismiss ${ids.length} reports?`,
+                      body: 'They move to Dismissed.',
+                      ok: 'Dismiss',
+                    }))
+                  )
                     return;
                   await run(() =>
                     Promise.all(
                       reports
                         .filter((r) => ids.includes(r.id) && r.status === 'open')
-                        .map((r) => api('/api/admin/reports', { method: 'POST', body: { action: 'dismiss', reportId: r.id } })),
+                        .map((r) =>
+                          api('/api/admin/reports', {
+                            method: 'POST',
+                            body: { action: 'dismiss', reportId: r.id },
+                          }),
+                        ),
                     ),
                   );
                 },
@@ -539,9 +578,26 @@ function AdminPageInner() {
                 ),
               },
               { key: 'reason', label: 'Reason', sort: (r) => r.reason, render: (r) => r.reason },
-              { key: 'kind', label: 'Kind', hideSmall: true, sort: (r) => r.kind, render: (r) => (r.kind === 'copyright' ? 'Copyright' : 'Song') },
-              { key: 'date', label: 'Date', hideSmall: true, sort: (r) => r.created_at, render: (r) => new Date(r.created_at).toLocaleDateString() },
-              { key: 'status', label: 'Status', sort: (r) => r.status, render: (r) => <span className={`ad-chip ${r.status}`}>{r.status}</span> },
+              {
+                key: 'kind',
+                label: 'Kind',
+                hideSmall: true,
+                sort: (r) => r.kind,
+                render: (r) => (r.kind === 'copyright' ? 'Copyright' : 'Song'),
+              },
+              {
+                key: 'date',
+                label: 'Date',
+                hideSmall: true,
+                sort: (r) => r.created_at,
+                render: (r) => new Date(r.created_at).toLocaleDateString(),
+              },
+              {
+                key: 'status',
+                label: 'Status',
+                sort: (r) => r.status,
+                render: (r) => <span className={`ad-chip ${r.status}`}>{r.status}</span>,
+              },
             ]}
           />
           {selectedReport ? (
@@ -551,7 +607,12 @@ function AdminPageInner() {
                   <h2>{selectedReport.tracks?.title ?? 'Song unavailable'}</h2>
                   <span className="ad-mut">{selectedReport.tracks?.artist}</span>
                 </div>
-                <button className="ad-btn ad-sm" type="button" autoFocus onClick={() => setSelectedReport(null)}>
+                <button
+                  className="ad-btn ad-sm"
+                  type="button"
+                  autoFocus
+                  onClick={() => setSelectedReport(null)}
+                >
                   Close
                 </button>
               </header>
@@ -576,18 +637,30 @@ function AdminPageInner() {
                 ) : null}
               </dl>
               {selectedReport.track_id ? (
-                <a href={`${SITE_URL}/t/${selectedReport.track_id}`} target="_blank" rel="noreferrer">
+                <a
+                  href={`${SITE_URL}/t/${selectedReport.track_id}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   Open song page
                 </a>
               ) : null}
               <div className="ad-row" style={{ marginTop: 12 }}>
-                <button className="ad-btn" type="button" onClick={() => void actOnReport('dismiss')}>
+                <button
+                  className="ad-btn"
+                  type="button"
+                  onClick={() => void actOnReport('dismiss')}
+                >
                   Dismiss report
                 </button>
                 <button className="ad-btn" type="button" onClick={() => void actOnReport('hide')}>
                   Hide track
                 </button>
-                <button className="ad-btn ad-danger" type="button" onClick={() => void actOnReport('remove')}>
+                <button
+                  className="ad-btn ad-danger"
+                  type="button"
+                  onClick={() => void actOnReport('remove')}
+                >
                   Remove track
                 </button>
               </div>
@@ -608,19 +681,27 @@ function AdminPageInner() {
             label="tracks"
             rows={tracks}
             openId={selectedTrack?.id}
-            onOpen={(id) => void guard(() => setSelectedTrack(tracks.find((t) => t.id === id) ?? null))}
+            onOpen={(id) =>
+              void guard(() => setSelectedTrack(tracks.find((t) => t.id === id) ?? null))
+            }
             search={(t) => `${t.title} ${t.artist} ${t.album ?? ''}`}
             filters={[
               {
                 key: 'status',
                 label: 'Status',
-                options: ['ready', 'processing', 'queued', 'failed', 'hidden'].map((x) => [x, x[0]!.toUpperCase() + x.slice(1)]),
+                options: ['ready', 'processing', 'queued', 'failed', 'hidden'].map((x) => [
+                  x,
+                  x[0]!.toUpperCase() + x.slice(1),
+                ]),
                 test: (t, v) => t.status === v,
               },
               {
                 key: 'language',
                 label: 'Language',
-                options: [...new Set(tracks.map((t) => t.language).filter(Boolean))].map((x) => [x as string, x as string]),
+                options: [...new Set(tracks.map((t) => t.language).filter(Boolean))].map((x) => [
+                  x as string,
+                  x as string,
+                ]),
                 test: (t, v) => t.language === v,
               },
             ]}
@@ -643,9 +724,26 @@ function AdminPageInner() {
                   </>
                 ),
               },
-              { key: 'album', label: 'Album', hideSmall: true, sort: (t) => t.album ?? '', render: (t) => t.album ?? '—' },
-              { key: 'lang', label: 'Language', hideSmall: true, sort: (t) => t.language ?? '', render: (t) => t.language ?? '—' },
-              { key: 'status', label: 'Status', sort: (t) => t.status, render: (t) => <span className={`ad-chip ${t.status}`}>{t.status}</span> },
+              {
+                key: 'album',
+                label: 'Album',
+                hideSmall: true,
+                sort: (t) => t.album ?? '',
+                render: (t) => t.album ?? '—',
+              },
+              {
+                key: 'lang',
+                label: 'Language',
+                hideSmall: true,
+                sort: (t) => t.language ?? '',
+                render: (t) => t.language ?? '—',
+              },
+              {
+                key: 'status',
+                label: 'Status',
+                sort: (t) => t.status,
+                render: (t) => <span className={`ad-chip ${t.status}`}>{t.status}</span>,
+              },
               { key: 'plays', label: 'Plays', sort: (t) => t.plays, render: (t) => fmt(t.plays) },
               {
                 key: 'size',
@@ -657,7 +755,13 @@ function AdminPageInner() {
                   return n ? `${fmt(n / 1024 ** 2)} MB` : '—';
                 },
               },
-              { key: 'added', label: 'Added', hideSmall: true, sort: (t) => t.created_at, render: (t) => new Date(t.created_at).toLocaleDateString() },
+              {
+                key: 'added',
+                label: 'Added',
+                hideSmall: true,
+                sort: (t) => t.created_at,
+                render: (t) => new Date(t.created_at).toLocaleDateString(),
+              },
             ]}
           />
           {selectedTrack ? (
@@ -669,7 +773,12 @@ function AdminPageInner() {
                     {selectedTrack.artist}, {selectedTrack.status}, {fmt(selectedTrack.plays)} plays
                   </span>
                 </div>
-                <button className="ad-btn ad-sm" type="button" autoFocus onClick={() => void guard(() => setSelectedTrack(null))}>
+                <button
+                  className="ad-btn ad-sm"
+                  type="button"
+                  autoFocus
+                  onClick={() => void guard(() => setSelectedTrack(null))}
+                >
                   Close
                 </button>
               </header>
@@ -715,7 +824,13 @@ function AdminPageInner() {
                 }}
               />
               <div className="ad-row" style={{ marginTop: 12 }}>
-                <button className="ad-btn" type="button" onClick={() => void actOnTrack(selectedTrack.status === 'hidden' ? 'unhide' : 'hide')}>
+                <button
+                  className="ad-btn"
+                  type="button"
+                  onClick={() =>
+                    void actOnTrack(selectedTrack.status === 'hidden' ? 'unhide' : 'hide')
+                  }
+                >
                   {selectedTrack.status === 'hidden' ? 'Unhide' : 'Hide'}
                 </button>
                 {selectedTrack.status === 'failed' ? (
@@ -723,7 +838,11 @@ function AdminPageInner() {
                     Retry processing
                   </button>
                 ) : null}
-                <button className="ad-btn ad-danger" type="button" onClick={() => void actOnTrack('remove')}>
+                <button
+                  className="ad-btn ad-danger"
+                  type="button"
+                  onClick={() => void actOnTrack('remove')}
+                >
                   Remove
                 </button>
               </div>
