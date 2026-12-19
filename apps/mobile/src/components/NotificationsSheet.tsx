@@ -104,7 +104,10 @@ export function NotificationsHost() {
             list.data?.items.map((n) => {
               const name = personName(n.actor, t('user.someone'));
               const unreadItem = !n.readAt;
-              const text = t(TEXT[n.kind], { name, title: n.track?.title ?? '' });
+              const text = t(TEXT[n.kind], {
+                name,
+                title: n.track ? `${n.track.title} · ${n.track.artist}` : '',
+              });
               return (
                 <Pressable
                   key={n.id}

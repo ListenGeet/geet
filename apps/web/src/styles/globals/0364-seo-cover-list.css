@@ -1,0 +1,29 @@
+.seo-cover-list {
+  padding-left: 0;
+  list-style: none;
+}
+.seo-cover-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.seo-cover-list li > a {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+.seo-cover-list li > a:hover strong,
+.seo-cover-list li > a:hover span {
+  text-decoration: underline;
+}
+.seo-cover-list img {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: var(--radius-cover);
+  background: var(--surface);
+  object-fit: cover;
+}

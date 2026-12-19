@@ -1,10 +1,12 @@
 /**
  * Ask Geet. POST /api/ai/chat answers with Server-Sent Events in this order:
- *   `cards`  JSON array of { tracks?, play?, proposal? } built from server data
- *   `text`   JSON string chunks (about 48 characters each)
+ *   `cards`  JSON array of { tracks?, play?, proposal? } built from server data. Sent once, after
+ *            any tools have run and before the final text; omitted when there are no cards.
+ *   `text`   JSON string chunks, forwarded as the model produces them
  *   `done`   { remaining } messages left today
- * Today the server computes the whole answer first and then writes the stream, so chunks arrive
- * together; the parser is incremental anyway so a truly streaming server needs no app change.
+ *   `error`  { message } if the provider fails after the stream has started
+ * The server streams from the model (`stream: true`), so text arrives incrementally.
+ * Comment lines (`: ok`) may appear and are ignored by the parser.
  * Playlist writes only happen after the person confirms a proposal (POST /api/ai/confirm).
  */
 import { ApiError, GENERIC_MESSAGE, NETWORK_MESSAGE, type Api } from './client';

@@ -327,6 +327,15 @@ export default function FriendsPage() {
                       {f.displayName?.split(' ')[0] ?? f.username}
                     </span>
                     <span className="listening-song-title truncate">
+                      {f.listening?.coverUrl ? (
+                        <img
+                          src={f.listening.coverUrl}
+                          alt=""
+                          className="track-mini-cover"
+                          width={20}
+                          height={20}
+                        />
+                      ) : null}
                       {f.listening?.trackTitle} · {f.listening?.artist}
                     </span>
                   </button>
@@ -420,7 +429,16 @@ export default function FriendsPage() {
                             {f.listening ? (
                               <span className="friend-status active">
                                 <Equalizer />
-                                Listening to {f.listening.trackTitle}
+                                {f.listening.coverUrl ? (
+                                  <img
+                                    src={f.listening.coverUrl}
+                                    alt=""
+                                    className="track-mini-cover"
+                                    width={20}
+                                    height={20}
+                                  />
+                                ) : null}
+                                Listening to {f.listening.trackTitle} · {f.listening.artist}
                               </span>
                             ) : f.username ? (
                               <span className="friend-username">@{f.username}</span>

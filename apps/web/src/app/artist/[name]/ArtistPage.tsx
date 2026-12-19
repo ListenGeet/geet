@@ -110,10 +110,20 @@ export function ArtistPage({
           <header>
             <h2>Albums</h2>
           </header>
-          <ul className="seo-entity-list">
+          <ul className="seo-entity-list seo-cover-list">
             {data.albums.map((album) => (
               <li key={album.id}>
-                <Link href={albumPath(album.title, album.id)}>{album.title}</Link>
+                <Link href={albumPath(album.title, album.id)}>
+                  <Image
+                    src={cdnAsset(album.coverUrl ?? '/illustrations/cover-fallback.svg')}
+                    alt={`${album.title} cover`}
+                    width={48}
+                    height={48}
+                    unoptimized
+                  />
+                  <strong>{album.title}</strong>
+                </Link>
+                <span className="seo-entity-credit">{album.artist}</span>
               </li>
             ))}
           </ul>

@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { TrackRows } from '@/components/catalogue/CatalogueComponents';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { Track } from '@/components/player/types';
+import { cdnAsset } from '@/lib/cdn';
 import { artistPath, songPath } from '@/lib/seo-routes';
 import { artistStructuredData, trackArtistsStructuredData } from '@/lib/seo-structured-data';
 
@@ -102,18 +105,29 @@ export default async function AlbumPage({ params }: { params: Promise<{ slug: st
       <nav className="seo-breadcrumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link> / {album.title}
       </nav>
-      <h1>{album.title}</h1>
-      <p>
-        Album by{' '}
-        <Link href={artistPath({ id: album.artistId, name: album.artist })}>{album.artist}</Link>
-      </p>
-      <ol>
-        {album.tracks.map((track) => (
-          <li key={track.id}>
-            <Link href={songPath(track)}>{track.title}</Link>
-          </li>
-        ))}
-      </ol>
+      <header className="playlist-banner">
+        <div className="playlist-banner-art" aria-hidden="true">
+          <Image
+            src={cdnAsset(album.tracks[0]?.coverUrl ?? '/illustrations/cover-fallback.svg')}
+            alt=""
+            width={192}
+            height={192}
+            unoptimized
+            style={{ gridColumn: '1 / -1', gridRow: '1 / -1' }}
+          />
+        </div>
+        <div className="playlist-banner-copy">
+          <span>ALBUM</span>
+          <h1>{album.title}</h1>
+          <p>
+            Album by{' '}
+            <Link href={artistPath({ id: album.artistId, name: album.artist })}>
+              {album.artist}
+            </Link>
+          </p>
+        </div>
+      </header>
+      <TrackRows tracks={album.tracks} source={album.title} />
     </main>
   );
 }

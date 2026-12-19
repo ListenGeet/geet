@@ -69,7 +69,8 @@ export function conversationPreview(
   labels: { jamInvite: string; deleted: string; song: string },
 ): string {
   if (!last) return '';
-  if (last.kind === 'track') return `♪ ${last.trackTitle ?? labels.song}`;
+  if (last.kind === 'track')
+    return `♪ ${last.trackTitle ?? labels.song}${last.trackArtist ? ` · ${last.trackArtist}` : ''}`;
   if (last.kind === 'jam') return labels.jamInvite;
   return last.body ?? labels.deleted;
 }

@@ -75,6 +75,7 @@ export default function AssistantScreen() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState('');
   const [remaining, setRemaining] = useState<number | null>(null);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
@@ -82,6 +83,7 @@ export default function AssistantScreen() {
   const [notice, setNotice] = useState('');
   const bottom = useRef<HTMLDivElement>(null);
   const requestId = useRef(0);
+  const controllerRef = useRef<AbortController | null>(null);
   const historyKey = me ? `${HISTORY_KEY}:${me.id}` : null;
 
   useEffect(() => {
@@ -108,7 +110,8 @@ export default function AssistantScreen() {
     }
   }, [historyKey, status]);
   useEffect(() => {
-    if (status === 'ready' && historyKey) {
+    // While an answer streams in, only the final version is saved.
+    if (status === 'ready' && historyKey && !busy) {
       try {
         localStorage.setItem(historyKey, JSON.stringify(messages.slice(-20)));
       } catch {
@@ -116,10 +119,12 @@ export default function AssistantScreen() {
       }
     }
     bottom.current?.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      behavior:
+        busy || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       block: 'end',
     });
   }, [busy, historyKey, messages, status]);
+  useEffect(() => () => controllerRef.current?.abort(), []);
 
   const send = useCallback(
     async (text: string, history: Message[] = messages) => {
@@ -132,17 +137,23 @@ export default function AssistantScreen() {
       setNotice('');
       setBusy(true);
       const thisRequest = ++requestId.current;
+      controllerRef.current?.abort();
+      const controller = new AbortController();
+      controllerRef.current = controller;
+      setStreaming(false);
       try {
         const token = await getToken();
         const response = await fetch(`${apiBase()}/api/ai/chat`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            Accept: 'text/event-stream',
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
           body: JSON.stringify({
             messages: next.map(({ role, content: message }) => ({ role, content: message })),
           }),
+          signal: controller.signal,
         });
         if (!response.ok) {
           const result = (await response.json().catch(() => null)) as {
@@ -156,34 +167,62 @@ export default function AssistantScreen() {
         let buffer = '';
         let answer = '';
         let cards: Card[] = [];
+        // Shows the answer so far; the first call replaces the "looking" indicator.
+        const render = () => {
+          if (thisRequest !== requestId.current) return;
+          setStreaming(true);
+          setMessages([...next, { role: 'assistant' as const, content: answer, cards }].slice(-20));
+        };
+        const handle = (frame: string) => {
+          const event = /^event: (.+)$/m.exec(frame)?.[1];
+          const data = /^data: (.+)$/m.exec(frame)?.[1];
+          if (!event || data === undefined) return;
+          let value: unknown;
+          try {
+            value = JSON.parse(data);
+          } catch {
+            return;
+          }
+          if (event === 'text' && typeof value === 'string') {
+            answer += value;
+            render();
+          } else if (event === 'cards' && Array.isArray(value)) {
+            cards = value as Card[];
+            render();
+          } else if (event === 'done') {
+            setRemaining((value as { remaining: number }).remaining);
+          } else if (event === 'error') {
+            throw new Error(
+              (value as { message?: string })?.message ??
+                'Ask Geet is busy. Try again in a minute.',
+            );
+          }
+        };
         while (true) {
           const { value, done } = await reader.read();
           if (done) break;
-          buffer += decoder.decode(value, { stream: true });
+          buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
           let split = buffer.indexOf('\n\n');
           while (split >= 0) {
             const frame = buffer.slice(0, split);
             buffer = buffer.slice(split + 2);
-            const event = /^event: (.+)$/m.exec(frame)?.[1];
-            const data = /^data: (.+)$/m.exec(frame)?.[1];
-            if (event && data) {
-              const value = JSON.parse(data) as unknown;
-              if (event === 'text') answer += value as string;
-              if (event === 'cards') cards = value as Card[];
-              if (event === 'done') setRemaining((value as { remaining: number }).remaining);
-            }
+            handle(frame);
             split = buffer.indexOf('\n\n');
           }
         }
-        if (thisRequest === requestId.current)
-          setMessages([...next, { role: 'assistant' as const, content: answer, cards }].slice(-20));
+        // A provider that answers with nothing still leaves a (empty) reply, as before.
+        if (!answer && !cards.length) render();
       } catch (cause) {
+        if ((cause as { name?: string })?.name === 'AbortError') return;
         if (thisRequest === requestId.current)
           setError(
             cause instanceof Error ? cause.message : 'Ask Geet is busy. Try again in a minute.',
           );
       } finally {
-        if (thisRequest === requestId.current) setBusy(false);
+        if (thisRequest === requestId.current) {
+          setBusy(false);
+          setStreaming(false);
+        }
       }
     },
     [busy, getToken, messages, remaining],
@@ -249,11 +288,13 @@ export default function AssistantScreen() {
 
   function newChat() {
     requestId.current++;
+    controllerRef.current?.abort();
     setMessages([]);
     setInput('');
     setError('');
     setNotice('');
     setBusy(false);
+    setStreaming(false);
     if (historyKey)
       try {
         localStorage.removeItem(historyKey);
@@ -305,6 +346,7 @@ export default function AssistantScreen() {
         className="assistant-conversation"
         aria-label="Conversation with Ask Geet"
         aria-live="polite"
+        aria-busy={busy}
       >
         {messages.length === 0 ? (
           <div className="assistant-starters">
@@ -415,6 +457,16 @@ export default function AssistantScreen() {
                         ) : null}
                         {card.proposal ? (
                           <div className="assistant-proposal">
+                            <Image
+                              src={cdnAsset(
+                                card.proposal.tracks[0]?.coverUrl ??
+                                  '/illustrations/cover-fallback.svg',
+                              )}
+                              alt=""
+                              width={48}
+                              height={48}
+                              unoptimized
+                            />
                             <strong>
                               {card.proposal.action === 'create'
                                 ? card.proposal.name
@@ -438,7 +490,7 @@ export default function AssistantScreen() {
             </article>
           ))
         )}
-        {busy ? (
+        {busy && !streaming ? (
           <div className="assistant-thinking" role="status">
             <AskGlyph />
             <span className="assistant-bars" aria-hidden="true">

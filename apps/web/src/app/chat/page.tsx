@@ -161,7 +161,9 @@ export default function ChatListPage() {
             let preview = '';
             if (c.lastMessage) {
               if (c.lastMessage.kind === 'track') {
-                preview = `♪ ${c.lastMessage.trackTitle ?? 'Song'}`;
+                preview = `♪ ${c.lastMessage.trackTitle ?? 'Song'}${
+                  c.lastMessage.trackArtist ? ` · ${c.lastMessage.trackArtist}` : ''
+                }`;
               } else if (c.lastMessage.kind === 'jam') {
                 preview = 'Jam invite';
               } else {
@@ -193,6 +195,15 @@ export default function ChatListPage() {
                     <span className="conv-time">{formatTime(c.lastMessage?.createdAt)}</span>
                   </div>
                   <div className="conv-bottom">
+                    {c.lastMessage?.kind === 'track' && c.lastMessage.trackCoverUrl ? (
+                      <img
+                        src={c.lastMessage.trackCoverUrl}
+                        alt=""
+                        className="track-mini-cover"
+                        width={20}
+                        height={20}
+                      />
+                    ) : null}
                     <span className="conv-preview truncate">{preview || 'Say hello'}</span>
                     {c.unreadCount > 0 && <span className="badge-count">{c.unreadCount}</span>}
                   </div>

@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { OwnerPlaylistPage } from './OwnerPlaylistPage';
+import { TrackRows } from '@/components/catalogue/CatalogueComponents';
 import { JsonLd } from '@/components/seo/JsonLd';
 import type { Track } from '@/components/player/types';
+import { cdnAsset } from '@/lib/cdn';
 import { songPath } from '@/lib/seo-routes';
 import { trackArtistsStructuredData } from '@/lib/seo-structured-data';
 
@@ -79,6 +82,7 @@ export default async function PlaylistPage({
   const playlist = await getShared(id);
   if (!playlist) return <OwnerPlaylistPage />;
   const url = `https://listengeet.com/playlist/${encodeURIComponent(id)}`;
+  const ownerName = playlist.owner?.displayName || playlist.owner?.username || null;
   return (
     <main className="page playlist-page">
       {playlist.visibility === 'public' ? (
@@ -119,25 +123,31 @@ export default async function PlaylistPage({
         </ol>
       </nav>
       <header className="playlist-banner">
+        <div className="playlist-banner-art" aria-hidden="true">
+          {(playlist.tracks.length ? playlist.tracks.slice(0, 4) : [null]).map((track, index) => (
+            <Image
+              key={track?.id ?? `fallback-${index}`}
+              src={cdnAsset(track?.coverUrl ?? '/illustrations/cover-fallback.svg')}
+              alt=""
+              width={180}
+              height={180}
+              unoptimized
+            />
+          ))}
+        </div>
         <div className="playlist-banner-copy">
           <span>PLAYLIST</span>
           <h1>{playlist.name}</h1>
-          <p>{playlist.tracks.length} songs</p>
+          <p>
+            {ownerName ? `By ${ownerName} · ` : ''}
+            {playlist.tracks.length} songs
+          </p>
           <Link className="btn btn-secondary" href={`/playlist/${encodeURIComponent(id)}?edit=1`}>
             Edit playlist
           </Link>
         </div>
       </header>
-      <ol className="track-list">
-        {playlist.tracks.map((track) => (
-          <li className="track-row" key={track.id}>
-            <Link href={songPath(track)}>
-              <strong>{track.title}</strong>
-              <small>{track.artist}</small>
-            </Link>
-          </li>
-        ))}
-      </ol>
+      <TrackRows tracks={playlist.tracks} source={playlist.name} />
     </main>
   );
 }

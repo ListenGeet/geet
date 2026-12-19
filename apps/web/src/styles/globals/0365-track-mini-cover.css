@@ -1,0 +1,10 @@
+.track-mini-cover {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-inline-end: 6px;
+  border-radius: 4px;
+  background: var(--surface);
+  object-fit: cover;
+  vertical-align: middle;
+}

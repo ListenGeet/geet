@@ -65,6 +65,7 @@ export interface FriendListeningStatus {
   trackId: string;
   trackTitle: string;
   artist: string;
+  coverUrl?: string | null;
   listeningSince: string;
 }
 
@@ -113,6 +114,8 @@ export interface ConversationItem {
     kind: 'text' | 'track' | 'jam';
     body: string | null;
     trackTitle?: string | null;
+    trackArtist?: string | null;
+    trackCoverUrl?: string | null;
     senderId: string;
     createdAt: string;
   } | null;

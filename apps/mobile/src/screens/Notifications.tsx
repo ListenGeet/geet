@@ -97,7 +97,10 @@ export function NotificationsScreen() {
         ) : list.data?.items.length ? (
           list.data.items.map((item) => {
             const name = personName(item.actor, t('user.someone'));
-            const message = t(TEXT[item.kind], { name, title: item.track?.title ?? '' });
+            const message = t(TEXT[item.kind], {
+              name,
+              title: item.track ? `${item.track.title} · ${item.track.artist}` : '',
+            });
             const actionable =
               (item.kind === 'suggestion' && !!item.track) ||
               (item.kind === 'jam_invite' && !!item.referenceId) ||

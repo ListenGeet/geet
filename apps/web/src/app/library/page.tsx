@@ -343,8 +343,20 @@ export default function LibraryPage() {
               {visiblePlaylists.map((list) => (
                 <Link className="track-row" href={`/playlist/${list.id}`} key={list.id}>
                   <span className="track-row-main">
-                    <strong>{list.name}</strong>
-                    <small>{list.playlist_tracks?.length ?? 0} songs</small>
+                    <Image
+                      src={cdnAsset(
+                        list.playlist_tracks?.find((row) => row.tracks?.coverUrl)?.tracks
+                          ?.coverUrl ?? '/illustrations/cover-fallback.svg',
+                      )}
+                      alt=""
+                      width={48}
+                      height={48}
+                      unoptimized
+                    />
+                    <span>
+                      <strong>{list.name}</strong>
+                      <small>{list.playlist_tracks?.length ?? 0} songs</small>
+                    </span>
                   </span>
                   <span aria-hidden="true">›</span>
                 </Link>

@@ -189,7 +189,8 @@ export function NotificationsSheet({
                     {item.kind === 'suggestion' && (
                       <p>
                         <strong>{actorName}</strong> suggested{' '}
-                        <strong>{item.track?.title ?? 'a song'}</strong>.
+                        <strong>{item.track?.title ?? 'a song'}</strong>
+                        {item.track?.artist ? ` by ${item.track.artist}` : ''}.
                       </p>
                     )}
                     {item.kind === 'jam_invite' && (

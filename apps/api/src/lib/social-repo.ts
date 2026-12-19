@@ -101,6 +101,7 @@ export async function getFriends(profileId: string): Promise<FriendItem[]> {
           trackId: activeListening.trackId,
           trackTitle: track.title,
           artist: track.artist,
+          coverUrl: mediaUrl(coverKey(activeListening.trackId)),
           listeningSince: activeListening.listeningSince,
         };
       }
@@ -635,13 +636,13 @@ export async function getConversations(profileId: string): Promise<ConversationI
     }
   }
 
-  const trackTitlesMap = new Map<string, string>();
+  const trackInfoMap = new Map<string, { title: string; artist: string }>();
   if (trackIdsToFetch.size > 0) {
     const { data: tracks } = await db()
       .from('tracks')
-      .select('id, title')
+      .select('id, title, artist')
       .in('id', Array.from(trackIdsToFetch));
-    for (const t of tracks ?? []) trackTitlesMap.set(t.id, t.title);
+    for (const t of tracks ?? []) trackInfoMap.set(t.id, { title: t.title, artist: t.artist });
   }
 
   return convs.map((c) => {
@@ -662,7 +663,13 @@ export async function getConversations(profileId: string): Promise<ConversationI
             id: lastMsg.id,
             kind: lastMsg.kind as 'text' | 'track' | 'jam',
             body: lastMsg.deleted_at ? 'Message deleted' : lastMsg.body,
-            trackTitle: lastMsg.track_id ? (trackTitlesMap.get(lastMsg.track_id) ?? null) : null,
+            trackTitle: lastMsg.track_id
+              ? (trackInfoMap.get(lastMsg.track_id)?.title ?? null)
+              : null,
+            trackArtist: lastMsg.track_id
+              ? (trackInfoMap.get(lastMsg.track_id)?.artist ?? null)
+              : null,
+            trackCoverUrl: lastMsg.track_id ? mediaUrl(coverKey(lastMsg.track_id)) : null,
             senderId: lastMsg.sender_id,
             createdAt: lastMsg.created_at,
           }

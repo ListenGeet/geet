@@ -305,9 +305,16 @@ type ProviderMessage = {
   name?: string;
 };
 
+export type AiCard = { tracks?: Track[]; proposal?: unknown; play?: Track[] };
+export type AiEvent = { type: 'cards'; cards: AiCard[] } | { type: 'text'; text: string };
+
+/** Time allowed for the provider to start answering (headers), then for the whole exchange. */
+const CONNECT_TIMEOUT_MS = 8000;
+const TOTAL_TIMEOUT_MS = 40000;
+
 async function completion(
   messages: ProviderMessage[],
-  stream: boolean,
+  toolChoice: 'auto' | 'none',
   model: string,
   signal: AbortSignal,
 ) {
@@ -315,42 +322,49 @@ async function completion(
     /\/$/,
     '',
   );
-  const response = await fetch(`${base}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${process.env.AI_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model,
-      messages,
-      tools,
-      tool_choice: stream ? 'none' : 'auto',
-      stream,
-    }),
-    signal,
-    cache: 'no-store',
-  });
-  if (!response.ok)
-    throw Object.assign(new Error(`AI provider status ${response.status}`), {
-      status: response.status,
+  // The connect timer only guards the wait for response headers; once the stream is open the
+  // overall `signal` is what limits it.
+  const controller = new AbortController();
+  const forward = () => controller.abort(signal.reason);
+  if (signal.aborted) forward();
+  else signal.addEventListener('abort', forward, { once: true });
+  const connectTimer = setTimeout(
+    () => controller.abort(new DOMException('Timed out', 'TimeoutError')),
+    CONNECT_TIMEOUT_MS,
+  );
+  try {
+    const response = await fetch(`${base}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.AI_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ model, messages, tools, tool_choice: toolChoice, stream: true }),
+      signal: controller.signal,
+      cache: 'no-store',
     });
-  return response;
+    if (!response.ok)
+      throw Object.assign(new Error(`AI provider status ${response.status}`), {
+        status: response.status,
+      });
+    return response;
+  } finally {
+    clearTimeout(connectTimer);
+  }
 }
 
 async function completionWithFallback(
   messages: ProviderMessage[],
   model: string,
   fallback: string | undefined,
+  signal: AbortSignal,
 ) {
   try {
-    return {
-      response: await completion(messages, false, model, AbortSignal.timeout(8000)),
-      model,
-    };
+    return { response: await completion(messages, 'auto', model, signal), model };
   } catch (error) {
     const status = (error as { status?: number }).status;
     if (
+      signal.aborted ||
       !fallback ||
       fallback === model ||
       (status !== 400 &&
@@ -359,32 +373,144 @@ async function completionWithFallback(
         (error as Error).name !== 'TimeoutError')
     )
       throw error;
-    return {
-      response: await completion(messages, false, fallback, AbortSignal.timeout(8000)),
-      model: fallback,
-    };
+    return { response: await completion(messages, 'auto', fallback, signal), model: fallback };
   }
 }
 
-/** Yields text deltas from an OpenAI-style SSE response. */
-async function* textDeltas(response: Response) {
+type ProviderChunk = {
+  choices?: {
+    delta?: {
+      content?: string | null;
+      tool_calls?: {
+        index?: number;
+        id?: string;
+        function?: { name?: string; arguments?: string };
+      }[];
+    };
+  }[];
+};
+
+/**
+ * Yields parsed chunks from an OpenAI-style SSE response. A provider that ignores `stream: true`
+ * and answers with one JSON body is turned into a single chunk, so callers handle both.
+ */
+async function* providerChunks(response: Response): AsyncGenerator<ProviderChunk> {
+  if (!(response.headers.get('content-type') ?? '').includes('text/event-stream')) {
+    const body = (await response.json()) as {
+      choices?: { message?: { content?: string | null; tool_calls?: ToolCall[] } }[];
+    };
+    const message = body.choices?.[0]?.message;
+    yield {
+      choices: [
+        {
+          delta: {
+            content: message?.content,
+            tool_calls: message?.tool_calls?.map((call, index) => ({ index, ...call })),
+          },
+        },
+      ],
+    };
+    return;
+  }
   const decoder = new TextDecoder();
   let buffer = '';
+  const parse = (line: string): ProviderChunk | null => {
+    const data = line.startsWith('data:') ? line.slice(5).trim() : '';
+    if (!data || data === '[DONE]') return null;
+    try {
+      return JSON.parse(data) as ProviderChunk;
+    } catch {
+      return null;
+    }
+  };
   for await (const chunk of response.body as unknown as AsyncIterable<Uint8Array>) {
     buffer += decoder.decode(chunk, { stream: true });
     const lines = buffer.split('\n');
     buffer = lines.pop() ?? '';
     for (const line of lines) {
-      const data = line.startsWith('data:') ? line.slice(5).trim() : '';
-      if (!data || data === '[DONE]') continue;
-      const delta = (JSON.parse(data) as { choices?: { delta?: { content?: string } }[] })
-        .choices?.[0]?.delta?.content;
-      if (delta) yield delta;
+      const parsed = parse(line.trim());
+      if (parsed) yield parsed;
     }
+  }
+  const tail = parse((buffer + decoder.decode()).trim());
+  if (tail) yield tail;
+}
+
+/**
+ * Streams the first provider response (text is forwarded as it arrives; tool-call fragments are
+ * assembled), runs any tools, then streams the final answer.
+ */
+async function* respond(
+  first: Response,
+  context: ProviderMessage[],
+  model: string,
+  profileId: string,
+  signal: AbortSignal,
+): AsyncGenerator<AiEvent> {
+  const assembled = new Map<number, ToolCall>();
+  let spoke = false;
+  for await (const chunk of providerChunks(first)) {
+    const delta = chunk.choices?.[0]?.delta;
+    if (delta?.content) {
+      spoke = true;
+      yield { type: 'text', text: delta.content };
+    }
+    for (const part of delta?.tool_calls ?? []) {
+      const index = part.index ?? 0;
+      const call = assembled.get(index) ?? {
+        id: '',
+        type: 'function' as const,
+        function: { name: '', arguments: '' },
+      };
+      if (part.id) call.id = part.id;
+      if (part.function?.name) call.function.name ||= part.function.name;
+      if (part.function?.arguments) call.function.arguments += part.function.arguments;
+      assembled.set(index, call);
+    }
+  }
+  const calls = [...assembled.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([index, call]) => ({ ...call, id: call.id || `call_${index}` }));
+  if (!calls.length) return;
+
+  const cards: AiCard[] = [];
+  for (const call of calls.slice(0, 4)) {
+    let args: Record<string, unknown> = {};
+    try {
+      args = JSON.parse(call.function.arguments || '{}') as Record<string, unknown>;
+    } catch {
+      /* invalid model arguments are ignored */
+    }
+    const result = await runTool(call.function.name, args, profileId);
+    if ('tracks' in result && Array.isArray(result.tracks) && result.tracks.length)
+      cards.push({ tracks: result.tracks });
+    if ('proposal' in result) cards.push({ proposal: result.proposal });
+    if ('play' in result && Array.isArray(result.play) && result.play.length)
+      cards.push({ play: result.play });
+    context.push({ role: 'assistant', tool_calls: [call] });
+    context.push({
+      role: 'tool',
+      tool_call_id: call.id,
+      name: call.function.name,
+      content: JSON.stringify(result),
+    });
+  }
+  if (cards.length) yield { type: 'cards', cards };
+
+  const final = await completion(context, 'none', model, signal);
+  // If the model spoke before calling tools, keep that text and start the answer on a new line.
+  if (spoke) yield { type: 'text', text: '\n\n' };
+  for await (const chunk of providerChunks(final)) {
+    const text = chunk.choices?.[0]?.delta?.content;
+    if (text) yield { type: 'text', text };
   }
 }
 
-export async function askGeet(profileId: string, messages: ChatMessage[]) {
+export async function askGeet(
+  profileId: string,
+  messages: ChatMessage[],
+  options: { signal?: AbortSignal } = {},
+) {
   if (!process.env.AI_API_KEY || !process.env.AI_MODEL)
     throw Object.assign(new Error('AI configuration is incomplete'), { code: 'unavailable' });
   const daily = Math.max(1, Math.min(1000, Number(process.env.AI_DAILY_LIMIT || 30)));
@@ -406,49 +532,20 @@ export async function askGeet(profileId: string, messages: ChatMessage[]) {
     .slice(-20)
     .map((m) => ({ role: m.role, content: m.content.slice(0, 500) }));
   const context: ProviderMessage[] = [{ role: 'system', content: SYSTEM }, ...safeMessages];
-  let model = process.env.AI_MODEL;
-  const fallback = process.env.AI_MODEL_FALLBACK;
-  const firstCompletion = await completionWithFallback(context, model, fallback);
-  model = firstCompletion.model;
-  const response = firstCompletion.response;
-  const first = (await response.json()) as {
-    choices?: { message?: { content?: string | null; tool_calls?: ToolCall[] } }[];
-  };
-  const message = first.choices?.[0]?.message;
-  const cards: { tracks?: Track[]; proposal?: unknown; play?: Track[] }[] = [];
-  if (message?.tool_calls?.length) {
-    for (const call of message.tool_calls.slice(0, 4)) {
-      let args: Record<string, unknown> = {};
-      try {
-        args = JSON.parse(call.function.arguments) as Record<string, unknown>;
-      } catch {
-        /* invalid model arguments are ignored */
-      }
-      const result = await runTool(call.function.name, args, profileId);
-      if ('tracks' in result && Array.isArray(result.tracks) && result.tracks.length)
-        cards.push({ tracks: result.tracks });
-      if ('proposal' in result) cards.push({ proposal: result.proposal });
-      if ('play' in result && Array.isArray(result.play) && result.play.length)
-        cards.push({ play: result.play });
-      context.push({ role: 'assistant', tool_calls: [call] });
-      context.push({
-        role: 'tool',
-        tool_call_id: call.id,
-        name: call.function.name,
-        content: JSON.stringify(result),
-      });
-    }
-    // The timeout covers the whole stream, so it is longer than for the tool call.
-    const final = await completion(context, true, model, AbortSignal.timeout(30000));
-    return {
-      text: textDeltas(final),
-      cards,
-      remaining: Math.max(0, daily - Number(data?.ai_count ?? 0) - 1),
-    };
-  }
+  const signal = AbortSignal.any([
+    AbortSignal.timeout(TOTAL_TIMEOUT_MS),
+    ...(options.signal ? [options.signal] : []),
+  ]);
+  // Opened here, before the caller starts its own response, so provider failures and fallback
+  // still surface as a normal JSON error rather than a broken event stream.
+  const opened = await completionWithFallback(
+    context,
+    process.env.AI_MODEL,
+    process.env.AI_MODEL_FALLBACK,
+    signal,
+  );
   return {
-    text: message?.content ? [message.content] : [],
-    cards,
+    events: respond(opened.response, context, opened.model, profileId, signal),
     remaining: Math.max(0, daily - Number(data?.ai_count ?? 0) - 1),
   };
 }

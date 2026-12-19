@@ -38,9 +38,13 @@ export const POST = withUser(async (request, { profile }) => {
     return fail(request, 'invalid', 'Ask a question in 500 characters or fewer.');
 
   try {
+    // Stops the provider call if the person leaves or the stream is cancelled.
+    const abort = new AbortController();
+    request.signal.addEventListener('abort', () => abort.abort(), { once: true });
     const result = await askGeet(
       profile.id,
       messages as { role: 'user' | 'assistant'; content: string }[],
+      { signal: abort.signal },
     );
     const encoder = new TextEncoder();
     const stream = new ReadableStream<Uint8Array>({
@@ -48,21 +52,36 @@ export const POST = withUser(async (request, { profile }) => {
         const send = (event: string, data: unknown) =>
           controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
         try {
-          send('cards', result.cards);
-          for await (const text of result.text) send('text', text);
+          // A comment line flushes the headers through proxies before the first token.
+          controller.enqueue(encoder.encode(': ok\n\n'));
+          for await (const event of result.events) {
+            if (event.type === 'cards') send('cards', event.cards);
+            else send('text', event.text);
+          }
           send('done', { remaining: result.remaining });
-          controller.close();
         } catch (error) {
-          controller.error(error);
+          if (!abort.signal.aborted) {
+            console.error('Ask Geet stream failed', error);
+            send('error', { message: 'Ask Geet is busy. Try again in a minute.' });
+          }
         }
+        try {
+          controller.close();
+        } catch {
+          /* already closed by a cancelled client */
+        }
+      },
+      cancel() {
+        abort.abort();
       },
     });
     return new Response(stream, {
       headers: {
         ...corsFor(request),
-        'Cache-Control': 'no-store',
+        'Cache-Control': 'no-store, no-transform',
         'Content-Type': 'text/event-stream; charset=utf-8',
         Connection: 'keep-alive',
+        'X-Accel-Buffering': 'no',
       },
     });
   } catch (error) {

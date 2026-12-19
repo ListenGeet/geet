@@ -519,6 +519,12 @@ function RightPanel({
           <h2>Queue</h2>
           {player.track ? (
             <p>
+              <img
+                src={cdnAsset(player.track.coverUrl ?? '/illustrations/cover-fallback.svg')}
+                alt=""
+                width={48}
+                height={48}
+              />
               {player.track.title}
               <br />
               <span>{player.track.artist}</span>
