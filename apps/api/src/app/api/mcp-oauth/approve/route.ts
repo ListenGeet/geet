@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { db } from '@/lib/db';
 import { withUser } from '@/lib/route';
 import { MCP_SCOPES, type McpScope } from '@geet/shared';
-import { audit, sha256 } from '@/lib/mcp-oauth';
+import { audit, mcpPreflight, sha256 } from '@/lib/mcp-oauth';
 
 export const dynamic = 'force-dynamic';
 
@@ -79,6 +79,10 @@ export const POST = withUser(async (request, { profile }) => {
       scope: scopes,
       expires_at: new Date(Date.now() + 60 * 1000).toISOString(),
     });
+
+  export function OPTIONS(request: Request) {
+    return mcpPreflight(request);
+  }
   if (codeInsert.error) return Response.json({ error: 'server_error' }, { status: 500 });
   await db()
     .from('mcp_auth_requests')

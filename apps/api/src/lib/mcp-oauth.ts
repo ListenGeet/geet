@@ -28,7 +28,15 @@ export function mcpCors(request: Request): Record<string, string> {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Headers': 'Authorization,Content-Type',
     'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+    Vary: 'Origin',
   };
+}
+
+export function mcpPreflight(request: Request): Response {
+  const headers = mcpCors(request);
+  return Object.keys(headers).length
+    ? new Response(null, { status: 204, headers })
+    : new Response(null, { status: 403 });
 }
 
 export function oauthError(error: string, description?: string, status = 400): Response {

@@ -1,5 +1,6 @@
 import { db } from '@/lib/db';
 import { withUser } from '@/lib/route';
+import { mcpPreflight } from '@/lib/mcp-oauth';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,4 +28,8 @@ export const GET = withUser(async (request) => {
     expiresAt: data.expires_at,
     clientCreatedAt: client.data.created_at,
   });
+
+  export function OPTIONS(request: Request) {
+    return mcpPreflight(request);
+  }
 });

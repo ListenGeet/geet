@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { db } from '@/lib/db';
 import {
   mcpCors,
+  mcpPreflight,
   oauthError,
   parseScopes,
   redirectUriAllowed,
@@ -71,8 +72,5 @@ export async function POST(request: Request) {
 }
 
 export function OPTIONS(request: Request) {
-  const cors = mcpCors(request);
-  return Object.keys(cors).length
-    ? new Response(null, { status: 204, headers: cors })
-    : new Response(null, { status: 403 });
+  return mcpPreflight(request);
 }

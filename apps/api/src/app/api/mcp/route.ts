@@ -2,6 +2,7 @@ import { MCP_DEFAULT_SCOPES } from '@geet/shared';
 import {
   mcpPublicUrl,
   mcpCors,
+  mcpPreflight,
   resolveBearerToken,
   audit,
   hasScope,
@@ -55,10 +56,7 @@ export function GET(request: Request) {
 }
 
 export function OPTIONS(request: Request) {
-  const cors = mcpCors(request);
-  return Object.keys(cors).length
-    ? new Response(null, { status: 204, headers: cors })
-    : new Response(null, { status: 403 });
+  return mcpPreflight(request);
 }
 
 export async function POST(request: Request) {

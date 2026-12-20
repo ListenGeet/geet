@@ -42,6 +42,7 @@ type Guard = 'admin' | 'user' | 'secret' | 'webhook' | 'optional-auth' | 'public
 
 function classify(path: string, source: string): Guard {
   if (/admin:\s*true/.test(source)) return 'admin';
+  if (/resolveBearerToken\(/.test(source)) return 'user';
   if (/withUser\(/.test(source)) return 'user';
   if (/secretMatches\(|cronDenied\(|cronAuthorized\(/.test(source)) return 'secret';
   if (/svix|Webhook\(/.test(source) || path.includes('/webhooks/')) return 'webhook';
@@ -300,7 +301,13 @@ describe('unsafe surface', () => {
       for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
         if (typeof mod[method] !== 'function') continue;
         // Public writes are allowed only where the product needs them. This list must stay short.
-        expect(['/api/reports', '/api/email/unsubscribe']).toContain(route.route);
+        expect([
+          '/api/reports',
+          '/api/email/unsubscribe',
+          '/api/mcp-oauth/register',
+          '/api/mcp-oauth/token',
+          '/api/mcp-oauth/revoke',
+        ]).toContain(route.route);
       }
     }
   });

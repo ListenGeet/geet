@@ -1,4 +1,4 @@
-import { mcpPublicUrl } from '@/lib/mcp-oauth';
+import { mcpPublicUrl, mcpPreflight } from '@/lib/mcp-oauth';
 import { MCP_SCOPES } from '@geet/shared';
 
 export const dynamic = 'force-dynamic';
@@ -17,4 +17,8 @@ export function GET() {
     token_endpoint_auth_methods_supported: ['none', 'client_secret_post'],
     scopes_supported: MCP_SCOPES,
   });
+}
+
+export function OPTIONS(request: Request) {
+  return mcpPreflight(request);
 }

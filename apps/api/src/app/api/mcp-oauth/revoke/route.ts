@@ -1,5 +1,5 @@
 import { db } from '@/lib/db';
-import { mcpCors, sha256, audit, oauthError } from '@/lib/mcp-oauth';
+import { mcpCors, mcpPreflight, sha256, audit, oauthError } from '@/lib/mcp-oauth';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,8 +33,5 @@ export async function POST(request: Request) {
 }
 
 export function OPTIONS(request: Request) {
-  const cors = mcpCors(request);
-  return Object.keys(cors).length
-    ? new Response(null, { status: 204, headers: cors })
-    : new Response(null, { status: 403 });
+  return mcpPreflight(request);
 }

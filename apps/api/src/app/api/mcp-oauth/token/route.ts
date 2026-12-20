@@ -2,6 +2,7 @@ import { db } from '@/lib/db';
 import {
   constantEqual,
   mcpCors,
+  mcpPreflight,
   oauthError,
   pkceS256,
   randomToken,
@@ -201,8 +202,5 @@ async function issueTokens(
 }
 
 export function OPTIONS(request: Request) {
-  const cors = mcpCors(request);
-  return Object.keys(cors).length
-    ? new Response(null, { status: 204, headers: cors })
-    : new Response(null, { status: 403 });
+  return mcpPreflight(request);
 }

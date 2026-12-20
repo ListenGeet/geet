@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import {
   mcpConsentUrl,
   mcpPublicUrl,
+  mcpPreflight,
   oauthError,
   parseScopes,
   redirectUriAllowed,
@@ -54,6 +55,10 @@ export async function GET(request: Request) {
   const consent = new URL(mcpConsentUrl());
   consent.searchParams.set('request', requestId);
   return Response.redirect(consent.toString(), 302);
+}
+
+export function OPTIONS(request: Request) {
+  return mcpPreflight(request);
 }
 
 function plainError(message: string): Response {
