@@ -23,7 +23,7 @@ describe('storage keys', () => {
     vi.resetModules();
     const storage = await import('./storage');
     expect(storage.ANDROID_DOWNLOAD_URL).toBe(
-      'https://github.com/listengeet/geet/releases/download/android-latest/geet.apk',
+      'https://github.com/listengeet/geet/releases/download/android-stable/geet.apk',
     );
     vi.unstubAllEnvs();
     vi.resetModules();

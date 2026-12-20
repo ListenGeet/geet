@@ -25,7 +25,7 @@ type ReleaseDetails = {
 async function getReleaseDetails(): Promise<ReleaseDetails> {
   try {
     const releaseResponse = await fetch(
-      'https://api.github.com/repos/listengeet/geet/releases/tags/android-latest',
+      'https://api.github.com/repos/listengeet/geet/releases/tags/android-stable',
       {
         headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Geet-Web' },
         next: { revalidate: 3600 },

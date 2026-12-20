@@ -56,7 +56,7 @@ a debug certificate fingerprint or commit signing credentials.
 ## Native APK releases
 
 Use `.github/workflows/mobile-apk.yml` manually for native changes. It builds the `release` profile
-with EAS and replaces the APK and checksum on the stable `android-latest` GitHub Release:
+with EAS and replaces the APK and checksum on the stable `android-stable` GitHub Release:
 
 <https://listengeet.com/geet.apk>
 
@@ -83,5 +83,5 @@ changes. EAS manages Android `versionCode` remotely.
 
 The website's `/download` page shows the current app version, APK size, publication date, and
 SHA-256 when GitHub's release API is available. The `/geet.apk` route redirects to the stable APK.
-Every native build updates the same `android-latest` release and keeps its title as "ListenGeet for
+Every native build updates the same `android-stable` release and keeps its title as "ListenGeet for
 Android".

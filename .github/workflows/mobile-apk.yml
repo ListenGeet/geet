@@ -63,11 +63,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           APP_VERSION: ${{ steps.version.outputs.value }}
         run: |
-          if ! gh release view android-latest >/dev/null 2>&1; then
-            gh release create android-latest --title "Geet for Android" --notes "Version: $APP_VERSION" --target "$GITHUB_SHA"
+          if ! gh release view android-stable >/dev/null 2>&1; then
+            gh release create android-stable --title "Geet for Android" --notes "Version: $APP_VERSION" --target "$GITHUB_SHA"
           fi
-          gh release edit android-latest --title "Geet for Android" --notes "Version: $APP_VERSION"
+          gh release edit android-stable --title "Geet for Android" --notes "Version: $APP_VERSION"
       - name: Upload stable APK
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload android-latest geet.apk geet.apk.sha256 --clobber
+        run: gh release upload android-stable geet.apk geet.apk.sha256 --clobber
