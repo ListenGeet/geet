@@ -37,12 +37,16 @@ export const POST = withUser(async (request, { profile }) => {
       .eq('id', requestId);
     return Response.json({ redirectUrl: redirect.toString() });
   }
-  const chosen = Array.isArray(body.scopes)
+  const chosen: McpScope[] = Array.isArray(body.scopes)
     ? body.scopes.filter(
         (scope): scope is McpScope =>
           typeof scope === 'string' && (MCP_SCOPES as readonly string[]).includes(scope),
       )
-    : pending.data.scope.split(' ').filter(Boolean);
+    : pending.data.scope
+        .split(' ')
+        .filter((scope: string): scope is McpScope =>
+          (MCP_SCOPES as readonly string[]).includes(scope),
+        );
   const readScopes = chosen.filter((scope) => !scope.endsWith(':write'));
   const writeScopes = chosen.filter((scope) => scope === 'playlists:write');
   const scopes = [...new Set([...readScopes, ...writeScopes])];

@@ -323,9 +323,11 @@ export const mcpTools: McpTool[] = [
         .eq('owner_id', profileId)
         .maybeSingle();
       if (error || !data) throw new Error('Playlist not found.');
-      const rows = ((data.playlist_tracks ?? []) as { tracks: TrackRow | null }[])
-        .map((r) => r.tracks)
-        .filter((t): t is TrackRow => !!t);
+      const rows = (
+        (data.playlist_tracks ?? []) as unknown as {
+          tracks: TrackRow | TrackRow[] | null;
+        }[]
+      ).flatMap(({ tracks }) => (Array.isArray(tracks) ? tracks : tracks ? [tracks] : []));
       return trackContent({
         playlist: {
           id: data.id,
@@ -599,7 +601,7 @@ export const mcpTools: McpTool[] = [
         if (!artist) throw new Error('Artist not found.');
         const value = {
           id,
-          title: artist.artist?.name ?? 'Artist',
+          title: artist.name,
           text: JSON.stringify(artist),
           url: `https://listengeet.com/artist/${id.slice(7)}`,
           metadata: {},
@@ -614,7 +616,7 @@ export const mcpTools: McpTool[] = [
         if (!album) throw new Error('Album not found.');
         const value = {
           id,
-          title: album.album?.title ?? 'Album',
+          title: album.title,
           text: JSON.stringify(album),
           url: `https://listengeet.com/album/${id.slice(6)}`,
           metadata: {},

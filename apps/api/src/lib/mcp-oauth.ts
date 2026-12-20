@@ -81,8 +81,9 @@ export function redirectUriAllowed(value: string): boolean {
     }
   } catch {
     const match = /^([a-z][a-z0-9+.-]*):\/\/[^?#]+$/i.exec(value);
-    if (match) {
-      const scheme = match[1].toLowerCase();
+    const schemeValue = match?.[1];
+    if (schemeValue) {
+      const scheme = schemeValue.toLowerCase();
       return !['javascript', 'data', 'file'].includes(scheme);
     }
   }
@@ -149,15 +150,18 @@ export function audit(
   eventName: string,
   success: boolean,
 ) {
-  void db()
-    .from('mcp_audit_log')
-    .insert({
+  void Promise.resolve(
+    db().from('mcp_audit_log').insert({
       profile_id: profileId,
       client_id: clientId,
       event_name: eventName,
       success,
+    }),
+  )
+    .then(({ error }) => {
+      if (error) console.error('[mcp] audit record failed');
     })
-    .catch(() => undefined);
+    .catch(() => console.error('[mcp] audit record failed'));
 }
 
 export function clerkProfileContext(profile: UserContext['profile']): string {

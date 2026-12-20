@@ -157,9 +157,7 @@ export async function POST(request: Request) {
         return rpc(
           id,
           {
-            contents: [
-              { uri, text: JSON.stringify(value.structuredContent), mimeType: 'application/json' },
-            ],
+            contents: [{ uri, text: JSON.stringify(value), mimeType: 'application/json' }],
           },
           cors,
         );
