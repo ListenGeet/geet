@@ -24,7 +24,10 @@ export async function githubFetch(path: string, init: RequestInit = {}) {
   const token = githubToken();
   if (token) headers.set('Authorization', `Bearer ${token}`);
 
-  const response = await fetch(`https://api.github.com/repos/${allowedRepository}/${path}`, {
+  const baseUrl = path.startsWith('search/')
+    ? `https://api.github.com/${path}`
+    : `https://api.github.com/repos/${allowedRepository}/${path}`;
+  const response = await fetch(baseUrl, {
     ...init,
     headers,
     cache: 'no-store',
