@@ -205,11 +205,11 @@ async function runTool(name: string, args: Record<string, unknown>, profileId: s
     case 'search_github': {
       const query = typeof args.query === 'string' ? args.query.trim().slice(0, 200) : '';
       if (!query) return { results: [] };
-      const results = await searchGithub(query, boundedLimit(args.limit, 20));
+      const search = await searchGithub(query, boundedLimit(args.limit, 20));
       return {
         source: 'GitHub: listengeet/geet',
         limited: githubToken() === null,
-        results,
+        ...search,
       };
     }
     case 'get_github_file': {

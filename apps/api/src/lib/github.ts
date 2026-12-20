@@ -2,6 +2,12 @@ const allowedRepository = 'listengeet/geet';
 const cache = new Map<string, { at: number; value: unknown }>();
 const CACHE_MS = 10 * 60 * 1000;
 
+class GithubLookupError extends Error {
+  constructor(readonly status: number) {
+    super(`GitHub lookup failed (${status}).`);
+  }
+}
+
 function safePath(filePath: string) {
   const normalized = filePath.replace(/\\/g, '/').replace(/^\/+/, '');
   return !normalized
@@ -32,7 +38,7 @@ export async function githubFetch(path: string, init: RequestInit = {}) {
     headers,
     cache: 'no-store',
   });
-  if (!response.ok) throw new Error(`GitHub lookup failed (${response.status}).`);
+  if (!response.ok) throw new GithubLookupError(response.status);
   const value = await response.json();
   cache.set(key, { at: Date.now(), value });
   return value;
@@ -40,17 +46,37 @@ export async function githubFetch(path: string, init: RequestInit = {}) {
 
 export async function searchGithub(query: string, limit = 10) {
   const bounded = Math.max(1, Math.min(Math.floor(limit), 20));
-  const encoded = encodeURIComponent(query.slice(0, 200));
-  const result = (await githubFetch(
-    `search/issues?q=${encoded}+repo:${allowedRepository}&per_page=${bounded}`,
-  )) as {
-    items?: { title?: string; html_url?: string; body?: string }[];
-  };
-  return (result.items ?? []).map((item) => ({
-    title: item.title ?? '',
-    url: item.html_url ?? '',
-    excerpt: (item.body ?? '').slice(0, 1200),
-  }));
+  const terms = query
+    .normalize('NFKC')
+    .replace(/[^\p{L}\p{N}\s._-]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 200);
+  if (!terms) return { results: [], error: 'Use plain keywords for GitHub search.' };
+
+  const params = new URLSearchParams({
+    q: `${terms} repo:${allowedRepository}`,
+    per_page: String(bounded),
+  });
+  try {
+    const result = (await githubFetch(`search/issues?${params}`)) as {
+      items?: { title?: string; html_url?: string; body?: string }[];
+    };
+    return {
+      results: (result.items ?? []).map((item) => ({
+        title: item.title ?? '',
+        url: item.html_url ?? '',
+        excerpt: (item.body ?? '').slice(0, 1200),
+      })),
+    };
+  } catch (error) {
+    if (error instanceof GithubLookupError && error.status === 422)
+      return {
+        results: [],
+        error: 'GitHub could not process that search. Try simpler keywords.',
+      };
+    throw error;
+  }
 }
 
 export async function getGithubFile(filePath: string) {
