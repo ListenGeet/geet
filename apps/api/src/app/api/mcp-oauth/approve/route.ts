@@ -80,9 +80,6 @@ export const POST = withUser(async (request, { profile }) => {
       expires_at: new Date(Date.now() + 60 * 1000).toISOString(),
     });
 
-  export function OPTIONS(request: Request) {
-    return mcpPreflight(request);
-  }
   if (codeInsert.error) return Response.json({ error: 'server_error' }, { status: 500 });
   await db()
     .from('mcp_auth_requests')
@@ -93,3 +90,7 @@ export const POST = withUser(async (request, { profile }) => {
   audit(profile.id, pending.data.client_id, 'grant', true);
   return Response.json({ redirectUrl: redirect.toString() });
 });
+
+export function OPTIONS(request: Request) {
+  return mcpPreflight(request);
+}

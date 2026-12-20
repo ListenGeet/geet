@@ -28,8 +28,8 @@ export const GET = withUser(async (request) => {
     expiresAt: data.expires_at,
     clientCreatedAt: client.data.created_at,
   });
-
-  export function OPTIONS(request: Request) {
-    return mcpPreflight(request);
-  }
 });
+
+export function OPTIONS(request: Request) {
+  return mcpPreflight(request);
+}
