@@ -3,7 +3,7 @@ import { withUser } from '@/lib/route';
 
 export const dynamic = 'force-dynamic';
 
-export const GET = withUser(async (request, { profile }) => {
+export const GET = withUser(async (request) => {
   const id = new URL(request.url).searchParams.get('request');
   if (!id) return Response.json({ error: 'invalid_request' }, { status: 400 });
   const { data, error } = await db()

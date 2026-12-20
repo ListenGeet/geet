@@ -2,14 +2,7 @@ import { z } from 'zod';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { db } from '../db';
-import {
-  searchTrackRows,
-  toTrackDtos,
-  type TrackRow,
-  resolveArtist,
-  artistPage,
-  albumPage,
-} from '../catalogue';
+import { searchTrackRows, toTrackDtos, type TrackRow, artistPage, albumPage } from '../catalogue';
 import type { McpScope } from '@geet/shared';
 
 export interface McpTool {
@@ -25,9 +18,6 @@ export interface McpTool {
 
 const resultLimit = (value: unknown, fallback = 20) =>
   typeof value === 'number' ? Math.min(Math.max(Math.trunc(value), 1), 50) : fallback;
-
-const trackText = (track: Record<string, any>) =>
-  `${track.title} — ${track.artist} (${track.id}) https://listengeet.com/song/${track.publicId ?? track.id}`;
 
 function trackContent(value: unknown) {
   const text = typeof value === 'string' ? value : JSON.stringify(value);

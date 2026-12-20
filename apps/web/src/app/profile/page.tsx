@@ -108,8 +108,8 @@ export default function ProfilePage() {
     void loadBlocked();
     void api<{ grants: typeof mcpGrants; pats: typeof mcpPats }>('/api/mcp/connected')
       .then((result) => {
-        setMcpGrants(result.grants);
-        setMcpPats(result.pats);
+        setMcpGrants(result.grants ?? []);
+        setMcpPats(result.pats ?? []);
       })
       .catch(() => undefined);
 
@@ -681,8 +681,8 @@ export default function ProfilePage() {
               const connected = await api<{ grants: typeof mcpGrants; pats: typeof mcpPats }>(
                 '/api/mcp/connected',
               );
-              setMcpGrants(connected.grants);
-              setMcpPats(connected.pats);
+              setMcpGrants(connected.grants ?? []);
+              setMcpPats(connected.pats ?? []);
             } catch {
               setMessage('Could not create the token.');
             }
