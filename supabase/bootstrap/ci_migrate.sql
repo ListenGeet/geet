@@ -23,7 +23,7 @@ as $$
 begin
   if exists (select 1 from supabase_migrations.schema_migrations where version = p_version) then
     return;
-  end;
+  end if;
   execute p_sql;
   insert into supabase_migrations.schema_migrations(version, name, statements)
   values (p_version, p_name, array[p_sql]);
