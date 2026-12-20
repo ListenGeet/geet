@@ -150,11 +150,12 @@ export function trimHistory(messages: AiMessage[]): AiMessage[] {
   return messages.slice(-AI_HISTORY_MAX);
 }
 
-/** The API takes `{role, content}` only (<= 20 turns, <= 500 chars each, last one from the user). */
+/** The API takes `{role, content}` only. The 500-character cap applies only to the latest prompt. */
 export const toWireMessages = (messages: AiMessage[]) =>
-  trimHistory(messages).map(({ role, content }) => ({
+  trimHistory(messages).map(({ role, content }, index, list) => ({
     role,
-    content: content.slice(0, AI_INPUT_MAX),
+    content:
+      index === list.length - 1 && role === 'user' ? content.slice(0, AI_INPUT_MAX) : content,
   }));
 
 export const aiApi = (api: Api) => ({

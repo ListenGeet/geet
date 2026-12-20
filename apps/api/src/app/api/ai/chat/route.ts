@@ -3,6 +3,7 @@ import { corsFor, preflight } from '@/lib/cors';
 import { fail, readJson } from '@/lib/http';
 import { rateLimitHit } from '@/lib/repo';
 import { serverError, withUser } from '@/lib/route';
+import { aiHistoryLimits, trimAiHistory, validateLatestPrompt } from '@/lib/ai-history';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,28 +25,29 @@ export const POST = withUser(async (request, { profile }) => {
   if (
     !Array.isArray(messages) ||
     messages.length < 1 ||
-    messages.length > 20 ||
     messages.some(
       (message) =>
         !message ||
         typeof message !== 'object' ||
         !['user', 'assistant'].includes((message as { role?: string }).role ?? '') ||
-        typeof (message as { content?: unknown }).content !== 'string' ||
-        (message as { content: string }).content.length > 500,
-    ) ||
-    (messages[messages.length - 1] as { role?: string }).role !== 'user'
+        typeof (message as { content?: unknown }).content !== 'string',
+    )
   )
-    return fail(request, 'invalid', 'Ask a question in 500 characters or fewer.');
+    return fail(request, 'invalid', 'Send a valid conversation ending with a user question.');
+
+  const history = messages as { role: 'user' | 'assistant'; content: string }[];
+  const promptError = validateLatestPrompt(history);
+  if (promptError) return fail(request, 'invalid', promptError);
+
+  const limits = aiHistoryLimits();
+  const trimmedHistory = trimAiHistory(history, limits);
+  if (!trimmedHistory.length) return fail(request, 'invalid', 'Conversation too long to process.');
 
   try {
     // Stops the provider call if the person leaves or the stream is cancelled.
     const abort = new AbortController();
     request.signal.addEventListener('abort', () => abort.abort(), { once: true });
-    const result = await askGeet(
-      profile.id,
-      messages as { role: 'user' | 'assistant'; content: string }[],
-      { signal: abort.signal },
-    );
+    const result = await askGeet(profile.id, trimmedHistory, { signal: abort.signal });
     const encoder = new TextEncoder();
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {

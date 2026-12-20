@@ -28,6 +28,7 @@ jobs:
       - run: npm run check:public-env
       - run: npm run format:check
       - run: npm audit --audit-level=high
+      - run: npm run migrations:check
 
   workspace:
     name: ${{ matrix.workspace }}

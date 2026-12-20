@@ -38,7 +38,7 @@ const STARTER_KEYS = ['ask.starter1', 'ask.starter2', 'ask.starter3'] as const;
 /**
  * Ask Geet. Catalogue only: every song shown comes from the server's own cards, never
  * from model text. Playlist changes happen only after the person taps the proposal button
- * (POST /api/ai/confirm). History stays on this device (last 20 turns), per account.
+ * (POST /api/ai/confirm). History stays on this device (trimmed to 20 messages), per account.
  */
 export function AssistantScreen() {
   const { status, me, api, getToken } = useSession();

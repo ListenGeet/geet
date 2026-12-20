@@ -98,9 +98,18 @@ describe('history and errors', () => {
     expect(trimHistory(msgs(25))).toHaveLength(20);
     expect(trimHistory(msgs(25))[0]?.content).toBe('m5');
   });
-  it('sends role and content only, capped at 500 characters', () => {
-    const wire = toWireMessages([{ role: 'user', content: 'x'.repeat(600), cards: [{}] }]);
-    expect(wire).toEqual([{ role: 'user', content: 'x'.repeat(500) }]);
+  it('caps only the latest prompt, while preserving a long assistant answer', () => {
+    const wire = toWireMessages([
+      { role: 'assistant', content: 'x'.repeat(3000), cards: [{}] },
+      { role: 'user', content: 'ok', cards: [{}] },
+    ]);
+    expect(wire).toEqual([
+      { role: 'assistant', content: 'x'.repeat(3000) },
+      { role: 'user', content: 'ok' },
+    ]);
+    expect(toWireMessages([{ role: 'user', content: 'x'.repeat(600) }])[0]?.content).toHaveLength(
+      500,
+    );
   });
   it('classifies the server failures', () => {
     expect(

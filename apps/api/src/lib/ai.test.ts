@@ -108,6 +108,23 @@ describe('askGeet provider fallback', () => {
     expect(body).toMatchObject({ model: 'primary-model', stream: true, tool_choice: 'auto' });
   });
 
+  it('preserves a 3000-character assistant answer after a 2-character prompt', async () => {
+    mocks.fetch.mockResolvedValueOnce(
+      providerResponse(200, { choices: [{ message: { content: 'Still here.' } }] }),
+    );
+
+    const result = await askGeet('profile-id', [
+      { role: 'user', content: 'Before' },
+      { role: 'assistant', content: 'a'.repeat(3000) },
+      { role: 'user', content: 'ok' },
+    ]);
+    await collect(result.events);
+
+    const body = JSON.parse(mocks.fetch.mock.calls[0]![1].body as string);
+    expect(body.messages.at(-1)).toEqual({ role: 'user', content: 'ok' });
+    expect(body.messages.at(-2)).toEqual({ role: 'assistant', content: 'a'.repeat(3000) });
+  });
+
   it('assembles fragmented tool calls, runs them, then streams the final answer', async () => {
     mocks.fetch
       .mockResolvedValueOnce(
@@ -132,7 +149,7 @@ describe('askGeet provider fallback', () => {
 
     expect(mocks.fetch).toHaveBeenCalledTimes(2);
     const second = JSON.parse(mocks.fetch.mock.calls[1]![1].body as string);
-    expect(second).toMatchObject({ stream: true, tool_choice: 'none' });
+    expect(second).toMatchObject({ stream: true, tool_choice: 'auto' });
     const toolMessage = second.messages.find((m: { role: string }) => m.role === 'tool');
     expect(toolMessage).toMatchObject({ tool_call_id: 'call_1', name: 'get_track' });
     expect(second.messages.at(-2)).toMatchObject({

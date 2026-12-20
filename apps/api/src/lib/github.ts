@@ -1,0 +1,68 @@
+const allowedRepository = 'listengeet/geet';
+const cache = new Map<string, { at: number; value: unknown }>();
+const CACHE_MS = 10 * 60 * 1000;
+
+function safePath(filePath: string) {
+  const normalized = filePath.replace(/\\/g, '/').replace(/^\/+/, '');
+  return !normalized
+    .split('/')
+    .some((part) => /^(\.env(?:\..*)?|secrets?|\.branches)$/i.test(part));
+}
+
+export function githubToken() {
+  return process.env.GH_ASK_GEET_TOKEN?.trim() || null;
+}
+
+export async function githubFetch(path: string, init: RequestInit = {}) {
+  const key = `${path}:${init.method ?? 'GET'}`;
+  const cached = cache.get(key);
+  if (cached && Date.now() - cached.at < CACHE_MS) return cached.value;
+
+  const headers = new Headers(init.headers);
+  headers.set('Accept', 'application/vnd.github+json');
+  headers.set('X-GitHub-Api-Version', '2022-11-28');
+  const token = githubToken();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+
+  const response = await fetch(`https://api.github.com/repos/${allowedRepository}/${path}`, {
+    ...init,
+    headers,
+    cache: 'no-store',
+  });
+  if (!response.ok) throw new Error(`GitHub lookup failed (${response.status}).`);
+  const value = await response.json();
+  cache.set(key, { at: Date.now(), value });
+  return value;
+}
+
+export async function searchGithub(query: string, limit = 10) {
+  const bounded = Math.max(1, Math.min(Math.floor(limit), 20));
+  const encoded = encodeURIComponent(query.slice(0, 200));
+  const result = (await githubFetch(
+    `search/issues?q=${encoded}+repo:${allowedRepository}&per_page=${bounded}`,
+  )) as {
+    items?: { title?: string; html_url?: string; body?: string }[];
+  };
+  return (result.items ?? []).map((item) => ({
+    title: item.title ?? '',
+    url: item.html_url ?? '',
+    excerpt: (item.body ?? '').slice(0, 1200),
+  }));
+}
+
+export async function getGithubFile(filePath: string) {
+  if (!safePath(filePath)) throw new Error('That GitHub path is not allowed.');
+  const result = (await githubFetch(`contents/${encodeURI(filePath)}?ref=main`)) as {
+    type?: string;
+    content?: string;
+    encoding?: string;
+    html_url?: string;
+  };
+  if (result.type !== 'file' || result.encoding !== 'base64' || typeof result.content !== 'string')
+    return { error: 'File not found.' };
+  return {
+    path: filePath,
+    url: result.html_url ?? '',
+    content: Buffer.from(result.content, 'base64').toString('utf8').slice(0, 12000),
+  };
+}

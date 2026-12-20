@@ -99,6 +99,19 @@ Conventions
 | `GET /api/notifications`, `POST /api/notifications/read` | Bell list |
 | `POST /api/devices`, `POST /api/push/subscribe`, `DELETE /api/push/subscribe` | Device and Web Push subscription |
 
+## Ask Geet
+
+- `POST /api/ai/chat` accepts a conversation ending in a user message. The 500-character limit applies only to the latest prompt; older assistant answers are preserved up to the server history budget.
+- Server history defaults: 20 messages, 4,000 characters per message and 12,000 characters total. Env-configurable limits are `AI_HISTORY_MAX`, `AI_HISTORY_MESSAGE_MAX` and `AI_HISTORY_CHARS_MAX`.
+- `GH_ASK_GEET_TOKEN` is a server-only read-only GitHub token. It may be loaded locally through `npm run dev:api:secrets`; CI does not load the secrets file.
+- GitHub tools only read `listengeet/geet` and block secret or environment file paths.
+
+## Supabase migrations through GitHub Actions
+
+Run `supabase/bootstrap/ci_migrate.sql` once in the Supabase SQL editor. This creates the REST RPCs used by `scripts/apply-migrations.mjs`; only `service_role` can call them. Keep `SUPABASE_SERVICE_ROLE_KEY` secret.
+
+The workflow uses `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from the `production` environment. `ci_baseline.sql` is optional: run it only if migrations already live in the database. The runner does not support transaction-unsafe statements such as `CREATE INDEX CONCURRENTLY`.
+
 ## Jams (user)
 | Method and path | Purpose |
 |---|---|
