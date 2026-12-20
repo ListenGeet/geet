@@ -8,6 +8,7 @@
     "data-model",
     "storage-and-transcoding",
     "api",
+    "mcp-server",
     "email",
     "---",
     "ci-and-open-source",

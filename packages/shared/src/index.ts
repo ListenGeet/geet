@@ -9,3 +9,4 @@ export * from './urls';
 export * from './lyrics';
 export * from './slug';
 export * from './ai';
+export * from './mcp';

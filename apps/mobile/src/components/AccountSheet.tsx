@@ -1,5 +1,7 @@
 import { create } from 'zustand';
+import { useEffect, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { ShareNetwork, SignOut, UserCircle } from 'phosphor-react-native';
 import { useRouter } from 'expo-router';
 import { useSession } from '@/auth';
@@ -32,6 +34,17 @@ export function AccountSheetHost() {
   const { me, api, status, signOut, setMe } = useSession();
   const { language, setLanguage, t } = useLocale();
   const router = useRouter();
+  const [connected, setConnected] = useState<
+    { id: string; client_name: string; scope: string[] }[]
+  >([]);
+  useEffect(() => {
+    if (status !== 'ready') return;
+    void api<{ grants: { id: string; client_name: string; scope: string[] }[] }>(
+      '/api/mcp/connected',
+    )
+      .then((result) => setConnected(result.grants))
+      .catch(() => setConnected([]));
+  }, [api, status]);
   const choose = (next: Language) => {
     setLanguage(next);
     if (status === 'ready')
@@ -96,6 +109,52 @@ export function AccountSheetHost() {
           </Pressable>
         ) : null}
         {status === 'ready' ? <NotificationSettings /> : null}
+        {status === 'ready' ? (
+          <View style={{ gap: 8 }}>
+            <T variant="caption" color={colors.text2}>
+              Connected AI apps
+            </T>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                void Clipboard.setStringAsync('https://mcp.listengeet.com/mcp').then(() =>
+                  toast('MCP URL copied'),
+                );
+              }}
+              style={{ height: 48, justifyContent: 'center' }}
+            >
+              <T variant="rowTitle">Copy MCP URL</T>
+            </Pressable>
+            {connected.map((app) => (
+              <View
+                key={app.id}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                }}
+              >
+                <T variant="rowTitle" style={{ flex: 1 }}>
+                  {app.client_name}
+                </T>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    void api('/api/mcp/connected', {
+                      method: 'POST',
+                      body: { grantId: app.id },
+                    }).then(() => setConnected((rows) => rows.filter((row) => row.id !== app.id)));
+                  }}
+                >
+                  <T variant="meta" color={colors.text2}>
+                    Revoke
+                  </T>
+                </Pressable>
+              </View>
+            ))}
+          </View>
+        ) : null}
         <Pressable
           accessibilityRole="button"
           onPress={() => {

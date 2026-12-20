@@ -1,0 +1,43 @@
+---
+title: Use Geet with your AI assistant
+description: Connect Claude, ChatGPT, Cursor or VS Code to Geet.
+---
+
+# Use Geet with your AI assistant
+
+Geet supports remote MCP connectors at:
+
+`https://mcp.listengeet.com/mcp`
+
+## Claude
+
+Open **Settings → Connectors → Add custom connector**, paste the URL and sign in to Geet when prompted.
+
+## ChatGPT
+
+Open **Settings → Connectors → Add a custom connector**, paste the URL and approve the scopes shown.
+
+## Cursor or VS Code
+
+Add this to your MCP configuration:
+
+```json
+{
+  "mcpServers": {
+    "geet": {
+      "type": "http",
+      "url": "https://mcp.listengeet.com/mcp"
+    }
+  }
+}
+```
+
+## Fallback
+
+For a client that only starts local MCP servers:
+
+```sh
+npx mcp-remote https://mcp.listengeet.com/mcp
+```
+
+Reading access is selected by default. Creating or changing playlists requires separate approval. Revoke access at any time under Geet Settings.

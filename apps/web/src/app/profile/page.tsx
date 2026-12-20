@@ -7,6 +7,7 @@ import { useLocale } from '@/lib/locale';
 import { ApiError } from '@/lib/api';
 import { offlineUsage, readOffline, removeOffline } from '@/lib/offline';
 import type { SignInDeviceItem, UserSummary } from '@geet/shared';
+import { MCP_SCOPES } from '@geet/shared';
 
 function vapidKeyBytes(value: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (value.length % 4)) % 4);
@@ -41,6 +42,19 @@ export default function ProfilePage() {
   // Social & Devices state
   const [devices, setDevices] = useState<SignInDeviceItem[]>([]);
   const [blockedUsers, setBlockedUsers] = useState<UserSummary[]>([]);
+  const [mcpGrants, setMcpGrants] = useState<
+    { id: string; client_name: string; scope: string[]; last_used_at: string | null }[]
+  >([]);
+  const [mcpPats, setMcpPats] = useState<
+    { id: string; name: string; scope: string[]; expires_at: string }[]
+  >([]);
+  const [patName, setPatName] = useState('');
+  const [patScopes, setPatScopes] = useState<string[]>([
+    'catalogue:read',
+    'library:read',
+    'docs:read',
+  ]);
+  const [patExpiry, setPatExpiry] = useState<30 | 90 | 365>(90);
   const [pushEnabled, setPushEnabled] = useState(false);
   const [pushPrefs, setPushPrefs] = useState({
     friend_requests: true,
@@ -92,6 +106,12 @@ export default function ProfilePage() {
 
     void loadDevices();
     void loadBlocked();
+    void api<{ grants: typeof mcpGrants; pats: typeof mcpPats }>('/api/mcp/connected')
+      .then((result) => {
+        setMcpGrants(result.grants);
+        setMcpPats(result.pats);
+      })
+      .catch(() => undefined);
 
     void api<{
       subscribed: boolean;
@@ -589,6 +609,127 @@ export default function ProfilePage() {
               </p>
             ))}
           </>
+        ) : null}
+      </section>
+
+      <section className="settings-section">
+        <h2>Connect your AI assistant</h2>
+        <p>
+          <code>{process.env.NEXT_PUBLIC_MCP_URL || 'https://mcp.listengeet.com/mcp'}</code>
+        </p>
+        <p>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() =>
+              void navigator.clipboard?.writeText(
+                process.env.NEXT_PUBLIC_MCP_URL || 'https://mcp.listengeet.com/mcp',
+              )
+            }
+          >
+            Copy MCP URL
+          </button>
+        </p>
+        <p>
+          Claude: Settings → Connectors → Add custom connector. ChatGPT: Settings → Connectors → Add
+          custom connector. Cursor/VS Code: add the URL to your MCP configuration.
+        </p>
+        <h3>Personal access token</h3>
+        <label className="field">
+          <span className="field-label">Name</span>
+          <input value={patName} onChange={(e) => setPatName(e.target.value)} />
+        </label>
+        <label className="field">
+          <span className="field-label">Expiry</span>
+          <select
+            value={patExpiry}
+            onChange={(e) => setPatExpiry(Number(e.target.value) as 30 | 90 | 365)}
+          >
+            <option value={30}>30 days</option>
+            <option value={90}>90 days</option>
+            <option value={365}>365 days</option>
+          </select>
+        </label>
+        {MCP_SCOPES.map((scope) => (
+          <label key={scope} className="settings-row">
+            <span>{scope}</span>
+            <input
+              type="checkbox"
+              checked={patScopes.includes(scope)}
+              onChange={(e) =>
+                setPatScopes((current) =>
+                  e.target.checked ? [...current, scope] : current.filter((item) => item !== scope),
+                )
+              }
+            />
+          </label>
+        ))}
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={async () => {
+            try {
+              const result = await api<{ token: string }>('/api/mcp/pat', {
+                method: 'POST',
+                body: {
+                  name: patName || 'Personal access token',
+                  scopes: patScopes,
+                  expiresInDays: patExpiry,
+                },
+              });
+              window.prompt('Copy this token now; it will not be shown again:', result.token);
+              const connected = await api<{ grants: typeof mcpGrants; pats: typeof mcpPats }>(
+                '/api/mcp/connected',
+              );
+              setMcpGrants(connected.grants);
+              setMcpPats(connected.pats);
+            } catch {
+              setMessage('Could not create the token.');
+            }
+          }}
+        >
+          Create PAT
+        </button>
+        <h3>Connected apps</h3>
+        {mcpGrants.map((grant) => (
+          <div key={grant.id} className="flex-between">
+            <span>
+              {grant.client_name} · {grant.scope.join(', ')}
+            </span>
+            <button
+              type="button"
+              className="btn btn-secondary btn-xs"
+              onClick={() =>
+                void api('/api/mcp/connected', {
+                  method: 'POST',
+                  body: { grantId: grant.id },
+                }).then(() => setMcpGrants((rows) => rows.filter((row) => row.id !== grant.id)))
+              }
+            >
+              Revoke
+            </button>
+          </div>
+        ))}
+        {mcpPats.map((pat) => (
+          <div key={pat.id} className="flex-between">
+            <span>
+              {pat.name} · {pat.scope.join(', ')}
+            </span>
+            <button
+              type="button"
+              className="btn btn-secondary btn-xs"
+              onClick={() =>
+                void api('/api/mcp/connected', { method: 'POST', body: { tokenId: pat.id } }).then(
+                  () => setMcpPats((rows) => rows.filter((row) => row.id !== pat.id)),
+                )
+              }
+            >
+              Revoke
+            </button>
+          </div>
+        ))}
+        {mcpGrants.length === 0 && mcpPats.length === 0 ? (
+          <p className="hint-text">No connected AI apps or personal access tokens.</p>
         ) : null}
       </section>
 
