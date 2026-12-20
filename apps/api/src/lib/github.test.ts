@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { searchGithub } from './github';
+import { getGithubFile, searchGithub } from './github';
 
 describe('GitHub issue search', () => {
   afterEach(() => {
@@ -33,5 +33,17 @@ describe('GitHub issue search', () => {
       results: [],
       error: 'GitHub could not process that search. Try simpler keywords.',
     });
+  });
+
+  it('returns a clear file-path result instead of throwing on GitHub 422', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(new Response('{"message":"Validation Failed"}', { status: 422 }));
+    vi.stubGlobal('fetch', fetch);
+
+    await expect(getGithubFile('docs/filename#section.mdx')).resolves.toEqual({
+      error: 'GitHub could not read that file path.',
+    });
+    expect(new URL(fetch.mock.calls[0]![0] as string).pathname).toContain('%23');
   });
 });

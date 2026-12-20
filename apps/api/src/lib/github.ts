@@ -10,9 +10,11 @@ class GithubLookupError extends Error {
 
 function safePath(filePath: string) {
   const normalized = filePath.replace(/\\/g, '/').replace(/^\/+/, '');
-  return !normalized
-    .split('/')
-    .some((part) => /^(\.env(?:\..*)?|secrets?|\.branches)$/i.test(part));
+  const parts = normalized.split('/');
+  return (
+    parts.every((part) => part !== '.' && part !== '..') &&
+    !parts.some((part) => /^(\.env(?:\..*)?|secrets?|\.branches)$/i.test(part))
+  );
 }
 
 export function githubToken() {
@@ -81,17 +83,31 @@ export async function searchGithub(query: string, limit = 10) {
 
 export async function getGithubFile(filePath: string) {
   if (!safePath(filePath)) throw new Error('That GitHub path is not allowed.');
-  const result = (await githubFetch(`contents/${encodeURI(filePath)}?ref=main`)) as {
-    type?: string;
-    content?: string;
-    encoding?: string;
-    html_url?: string;
-  };
-  if (result.type !== 'file' || result.encoding !== 'base64' || typeof result.content !== 'string')
-    return { error: 'File not found.' };
-  return {
-    path: filePath,
-    url: result.html_url ?? '',
-    content: Buffer.from(result.content, 'base64').toString('utf8').slice(0, 12000),
-  };
+  const encodedPath = filePath.replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/');
+  const params = new URLSearchParams({ ref: 'main' });
+  try {
+    const result = (await githubFetch(`contents/${encodedPath}?${params}`)) as {
+      type?: string;
+      content?: string;
+      encoding?: string;
+      html_url?: string;
+    };
+    if (
+      result.type !== 'file' ||
+      result.encoding !== 'base64' ||
+      typeof result.content !== 'string'
+    )
+      return { error: 'File not found.' };
+    return {
+      path: filePath,
+      url: result.html_url ?? '',
+      content: Buffer.from(result.content, 'base64').toString('utf8').slice(0, 12000),
+    };
+  } catch (error) {
+    if (error instanceof GithubLookupError && error.status === 404)
+      return { error: 'File not found in listengeet/geet on main.' };
+    if (error instanceof GithubLookupError && error.status === 422)
+      return { error: 'GitHub could not read that file path.' };
+    throw error;
+  }
 }
