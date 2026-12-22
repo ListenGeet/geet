@@ -17,6 +17,8 @@ Use Node.js 22.12 or later, install dependencies with `npm install`, and follow 
 
 Keep changes focused and describe the user impact, implementation and any configuration or migration steps. Add or update documentation when behavior or setup changes. Database changes should use forward-only migrations and respect row-level security.
 
+For a major repository change, open a pull request targeting `main` and wait for the required CI checks to pass before merging. Coordinate the merge with the owner when it changes production behavior or configuration. Changes to the mobile app can publish an OTA update when pushed to `main`, so get the owner's approval before that push or merge.
+
 Before opening a pull request, run the checks relevant to your change:
 
 ```sh
