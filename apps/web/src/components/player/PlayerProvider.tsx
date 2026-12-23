@@ -81,9 +81,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const { isSignedIn, getToken } = useAuth();
   const audioRef = useRef<HTMLAudioElement>(null);
   const preloadRef = useRef<HTMLAudioElement | null>(null);
+  const volumeRef = useRef(0.75);
+  const mutedRef = useRef(false);
   const [activeAudio, setActiveAudio] = useState<HTMLAudioElement | null>(null);
   const bindAudio = useCallback((audio: HTMLAudioElement | null) => {
     if (!audio) return;
+    audio.volume = volumeRef.current;
+    audio.muted = mutedRef.current;
     audioRef.current = audio;
     setActiveAudio(audio);
   }, []);
@@ -112,7 +116,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [isPreview, setPreview] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolumeState] = useState(1);
+  const [volume, setVolumeState] = useState(0.75);
   const [muted, setMuted] = useState(false);
   const [shuffle, setShuffleState] = useState(false);
   const [repeat, setRepeat] = useState<RepeatMode>('off');
@@ -281,6 +285,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           previousAudio?.removeAttribute('src');
           previousAudio?.load();
           audio = preloaded!;
+          audio.volume = volumeRef.current;
+          audio.muted = mutedRef.current;
           audioRef.current = audio;
           setActiveAudio(audio);
           preloadRef.current = previousAudio;
@@ -376,6 +382,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const setVolume = useCallback((value: number) => {
     const audio = audioRef.current;
     const nextVolume = Math.max(0, Math.min(value, 1));
+    volumeRef.current = nextVolume;
+    mutedRef.current = nextVolume === 0;
     setVolumeState(nextVolume);
     setMuted(nextVolume === 0);
     if (audio) {
