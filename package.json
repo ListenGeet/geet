@@ -32,7 +32,7 @@
   },
   "scripts": {
     "postinstall": "node scripts/patch-track-player.cjs",
-    "prepare": "husky",
+    "prepare": "node .husky/install.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "format": "prettier --write .",
