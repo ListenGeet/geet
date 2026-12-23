@@ -7,6 +7,21 @@
   text-decoration: none;
   font-weight: 600;
 }
+.desktop-header .shell-search {
+  flex: 0 1 480px;
+  width: min(480px, 42vw);
+  height: 46px;
+  border: 1px solid #242424;
+  background: #121212;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.desktop-header .shell-search:focus-within {
+  border-color: #f5d900;
+  box-shadow: 0 0 0 3px rgb(245 217 0 / 10%);
+}
 .shell-search {
   display: flex;
   align-items: center;

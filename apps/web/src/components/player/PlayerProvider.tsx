@@ -563,23 +563,60 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         audio.currentTime = 0;
         void audio.play().catch(() => setPlaying(false));
       } else {
-        if (queueRef.current.length > 1) void next();
-        else if (
+        if (indexRef.current < queueRef.current.length - 1 || repeatRef.current === 'all') {
+          void next();
+        } else if (
           autoplaySimilarRef.current &&
           isSignedIn &&
           currentRef.current &&
           navigator.onLine
         ) {
           const previous = currentRef.current;
-          void callApi<{ songs: Track[] }>(
-            `/api/search?q=${encodeURIComponent(previous.artist)}&type=songs`,
-            { token },
-          )
-            .then(({ songs }) => {
-              const candidate = songs.find((item) => item.id !== previous.id);
-              if (candidate) void playTrack(candidate, [candidate], 'Autoplay');
-            })
-            .catch(() => undefined);
+          const endingQueue = queueRef.current;
+          void (async () => {
+            try {
+              const { items } = await callApi<{ items: Track[] }>(
+                `/api/tracks/${encodeURIComponent(previous.id)}/related`,
+                { token },
+              );
+              if (
+                currentRef.current?.id !== previous.id ||
+                queueRef.current !== endingQueue ||
+                indexRef.current !== endingQueue.length - 1
+              )
+                return;
+              const queued = new Set(endingQueue.slice(indexRef.current).map((item) => item.id));
+              let additions = items.filter((item) => {
+                if (queued.has(item.id)) return false;
+                queued.add(item.id);
+                return true;
+              });
+              if (!additions.length) {
+                const { songs } = await callApi<{ songs: Track[] }>(
+                  `/api/search?q=${encodeURIComponent(previous.artist)}&type=songs`,
+                  { token },
+                );
+                if (
+                  currentRef.current?.id !== previous.id ||
+                  queueRef.current !== endingQueue ||
+                  indexRef.current !== endingQueue.length - 1
+                )
+                  return;
+                additions = songs.filter((item) => {
+                  if (queued.has(item.id)) return false;
+                  queued.add(item.id);
+                  return true;
+                });
+              }
+              if (!additions.length) return;
+              const extended = [...endingQueue, ...additions];
+              queueRef.current = extended;
+              setQueue(extended);
+              await playTrack(additions[0]!, extended, 'Autoplay');
+            } catch {
+              // Recommendations are best-effort; normal end-of-queue behavior remains available.
+            }
+          })();
         }
       }
     };

@@ -104,6 +104,28 @@ export function addToQueue(q: QueueState, track: Track): QueueState {
   return { ...q, userQueue: [...q.userQueue, { key: newKey(track), track }] };
 }
 
+/** Adds recommendations after the current context without disturbing its playback position. */
+export function appendContext(q: QueueState, tracks: Track[]): QueueState {
+  const known = new Set([
+    ...q.context.slice(q.contextIndex).map((track) => track.id),
+    ...(q.current ? [q.current.id] : []),
+    ...q.userQueue.map((item) => item.track.id),
+  ]);
+  const additions = tracks.filter((track) => {
+    if (known.has(track.id)) return false;
+    known.add(track.id);
+    return true;
+  });
+  if (!additions.length) return q;
+
+  const context = [...q.context, ...additions];
+  return {
+    ...q,
+    context: q.shuffle ? shuffleRemainder(context, q.contextIndex, Math.random) : context,
+    original: [...q.original, ...additions],
+  };
+}
+
 /** "Play next" inserts at the top of Next in queue. */
 export function playNext(q: QueueState, track: Track): QueueState {
   return { ...q, userQueue: [{ key: newKey(track), track }, ...q.userQueue] };

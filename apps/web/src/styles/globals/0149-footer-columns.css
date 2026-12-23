@@ -1,17 +1,30 @@
 .footer-columns h2 {
-  margin: 0 0 4px;
+  margin: 0 0 8px;
   color: var(--text);
-  font: 600 13px var(--font-body);
+  font: 700 14px/1.25 var(--font-body);
+  letter-spacing: 0.01em;
 }
 .footer-columns a {
+  display: inline-flex;
+  min-height: 26px;
+  align-items: center;
   color: var(--text-2);
   text-decoration: none;
+  transition:
+    color 160ms ease,
+    transform 160ms ease;
 }
 .footer-columns a:hover {
-  color: var(--text);
-  text-decoration: underline;
+  color: var(--accent);
+  transform: translateX(2px);
+}
+.footer-columns a:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 .footer-brand img {
   width: auto;
-  height: 22px;
+  height: 26px;
+  object-fit: contain;
 }

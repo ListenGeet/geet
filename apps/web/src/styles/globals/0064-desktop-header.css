@@ -3,13 +3,67 @@
   top: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 64px;
-  padding: 0 24px;
+  gap: 12px;
+  height: 68px;
+  padding: 0 28px;
+  background: #080808;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
 }
 .header-history {
-  width: 36px;
-  height: 36px;
+  flex: none;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: var(--surface);
+  background: #151515;
+  color: #fff;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    transform 160ms ease;
+}
+.header-history:hover,
+.header-account-actions .btn-icon:hover,
+.desktop-header .header-info:hover {
+  transform: translateY(-1px);
+  background: #202020;
+  color: #f5d900;
+}
+.header-history:active,
+.header-account-actions .btn-icon:active,
+.header-info:active {
+  transform: scale(0.96);
+}
+.header-account-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+.desktop-header .header-bell-btn,
+.desktop-header .header-info {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  color: #fff;
+}
+.desktop-header .header-info {
+  margin-left: 4px;
+}
+.desktop-header .avatar-btn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #262626;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+.desktop-header .avatar-btn:hover {
+  transform: scale(1.04);
+  border-color: #f5d900;
+}
+.desktop-header .avatar-btn:active {
+  transform: scale(0.96);
 }

@@ -7,7 +7,9 @@ import {
   Books,
   Bell,
   ChatCircleDots,
+  DownloadSimple,
   FacebookLogo,
+  Heart,
   House,
   GithubLogo,
   Info,
@@ -179,9 +181,11 @@ function AskTab({ active, label }: { active: boolean; label: string }) {
 function NavItems({
   mode,
   unreadFriends = 0,
+  collapsed = false,
 }: {
   mode: 'bottom' | 'rail' | 'side';
   unreadFriends?: number;
+  collapsed?: boolean;
 }) {
   const pathname = usePathname();
   const { t } = useLocale();
@@ -197,6 +201,7 @@ function NavItems({
             className={`nav-item ${active ? 'nav-active' : ''}`}
             aria-label={t(key)}
             aria-current={active ? 'page' : undefined}
+            title={mode === 'side' && collapsed ? t(key) : undefined}
             onClick={(event) => {
               if (active && href === '/') {
                 event.preventDefault();
@@ -208,7 +213,7 @@ function NavItems({
               <AskTab active={active} label={t(key)} />
             ) : (
               <span className="tab-icon">
-                <Icon icon={Glyph} on={active} />
+                <Icon icon={Glyph} on={mode !== 'side' && active} />
                 {key === 'friends' && unreadFriends > 0 ? (
                   <span className="nav-badge" aria-label={`${unreadFriends} unread`}>
                     {unreadFriends > 9 ? '9+' : unreadFriends}
@@ -233,19 +238,17 @@ function LanguageSwitcher() {
     { value: 'hi', label: 'हिन्दी' },
   ];
   return (
-    <div className="language-switcher" aria-label="Language">
-      {options.map((item, index) => (
-        <span key={item.value}>
-          <button
-            className={language === item.value ? 'language-current' : ''}
-            type="button"
-            aria-pressed={language === item.value}
-            onClick={() => setLanguage(item.value)}
-          >
-            {item.label}
-          </button>
-          {index < options.length - 1 ? <span aria-hidden="true"> · </span> : null}
-        </span>
+    <div className="language-switcher" role="group" aria-label="Language">
+      {options.map((item) => (
+        <button
+          key={item.value}
+          className={language === item.value ? 'language-current' : ''}
+          type="button"
+          aria-pressed={language === item.value}
+          onClick={() => setLanguage(item.value)}
+        >
+          {item.label}
+        </button>
       ))}
     </div>
   );
@@ -341,6 +344,7 @@ function DesktopHeader({
   unreadNotifications?: number;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { status } = useMe();
   const player = usePlayer();
   const [shortcutOpen, setShortcutOpen] = useState(false);
@@ -411,23 +415,31 @@ function DesktopHeader({
         </button>
         <SearchControl inputRef={search} />
         <nav className="header-catalog-links" aria-label="Explore music">
-          <Link href="/new">New</Link>
-          <Link href="/popular">Popular</Link>
-          <Link href="/artists">Artists</Link>
-          <Link href="/albums">Albums</Link>
+          <Link href="/new" aria-current={pathname === '/new' ? 'page' : undefined}>
+            New
+          </Link>
+          <Link href="/popular" aria-current={pathname === '/popular' ? 'page' : undefined}>
+            Popular
+          </Link>
+          <Link href="/artists" aria-current={pathname === '/artists' ? 'page' : undefined}>
+            Artists
+          </Link>
+          <Link href="/albums" aria-current={pathname === '/albums' ? 'page' : undefined}>
+            Albums
+          </Link>
         </nav>
         <div className="header-spacer" />
         {status === 'guest' ? (
-          <>
+          <div className="header-account-actions">
             <Link className="header-signin" href="/sign-in">
               Sign up
             </Link>
             <Link className="btn btn-primary btn-sm" href="/sign-in">
               Log in
             </Link>
-          </>
+          </div>
         ) : (
-          <>
+          <div className="header-account-actions">
             <button
               className="btn-icon header-bell-btn"
               aria-label="Notifications"
@@ -437,11 +449,12 @@ function DesktopHeader({
               {unreadNotifications > 0 ? <span className="notification-dot" /> : null}
             </button>
             <AccountMenu />
-          </>
+          </div>
         )}
         <button
-          className="btn-icon panel-toggle"
+          className="btn-icon panel-toggle header-info"
           aria-label="Show information"
+          title="Show information"
           onClick={togglePanel}
         >
           <Icon icon={Info} />
@@ -745,23 +758,56 @@ export function AppShell({ children }: { children: ReactNode }) {
           type="button"
           aria-label={sidebarCollapsed ? 'Open sidebar' : 'Collapse sidebar'}
           title={sidebarCollapsed ? 'Open sidebar' : 'Collapse sidebar'}
+          aria-expanded={!sidebarCollapsed}
           onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
         >
-          <img
-            src={cdnAsset(
-              sidebarCollapsed ? '/icons/icon-192.png' : '/brand/geet-wordmark-white.png',
-            )}
-            alt=""
-            width={sidebarCollapsed ? 40 : 92}
-            height={sidebarCollapsed ? 40 : 30}
-          />
-          <Icon icon={sidebarCollapsed ? ArrowRight : ArrowLeft} size={18} />
+          <span className="sidebar-logo-crop">
+            <img
+              src={cdnAsset(
+                sidebarCollapsed ? '/icons/bw/icon-192.png' : '/brand/geet-wordmark-white.png',
+              )}
+              alt=""
+              width={sidebarCollapsed ? 40 : 104}
+              height={sidebarCollapsed ? 40 : 34}
+            />
+          </span>
+          <svg
+            className="sidebar-toggle-icon"
+            width={36}
+            height={36}
+            viewBox="0 0 36 36"
+            aria-hidden="true"
+          >
+            <rect
+              x="11.5"
+              y="11.5"
+              width="13"
+              height="13"
+              rx="2"
+              fill="none"
+              stroke="currentColor"
+            />
+            <path d="M16 12v12" fill="none" stroke="currentColor" />
+            <path
+              d={sidebarCollapsed ? 'm20 16 2 2-2 2' : 'm21 16-2 2 2 2'}
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </button>
-        <NavItems mode="side" unreadFriends={unreadSocial} />
+        <NavItems mode="side" unreadFriends={unreadSocial} collapsed={sidebarCollapsed} />
         <div className="sidebar-library">
           <h2>Your library</h2>
-          <Link href="/library">Favourites</Link>
-          <Link href="/library">Downloads</Link>
+          <Link href="/library">
+            <Icon icon={Heart} size={16} />
+            <span>Favourites</span>
+          </Link>
+          <Link href="/library">
+            <Icon icon={DownloadSimple} size={16} />
+            <span>Downloads</span>
+          </Link>
         </div>
         <div className="sidebar-bottom">
           <Link href="/terms">Terms</Link>

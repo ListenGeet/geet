@@ -235,25 +235,25 @@
     font-size: 22px;
   }
   .footer-columns {
-    grid-template-columns: 1fr 1fr;
-    gap: 24px 18px;
-  }
-  .footer-brand {
-    grid-column: 1 / -1;
+    grid-template-columns: 1fr;
+    gap: 28px;
   }
   .site-footer {
     margin-top: 40px;
-    padding-top: 32px;
+    padding: 32px 0 20px;
   }
   .footer-bottom {
     flex-wrap: wrap;
     align-items: flex-start;
+    margin-top: 28px;
   }
   .footer-bottom-right {
-    flex-direction: column;
-    align-items: flex-end;
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
-    margin-left: auto;
+    margin-left: 0;
   }
   .footer-socials {
     gap: 4px;
