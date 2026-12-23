@@ -21,3 +21,14 @@
   background: var(--accent);
   content: '';
 }
+.sidebar-collapsed .shell-nav-side .nav-item {
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+}
+.sidebar-collapsed .shell-nav-side .nav-active::before {
+  left: -6px;
+}
+.sidebar-collapsed .shell-nav-side .nav-label {
+  display: none;
+}

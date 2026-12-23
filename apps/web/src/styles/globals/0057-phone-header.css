@@ -13,5 +13,5 @@
 }
 .shell-center {
   min-height: 100dvh;
-  margin-left: 280px;
+  margin-left: var(--sidebar-width, 220px);
 }

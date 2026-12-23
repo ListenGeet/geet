@@ -195,6 +195,7 @@ function NavItems({
             href={href}
             prefetch={false}
             className={`nav-item ${active ? 'nav-active' : ''}`}
+            aria-label={t(key)}
             aria-current={active ? 'page' : undefined}
             onClick={(event) => {
               if (active && href === '/') {
@@ -583,6 +584,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useLocale();
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelTab, setPanelTab] = useState('now');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [toast, setToast] = useState('');
   const [offline, setOffline] = useState(false);
@@ -681,7 +683,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (bare) return <>{children}</>;
   return (
     <div
-      className={`app-shell ${scrolled ? 'has-scrolled' : ''} ${
+      className={`app-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''} ${
+        scrolled ? 'has-scrolled' : ''
+      } ${
         pathname === '/assistant' ? 'assistant-route' : ''
       } ${pathname.startsWith('/chat/') ? 'chat-thread-route' : ''}`}
     >
@@ -736,14 +740,23 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </div>
       <aside className="desktop-sidebar">
-        <Link className="sidebar-logo" href="/">
+        <button
+          className="sidebar-logo"
+          type="button"
+          aria-label={sidebarCollapsed ? 'Open sidebar' : 'Collapse sidebar'}
+          title={sidebarCollapsed ? 'Open sidebar' : 'Collapse sidebar'}
+          onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+        >
           <img
-            src={cdnAsset('/brand/geet-wordmark-white.png')}
-            alt="ListenGeet"
-            width={92}
-            height={30}
+            src={cdnAsset(
+              sidebarCollapsed ? '/icons/icon-192.png' : '/brand/geet-wordmark-white.png',
+            )}
+            alt=""
+            width={sidebarCollapsed ? 40 : 92}
+            height={sidebarCollapsed ? 40 : 30}
           />
-        </Link>
+          <Icon icon={sidebarCollapsed ? ArrowRight : ArrowLeft} size={18} />
+        </button>
         <NavItems mode="side" unreadFriends={unreadSocial} />
         <div className="sidebar-library">
           <h2>Your library</h2>

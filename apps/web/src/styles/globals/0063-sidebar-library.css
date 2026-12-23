@@ -19,3 +19,7 @@
   color: var(--text-3);
   font-size: 11px;
 }
+.sidebar-collapsed .sidebar-library,
+.sidebar-collapsed .sidebar-bottom {
+  display: none;
+}

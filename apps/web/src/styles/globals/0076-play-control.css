@@ -12,7 +12,7 @@
   position: fixed;
   right: 0;
   bottom: 0;
-  left: 280px;
+  left: var(--sidebar-width, 220px);
   z-index: 25;
   display: grid;
   grid-template-columns: minmax(0, 30fr) minmax(280px, 40fr) minmax(0, 30fr);
