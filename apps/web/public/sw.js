@@ -2,7 +2,7 @@
    Goal: the app looks and works the same offline as online, using whatever was cached while online. */
 const AUDIO = 'geet-audio-v1';       // saved songs (also written by src/lib/offline.ts)
 const COVERS = 'geet-covers-v1';     // artwork of saved songs (also written by src/lib/offline.ts)
-const SHELL = 'geet-shell-v7';       // static assets
+const SHELL = 'geet-shell-v8';       // static assets
 const PAGES = 'geet-pages-v2';       // HTML of pages the person has visited
 const DATA = 'geet-data-v2';         // small public catalogue responses and lyrics
 const DATA_LIMIT = 100;
@@ -19,6 +19,9 @@ const SHARED_ASSETS = [
   '/illustrations/mobile/no-results.png', '/illustrations/mobile/offline.png',
   '/favicon.svg', '/favicon.ico', '/og/geet-default-v2.jpg',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png',
+  '/icons/bw/apple-touch-icon.png', '/icons/bw/favicon-16.png', '/icons/bw/favicon-32.png',
+  '/icons/bw/favicon-48.png', '/icons/bw/icon-192.png', '/icons/bw/icon-512.png',
+  '/icons/bw/icon-maskable-512.png',
   '/icons/shortcut-search-96.png', '/icons/shortcut-library-96.png', '/icons/shortcut-offline-96.png',
   '/icons/favicon-16.png', '/icons/favicon-32.png', '/icons/favicon-48.png',
   '/icons/apple-touch-icon.png', '/icons/mobile/icon.png', '/icons/mobile/icon-192.png',

@@ -35,3 +35,7 @@ Some phase-dependent scripts are scaffolding. Mention any check you could not ru
 ## Reporting bugs
 
 Use the bug report template and include reproduction steps, expected and actual behavior, and relevant browser or runtime details. Remove tokens, email addresses, private URLs and personal data from logs and screenshots.
+
+# Branching
+
+Use short-lived `feature/*` and `fix/*` branches for changes. Open a PR into `main`, squash merge it, and delete the branch after merge. Do not keep permanent sub-branches.

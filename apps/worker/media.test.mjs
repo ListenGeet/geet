@@ -20,18 +20,31 @@ test('full tracks require a pass while previews remain public and stream ranges'
   const calls = [];
   const env = {
     MEDIA_SIGNING_SECRET: secret,
-    MEDIA_BUCKET: {
-      async get(key, options) {
-        calls.push({ key, options });
-        return {
-          size: 12,
-          body: new Blob(['media bytes']).stream(),
-          range: { offset: 2, length: 5 },
-          httpEtag: '"etag"',
-          httpMetadata: { contentType: 'audio/mp4' },
-        };
-      },
-    },
+    B2_KEY_ID: 'test-key',
+    B2_APP_KEY: 'test-app-key',
+    B2_BUCKET: 'test-bucket',
+  };
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), init });
+    if (String(url).includes('/b2_authorize_account')) {
+      return new Response(
+        JSON.stringify({
+          authorizationToken: 'test-download-token',
+          apiInfo: { storageApi: { downloadUrl: 'https://download.example.test' } },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    return new Response(new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]), {
+      status: init?.headers?.Range || String(url).includes('/full.m4a') ? 206 : 200,
+      headers: init?.headers?.Range
+        ? {
+            'Content-Range': 'bytes 2-6/12',
+            'Content-Length': '5',
+            'Content-Type': 'audio/mp4',
+          }
+        : { 'Content-Length': '12', 'Content-Type': 'audio/mp4' },
+    });
   };
   const denied = await media.fetch(
     new Request(`https://media.listengeet.com/tracks/${trackId}/full.m4a`),
@@ -49,7 +62,7 @@ test('full tracks require a pass while previews remain public and stream ranges'
   assert.equal(preview.status, 206);
   assert.equal(preview.headers.get('content-range'), 'bytes 2-6/12');
   assert.equal(preview.headers.get('access-control-allow-origin'), '*');
-  assert.deepEqual(calls[0].key, `tracks/${trackId}/preview.m4a`);
+  assert.match(calls.at(-1).url, new RegExp(`/test-bucket/tracks/${trackId}/preview\\.m4a`));
 
   const full = await media.fetch(
     new Request(
@@ -61,7 +74,7 @@ test('full tracks require a pass while previews remain public and stream ranges'
 });
 
 test('only known media keys and GET/HEAD/OPTIONS are accepted', async () => {
-  const env = { MEDIA_BUCKET: { get: async () => null } };
+  const env = { B2_KEY_ID: 'test-key', B2_APP_KEY: 'test-app-key', B2_BUCKET: 'test-bucket' };
   assert.equal(
     (await media.fetch(new Request('https://media.listengeet.com/tracks/not-a-uuid/full.m4a'), env))
       .status,

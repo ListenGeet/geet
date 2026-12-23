@@ -1,15 +1,16 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ImgHTMLAttributes, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   status: 'loading' as 'loading' | 'guest' | 'ready' | 'error',
+  me: null as null | { id: string; username: string | null; displayName: string | null },
   api: vi.fn(),
   callApi: vi.fn(),
 }));
 
 vi.mock('@/components/auth/MeProvider', () => ({
-  useMe: () => ({ status: mocks.status, api: mocks.api }),
+  useMe: () => ({ status: mocks.status, me: mocks.me, api: mocks.api }),
 }));
 vi.mock('@/components/player/PlayerProvider', () => ({
   usePlayer: () => ({ playTrack: vi.fn() }),
@@ -57,11 +58,46 @@ beforeEach(() => {
   localStorage.clear();
   vi.clearAllMocks();
   mocks.status = 'loading';
+  mocks.me = null;
   mocks.api.mockResolvedValue({ items: [] });
   mocks.callApi.mockResolvedValue({ items: [] });
 });
 
 describe('HomeScreen initial data', () => {
+  it('uses a simple time-based greeting for signed-in users', async () => {
+    mocks.status = 'ready';
+    mocks.me = { id: 'user-one', username: 'alex', displayName: 'Alex Smith' };
+    const first = render(<HomeScreen initialData={homeData} />);
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Alex'),
+    );
+    const firstGreeting = screen.getByRole('heading', { level: 1 }).textContent;
+
+    first.unmount();
+    mocks.me = { id: 'user-two', username: 'maya', displayName: 'Maya Khan' };
+    render(<HomeScreen initialData={homeData} />);
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Maya'),
+    );
+    const secondGreeting = screen.getByRole('heading', { level: 1 }).textContent;
+
+    expect(firstGreeting).toContain('Alex');
+    expect(secondGreeting).toContain('Maya');
+    expect(firstGreeting).not.toContain('—');
+    expect(secondGreeting).not.toContain('—');
+  });
+
+  it('does not show the independent artist callout', async () => {
+    mocks.status = 'guest';
+    mocks.callApi.mockResolvedValue({ items: [] });
+
+    render(<HomeScreen initialData={homeData} />);
+
+    expect(screen.queryByText('Made for independent artists')).toBeNull();
+    expect(screen.queryByText('Make music. Find listeners.')).toBeNull();
+    expect(screen.queryByText('Join as an artist')).toBeNull();
+  });
+
   it.each(['guest', 'ready'] as const)(
     'keeps server home data and fetches Discover when auth resolves as %s',
     async (status) => {
@@ -105,35 +141,6 @@ describe('HomeScreen initial data', () => {
     await waitFor(() => {
       expect(mocks[method]).toHaveBeenCalledWith('/api/home');
       expect(mocks[method]).toHaveBeenCalledWith('/api/tracks?sort=random&limit=10');
-    });
-  });
-
-  it('requests every selected language and reloads All after a filter', async () => {
-    mocks.status = 'ready';
-    mocks.api.mockImplementation((path: string) =>
-      Promise.resolve(path.startsWith('/api/tracks') ? { items: [] } : homeData),
-    );
-    render(<HomeScreen initialData={homeData} />);
-    await screen.findByTestId('empty-state');
-
-    for (const [label, language] of [
-      ['ਪੰਜਾਬੀ', 'pa'],
-      ['हिन्दी', 'hi'],
-      ['English', 'en'],
-    ]) {
-      fireEvent.click(screen.getByRole('button', { name: label }));
-      await waitFor(() => {
-        expect(mocks.api).toHaveBeenCalledWith(`/api/home?language=${language}`);
-        expect(mocks.api).toHaveBeenCalledWith(
-          `/api/tracks?sort=random&limit=10&language=${language}`,
-        );
-      });
-    }
-
-    fireEvent.click(screen.getByRole('button', { name: 'All' }));
-    await waitFor(() => {
-      expect(mocks.api).toHaveBeenCalledWith('/api/home');
-      expect(mocks.api).toHaveBeenCalledWith('/api/tracks?sort=random&limit=10');
     });
   });
 

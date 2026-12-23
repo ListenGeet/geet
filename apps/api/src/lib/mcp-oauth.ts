@@ -12,10 +12,13 @@ export function mcpConsentUrl(): string {
 }
 
 export function mcpAllowedOrigins(): string[] {
-  return (
-    process.env.MCP_ALLOWED_ORIGINS ||
-    'https://claude.ai,https://chatgpt.com,https://listengeet.com'
-  )
+  return [
+    process.env.MCP_ALLOWED_ORIGINS,
+    process.env.CORS_ORIGINS,
+    'https://claude.ai,https://chatgpt.com,https://listengeet.com',
+  ]
+    .filter(Boolean)
+    .join(',')
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
@@ -23,7 +26,8 @@ export function mcpAllowedOrigins(): string[] {
 
 export function mcpCors(request: Request): Record<string, string> {
   const origin = request.headers.get('origin');
-  if (!origin || !mcpAllowedOrigins().includes(origin)) return {};
+  if (!origin || (origin !== 'https://listengeet.com' && !mcpAllowedOrigins().includes(origin)))
+    return {};
   return {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Headers': 'Authorization,Content-Type',

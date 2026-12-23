@@ -3,31 +3,53 @@
   background: var(--raised);
 }
 .shell-nav-side .nav-item {
-  min-height: 44px;
-  gap: 14px;
+  min-height: 42px;
+  gap: 12px;
   padding: 0 12px;
-  border-radius: 6px;
+  border-radius: 8px;
+  color: #a7a7a7;
   font-weight: 600;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
 }
 .shell-nav-side .nav-active {
-  color: var(--text);
+  color: #fff;
+  background: #202020;
+}
+.shell-nav-side .active-tab-bar {
+  display: none;
 }
 .shell-nav-side .nav-active::before {
   position: absolute;
-  left: -18px;
+  top: 50%;
+  left: 0;
   width: 3px;
-  height: 24px;
+  height: 18px;
+  transform: translateY(-50%);
   border-radius: var(--radius-pill);
-  background: var(--accent);
+  background: #f5d900;
   content: '';
+}
+.shell-nav-side .nav-item:hover {
+  color: #fff;
+  background: #171717;
+}
+.shell-nav-side .nav-active:hover {
+  background: #202020;
+}
+.shell-nav-side .tab-icon {
+  width: 20px;
+  height: 24px;
+}
+.shell-nav-side .tab-icon svg {
+  width: 20px;
+  height: 20px;
 }
 .sidebar-collapsed .shell-nav-side .nav-item {
   justify-content: center;
   gap: 0;
   padding: 0;
-}
-.sidebar-collapsed .shell-nav-side .nav-active::before {
-  left: -6px;
 }
 .sidebar-collapsed .shell-nav-side .nav-label {
   display: none;

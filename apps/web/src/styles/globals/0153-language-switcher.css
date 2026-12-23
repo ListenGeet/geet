@@ -1,5 +1,8 @@
 .language-switcher button.language-current {
   color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  font-weight: 700;
 }
 .guest-page {
   display: grid;

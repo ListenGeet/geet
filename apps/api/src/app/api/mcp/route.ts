@@ -68,6 +68,7 @@ export async function POST(request: Request) {
       {
         status: 401,
         headers: {
+          'Cache-Control': 'no-store',
           ...cors,
           'WWW-Authenticate': `Bearer resource_metadata="${mcpPublicUrl()}/.well-known/oauth-protected-resource", scope="${MCP_DEFAULT_SCOPES.join(' ')}"`,
         },

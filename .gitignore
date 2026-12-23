@@ -1,4 +1,6 @@
 node_modules/
+node_modules.partial/
+node_modules.audit/
 node_modules.npm-install-partial-*/
 .next/
 **/.next-audit/
@@ -15,3 +17,5 @@ next-env.d.ts
 backups/
 .DS_Store
 *.lnk
+
+.agents/

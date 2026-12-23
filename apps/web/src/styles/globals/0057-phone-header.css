@@ -14,4 +14,5 @@
 .shell-center {
   min-height: 100dvh;
   margin-left: var(--sidebar-width, 220px);
+  transition: margin-left 180ms ease;
 }

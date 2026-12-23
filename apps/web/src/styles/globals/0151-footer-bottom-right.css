@@ -1,7 +1,7 @@
 .footer-bottom-right {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
   margin-left: auto;
 }
 .footer-socials {
@@ -19,5 +19,6 @@
   text-decoration: none;
   transition:
     background-color var(--ease-state),
-    color var(--ease-state);
+    color var(--ease-state),
+    transform 160ms ease;
 }

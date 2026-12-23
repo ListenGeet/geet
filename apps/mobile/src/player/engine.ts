@@ -393,20 +393,35 @@ async function onEnded(): Promise<void> {
     await loadTrack(next.current, 0, true);
     return;
   }
-  // End of the line: autoplay a similar song (signed in, setting on), else stop.
+  // Extend the context with similar tracks so playback can continue past the original queue.
   const last = s.queue.current;
-  if (ctx?.signedIn && ctx.autoplaySimilar && last && s.queue.context.length <= 1) {
+  if (ctx?.signedIn && ctx.autoplaySimilar && last) {
     try {
-      const res = await ctx.api<{ songs: Track[] }>(
-        `/api/search?q=${encodeURIComponent(last.artist)}&type=songs`,
+      const { items } = await ctx.api<{ items: Track[] }>(
+        `/api/tracks/${encodeURIComponent(last.id)}/related`,
       );
-      const candidate = res.songs.find((t) => t.id !== last.id);
-      if (candidate) {
-        await playTrack(candidate, [candidate], 'Autoplay');
-        return;
+      let latest = get().queue;
+      if (latest.current?.id !== last.id || Q.peekNext(latest)) return;
+      let extended = Q.appendContext(latest, items);
+      if (extended === latest) {
+        const { songs } = await ctx.api<{ songs: Track[] }>(
+          `/api/search?q=${encodeURIComponent(last.artist)}&type=songs`,
+        );
+        latest = get().queue;
+        if (latest.current?.id !== last.id || Q.peekNext(latest)) return;
+        extended = Q.appendContext(latest, songs);
+      }
+      if (extended !== latest) {
+        const next = Q.advance(extended);
+        if (next?.current) {
+          set({ source: 'Autoplay' });
+          setQueue(next);
+          await loadTrack(next.current, 0, true);
+          return;
+        }
       }
     } catch {
-      /* fall through to stop */
+      // Recommendations are best-effort; normal end-of-queue behavior remains available.
     }
   }
   set({ playing: false, positionMs: 0 });

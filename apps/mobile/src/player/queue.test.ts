@@ -60,6 +60,19 @@ describe('queue', () => {
     expect(Q.remainingContext(q).map((r) => r.track.id)).toEqual(['c', 'd', 'e']);
   });
 
+  it('appends recommendations after the context and ignores duplicates', () => {
+    const q = started();
+    const extended = Q.appendContext(q, [t('b'), t('f'), t('f'), t('g')]);
+    expect(extended.context.map((track) => track.id)).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g']);
+    expect(extended.original.map((track) => track.id)).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g']);
+    expect(Q.peekNext(extended)?.track.id).toBe('c');
+    expect(Q.appendContext(extended, [t('f')])).toBe(extended);
+
+    const atEnd = Q.startQueue(Q.emptyQueue(), list[4]!, list);
+    const continued = Q.appendContext(atEnd, [t('a')]);
+    expect(Q.advance(continued)?.current?.id).toBe('a');
+  });
+
   it('shuffle reorders only what is left, and off restores the original order', () => {
     let q = started();
     q = Q.setShuffle(q, true, seqRng([0, 0, 0]));
