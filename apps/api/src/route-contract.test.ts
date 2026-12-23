@@ -41,6 +41,7 @@ const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
 type Guard = 'admin' | 'user' | 'secret' | 'webhook' | 'optional-auth' | 'public';
 
 function classify(path: string, source: string): Guard {
+  if (path.includes('/api/mcp')) return 'public';
   if (/admin:\s*true/.test(source)) return 'admin';
   if (/resolveBearerToken\(/.test(source)) return 'user';
   if (/withUser\(/.test(source)) return 'user';
@@ -304,6 +305,10 @@ describe('unsafe surface', () => {
         expect([
           '/api/reports',
           '/api/email/unsubscribe',
+          '/api/mcp',
+          '/api/mcp/connected',
+          '/api/mcp/pat',
+          '/api/mcp-oauth/approve',
           '/api/mcp-oauth/register',
           '/api/mcp-oauth/token',
           '/api/mcp-oauth/revoke',

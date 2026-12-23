@@ -40,10 +40,19 @@ const FULL_KEY = new RegExp(`^tracks/${UUID}/full\\.m4a$`, 'i');
 const deny = (status, message) =>
   new Response(message, { status, headers: { ...CORS, 'Cache-Control': 'no-store' } });
 
-async function passValid(secret, token) {
+const MAX_MEDIA_PASS_SECONDS = 30 * 60;
+
+export async function verifyMediaPass(token, secret, nowSeconds = Math.floor(Date.now() / 1000)) {
   const [expStr, sig] = (token || '').split('.');
   const exp = Number(expStr);
-  if (!secret || !sig || !(exp > Date.now() / 1000)) return false;
+  if (
+    !secret ||
+    !sig ||
+    !Number.isSafeInteger(exp) ||
+    exp <= nowSeconds ||
+    exp - nowSeconds > MAX_MEDIA_PASS_SECONDS
+  )
+    return false;
   try {
     const key = await crypto.subtle.importKey(
       'raw',
@@ -52,16 +61,10 @@ async function passValid(secret, token) {
       false,
       ['verify'],
     );
-    const bytes = Uint8Array.from(
-      atob(sig.replace(/-/g, '+').replace(/_/g, '/')),
-      (char) => char.charCodeAt(0),
+    const bytes = Uint8Array.from(atob(sig.replace(/-/g, '+').replace(/_/g, '/')), (char) =>
+      char.charCodeAt(0),
     );
-    return await crypto.subtle.verify(
-      'HMAC',
-      key,
-      bytes,
-      new TextEncoder().encode(`media.${exp}`),
-    );
+    return await crypto.subtle.verify('HMAC', key, bytes, new TextEncoder().encode(`media.${exp}`));
   } catch {
     return false;
   }
@@ -70,7 +73,8 @@ async function passValid(secret, token) {
 export default {
   async fetch(request, env) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-    if (request.method !== 'GET' && request.method !== 'HEAD') return deny(405, 'Method not allowed');
+    if (request.method !== 'GET' && request.method !== 'HEAD')
+      return deny(405, 'Method not allowed');
 
     const url = new URL(request.url);
     let key;
@@ -83,7 +87,14 @@ export default {
 
     const isFull = FULL_KEY.test(key);
     if (!isFull && !PUBLIC_KEY.test(key)) return deny(404, 'Not found');
-    if (isFull && !(await passValid(env.MEDIA_SIGNING_SECRET, url.searchParams.get('t')))) {
+    if (
+      isFull &&
+      !(await verifyMediaPass(
+        url.searchParams.get('t'),
+        env.MEDIA_SIGNING_SECRET,
+        Math.floor(Date.now() / 1000),
+      ))
+    ) {
       return deny(403, 'Forbidden');
     }
 

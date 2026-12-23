@@ -25,8 +25,8 @@ function listImageAssets(directory: string, prefix = ''): string[] {
 }
 
 describe('sw.js', () => {
-  it('uses the v7 shell cache and keeps the other cache names', () => {
-    expect(sw).toContain("const SHELL = 'geet-shell-v7'");
+  it('uses the v8 shell cache and keeps the other cache names', () => {
+    expect(sw).toContain("const SHELL = 'geet-shell-v8'");
     expect(sw).not.toContain('geet-shell-v3');
     for (const n of ['geet-audio-v1', 'geet-covers-v1', 'geet-pages-v2', 'geet-data-v2'])
       expect(sw).toContain(n);
