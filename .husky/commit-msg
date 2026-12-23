@@ -1,0 +1,1 @@
+node -e "const fs=require('fs'),f=process.argv[1];fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(/^co-authored-by:.*(copilot|claude|anthropic|codex|cursor).*\r?\n?/gim,''))" "$1"
