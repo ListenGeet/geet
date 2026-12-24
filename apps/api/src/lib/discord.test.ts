@@ -4,16 +4,14 @@ import { sendDiscordEvent } from './discord';
 
 const originalEndpoint = process.env.DISCORD_EVENTS_URL;
 const originalSecret = process.env.DISCORD_EVENT_SECRET;
-const originalNodeEnv = process.env.NODE_ENV;
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   if (originalEndpoint === undefined) delete process.env.DISCORD_EVENTS_URL;
   else process.env.DISCORD_EVENTS_URL = originalEndpoint;
   if (originalSecret === undefined) delete process.env.DISCORD_EVENT_SECRET;
   else process.env.DISCORD_EVENT_SECRET = originalSecret;
-  if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
-  else process.env.NODE_ENV = originalNodeEnv;
 });
 
 describe('sendDiscordEvent', () => {
@@ -45,7 +43,7 @@ describe('sendDiscordEvent', () => {
   });
 
   it('does not send credentials to an insecure production endpoint', async () => {
-    process.env.NODE_ENV = 'production';
+    vi.stubEnv('NODE_ENV', 'production');
     process.env.DISCORD_EVENTS_URL = 'http://127.0.0.1:8787/events';
     process.env.DISCORD_EVENT_SECRET = 's'.repeat(40);
     const fetchMock = vi.fn();

@@ -421,10 +421,11 @@ export const POST = withUser(
         .select('id')
         .single();
       if (error) throw new Error(`promo create: ${error.message}`);
-      if (payload.active) {
+      if (payload.active && typeof payload.link === 'string') {
+        const link = payload.link;
         after(async () => {
           try {
-            await notifyFeaturedTrack(payload.link, data.id, payload.title);
+            await notifyFeaturedTrack(link, data.id, payload.title);
           } catch (error) {
             console.error(
               '[api] Discord featured song notification failed:',

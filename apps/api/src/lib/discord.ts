@@ -148,7 +148,7 @@ async function notifyReadyTrack(
       album &&
       Date.parse(album.created_at) === Date.parse(track.created_at) &&
       readyAlbumTracks?.length === 1 &&
-      readyAlbumTracks[0].id === track.id
+      readyAlbumTracks[0]?.id === track.id
     ) {
       deliveries.push(
         sendDiscordEvent({
