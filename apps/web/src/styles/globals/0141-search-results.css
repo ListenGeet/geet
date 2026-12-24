@@ -1,6 +1,16 @@
 .search-results {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 32px;
+  min-width: 0;
+}
+.search-results > * {
+  min-width: 0;
+}
+.search-results .artist-cards {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
 }
 .search-top {
   display: grid;
