@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ github.token }}
+      DISCORD_EVENTS_URL: ${{ secrets.DISCORD_EVENTS_URL }}
+      DISCORD_EVENT_SECRET: ${{ secrets.DISCORD_EVENT_SECRET }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v7
@@ -67,6 +69,15 @@ jobs:
         run: |
           set -euo pipefail
           gh label create incident --color B60205 --description "Automated status incident" 2>/dev/null || true
+          notify_discord() {
+            local state="$1"; local component="$2"; local reason="$3"
+            if [[ -n "${DISCORD_EVENTS_URL:-}" && -n "${DISCORD_EVENT_SECRET:-}" ]]; then
+              node apps/discord/notify.mjs --type status --status "$state" --component "$component" --reason "$reason" \
+                || echo "::warning::Discord status notification failed for $component"
+            else
+              echo "Discord status notifications are not configured"
+            fi
+          }
           jq -c '.[]' "$RUNNER_TEMP/data/result.json" | while read -r row; do
             id=$(jq -r .id <<<"$row"); name=$(jq -r .name <<<"$row")
             status=$(jq -r .status <<<"$row"); reason=$(jq -r '.reason // "no reason given"' <<<"$row")
@@ -81,10 +92,12 @@ jobs:
           Reason: ${reason}
 
           This issue closes itself when the component recovers."
+                notify_discord down "$id" "$reason"
               else
                 echo "Incident #$open for $id is already open"
               fi
             elif [ "$status" = "operational" ] && [ -n "$open" ]; then
               gh issue close "$open" --comment "Recovered. ${name} was operational at $(date -u +%Y-%m-%dT%H:%MZ)."
+              notify_discord operational "$id" "$name has recovered."
             fi
           done

@@ -7,6 +7,7 @@ import { fetchAndStoreLyrics } from '@/lib/lyrics';
 import { preflight } from '@/lib/cors';
 import { after } from 'next/server';
 import { maybeFetchArtistImagesForCredits } from '@/lib/artist-image';
+import { notifyPublishedTrack } from '@/lib/discord';
 
 type Params = { params: Promise<{ action: string }> };
 export const dynamic = 'force-dynamic';
@@ -137,7 +138,19 @@ export async function POST(request: Request, { params }: Params) {
     });
     if (doneError) throw new Error(`worker complete: ${doneError.message}`);
     after(async () => {
-      await maybeFetchArtistImagesForCredits(track.artist);
+      const tasks = await Promise.allSettled([
+        maybeFetchArtistImagesForCredits(track.artist),
+        notifyPublishedTrack(track.id),
+      ]);
+      for (const [index, result] of tasks.entries()) {
+        if (result.status === 'rejected')
+          console.error(
+            index === 0
+              ? '[api] artist image refresh failed:'
+              : '[api] Discord release notification preparation failed:',
+            result.reason instanceof Error ? result.reason.message : 'unknown',
+          );
+      }
     });
     await storage().remove([incomingKey(track.uploader_id, track.id)]);
     await fetchAndStoreLyrics(track);

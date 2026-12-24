@@ -64,6 +64,7 @@ Browsing is open to everyone. A free account lets you hear full songs, build pla
 | [`apps/docs/`](apps/docs/)                 | User guides (docs.listengeet.com)                                                   |
 | [`apps/developers/`](apps/developers/)     | Developer docs: architecture, API, data model, releases (developers.listengeet.com) |
 | [`apps/status/`](apps/status/)             | Public status page (status.listengeet.com) and the probe script behind it           |
+| [`apps/discord/`](apps/discord/)           | Discord setup, community bot, and signed platform/GitHub notifications               |
 | [`apps/cdn-assets/`](apps/cdn-assets/)     | Static brand assets and illustrations served from the CDN                           |
 | [`packages/shared/`](packages/shared/)     | Shared types and server helpers                                                     |
 | [`packages/config/`](packages/config/)     | Shared TypeScript, ESLint and design-token config                                   |
@@ -72,7 +73,7 @@ Browsing is open to everyone. A free account lets you hear full songs, build pla
 | [`scripts/`](scripts/)                     | Maintenance scripts: backups, backfills, license and env checks                     |
 | [`.github/workflows/`](.github/workflows/) | CI, nightly run, status probe, releases, backups                                    |
 
-All `apps/*` and `packages/*` directories except `apps/cdn-assets/` are npm workspaces.
+All `apps/*` and `packages/*` directories except `apps/cdn-assets/` and the standalone `apps/discord/` service are npm workspaces.
 
 ## Run locally
 
@@ -132,6 +133,9 @@ source, and `STATUS_<ID>_URL` (for example `STATUS_API_URL`) to probe a differen
 | `npm run licenses`         | Regenerate `THIRD_PARTY_LICENSES.md`                      |
 | `npm run openapi:check`    | Fail if `apps/api/openapi.json` is out of date            |
 | `npm run check:public-env` | Check that no secret is exposed through a public variable |
+| `npm run discord:setup`   | Idempotently configure the ListenGeet Discord server   |
+| `npm run discord:start`   | Run the standalone Discord bot and webhook receiver    |
+| `npm run test:discord`    | Run the focused Discord service tests                  |
 
 Add `--workspace=@geet/<name>` to run a command in one workspace, for example `npm test --workspace=@geet/api`.
 
@@ -162,6 +166,7 @@ Scheduled workflows only run where the repository variable `RUN_SCHEDULED` is `t
 | CI             | [CI and open-source setup](apps/developers/content/docs/ci-and-open-source.md)                                                             |
 | Quality        | [Accessibility, performance and SEO](apps/developers/content/docs/quality.md)                                                              |
 | Service health | [status.listengeet.com](https://status.listengeet.com)                                                                                     |
+| Discord        | [Community automation and setup](apps/discord/README.md)                                                                                  |
 | Licensing      | [Third-party license list](THIRD_PARTY_LICENSES.md)                                                                                        |
 
 ## FAQ
