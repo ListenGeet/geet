@@ -81,3 +81,33 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_ADMIN_PROJECT_ID }}
           DEPLOYMENT_URL: ${{ inputs.admin_preview_url }}
         run: vercel promote "$DEPLOYMENT_URL" --yes
+
+  notify-discord:
+    name: Notify Discord
+    needs: [promote-web, promote-api, promote-admin]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Report production promotion result
+        env:
+          DISCORD_EVENTS_URL: ${{ secrets.DISCORD_EVENTS_URL }}
+          DISCORD_EVENT_SECRET: ${{ secrets.DISCORD_EVENT_SECRET }}
+          WEB_RESULT: ${{ needs.promote-web.result }}
+          API_RESULT: ${{ needs.promote-api.result }}
+          ADMIN_RESULT: ${{ needs.promote-admin.result }}
+        run: |
+          status=success
+          if [[ "$WEB_RESULT" != "success" || "$API_RESULT" != "success" || ( "$ADMIN_RESULT" != "success" && "$ADMIN_RESULT" != "skipped" ) ]]; then
+            status=failure
+          fi
+          if [[ -n "${DISCORD_EVENTS_URL:-}" && -n "${DISCORD_EVENT_SECRET:-}" ]]; then
+            node apps/discord/notify.mjs --type deployment --status "$status" \
+              --summary "Production promotion: web=$WEB_RESULT, api=$API_RESULT, admin=$ADMIN_RESULT" \
+              || echo "::warning::Discord deployment notification failed"
+          else
+            echo "Discord deployment notifications are not configured"
+          fi

@@ -11,6 +11,7 @@ import { preflight } from '@/lib/cors';
 import { withUser } from '@/lib/route';
 import { after } from 'next/server';
 import { maybeFetchArtistImagesForCredits } from '@/lib/artist-image';
+import { notifyFeaturedTrack } from '@/lib/discord';
 import {
   EXTRA_CREDIT_ROLES,
   isCreditFields,
@@ -420,6 +421,19 @@ export const POST = withUser(
         .select('id')
         .single();
       if (error) throw new Error(`promo create: ${error.message}`);
+      if (payload.active && typeof payload.link === 'string') {
+        const link = payload.link;
+        after(async () => {
+          try {
+            await notifyFeaturedTrack(link, data.id, payload.title);
+          } catch (error) {
+            console.error(
+              '[api] Discord featured song notification failed:',
+              error instanceof Error ? error.message : 'unknown',
+            );
+          }
+        });
+      }
       await audit(profile.id, 'create_promo', 'promo', data.id);
       return ok(request, { id: data.id }, 201);
     }

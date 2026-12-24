@@ -4,6 +4,8 @@ import { withUser } from '@/lib/route';
 import { preflight } from '@/lib/cors';
 import { toTrackDto, type TrackRow } from '@/lib/catalogue';
 import { isPlaylistVisibility } from '@/lib/public-playlists';
+import { after } from 'next/server';
+import { notifyPublicPlaylist } from '@/lib/discord';
 
 export const dynamic = 'force-dynamic';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -70,7 +72,7 @@ export const PATCH = withUser(async (request, { profile }) => {
     return fail(request, 'invalid', 'Choose a valid playlist.');
   const { data: playlist, error: lookupError } = await db()
     .from('playlists')
-    .select('id,kind')
+    .select('id,name,kind,visibility')
     .eq('id', body.id)
     .eq('owner_id', profile.id)
     .single();
@@ -110,6 +112,20 @@ export const PATCH = withUser(async (request, { profile }) => {
       .eq('id', playlist.id)
       .eq('owner_id', profile.id);
     if (error) throw new Error(`playlist visibility: ${error.message}`);
+    if (body.visibility === 'public' && playlist.visibility !== 'public') {
+      const name = typeof body.name === 'string' ? body.name.trim() : playlist.name;
+      const releaseDate = new Date().toISOString();
+      after(async () => {
+        try {
+          await notifyPublicPlaylist(playlist.id, name, releaseDate);
+        } catch (error) {
+          console.error(
+            '[api] Discord playlist notification failed:',
+            error instanceof Error ? error.message : 'unknown',
+          );
+        }
+      });
+    }
   }
   return ok(request, { saved: true });
 });
