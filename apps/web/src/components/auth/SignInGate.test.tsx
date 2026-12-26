@@ -33,10 +33,10 @@ describe('SignInGate', () => {
       screen.getByText('Sign in free to hear full songs, build playlists and listen with friends.'),
     ).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe(
-      '/sign-in?redirect_url=%2Flibrary',
+      '/login?redirect_url=%2Flibrary',
     );
     expect(screen.getByRole('link', { name: 'Create account' }).getAttribute('href')).toBe(
-      '/sign-up?redirect_url=%2Flibrary',
+      '/signup?redirect_url=%2Flibrary',
     );
     expect(screen.getByRole('button', { name: 'Keep browsing' })).toBeTruthy();
   });

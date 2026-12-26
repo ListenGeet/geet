@@ -26,6 +26,8 @@ const config: NextConfig = {
       },
       { source: '/admin', destination: ADMIN_URL, permanent: false },
       { source: '/admin/:path*', destination: `${ADMIN_URL}/:path*`, permanent: false },
+      { source: '/sign-in/:path*', destination: '/login/:path*', permanent: true },
+      { source: '/sign-up/:path*', destination: '/signup/:path*', permanent: true },
     ];
   },
   async headers() {
@@ -61,8 +63,8 @@ const config: NextConfig = {
         '/offline.html',
         '/profile/:path*',
         '/reports/:path*',
-        '/sign-in/:path*',
-        '/sign-up/:path*',
+        '/login/:path*',
+        '/signup/:path*',
         '/u/:path*',
         '/upload/:path*',
       ].map((source) => ({

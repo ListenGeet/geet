@@ -1,3 +1,7 @@
+.footer-platform-links {
+  display: grid;
+  gap: 6px;
+}
 .footer-columns h2 {
   margin: 0 0 8px;
   color: var(--text);
@@ -15,7 +19,7 @@
     transform 160ms ease;
 }
 .footer-columns a:hover {
-  color: var(--accent);
+  color: var(--text);
   transform: translateX(2px);
 }
 .footer-columns a:focus-visible {

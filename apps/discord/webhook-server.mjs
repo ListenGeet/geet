@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
-import { EventDeduplicator, verifyEventSignature, verifyGithubSignature } from './security.mjs';
-import { handleApplicationEvent, handleGithubEvent, supportedGithubEvent } from './events.mjs';
-import { embed, sendToChannel, text } from './messages.mjs';
+import { verifyEventSignature, verifyGithubSignature } from './security.mjs';
+import { eventMessage } from './messages.mjs';
+import { githubDelivery, supportedGithubEvent } from './events.mjs';
 
 const MAX_GITHUB_BYTES = 2 * 1024 * 1024;
 const MAX_EVENT_BYTES = 64 * 1024;
@@ -73,19 +73,46 @@ function createRateLimiter(now = Date.now) {
   };
 }
 
-export function createWebhookServer(config, health = { gatewayReady: false }) {
-  const deduplicator = new EventDeduplicator();
+export function createWebhookServer(
+  config,
+  health = { gatewayReady: false },
+  deliveryQueue,
+) {
   const allowed = createRateLimiter();
 
   return createServer(async (request, response) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
-    if (request.method === 'GET' && url.pathname === '/healthz')
-      return json(response, health.gatewayReady ? 200 : 503, {
-        ok: health.gatewayReady,
-        gateway: health.gatewayReady ? 'connected' : 'disconnected',
+    if (request.method === 'GET' && url.pathname === '/healthz') {
+      const queue = deliveryQueue?.health;
+      const queueReady = queue?.ready === true;
+      const gatewayStatus = health.gatewayReady ? 'operational' : health.gatewayState ?? 'disconnected';
+      const status = !queueReady
+        ? 'unavailable'
+        : health.gatewayReady && queue.pending === 0
+          ? 'operational'
+          : 'degraded';
+      return json(response, queueReady ? 200 : 503, {
+        ok: queueReady,
+        status,
+        gateway: {
+          status: gatewayStatus,
+          lastError: health.gatewayError ?? null,
+        },
+        deliveryQueue: {
+          ready: queueReady,
+          pending: queue?.pending ?? null,
+          oldestPendingAgeSeconds:
+            queue?.oldestPendingAt == null
+              ? null
+              : Math.max(0, Math.floor((Date.now() - queue.oldestPendingAt) / 1000)),
+          lastFailureAt: queue?.lastFailureAt ?? null,
+        },
       });
+    }
     if (request.method !== 'POST' || !['/events', '/github'].includes(url.pathname))
       return json(response, 404, { error: 'not_found' });
+    if (!deliveryQueue?.health.ready)
+      return json(response, 503, { error: 'delivery_queue_unavailable' });
     if (!allowed(request.socket.remoteAddress ?? 'unknown'))
       return json(response, 429, { error: 'rate_limited' });
     if (!(request.headers['content-type'] ?? '').toLowerCase().startsWith('application/json'))
@@ -101,11 +128,13 @@ export function createWebhookServer(config, health = { gatewayReady: false }) {
     }
 
     if (isGithub) {
-      if (!verifyGithubSignature(
-        process.env.DISCORD_GITHUB_WEBHOOK_SECRET,
-        rawBody,
-        request.headers['x-hub-signature-256'],
-      ))
+      if (
+        !verifyGithubSignature(
+          process.env.DISCORD_GITHUB_WEBHOOK_SECRET,
+          rawBody,
+          request.headers['x-hub-signature-256'],
+        )
+      )
         return json(response, 401, { error: 'invalid_signature' });
       const deliveryId = request.headers['x-github-delivery'];
       const eventName = request.headers['x-github-event'];
@@ -121,25 +150,21 @@ export function createWebhookServer(config, health = { gatewayReady: false }) {
       }
       if (!supportedGithubEvent(eventName, data.action))
         return json(response, 202, { accepted: true, ignored: true });
-      if (!deduplicator.begin(deliveryId))
-        return json(response, 202, { accepted: true, duplicate: true });
+      const delivery = githubDelivery(eventName, data);
+      if (!delivery) return json(response, 202, { accepted: true, ignored: true });
       try {
-        await handleGithubEvent(config, eventName, data);
-        deduplicator.commit(deliveryId);
-        return json(response, 202, { accepted: true });
+        const result = await deliveryQueue.enqueue({
+          eventId: `github:${deliveryId}`,
+          eventType: `github.${eventName}`,
+          channel: delivery.channel,
+          payload: delivery.payload,
+        });
+        return json(response, 202, { accepted: true, ...(result.duplicate ? { duplicate: true } : {}) });
       } catch (error) {
-        deduplicator.release(deliveryId);
-        console.error('[discord] GitHub event delivery failed:', error.message);
-        await sendToChannel(config, 'botLogs', {
-          embeds: [
-            embed({
-              title: 'GitHub webhook delivery failed',
-              description: `Event: ${text(eventName, 80)}. Check service logs for details.`,
-            }),
-          ],
-          allowed_mentions: { parse: [] },
-        }).catch((logError) => console.error('[discord] error log delivery failed:', logError.message));
-        return json(response, 503, { error: 'delivery_failed' });
+        console.error(
+          `[discord] GitHub event was not persisted (${error instanceof Error ? error.name : 'unknown error'})`,
+        );
+        return json(response, 503, { error: 'delivery_not_persisted' });
       }
     }
 
@@ -163,25 +188,21 @@ export function createWebhookServer(config, health = { gatewayReady: false }) {
       return json(response, error.status ?? 400, { error: error.message });
     }
     if (!validEvent(event)) return json(response, 400, { error: 'invalid_event' });
-    if (!deduplicator.begin(event.eventId))
-      return json(response, 202, { accepted: true, duplicate: true });
+    const delivery = eventMessage(event);
+    if (!delivery) return json(response, 400, { error: 'unsupported_event' });
     try {
-      await handleApplicationEvent(config, event);
-      deduplicator.commit(event.eventId);
-      return json(response, 202, { accepted: true });
+      const result = await deliveryQueue.enqueue({
+        eventId: event.eventId,
+        eventType: event.type,
+        channel: delivery.channel,
+        payload: delivery.payload,
+      });
+      return json(response, 202, { accepted: true, ...(result.duplicate ? { duplicate: true } : {}) });
     } catch (error) {
-      deduplicator.release(event.eventId);
-      console.error('[discord] application event delivery failed:', error.message);
-      await sendToChannel(config, 'botLogs', {
-        embeds: [
-          embed({
-            title: 'Platform event delivery failed',
-            description: `Event: ${text(event.type, 80)}. Check service logs for details.`,
-          }),
-        ],
-        allowed_mentions: { parse: [] },
-      }).catch((logError) => console.error('[discord] error log delivery failed:', logError.message));
-      return json(response, 503, { error: 'delivery_failed' });
+      console.error(
+        `[discord] application event was not persisted (${error instanceof Error ? error.name : 'unknown error'})`,
+      );
+      return json(response, 503, { error: 'delivery_not_persisted' });
     }
   });
 }

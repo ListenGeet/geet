@@ -29,7 +29,7 @@ export default function JamHubPage() {
           sentence="Sign in free to listen to the same song at the same moment with friends."
           image={cdnAsset('/illustrations/no-downloads.svg')}
           action={
-            <Link className="btn btn-primary" href="/sign-in">
+            <Link className="btn btn-primary" href="/login">
               Sign in
             </Link>
           }

@@ -112,7 +112,7 @@ export function TrackSharePage({
         {status === 'guest' ? (
           <>
             <p>Sign in to hear the full song</p>
-            <Link className="btn btn-secondary" href="/sign-in">
+            <Link className="btn btn-secondary" href="/login">
               Sign in
             </Link>
           </>

@@ -1,5 +1,14 @@
 import { randomBytes } from 'node:crypto';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { discordRequest } from './discord-rest.mjs';
+import { moderationConfigFromEnv } from './moderation.mjs';
+import {
+  autoModerationDefinitions,
+  mergeForumTags,
+  PRIVATE_CHANNEL_POLICIES,
+  sameForumTags,
+} from './setup-policy.mjs';
 import {
   loadEnvironment,
   readDiscordConfig,
@@ -20,7 +29,6 @@ const P = {
   embed: 1n << 14n,
   attach: 1n << 15n,
   history: 1n << 16n,
-  manageThreads: 1n << 34n,
   createPublicThreads: 1n << 35n,
   sendInThreads: 1n << 38n,
   manageRoles: 1n << 28n,
@@ -76,7 +84,7 @@ const roleDefinitions = [
   { name: 'Bots', color: 0x95a5a6, permissions: 0n },
 ];
 
-const staffRoles = ['Owner', 'Administrator', 'Moderator', 'Developer'];
+const staffRoles = ['Owner', 'Administrator', 'Moderator'];
 const moderatorRoles = ['Owner', 'Administrator', 'Moderator'];
 const report = [];
 
@@ -104,7 +112,7 @@ function roleOverwrites(roleIds, allow, deny = 0n) {
 function channelPermissions(key, everyoneId, roleIds, botRoleId, botUserRoleId) {
   const canView = P.view | P.history;
   const canSpeak = canView | P.send | P.embed | P.attach;
-  const botCanManage = canSpeak | P.manageMessages | P.manageThreads | P.createPublicThreads | P.sendInThreads;
+  const botCanManage = canSpeak | P.createPublicThreads | P.sendInThreads;
   const readOnly = new Set([
     'welcome',
     'rules',
@@ -126,17 +134,22 @@ function channelPermissions(key, everyoneId, roleIds, botRoleId, botUserRoleId) 
     'help',
     'reportASong',
   ]);
-  const staffOnly = new Set(['staffChat', 'moderationLog', 'botLogs', 'incidentReports']);
+  const staffOnly = new Set(Object.keys(PRIVATE_CHANNEL_POLICIES));
   const botOverwrites = [botRoleId, botUserRoleId]
     .filter(Boolean)
     .map((id) => overwrite(id, 0, botCanManage));
 
   if (staffOnly.has(key)) {
     const overrides = [overwrite(everyoneId, 0, 0n, P.view)];
-    for (const name of staffRoles) {
-      const canPost = key === 'staffChat' || (key !== 'botLogs' && moderatorRoles.includes(name));
+    const policy = PRIVATE_CHANNEL_POLICIES[key];
+    for (const name of policy.visible) {
       overrides.push(
-        overwrite(roleIds[name], 0, canPost ? canView | P.send : canView, canPost ? 0n : P.send),
+        overwrite(
+          roleIds[name],
+          0,
+          policy.writable ? canView | P.send : canView,
+          policy.writable ? 0n : P.send,
+        ),
       );
     }
     overrides.push(...botOverwrites);
@@ -192,13 +205,38 @@ const channels = [
   { key: 'musicNews', name: 'music-news', type: 0, topic: 'Music news and discovery.' },
   { key: 'general', name: 'general', type: 0, topic: 'General ListenGeet community chat.' },
   { key: 'musicDiscussion', name: 'music-discussion', type: 0, topic: 'Discuss music, artists, and releases.' },
-  { key: 'suggestions', name: 'suggestions', type: 15, topic: 'One feature suggestion per forum post.' },
-  { key: 'feedback', name: 'feedback', type: 15, topic: 'Share constructive feedback in a forum post.' },
+  {
+    key: 'suggestions',
+    name: 'suggestions',
+    type: 15,
+    topic: 'One feature suggestion per forum post.',
+    tags: ['Idea', 'Discovery', 'Playback', 'Accessibility', 'Other'],
+  },
+  {
+    key: 'feedback',
+    name: 'feedback',
+    type: 15,
+    topic: 'Share constructive feedback in a forum post.',
+    tags: ['Website', 'Mobile', 'Listening', 'Accessibility', 'Other'],
+  },
   { key: 'introduceYourself', name: 'introduce-yourself', type: 15, topic: 'Introduce yourself to the community.' },
   { key: 'development', name: 'development', type: 0, topic: 'Geet development and technical discussion.', hook: true },
   { key: 'apiDiscussion', name: 'api-discussion', type: 0, topic: 'Discuss the ListenGeet API and integrations.' },
-  { key: 'bugReports', name: 'bug-reports', type: 15, topic: 'Report reproducible bugs. Do not post secrets or personal data.' },
-  { key: 'featureRequests', name: 'feature-requests', type: 15, topic: 'Propose product features and improvements.' },
+  { key: 'devCoordination', name: 'dev-coordination', type: 0, topic: 'Private developer and maintainer coordination.' },
+  {
+    key: 'bugReports',
+    name: 'bug-reports',
+    type: 15,
+    topic: 'Report reproducible bugs. Do not post secrets or personal data.',
+    tags: ['Web', 'Mobile', 'Playback', 'Uploads', 'Other'],
+  },
+  {
+    key: 'featureRequests',
+    name: 'feature-requests',
+    type: 15,
+    topic: 'Propose product features and improvements.',
+    tags: ['Playback', 'Discovery', 'Playlists', 'Accessibility', 'Other'],
+  },
   { key: 'contributors', name: 'contributors', type: 0, topic: 'Coordinate open-source contributions.', hook: true },
   { key: 'help', name: 'help', type: 15, topic: 'Use /help to open a support thread. Keep personal information private.' },
   { key: 'reportASong', name: 'report-a-song', type: 15, topic: 'Discuss song reports without sharing personal or legal documents.' },
@@ -216,7 +254,7 @@ const categories = [
   { name: 'WELCOME & INFORMATION', keys: ['welcome', 'rules', 'announcements', 'changelog', 'platformStatus'] },
   { name: 'LISTENGEET', keys: ['newReleases', 'newAlbums', 'newArtists', 'newPlaylists', 'musicNews'] },
   { name: 'COMMUNITY', keys: ['general', 'musicDiscussion', 'suggestions', 'feedback', 'introduceYourself'] },
-  { name: 'DEVELOPERS', keys: ['development', 'apiDiscussion', 'bugReports', 'featureRequests', 'contributors'] },
+  { name: 'DEVELOPERS', keys: ['development', 'apiDiscussion', 'devCoordination', 'bugReports', 'featureRequests', 'contributors'] },
   { name: 'SUPPORT', keys: ['help', 'reportASong', 'copyrightRequests'] },
   { name: 'PRIVATE STAFF', keys: ['staffChat', 'moderationLog', 'botLogs', 'incidentReports'] },
   { name: 'VOICE', keys: ['generalLounge', 'musicLounge', 'developerLounge'] },
@@ -237,6 +275,42 @@ const slashCommands = [
     { type: 3, name: 'question', description: 'Brief, non-sensitive question', required: false, max_length: 500 },
   ] },
   { name: 'invite', description: 'Invite someone to the ListenGeet Discord community.' },
+  { name: 'rules', description: 'Show the ListenGeet community rules.' },
+  {
+    name: 'suggest',
+    description: 'Post a ListenGeet feature suggestion.',
+    options: [
+      { type: 3, name: 'title', description: 'Suggestion title', required: true, max_length: 100 },
+      { type: 3, name: 'message', description: 'What would you like to see?', required: true, max_length: 1000 },
+    ],
+  },
+  {
+    name: 'bug',
+    description: 'Report a reproducible ListenGeet bug.',
+    options: [
+      { type: 3, name: 'title', description: 'Brief issue title', required: true, max_length: 100 },
+      { type: 3, name: 'message', description: 'What happened and how can it be reproduced?', required: true, max_length: 1000 },
+    ],
+  },
+  {
+    name: 'feedback',
+    description: 'Share constructive ListenGeet feedback.',
+    options: [
+      { type: 3, name: 'title', description: 'Feedback title', required: true, max_length: 100 },
+      { type: 3, name: 'message', description: 'Share your feedback', required: true, max_length: 1000 },
+    ],
+  },
+  { name: 'release', description: 'See the latest published ListenGeet release.' },
+  {
+    name: 'playlist',
+    description: 'Open a public ListenGeet playlist.',
+    options: [
+      { type: 3, name: 'id', description: 'Public playlist ID or ListenGeet playlist URL', required: true, max_length: 120 },
+    ],
+  },
+  { name: 'events', description: 'See upcoming ListenGeet community events.' },
+  { name: 'contribute', description: 'Find out how to contribute to ListenGeet.' },
+  { name: 'links', description: 'Show official ListenGeet links.' },
   {
     name: 'announce',
     description: 'Post a ListenGeet community announcement (owners and administrators only).',
@@ -249,17 +323,28 @@ const slashCommands = [
 ];
 
 function samePermissions(role, definition) {
-  return role.permissions === definition.permissions.toString() &&
+  return role.name === definition.name &&
+    role.permissions === definition.permissions.toString() &&
     role.color === definition.color &&
     role.hoist === false &&
     role.mentionable === false;
 }
 
-async function ensureRoles(guildId, botUserId) {
+async function ensureRoles(guildId, botUserId, previousConfig) {
   let guildRoles = await discordRequest(`/guilds/${guildId}/roles`);
   const roles = {};
   for (const definition of roleDefinitions) {
-    let role = guildRoles.find((candidate) => candidate.name === definition.name);
+    const managedId = previousConfig?.roles?.[definition.name];
+    let role = managedId ? guildRoles.find((candidate) => candidate.id === managedId) : undefined;
+    const sameName = guildRoles.find((candidate) => candidate.name === definition.name);
+    if (!managedId && sameName)
+      throw new Error(
+        `Role "${definition.name}" already exists but is not recorded as managed by this setup. It was left unchanged; resolve the name collision or restore apps/discord/.discord-config.json.`,
+      );
+    if (managedId && !role && sameName)
+      throw new Error(
+        `The stored ListenGeet role ID for "${definition.name}" no longer exists, and another role uses that name. The existing role was left unchanged.`,
+      );
     if (!role) {
       role = await discordRequest(`/guilds/${guildId}/roles`, {
         method: 'POST',
@@ -290,6 +375,11 @@ async function ensureRoles(guildId, botUserId) {
       record('unchanged', `role ${definition.name}`, role.id);
     }
     roles[definition.name] = role.id;
+    writeDiscordConfig({
+      ...(previousConfig ?? {}),
+      guildId,
+      roles: { ...(previousConfig?.roles ?? {}), ...roles },
+    });
   }
 
   guildRoles = await discordRequest(`/guilds/${guildId}/roles`);
@@ -387,13 +477,23 @@ async function ensureChannels(guildId, everyoneId, roles, botRoleId, botUserRole
         roles.Bots,
         botUserRoleId,
       );
+      const forumTags = definition.type === 15
+        ? mergeForumTags(current?.available_tags, definition.tags ?? [])
+        : undefined;
       const body = {
         name: definition.name,
         type: definition.type,
         parent_id: categoryIds[category.name],
         permission_overwrites,
         ...(definition.topic ? { topic: definition.topic } : {}),
-        ...(definition.type === 15 ? { available_tags: [], default_auto_archive_duration: 1440 } : {}),
+        ...(definition.type === 15
+          ? {
+              available_tags: forumTags,
+              default_auto_archive_duration: current?.default_auto_archive_duration ?? 1440,
+              default_sort_order: current?.default_sort_order ?? 0,
+              default_forum_layout: current?.default_forum_layout ?? 1,
+            }
+          : {}),
       };
       if (!current) {
         current = await discordRequest(`/guilds/${guildId}/channels`, {
@@ -408,7 +508,12 @@ async function ensureChannels(guildId, everyoneId, roles, botRoleId, botUserRole
         const unchanged =
           current.parent_id === categoryIds[category.name] &&
           current.topic === (definition.topic ?? null) &&
-          sameOverwrites(current.permission_overwrites, permission_overwrites);
+          sameOverwrites(current.permission_overwrites, permission_overwrites) &&
+          (definition.type !== 15 ||
+            (sameForumTags(current.available_tags, forumTags) &&
+              current.default_auto_archive_duration === body.default_auto_archive_duration &&
+              current.default_sort_order === body.default_sort_order &&
+              current.default_forum_layout === body.default_forum_layout));
         if (unchanged) {
           record('unchanged', `channel #${definition.name}`, current.id);
         } else {
@@ -418,6 +523,7 @@ async function ensureChannels(guildId, everyoneId, roles, botRoleId, botUserRole
             label: `channel #${definition.name}`,
           });
           existing = existing.map((item) => item.id === current.id ? current : item);
+          definitionsByName.set(`${definition.type}:${definition.name}`, current);
           record('updated', `channel #${definition.name}`, current.id);
         }
       }
@@ -438,7 +544,72 @@ async function ensureChannels(guildId, everyoneId, roles, botRoleId, botUserRole
     label: 'channel ordering',
   });
   record('ordered', 'channels', `${categories.length} categories and ${channels.length} channels`);
-  return { categoryIds, channelIds };
+  const forumTags = {};
+  for (const definition of channels.filter((channel) => channel.type === 15 && channel.tags)) {
+    const current = definitionsByName.get(`${definition.type}:${definition.name}`);
+    const tagIds = Object.fromEntries(
+      (current?.available_tags ?? [])
+        .filter((tag) => definition.tags.some(
+          (name) => name.toLocaleLowerCase('en-US') === tag.name.toLocaleLowerCase('en-US'),
+        ))
+        .map((tag) => [tag.name, tag.id]),
+    );
+    forumTags[definition.key] = tagIds;
+  }
+  return { categoryIds, channelIds, forumTags };
+}
+
+async function ensureAutoModeration(guildId, roles, previousConfig, settings) {
+  const exemptRoles = [
+    roles.Owner,
+    roles.Administrator,
+    roles.Moderator,
+    roles.Developer,
+    roles.Bots,
+  ];
+  const definitions = autoModerationDefinitions({
+    mentionLimit: settings.mentionLimit,
+    blockedDomains: settings.blockedDomains,
+    exemptRoleIds: exemptRoles,
+  });
+  let currentRules;
+  try {
+    currentRules = await discordRequest(`/guilds/${guildId}/auto-moderation/rules`);
+  } catch (error) {
+    if (error.status === 403)
+      throw new Error('Discord AutoMod setup requires the bot to have Manage Server permission; grant it temporarily, then rerun setup.');
+    throw error;
+  }
+
+  const autoModRules = { ...(previousConfig?.autoModRules ?? {}) };
+  for (const definition of definitions) {
+    const { key, ...body } = definition;
+    const managedId = autoModRules[key];
+    let current = managedId
+      ? currentRules.find((rule) => rule.id === managedId)
+      : undefined;
+    if (!current && currentRules.some((rule) => rule.name === definition.name)) {
+      record('manual', `AutoMod ${definition.name}`, 'an unrecognized same-name rule was left unchanged');
+      continue;
+    }
+    if (current) {
+      await discordRequest(`/guilds/${guildId}/auto-moderation/rules/${current.id}`, {
+        method: 'PATCH',
+        body,
+      });
+      record('updated', 'AutoMod rule', definition.name);
+    } else {
+      current = await discordRequest(`/guilds/${guildId}/auto-moderation/rules`, {
+        method: 'POST',
+        body,
+      });
+      currentRules.push(current);
+      record('created', 'AutoMod rule', definition.name);
+    }
+    autoModRules[key] = current.id;
+    writeDiscordConfig({ ...previousConfig, autoModRules });
+  }
+  return autoModRules;
 }
 
 async function ensureWebhooks(channelIds, previousConfig) {
@@ -501,6 +672,11 @@ async function main() {
   if (!/^\d{17,20}$/u.test(guildId)) throw new Error('DISCORD_GUILD_ID is not a valid Discord snowflake.');
 
   const previousConfig = readDiscordConfig();
+  if (previousConfig?.guildId && previousConfig.guildId !== guildId)
+    throw new Error(
+      'apps/discord/.discord-config.json belongs to a different server. Restore that server config or move it aside before configuring another server.',
+    );
+  const moderationSettings = moderationConfigFromEnv();
   const [botUser, guild] = await Promise.all([
     discordRequest('/users/@me'),
     discordRequest(`/guilds/${guildId}`),
@@ -514,19 +690,43 @@ async function main() {
   const applicationId = botUser.id;
   console.info(`Configuring ${guild.name} (${guild.id}) as ${botUser.username}.`);
 
-  const { roles, botRoleId } = await ensureRoles(guildId, botUser.id);
+  const { roles, botRoleId } = await ensureRoles(guildId, botUser.id, previousConfig);
+  let workingConfig = {
+    ...(previousConfig ?? {}),
+    guildId,
+    applicationId,
+    botUserId: botUser.id,
+    botRoleId,
+    roles,
+  };
+  writeDiscordConfig(workingConfig);
   await discordRequest(`/guilds/${guildId}/members/${guild.owner_id}/roles/${roles.Owner}`, {
     method: 'PUT',
   });
   record('assigned', 'Owner role', `server owner ${guild.owner_id}`);
   const botUserRoleId = botRoleId;
-  const { categoryIds, channelIds } = await ensureChannels(
+  const { categoryIds, channelIds, forumTags } = await ensureChannels(
     guildId,
     guild.id,
     roles,
     roles.Bots,
     botUserRoleId,
   );
+  workingConfig = {
+    ...workingConfig,
+    categories: categoryIds,
+    channels: channelIds,
+    forumChannels: channels.filter((channel) => channel.type === 15).map((channel) => channel.key),
+    forumTags,
+  };
+  writeDiscordConfig(workingConfig);
+  const autoModRules = await ensureAutoModeration(
+    guildId,
+    roles,
+    workingConfig,
+    moderationSettings,
+  );
+  workingConfig = { ...workingConfig, autoModRules };
   const { webhooks, webhookEnvironment } = await ensureWebhooks(channelIds, previousConfig);
   await discordRequest(`/applications/${applicationId}/guilds/${guildId}/commands`, {
     method: 'PUT',
@@ -542,22 +742,14 @@ async function main() {
     DISCORD_EVENT_SECRET: eventSecret,
     DISCORD_GITHUB_WEBHOOK_SECRET: githubSecret,
   });
-  writeDiscordConfig({
-    guildId,
-    applicationId,
-    botUserId: botUser.id,
-    botRoleId,
-    roles,
-    categories: categoryIds,
-    channels: channelIds,
-    forumChannels: channels.filter((channel) => channel.type === 15).map((channel) => channel.key),
-    webhooks,
-  });
+  writeDiscordConfig({ ...workingConfig, webhooks });
 
   console.info('\nListenGeet Discord setup report');
   console.info(`Server: ${guild.name} (${guild.id})`);
   console.info(`Roles: ${roleDefinitions.length}; categories: ${categories.length}; channels: ${channels.length}`);
-  console.info(`Webhooks: ${Object.keys(webhooks).length}; slash commands: ${slashCommands.length}`);
+  console.info(`Webhooks: ${Object.keys(webhooks).length}; AutoMod rules: ${Object.keys(autoModRules).length}; slash commands: ${slashCommands.length}`);
+  if (!moderationSettings.blockedDomains.length)
+    console.info('Manual: no blocked-link domains configured; native AutoMod spam and mention rules are enabled.');
   for (const line of report) console.info(`- ${line}`);
   console.info(`\nGenerated local config: apps/discord/.discord-config.json`);
   console.info('Generated signing secrets are saved to apps/discord/.env; they are not printed.');
@@ -565,7 +757,9 @@ async function main() {
   console.info('No credentials or webhook tokens are printed.');
 }
 
-main().catch((error) => {
-  console.error('[discord setup] failed:', error instanceof Error ? error.message : 'unknown error');
-  process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().catch((error) => {
+    console.error('[discord setup] failed:', error instanceof Error ? error.message : 'unknown error');
+    process.exitCode = 1;
+  });
+}

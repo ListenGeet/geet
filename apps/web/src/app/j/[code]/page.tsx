@@ -32,7 +32,7 @@ export default function ShortJamLinkPage({ params }: { params: Promise<{ code: s
           sentence="You've been invited to a live jam on ListenGeet. Sign in to listen together."
           image={cdnAsset('/illustrations/no-downloads.svg')}
           action={
-            <Link className="btn btn-primary" href={`/sign-in?redirect_url=/j/${code}`}>
+            <Link className="btn btn-primary" href={`/login?redirect_url=/j/${code}`}>
               Sign in
             </Link>
           }

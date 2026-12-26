@@ -15,6 +15,7 @@ next-env.d.ts
 .env.*
 !.env.example
 apps/discord/.discord-config.json
+apps/discord/.state/
 backups/
 .DS_Store
 *.lnk

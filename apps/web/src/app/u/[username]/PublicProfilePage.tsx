@@ -79,7 +79,7 @@ export function PublicProfilePage({ username }: { username: string }) {
         {status === 'guest' ? (
           <>
             <p>Sign in to add friends.</p>
-            <Link className="btn btn-primary" href={`/sign-in?redirect_url=/u/${profile.username}`}>
+            <Link className="btn btn-primary" href={`/login?redirect_url=/u/${profile.username}`}>
               Sign in
             </Link>
           </>

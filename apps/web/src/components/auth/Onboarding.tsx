@@ -61,7 +61,7 @@ export function Onboarding() {
   // Already finished: nothing to do here.
   useEffect(() => {
     if (status === 'ready' && me?.onboarded) router.replace('/');
-    if (status === 'guest') router.replace('/sign-in?redirect_url=/onboarding');
+    if (status === 'guest') router.replace('/login?redirect_url=/onboarding');
   }, [status, me, router]);
 
   // Live availability, after a short pause in typing.

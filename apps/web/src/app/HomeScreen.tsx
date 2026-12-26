@@ -119,7 +119,7 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
       {status === 'guest' ? (
         <div className="guest-strip">
           <p>{t('previewStrip')}</p>
-          <Link href="/sign-in">{t('signIn')}</Link>
+          <Link href="/login">{t('signIn')}</Link>
         </div>
       ) : null}
       {!loading && !error && data?.promos?.length ? <PromoBanner promos={data.promos} /> : null}

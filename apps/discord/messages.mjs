@@ -1,4 +1,5 @@
 import { discordRequest } from './discord-rest.mjs';
+import { forumTagId } from './setup-policy.mjs';
 
 export const BRAND_COLOR = 0xf4c542;
 const SITE = 'https://listengeet.com';
@@ -215,11 +216,21 @@ export async function sendToChannel(config, channelKey, payload) {
   };
   if (config.forumChannels?.includes(channelKey)) {
     const title = payload.embeds?.[0]?.title || 'ListenGeet update';
+    const defaultTags = {
+      suggestions: 'Idea',
+      feedback: 'Website',
+      bugReports: 'Other',
+      featureRequests: 'Other',
+    };
+    const tagId = defaultTags[channelKey]
+      ? forumTagId(config, channelKey, defaultTags[channelKey])
+      : undefined;
     const thread = await discordRequest(`/channels/${channelId}/threads`, {
       method: 'POST',
       body: {
         name: text(title, 100),
         auto_archive_duration: 1440,
+        ...(tagId ? { applied_tags: [tagId] } : {}),
         message: body,
       },
     });

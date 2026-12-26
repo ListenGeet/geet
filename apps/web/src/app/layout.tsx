@@ -14,6 +14,7 @@ import { isNonProductionSite } from '@/lib/site';
 import { inter, notoDevanagari, notoGurmukhi, outfit } from './fonts';
 import '../styles/tokens.css';
 import '../styles/globals.css';
+import '../styles/auth-pages.css';
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 const dev = isNonProductionSite(appUrl);
@@ -70,8 +71,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {dev ? <div className="env-bar" role="presentation" data-testid="dev-bar" /> : null}
         <ClerkProvider
           telemetry={{ disabled: true }}
-          signInUrl="/sign-in"
-          signUpUrl="/sign-up"
+          signInUrl="/login"
+          signUpUrl="/signup"
           signInFallbackRedirectUrl="/"
           signUpForceRedirectUrl="/onboarding"
         >
