@@ -32,7 +32,7 @@ export default function ConnectPage() {
     if (!isLoaded) return;
     if (!isSignedIn) {
       const next = encodeURIComponent(window.location.pathname + window.location.search);
-      window.location.replace(`/sign-in?redirect_url=${next}`);
+      window.location.replace(`/login?redirect_url=${next}`);
       return;
     }
     const id = new URL(window.location.href).searchParams.get('request');

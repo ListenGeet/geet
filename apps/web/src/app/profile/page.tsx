@@ -276,7 +276,7 @@ export default function ProfilePage() {
     return (
       <main className="page">
         <h1>Profile and settings</h1>
-        <Link href="/sign-in">Sign in</Link>
+        <Link href="/login">Sign in</Link>
       </main>
     );
 

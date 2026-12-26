@@ -3,8 +3,8 @@ import { isNonProductionSite } from '@/lib/site';
 
 const site = 'https://listengeet.com';
 const privatePaths = [
-  '/sign-in',
-  '/sign-up',
+  '/login',
+  '/signup',
   '/account',
   '/settings',
   '/jam',

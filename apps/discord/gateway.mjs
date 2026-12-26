@@ -1,13 +1,26 @@
+import { createHmac } from 'node:crypto';
 import { discordRequest } from './discord-rest.mjs';
 import { embed, sendToChannel } from './messages.mjs';
 import { handleInteraction } from './commands.mjs';
+import { moderationConfigFromEnv, escalationTimeoutSeconds } from './moderation.mjs';
 
-const INTENTS = (1 << 0) | (1 << 1) | (1 << 2) | (1 << 9);
-const bursts = new Map();
+const INTENTS =
+  (1 << 0) | // GUILDS
+  (1 << 1) | // GUILD_MEMBERS
+  (1 << 2) | // GUILD_MODERATION
+  (1 << 21); // AUTO_MODERATION_EXECUTION
+const FATAL_CLOSE_CODES = new Set([4004, 4010, 4011, 4012, 4013, 4014]);
+let escalationFailureLogged = false;
+
+export function gatewayReconnectDelay(attempt, random = Math.random) {
+  const exponent = Math.max(0, Math.min(6, attempt));
+  const base = Math.min(1000 * 2 ** exponent, 60_000);
+  return Math.floor(base * (0.75 + random() * 0.5));
+}
 
 function logError(label, error) {
-  const message = error instanceof Error ? error.message : 'unknown error';
-  console.error(`[discord] ${label}: ${message}`);
+  const kind = error instanceof Error ? error.name : 'unknown error';
+  console.error(`[discord] ${label} (${kind})`);
 }
 
 async function staffLog(config, title, description) {
@@ -37,120 +50,143 @@ async function memberJoined(config, member) {
   const memberId = member.user?.id;
   if (roleId && memberId) {
     try {
-      await discordRequest(
-        `/guilds/${config.guildId}/members/${memberId}/roles/${roleId}`,
-        { method: 'PUT' },
-      );
+      await discordRequest(`/guilds/${config.guildId}/members/${memberId}/roles/${roleId}`, {
+        method: 'PUT',
+      });
     } catch (error) {
       logError('listener role assignment failed', error);
-      await botLog(config, 'Onboarding role assignment failed', `Member ID: ${memberId}`);
+      await botLog(
+        config,
+        'Onboarding role assignment failed',
+        'The bot could not assign the default Listener role. Check its Manage Roles permission and role position.',
+      );
     }
   }
+  const rules = config.channels?.rules;
+  const help = config.channels?.help;
+  const releases = config.channels?.newReleases;
+  await sendToChannel(config, 'welcome', {
+    embeds: [
+      embed({
+        title: 'Welcome to ListenGeet',
+        description:
+          'Discover music, meet other listeners, and help shape the community. Start with the rules, explore new releases, or use `/help` to open a support thread.',
+        url: 'https://listengeet.com',
+        fields: [
+          ...(rules ? [{ name: 'Start here', value: `<#${rules}>` }] : []),
+          ...(releases ? [{ name: 'New music', value: `<#${releases}>` }] : []),
+          ...(help ? [{ name: 'Need help?', value: `Use \`/help\` or visit <#${help}>.` }] : []),
+        ],
+      }),
+    ],
+    allowed_mentions: { parse: [] },
+  }).catch((error) => logError('welcome message failed', error));
+}
+
+async function handleAutoModeration(config, data, sequence, health, deliveryQueue, settings) {
+  if (
+    data.guild_id !== config.guildId ||
+    !data.user_id ||
+    data.action?.type !== 1 ||
+    !Object.values(config.autoModRules ?? {}).includes(data.rule_id)
+  )
+    return;
+
+  const secret = process.env.DISCORD_EVENT_SECRET;
+  if (!secret || !deliveryQueue) {
+    health.moderationState = 'degraded';
+    return;
+  }
+  const memberKey = createHmac('sha256', secret)
+    .update(`discord-member:${config.guildId}:${data.user_id}`)
+    .digest('hex');
+  const eventReference = data.message_id
+    ? `message:${data.rule_id}:${data.message_id}`
+    : `sequence:${data.rule_id}:${sequence ?? `${data.channel_id}:${Math.floor(Date.now() / 1000)}`}`;
+  const executionId = createHmac('sha256', secret)
+    .update(`discord-automod:${config.guildId}:${eventReference}`)
+    .digest('hex');
+
+  let violation;
   try {
-    await sendToChannel(config, 'welcome', {
-      embeds: [
-        embed({
-          title: 'Welcome to ListenGeet',
-          description:
-            'Start with #rules, explore music, and use `/help` to open a support thread. Use `/submit` for music you have permission to share and `/report` for rights requests.',
-          url: 'https://listengeet.com',
-        }),
-      ],
-      allowed_mentions: { parse: [] },
-    });
+    violation = await deliveryQueue.recordViolation(
+      memberKey,
+      executionId,
+      settings.violationWindowMs,
+    );
   } catch (error) {
-    logError('welcome message failed', error);
+    health.moderationState = 'degraded';
+    logError('moderation state persistence failed', error);
+    return;
   }
-}
+  if (violation.duplicate) return;
 
-function isStaff(member, config) {
-  const roleIds = new Set(member?.roles ?? []);
-  return ['Owner', 'Administrator', 'Moderator'].some((name) => roleIds.has(config.roles?.[name]));
-}
+  const timeoutSeconds = escalationTimeoutSeconds(
+    violation.count,
+    settings.escalationTimeoutsSeconds,
+  );
+  if (!timeoutSeconds) return;
 
-async function moderateMessage(config, message) {
-  if (message.guild_id !== config.guildId || message.author?.bot || !message.author?.id) return;
-  const mentionCount =
-    (message.mentions?.length ?? 0) +
-    (message.mention_roles?.length ?? 0) +
-    (message.mention_everyone ? 5 : 0);
-  const key = `${message.guild_id}:${message.channel_id}:${message.author.id}`;
-  const recent = (bursts.get(key) ?? []).filter((time) => Date.now() - time < 10_000);
-  recent.push(Date.now());
-  bursts.set(key, recent);
-  const burst = recent.length > 8;
-  const mentionAbuse = message.mention_everyone === true || mentionCount > 5;
-  if (!burst && !mentionAbuse) return;
-  if (isStaff(message.member, config)) return;
-  if (bursts.size > 5000) {
-    for (const key of bursts.keys()) {
-      bursts.delete(key);
-      if (bursts.size <= 4500) break;
+  try {
+    await discordRequest(`/guilds/${config.guildId}/members/${data.user_id}`, {
+      method: 'PATCH',
+      body: {
+        communication_disabled_until: new Date(Date.now() + timeoutSeconds * 1000).toISOString(),
+      },
+    });
+    await staffLog(
+      config,
+      'Repeated AutoMod violations',
+      `Native AutoMod recorded ${violation.count} blocked messages in the configured window. A ${Math.ceil(timeoutSeconds / 60)}-minute timeout was applied.`,
+    );
+  } catch (error) {
+    health.moderationState = 'degraded';
+    logError('AutoMod escalation failed', error);
+    if (!escalationFailureLogged) {
+      escalationFailureLogged = true;
+      await botLog(
+        config,
+        'AutoMod escalation unavailable',
+        'A configured timeout could not be applied. Verify the bot has Moderate Members permission and a role above regular members.',
+      );
     }
   }
-
-  const deleted = await discordRequest(
-    `/channels/${message.channel_id}/messages/${message.id}`,
-    { method: 'DELETE' },
-  ).then(() => true).catch((error) => {
-    logError('spam message removal failed', error);
-    return false;
-  });
-  if (!deleted) return;
-  const cooldownKey = `notice:${key}`;
-  const priorNotice = bursts.get(cooldownKey)?.[0] ?? 0;
-  if (Date.now() - priorNotice < 30_000) return;
-  bursts.set(cooldownKey, [Date.now()]);
-  await discordRequest(`/channels/${message.channel_id}/messages`, {
-    method: 'POST',
-    body: {
-      content: 'Please slow down. Rapid messages and mass mentions are removed to keep the community comfortable.',
-      allowed_mentions: { parse: [] },
-    },
-  }).catch((error) => logError('spam warning failed', error));
-  await staffLog(
-    config,
-    'Automated spam prevention',
-    `Removed ${burst ? 'a rapid message burst' : 'a mass mention'} from user ${message.author.id} in channel ${message.channel_id}.`,
-  );
 }
 
-export async function handleGatewayEvent(config, type, data) {
+export async function handleGatewayEvent(
+  config,
+  type,
+  data,
+  health = {},
+  sequence = null,
+  deliveryQueue,
+  settings = moderationConfigFromEnv(),
+) {
   if (type === 'INTERACTION_CREATE') {
-    await handleInteraction(data, config).catch((error) =>
-      logError('interaction handler failed', error),
-    );
+    await handleInteraction(data, config, health);
     return;
   }
   if (data.guild_id && data.guild_id !== config.guildId) return;
   if (type === 'GUILD_MEMBER_ADD') {
     await memberJoined(config, data);
-  } else if (type === 'MESSAGE_CREATE') {
-    await moderateMessage(config, data);
-  } else if (type === 'MESSAGE_DELETE') {
-    await staffLog(
-      config,
-      'Message deleted',
-      `Message ${data.id} was deleted from channel ${data.channel_id}.`,
-    );
-  } else if (type === 'MESSAGE_UPDATE') {
-    if (data.edited_timestamp)
-      await staffLog(
-        config,
-        'Message edited',
-        `Message ${data.id} was edited in channel ${data.channel_id}.`,
-      );
+  } else if (type === 'AUTO_MODERATION_ACTION_EXECUTION') {
+    await handleAutoModeration(config, data, sequence, health, deliveryQueue, settings);
   } else if (type === 'GUILD_BAN_ADD') {
-    await staffLog(config, 'Member banned', `User ID: ${data.user?.id ?? 'unknown'}`);
+    await staffLog(config, 'Member banned', 'A member was banned by server moderation.');
   } else if (type === 'GUILD_BAN_REMOVE') {
-    await staffLog(config, 'Member unbanned', `User ID: ${data.user?.id ?? 'unknown'}`);
+    await staffLog(config, 'Member unbanned', 'A member ban was removed by server moderation.');
   }
 }
 
-export async function startGateway(config, health = { gatewayReady: false }) {
+export async function startGateway(
+  config,
+  health = { gatewayReady: false },
+  deliveryQueue,
+) {
   if (typeof WebSocket !== 'function')
     throw new Error('This Node.js runtime does not provide the WebSocket client; use Node 22.12 or newer.');
 
+  const settings = moderationConfigFromEnv();
   let socket;
   let sequence = null;
   let sessionId = null;
@@ -158,91 +194,152 @@ export async function startGateway(config, health = { gatewayReady: false }) {
   let heartbeatTimer;
   let reconnectTimer;
   let heartbeatAcknowledged = true;
+  let reconnectAttempt = 0;
+  let connecting = false;
   let stopped = false;
 
-  const scheduleReconnect = (delay = 3000) => {
+  const scheduleReconnect = (delay) => {
     if (stopped || reconnectTimer) return;
+    health.gatewayReady = false;
+    health.gatewayState = 'reconnecting';
+    const wait = delay ?? gatewayReconnectDelay(reconnectAttempt++);
     reconnectTimer = setTimeout(() => {
-      reconnectTimer = null;
-      connect().catch(async (error) => {
-        logError('gateway reconnect failed', error);
-        await botLog(config, 'Gateway reconnect failed', 'The bot is retrying its Discord connection.');
-        scheduleReconnect(10_000);
-      });
-    }, delay);
+      reconnectTimer = undefined;
+      void connect();
+    }, wait);
+    reconnectTimer.unref?.();
   };
 
   const connect = async () => {
-    const gateway = resumeUrl || (await discordRequest('/gateway/bot')).url;
-    socket = new WebSocket(`${gateway}?v=10&encoding=json`);
-    socket.addEventListener('message', (event) => {
-      let packet;
-      try {
-        packet = JSON.parse(String(event.data));
-      } catch (error) {
-        logError('invalid gateway packet', error);
-        socket.close();
-        return;
-      }
-      if (Number.isInteger(packet.s)) sequence = packet.s;
-      if (packet.op === 10) {
-        const interval = packet.d.heartbeat_interval;
-        heartbeatAcknowledged = true;
-        clearInterval(heartbeatTimer);
-        heartbeatTimer = setInterval(() => {
-          if (!heartbeatAcknowledged) {
-            socket.close();
-            return;
+    if (stopped || connecting) return;
+    connecting = true;
+    health.gatewayReady = false;
+    health.gatewayState = sessionId ? 'reconnecting' : 'connecting';
+    try {
+      const gateway = resumeUrl || (await discordRequest('/gateway/bot')).url;
+      if (typeof gateway !== 'string' || !gateway.startsWith('wss://'))
+        throw new Error('Discord did not return a secure Gateway URL.');
+      const connection = new WebSocket(`${gateway}?v=10&encoding=json`);
+      socket = connection;
+      connection.addEventListener('message', (event) => {
+        if (stopped || socket !== connection) return;
+        let packet;
+        try {
+          packet = JSON.parse(String(event.data));
+        } catch (error) {
+          logError('invalid gateway packet', error);
+          connection.close();
+          return;
+        }
+        if (Number.isInteger(packet.s)) sequence = packet.s;
+        if (packet.op === 10) {
+          const interval = packet.d.heartbeat_interval;
+          heartbeatAcknowledged = true;
+          clearInterval(heartbeatTimer);
+          heartbeatTimer = setInterval(() => {
+            if (!heartbeatAcknowledged) {
+              connection.close();
+              return;
+            }
+            heartbeatAcknowledged = false;
+            if (connection.readyState === WebSocket.OPEN)
+              connection.send(JSON.stringify({ op: 1, d: sequence }));
+          }, interval);
+          heartbeatTimer.unref?.();
+          const identify = sessionId
+            ? {
+                op: 6,
+                d: {
+                  token: process.env.DISCORD_BOT_TOKEN,
+                  session_id: sessionId,
+                  seq: sequence,
+                },
+              }
+            : {
+                op: 2,
+                d: {
+                  token: process.env.DISCORD_BOT_TOKEN,
+                  intents: INTENTS,
+                  properties: {
+                    os: process.platform,
+                    browser: 'listen-geet',
+                    device: 'listen-geet',
+                  },
+                },
+              };
+          connection.send(JSON.stringify(identify));
+        } else if (packet.op === 11) {
+          heartbeatAcknowledged = true;
+        } else if (packet.op === 7 || packet.op === 9) {
+          if (packet.op === 9 && !packet.d) {
+            sessionId = null;
+            sequence = null;
+            resumeUrl = null;
           }
-          heartbeatAcknowledged = false;
-          if (socket.readyState === WebSocket.OPEN)
-            socket.send(JSON.stringify({ op: 1, d: sequence }));
-        }, interval);
-        const identify = sessionId
-          ? { op: 6, d: { token: process.env.DISCORD_BOT_TOKEN, session_id: sessionId, seq: sequence } }
-          : {
-              op: 2,
-              d: {
-                token: process.env.DISCORD_BOT_TOKEN,
-                intents: INTENTS,
-                properties: { os: process.platform, browser: 'listen-geet', device: 'listen-geet' },
-              },
-            };
-        socket.send(JSON.stringify(identify));
-      } else if (packet.op === 11) {
-        heartbeatAcknowledged = true;
-      } else if (packet.op === 7) {
-        socket.close();
-      } else if (packet.op === 9) {
-        if (!packet.d) {
+          connection.close();
+        } else if (packet.op === 0) {
+          if (packet.t === 'READY') {
+            sessionId = packet.d.session_id;
+            resumeUrl = packet.d.resume_gateway_url;
+          }
+          if (packet.t === 'READY' || packet.t === 'RESUMED') {
+            health.gatewayReady = true;
+            health.gatewayState = 'connected';
+            health.gatewayError = null;
+            reconnectAttempt = 0;
+            console.info('[discord] gateway ready');
+          }
+          void handleGatewayEvent(
+            config,
+            packet.t,
+            packet.d,
+            health,
+            packet.s,
+            deliveryQueue,
+            settings,
+          ).catch((error) => {
+            logError(`gateway event ${packet.t} failed`, error);
+            void botLog(config, 'Gateway event failed', `Event type: ${packet.t}`);
+          });
+        }
+      });
+      connection.addEventListener('close', (event) => {
+        if (socket !== connection) return;
+        health.gatewayReady = false;
+        clearInterval(heartbeatTimer);
+        if (stopped) return;
+        if (FATAL_CLOSE_CODES.has(event.code)) {
+          health.gatewayState = 'failed';
+          health.gatewayError = `close_${event.code}`;
+          console.error(`[discord] gateway rejected the bot configuration (close ${event.code}); reconnect disabled`);
+          return;
+        }
+        if (event.code === 4007 || event.code === 4009) {
           sessionId = null;
           sequence = null;
+          resumeUrl = null;
         }
-        socket.close();
-      } else if (packet.op === 0) {
-        if (packet.t === 'READY') {
-          sessionId = packet.d.session_id;
-          resumeUrl = packet.d.resume_gateway_url;
-          health.gatewayReady = true;
-          console.info('[discord] gateway ready');
-        }
-        void handleGatewayEvent(config, packet.t, packet.d).catch(async (error) => {
-          logError(`gateway event ${packet.t} failed`, error);
-          await botLog(config, 'Gateway event failed', `Event type: ${packet.t}`);
-        });
-      }
-    });
-    socket.addEventListener('close', () => {
+        scheduleReconnect();
+      });
+      connection.addEventListener('error', (error) => {
+        if (socket === connection) logError('gateway socket error', error);
+      });
+    } catch (error) {
       health.gatewayReady = false;
-      clearInterval(heartbeatTimer);
+      health.gatewayState = 'reconnecting';
+      health.gatewayError = error instanceof Error ? error.name : 'unknown';
+      logError('gateway connection failed', error);
       scheduleReconnect();
-    });
-    socket.addEventListener('error', () => logError('gateway socket error', 'connection failed'));
+    } finally {
+      connecting = false;
+    }
   };
 
   await connect();
   return () => {
     stopped = true;
+    health.gatewayReady = false;
+    health.gatewayState = 'stopped';
     clearInterval(heartbeatTimer);
     clearTimeout(reconnectTimer);
     socket?.close();

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createCommunityForumThread } from './events.mjs';
 import { eventMessage, text } from './messages.mjs';
 
 test('builds a branded, clickable song release with artwork and a safe timestamp', () => {
@@ -33,4 +34,40 @@ test('prevents user-controlled mentions and unsafe link buttons', () => {
   assert.equal(message.payload.embeds[0].title.includes('@everyone'), false);
   assert.equal(message.payload.embeds[0].thumbnail, undefined);
   assert.equal(message.payload.components.length, 0);
+});
+
+test('creates forum submissions with configured tags and no mention parsing', async (t) => {
+  const previousFetch = globalThis.fetch;
+  const previousToken = process.env.DISCORD_BOT_TOKEN;
+  process.env.DISCORD_BOT_TOKEN = 'test-bot-token';
+  let requestBody;
+  globalThis.fetch = async (input, options) => {
+    assert.match(String(input), /\/channels\/forum-id\/threads$/u);
+    requestBody = JSON.parse(options.body);
+    return new Response(JSON.stringify({ id: 'thread-id' }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+  t.after(() => {
+    globalThis.fetch = previousFetch;
+    if (previousToken === undefined) delete process.env.DISCORD_BOT_TOKEN;
+    else process.env.DISCORD_BOT_TOKEN = previousToken;
+  });
+
+  const thread = await createCommunityForumThread(
+    {
+      channels: { suggestions: 'forum-id' },
+      forumTags: { suggestions: { Idea: 'tag-id' } },
+    },
+    'suggestions',
+    'Idea',
+    '@everyone add this',
+    'Please consider this feature.',
+  );
+
+  assert.equal(thread.id, 'thread-id');
+  assert.deepEqual(requestBody.applied_tags, ['tag-id']);
+  assert.deepEqual(requestBody.message.allowed_mentions, { parse: [] });
+  assert.equal(requestBody.name.includes('@everyone'), false);
 });

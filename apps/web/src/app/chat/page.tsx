@@ -66,7 +66,7 @@ export default function ChatListPage() {
           sentence="Sign in to chat with friends and share music."
           image={cdnAsset('/illustrations/no-downloads.svg')}
           action={
-            <Link className="btn btn-primary" href="/sign-in">
+            <Link className="btn btn-primary" href="/login">
               Sign in
             </Link>
           }

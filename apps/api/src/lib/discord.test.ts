@@ -6,6 +6,8 @@ const originalEndpoint = process.env.DISCORD_EVENTS_URL;
 const originalSecret = process.env.DISCORD_EVENT_SECRET;
 
 afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   if (originalEndpoint === undefined) delete process.env.DISCORD_EVENTS_URL;
@@ -55,5 +57,31 @@ describe('sendDiscordEvent', () => {
     ).resolves.toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();
     warning.mockRestore();
+  });
+
+  it('retries transient receiver failures with exponential backoff', async () => {
+    process.env.DISCORD_EVENTS_URL = 'https://discord-bot.example/events';
+    process.env.DISCORD_EVENT_SECRET = 's'.repeat(40);
+    vi.useFakeTimers();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(new Response(null, { status: 202 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const pending = sendDiscordEvent({
+      eventId: 'track:123:published',
+      type: 'song.published',
+    });
+
+    await vi.advanceTimersByTimeAsync(250);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(499);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(pending).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(error).not.toHaveBeenCalled();
   });
 });

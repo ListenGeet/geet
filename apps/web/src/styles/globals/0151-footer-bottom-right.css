@@ -1,7 +1,7 @@
 .footer-bottom-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 28px;
   margin-left: auto;
 }
 .footer-socials {

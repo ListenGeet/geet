@@ -7,6 +7,7 @@ import {
   Books,
   Bell,
   ChatCircleDots,
+  DiscordLogo,
   DownloadSimple,
   FacebookLogo,
   Heart,
@@ -35,6 +36,7 @@ import { usePlayer } from '@/components/player/PlayerProvider';
 import { useLocale, type Language } from '@/lib/locale';
 
 const socialProfileIcons: Record<string, PhosphorIcon> = {
+  Discord: DiscordLogo,
   Facebook: FacebookLogo,
   GitHub: GithubLogo,
   Instagram: InstagramLogo,
@@ -64,6 +66,12 @@ const tabs = [
   { href: '/library', key: 'library' as const, Icon: Books },
   { href: '/friends', key: 'friends' as const, Icon: UsersThree },
   { href: '/assistant', key: 'ask' as const, Icon: ChatCircleDots },
+];
+
+const ecosystemLinks = [
+  { label: 'Status', href: 'https://status.listengeet.com' },
+  { label: 'Developers', href: 'https://developers.listengeet.com' },
+  { label: 'Documentation', href: 'https://docs.listengeet.com' },
 ];
 
 function AskMark() {
@@ -279,16 +287,12 @@ function Footer() {
           <Link href="/popular">Popular songs</Link>
           <Link href="/artists">Artists</Link>
           <Link href="/albums">Albums</Link>
-          <Link href="/download">Download Android app</Link>
           {me ? <Link href="/upload">Upload a song</Link> : null}
         </div>
         <div>
           <h2>Help</h2>
           <a href="https://docs.listengeet.com/faq" target="_blank" rel="noopener noreferrer">
             FAQ
-          </a>
-          <a href="https://docs.listengeet.com" target="_blank" rel="noopener noreferrer">
-            Help
           </a>
           <Link href="/copyright">Report a song</Link>
           <Link href="/copyright">Copyright and takedowns</Link>
@@ -297,15 +301,23 @@ function Footer() {
         <div>
           <h2>About and open source</h2>
           <Link href="/about">About ListenGeet</Link>
-          <a href="https://docs.listengeet.com" target="_blank" rel="noopener noreferrer">
-            Docs
-          </a>
           <a href="https://github.com/ListenGeet/geet" target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/copyright">Licence</Link>
+        </div>
+        <div>
+          <h2 id="footer-ecosystem-title">ListenGeet Ecosystem</h2>
+          <nav className="footer-platform-links" aria-labelledby="footer-ecosystem-title">
+            {ecosystemLinks.map(({ label, href }) => (
+              <a href={href} key={label} target="_blank" rel="noopener noreferrer">
+                {label}
+              </a>
+            ))}
+            <Link href="/download">Android App</Link>
+          </nav>
         </div>
       </div>
       <div className="footer-bottom">
@@ -431,10 +443,10 @@ function DesktopHeader({
         <div className="header-spacer" />
         {status === 'guest' ? (
           <div className="header-account-actions">
-            <Link className="header-signin" href="/sign-in">
+            <Link className="header-signin" href="/login">
               Sign up
             </Link>
-            <Link className="btn btn-primary btn-sm" href="/sign-in">
+            <Link className="btn btn-primary btn-sm" href="/login">
               Log in
             </Link>
           </div>
@@ -607,8 +619,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { api, status } = useMe();
   const player = usePlayer();
   const bare =
-    pathname.startsWith('/sign-in') ||
-    pathname.startsWith('/sign-up') ||
+    pathname.startsWith('/login') ||
+    pathname.startsWith('/signup') ||
     pathname === '/onboarding';
   const title = pageTitle(pathname);
   const showFooter =
@@ -715,10 +727,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="phone-account">
           {status === 'guest' ? (
             <>
-              <Link className="phone-signin" href="/sign-in">
+              <Link className="phone-signin" href="/login">
                 {t('signIn')}
               </Link>
-              <Link className="btn btn-primary btn-sm" href="/sign-up">
+              <Link className="btn btn-primary btn-sm" href="/signup">
                 {t('signUp')}
               </Link>
             </>

@@ -65,7 +65,7 @@ export function FavoriteButton({
   async function toggle() {
     if (status !== 'ready') {
       if (onGuestClick) onGuestClick();
-      else window.location.assign('/sign-in');
+      else window.location.assign('/login');
       return;
     }
     const previous = saved;

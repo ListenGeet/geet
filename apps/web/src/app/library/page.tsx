@@ -171,7 +171,7 @@ export default function LibraryPage() {
           sentence="Sign in to keep favourites, playlists, history, and downloads."
           image={cdnAsset('/illustrations/no-downloads.svg')}
           action={
-            <Link className="btn btn-primary" href="/sign-in">
+            <Link className="btn btn-primary" href="/login">
               Sign in
             </Link>
           }

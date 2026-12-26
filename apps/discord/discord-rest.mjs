@@ -49,9 +49,11 @@ export async function discordRequest(path, options = {}) {
       const data = await response.json().catch(() => null);
       const details = data ? `: ${JSON.stringify(data).slice(0, 1200)}` : '';
       const label = options.label ? ` (${options.label})` : '';
-      throw new Error(
+      const error = new Error(
         `Discord API ${method} ${safeRoute(path)}${label} failed (${response.status})${details}`,
       );
+      error.status = response.status;
+      throw error;
     }
     if (response.status === 204) return null;
     return response.json();

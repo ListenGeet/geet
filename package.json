@@ -60,7 +60,7 @@
     "discord:setup": "node apps/discord/setup.mjs",
     "discord:start": "node apps/discord/bot.mjs",
     "discord:notify": "node apps/discord/notify.mjs",
-    "test:discord": "node --test apps/discord/security.test.mjs apps/discord/messages.test.mjs apps/discord/webhook-server.test.mjs apps/discord/discord-rest.test.mjs"
+    "test:discord": "node --test apps/discord/security.test.mjs apps/discord/messages.test.mjs apps/discord/webhook-server.test.mjs apps/discord/discord-rest.test.mjs apps/discord/delivery-queue.test.mjs apps/discord/setup-policy.test.mjs apps/discord/commands.test.mjs apps/discord/gateway.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

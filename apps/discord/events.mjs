@@ -1,5 +1,6 @@
 import { publishEvent, sendToChannel, embed, text, directLink } from './messages.mjs';
 import { discordRequest } from './discord-rest.mjs';
+import { forumTagId } from './setup-policy.mjs';
 
 function githubUrl(value) {
   try {
@@ -88,6 +89,10 @@ function githubMessage(eventName, action, data) {
   return null;
 }
 
+export function githubDelivery(eventName, data) {
+  return githubMessage(eventName, data.action, data);
+}
+
 export function supportedGithubEvent(eventName, action) {
   return (
     eventName === 'push' ||
@@ -98,7 +103,7 @@ export function supportedGithubEvent(eventName, action) {
 }
 
 export async function handleGithubEvent(config, eventName, data) {
-  const message = githubMessage(eventName, data.action, data);
+  const message = githubDelivery(eventName, data);
   if (!message) return false;
   await sendToChannel(config, message.channel, message.payload);
   return true;
@@ -134,6 +139,28 @@ export function createSupportThread(config, member, question) {
       message: {
         content: `<@${member.user.id}> opened a support thread.\n\n${questionText}\n\nDo not post passwords, personal information, or copyright documents here. Use https://listengeet.com/copyright for rights requests.`,
         allowed_mentions: { users: [member.user.id], parse: [] },
+      },
+    },
+  });
+}
+
+export function createCommunityForumThread(config, channelKey, tagName, title, message) {
+  const channelId = config.channels?.[channelKey];
+  if (!channelId) throw new Error(`Discord forum ${channelKey} is not configured`);
+  const tagId = forumTagId(config, channelKey, tagName);
+  if (!tagId) throw new Error(`Discord forum tag "${tagName}" is not configured for ${channelKey}`);
+  const safeTitle = text(title, 100).replace(/\s+/gu, ' ').trim();
+  const safeMessage = text(message, 1500);
+  if (!safeTitle || !safeMessage) throw new Error('A forum title and message are required.');
+  return discordRequest(`/channels/${channelId}/threads`, {
+    method: 'POST',
+    body: {
+      name: safeTitle,
+      auto_archive_duration: 1440,
+      applied_tags: [tagId],
+      message: {
+        content: safeMessage,
+        allowed_mentions: { parse: [] },
       },
     },
   });

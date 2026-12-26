@@ -250,17 +250,18 @@
   .footer-bottom-right {
     width: 100%;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 12px 20px;
     margin-left: 0;
   }
   .footer-socials {
     gap: 4px;
   }
   .footer-social-link {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
   }
   .language-switcher {
     text-align: right;

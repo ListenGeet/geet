@@ -316,7 +316,7 @@ export default function AssistantScreen() {
           sentence="Sign in to ask about songs on ListenGeet."
           image={cdnAsset('/illustrations/no-results.svg')}
           action={
-            <Link className="btn btn-primary" href="/sign-in">
+            <Link className="btn btn-primary" href="/login">
               Sign in
             </Link>
           }

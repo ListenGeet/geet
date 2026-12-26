@@ -133,7 +133,7 @@ export default function FriendsPage() {
           sentence="Add friends, chat, and listen to the same song at the same time."
           image={cdnAsset('/illustrations/no-downloads.svg')}
           action={
-            <Link className="btn btn-primary" href="/sign-in">
+            <Link className="btn btn-primary" href="/login">
               Sign in
             </Link>
           }

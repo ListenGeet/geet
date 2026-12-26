@@ -58,7 +58,9 @@ export async function sendDiscordEvent(event: DiscordEvent): Promise<boolean> {
     .update(`${timestamp}.${body}`)
     .digest('hex');
 
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  let lastStatus: number | undefined;
+  let networkFailure = false;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
       const response = await fetch(url, {
         method: 'POST',
@@ -79,17 +81,20 @@ export async function sendDiscordEvent(event: DiscordEvent): Promise<boolean> {
         });
         return false;
       }
-    } catch (error) {
-      if (attempt === 2) {
-        console.error('[discord] event delivery failed', {
-          eventType: event.type,
-          error: error instanceof Error ? error.message : 'unknown error',
-        });
-        return false;
-      }
+      lastStatus = response.status;
+      networkFailure = false;
+    } catch {
+      lastStatus = undefined;
+      networkFailure = true;
     }
-    await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+    if (attempt < 2)
+      await new Promise((resolve) => setTimeout(resolve, Math.min(250 * 2 ** attempt, 2000)));
   }
+  console.error('[discord] event delivery exhausted retries', {
+    eventType: event.type,
+    ...(lastStatus ? { status: lastStatus } : {}),
+    failure: networkFailure ? 'network' : 'http',
+  });
   return false;
 }
 

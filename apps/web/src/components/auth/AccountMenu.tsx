@@ -29,7 +29,7 @@ export function AccountMenu() {
   if (status === 'loading') return <span className="account-slot" aria-hidden="true" />;
   if (status === 'guest') {
     return (
-      <Link className="btn btn-secondary btn-sm" href="/sign-in">
+      <Link className="btn btn-secondary btn-sm" href="/login">
         Sign in
       </Link>
     );

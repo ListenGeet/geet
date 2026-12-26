@@ -1,4 +1,12 @@
 import localFont from 'next/font/local';
+import { Noto_Sans } from 'next/font/google';
+
+export const authNotoSans = Noto_Sans({
+  subsets: ['latin'],
+  weight: 'variable',
+  variable: '--font-auth-noto',
+  display: 'swap',
+});
 
 // Self-hosted: no Google requests at runtime, so the service worker can cache them.
 export const outfit = localFont({

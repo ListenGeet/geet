@@ -23,38 +23,3 @@ export function verifyEventSignature(secret, timestamp, rawBody, header, now = D
   return Boolean(match && matchesHex(signature(secret, `${timestamp}.${rawBody}`), match[1]));
 }
 
-export class EventDeduplicator {
-  #completed = new Map();
-  #inFlight = new Set();
-
-  constructor({ ttlMs = 86_400_000, maxEntries = 10_000, now = Date.now } = {}) {
-    this.ttlMs = ttlMs;
-    this.maxEntries = maxEntries;
-    this.now = now;
-  }
-
-  begin(id) {
-    this.#expire();
-    if (this.#completed.has(id) || this.#inFlight.has(id)) return false;
-    this.#inFlight.add(id);
-    return true;
-  }
-
-  commit(id) {
-    this.#inFlight.delete(id);
-    this.#completed.set(id, this.now());
-    this.#expire();
-  }
-
-  release(id) {
-    this.#inFlight.delete(id);
-  }
-
-  #expire() {
-    const cutoff = this.now() - this.ttlMs;
-    for (const [id, seenAt] of this.#completed) {
-      if (seenAt >= cutoff && this.#completed.size <= this.maxEntries) break;
-      this.#completed.delete(id);
-    }
-  }
-}

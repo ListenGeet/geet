@@ -562,14 +562,21 @@ Generated from `package-lock.json`. Check each package license before changing o
 | alien-signals                                        | 2.0.6         | MIT                              |
 | anser                                                | 1.4.10        | MIT                              |
 | ansi-escapes                                         | 4.3.2         | MIT                              |
+| ansi-escapes                                         | 7.3.0         | MIT                              |
 | ansi-regex                                           | 4.1.1         | MIT                              |
 | ansi-regex                                           | 5.0.1         | MIT                              |
+| ansi-regex                                           | 6.6.0         | MIT                              |
+| ansi-regex                                           | 6.6.0         | MIT                              |
+| ansi-regex                                           | 6.6.0         | MIT                              |
 | ansi-styles                                          | 3.2.1         | MIT                              |
 | ansi-styles                                          | 3.2.1         | MIT                              |
 | ansi-styles                                          | 4.3.0         | MIT                              |
 | ansi-styles                                          | 4.3.0         | MIT                              |
 | ansi-styles                                          | 4.3.0         | MIT                              |
 | ansi-styles                                          | 5.2.0         | MIT                              |
+| ansi-styles                                          | 6.2.3         | MIT                              |
+| ansi-styles                                          | 6.2.3         | MIT                              |
+| ansi-styles                                          | 6.2.3         | MIT                              |
 | arg                                                  | 4.1.3         | MIT                              |
 | arg                                                  | 5.0.2         | MIT                              |
 | argparse                                             | 2.0.1         | Python-2.0                       |
@@ -662,7 +669,9 @@ Generated from `package-lock.json`. Check each package license before changing o
 | ci-info                                              | 3.9.0         | MIT                              |
 | class-variance-authority                             | 0.7.1         | Apache-2.0                       |
 | cli-cursor                                           | 2.1.0         | MIT                              |
+| cli-cursor                                           | 5.0.0         | MIT                              |
 | cli-spinners                                         | 2.9.2         | MIT                              |
+| cli-truncate                                         | 5.2.0         | MIT                              |
 | client-only                                          | 0.0.1         | MIT                              |
 | cliui                                                | 6.0.0         | ISC                              |
 | cliui                                                | 8.0.1         | ISC                              |
@@ -677,10 +686,12 @@ Generated from `package-lock.json`. Check each package license before changing o
 | color-name                                           | 1.1.3         | MIT                              |
 | color-name                                           | 1.1.3         | MIT                              |
 | color-name                                           | 1.1.4         | MIT                              |
+| colorette                                            | 2.0.20        | MIT                              |
 | comma-separated-tokens                               | 2.0.3         | MIT                              |
 | commander                                            | 12.1.0        | MIT                              |
 | commander                                            | 13.1.0        | MIT                              |
 | commander                                            | 14.0.2        | MIT                              |
+| commander                                            | 14.0.3        | MIT                              |
 | commander                                            | 15.0.0        | MIT                              |
 | commander                                            | 2.20.3        | MIT                              |
 | commander                                            | 2.20.3        | MIT                              |
@@ -750,6 +761,8 @@ Generated from `package-lock.json`. Check each package license before changing o
 | ecdsa-sig-formatter                                  | 1.0.11        | Apache-2.0                       |
 | ee-first                                             | 1.1.1         | MIT                              |
 | electron-to-chromium                                 | 1.5.504       | ISC                              |
+| emoji-regex                                          | 10.6.0        | MIT                              |
+| emoji-regex                                          | 10.6.0        | MIT                              |
 | emoji-regex                                          | 8.0.0         | MIT                              |
 | encodeurl                                            | 1.0.4         | MIT                              |
 | encodeurl                                            | 2.0.3         | MIT                              |
@@ -757,6 +770,7 @@ Generated from `package-lock.json`. Check each package license before changing o
 | enhanced-resolve                                     | 5.27.2        | MIT                              |
 | entities                                             | 4.5.0         | BSD-2-Clause                     |
 | entities                                             | 9.0.0         | BSD-2-Clause                     |
+| environment                                          | 1.1.0         | MIT                              |
 | error-ex                                             | 1.3.4         | MIT                              |
 | error-stack-parser                                   | 2.1.4         | MIT                              |
 | es-abstract                                          | 1.24.2        | MIT                              |
@@ -896,6 +910,7 @@ Generated from `package-lock.json`. Check each package license before changing o
 | generator-function                                   | 2.0.1         | MIT                              |
 | gensync                                              | 1.0.0-beta.2  | MIT                              |
 | get-caller-file                                      | 2.0.5         | ISC                              |
+| get-east-asian-width                                 | 1.7.0         | MIT                              |
 | get-intrinsic                                        | 1.3.0         | MIT                              |
 | get-nonce                                            | 1.0.1         | MIT                              |
 | get-proto                                            | 1.0.1         | MIT                              |
@@ -943,6 +958,7 @@ Generated from `package-lock.json`. Check each package license before changing o
 | https-proxy-agent                                    | 7.0.6         | MIT                              |
 | https-proxy-agent                                    | 9.1.0         | MIT                              |
 | humanize-ms                                          | 1.2.1         | MIT                              |
+| husky                                                | 9.1.7         | MIT                              |
 | iceberg-js                                           | 0.8.1         | MIT                              |
 | idb-keyval                                           | 6.2.1         | Apache-2.0                       |
 | ieee754                                              | 1.2.1         | BSD-3-Clause                     |
@@ -973,6 +989,8 @@ Generated from `package-lock.json`. Check each package license before changing o
 | is-extglob                                           | 2.1.1         | MIT                              |
 | is-finalizationregistry                              | 1.1.1         | MIT                              |
 | is-fullwidth-code-point                              | 3.0.0         | MIT                              |
+| is-fullwidth-code-point                              | 5.1.0         | MIT                              |
+| is-fullwidth-code-point                              | 5.1.0         | MIT                              |
 | is-generator-function                                | 1.1.2         | MIT                              |
 | is-glob                                              | 4.0.3         | MIT                              |
 | is-hexadecimal                                       | 2.0.1         | MIT                              |
@@ -1042,6 +1060,8 @@ Generated from `package-lock.json`. Check each package license before changing o
 | lightningcss-win32-arm64-msvc                        | 1.33.0        | MPL-2.0                          |
 | lightningcss-win32-x64-msvc                          | 1.33.0        | MPL-2.0                          |
 | lines-and-columns                                    | 1.2.4         | MIT                              |
+| lint-staged                                          | 16.4.0        | MIT                              |
+| listr2                                               | 9.0.5         | MIT                              |
 | locate-path                                          | 5.0.0         | MIT                              |
 | locate-path                                          | 6.0.0         | MIT                              |
 | lodash                                               | 4.18.1        | MIT                              |
@@ -1049,6 +1069,7 @@ Generated from `package-lock.json`. Check each package license before changing o
 | lodash.merge                                         | 4.6.2         | MIT                              |
 | lodash.throttle                                      | 4.1.1         | MIT                              |
 | log-symbols                                          | 2.2.0         | MIT                              |
+| log-update                                           | 6.1.0         | MIT                              |
 | longest-streak                                       | 3.1.0         | MIT                              |
 | loose-envify                                         | 1.4.0         | MIT                              |
 | lru-cache                                            | 10.4.3        | ISC                              |
@@ -1169,6 +1190,7 @@ Generated from `package-lock.json`. Check each package license before changing o
 | mime-types                                           | 3.0.2         | MIT                              |
 | mime-types                                           | 3.0.2         | MIT                              |
 | mimic-fn                                             | 1.2.0         | MIT                              |
+| mimic-function                                       | 5.0.1         | MIT                              |
 | minimalistic-assert                                  | 1.0.1         | ISC                              |
 | minimatch                                            | 10.2.6        | BlueOak-1.0.0                    |
 | minimatch                                            | 11.0.10       | BlueOak-1.0.0                    |
@@ -1222,6 +1244,7 @@ Generated from `package-lock.json`. Check each package license before changing o
 | on-finished                                          | 2.4.2         | MIT                              |
 | on-headers                                           | 1.1.0         | MIT                              |
 | onetime                                              | 2.0.1         | MIT                              |
+| onetime                                              | 7.0.0         | MIT                              |
 | oniguruma-parser                                     | 0.12.2        | MIT                              |
 | oniguruma-to-es                                      | 4.3.6         | MIT                              |
 | open                                                 | 8.4.2         | MIT                              |
@@ -1341,6 +1364,8 @@ Generated from `package-lock.json`. Check each package license before changing o
 | resolve-pkg-maps                                     | 1.0.0         | MIT                              |
 | resolve-workspace-root                               | 2.0.1         | MIT                              |
 | restore-cursor                                       | 2.0.0         | MIT                              |
+| restore-cursor                                       | 5.1.0         | MIT                              |
+| rfdc                                                 | 1.4.1         | MIT                              |
 | rolldown                                             | 1.4.0         | MIT                              |
 | rollup                                               | 4.71.0        | MIT                              |
 | rpc-websockets                                       | 9.3.9         | LGPL-3.0-only                    |
@@ -1384,8 +1409,11 @@ Generated from `package-lock.json`. Check each package license before changing o
 | side-channel-map                                     | 1.0.1         | MIT                              |
 | side-channel-weakmap                                 | 1.0.2         | MIT                              |
 | signal-exit                                          | 3.0.7         | ISC                              |
+| signal-exit                                          | 4.1.0         | ISC                              |
 | simple-plist                                         | 1.3.1         | MIT                              |
 | sisteransi                                           | 1.0.5         | MIT                              |
+| slice-ansi                                           | 7.1.2         | MIT                              |
+| slice-ansi                                           | 8.0.0         | MIT                              |
 | slugify                                              | 1.6.9         | MIT                              |
 | source-map                                           | 0.5.7         | BSD-3-Clause                     |
 | source-map                                           | 0.6.1         | BSD-3-Clause                     |
@@ -1412,7 +1440,11 @@ Generated from `package-lock.json`. Check each package license before changing o
 | stream-buffers                                       | 2.2.0         | Unlicense                        |
 | stream-chain                                         | 2.2.5         | BSD-3-Clause                     |
 | stream-json                                          | 1.9.1         | BSD-3-Clause                     |
+| string-argv                                          | 0.3.2         | MIT                              |
 | string-width                                         | 4.2.3         | MIT                              |
+| string-width                                         | 7.2.0         | MIT                              |
+| string-width                                         | 7.2.0         | MIT                              |
+| string-width                                         | 8.3.0         | MIT                              |
 | string.prototype.matchall                            | 4.1.0         | MIT                              |
 | string.prototype.repeat                              | 1.0.0         | MIT                              |
 | string.prototype.trim                                | 1.2.11        | MIT                              |
@@ -1424,6 +1456,9 @@ Generated from `package-lock.json`. Check each package license before changing o
 | strip-ansi                                           | 6.0.1         | MIT                              |
 | strip-ansi                                           | 6.0.1         | MIT                              |
 | strip-ansi                                           | 6.0.1         | MIT                              |
+| strip-ansi                                           | 7.2.0         | MIT                              |
+| strip-ansi                                           | 7.2.0         | MIT                              |
+| strip-ansi                                           | 7.2.0         | MIT                              |
 | strip-bom                                            | 3.0.0         | MIT                              |
 | strip-json-comments                                  | 3.1.1         | MIT                              |
 | strtok3                                              | 10.8.0        | MIT                              |
@@ -1545,6 +1580,8 @@ Generated from `package-lock.json`. Check each package license before changing o
 | word-wrap                                            | 1.2.5         | MIT                              |
 | wrap-ansi                                            | 6.2.0         | MIT                              |
 | wrap-ansi                                            | 7.0.0         | MIT                              |
+| wrap-ansi                                            | 9.0.2         | MIT                              |
+| wrap-ansi                                            | 9.0.2         | MIT                              |
 | ws                                                   | 7.5.14        | MIT                              |
 | ws                                                   | 7.5.14        | MIT                              |
 | ws                                                   | 7.5.14        | MIT                              |
